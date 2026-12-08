@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import { backdateLatestHistory } from "../../test/db/harness";
 import { boardWithTeam, column, refusal } from "../../test/db/team";
 import { type Board, createBoard, getBoard } from "./boards";
+import { todayIn } from "@/lib/calendar/calendar";
 import { createCard } from "./cards";
-import { addSomedayColumn, listSomeday, sendToSomeday, undoSomedayColumn } from "./someday";
+import { listMyDay, pickForMyDay } from "./my-day";
+import { addSomedayColumn, bringToToday, listSomeday, sendToSomeday, undoSomedayColumn } from "./someday";
 
 /** The titles in `name`, top to bottom, read again as `db` sees the board. */
 async function titlesIn(db: Parameters<typeof getBoard>[0], board: Board, name: string) {
@@ -100,6 +102,61 @@ describe("Home's Someday shelf", () => {
     // Only boards the person can open.
     expect(await listSomeday(otherMember.db, workspace.id)).toEqual({ cards: [], more: 0 });
     expect(await listSomeday(stranger.db, workspace.id)).toEqual({ cards: [], more: 0 });
+  });
+});
+
+describe("The sun on a Someday sticker", () => {
+  it("moves the card to the board's first to-do column and puts it in today's My Day", async () => {
+    const { member, board } = await boardWithTeam();
+    const card = await createCard(member.db, column(board, "Not doing").id, "Learn the cello");
+
+    await bringToToday(member.db, card.id);
+
+    expect(await titlesIn(member.db, board, "To do")).toEqual([card.title]);
+    expect(await listMyDay(member.db, todayIn(new Date(), board.timeZone))).toEqual([card.id]);
+  });
+
+  it("moves it to the leftmost column when the board has no to-do column", async () => {
+    const { member, workspace } = await boardWithTeam();
+    const made = await createBoard(member.db, workspace.id, "Reading", {
+      columns: [
+        { name: "Reading", type: "doing" },
+        { name: "Read", type: "done" },
+        { name: "One day", type: "set_aside" },
+      ],
+    });
+    const board = (await getBoard(member.db, made.code)) as Board;
+    const card = await createCard(member.db, column(board, "One day").id, "Middlemarch");
+
+    await bringToToday(member.db, card.id);
+
+    expect(await titlesIn(member.db, board, "Reading")).toEqual([card.title]);
+  });
+
+  it("leaves the card where it is when My Day is full", async () => {
+    const { member, board } = await boardWithTeam();
+    const todo = column(board, "To do").id;
+    for (const title of ["A", "B", "C"]) await pickForMyDay(member.db, (await createCard(member.db, todo, title)).id);
+    const card = await createCard(member.db, column(board, "Not doing").id, "Learn the cello");
+
+    expect(await refusal(bringToToday(member.db, card.id))).toBe("My Day holds three. Take one off to add another.");
+    expect(await titlesIn(member.db, board, "Not doing")).toEqual([card.title]);
+  });
+});
+
+describe("Someday and strangers", () => {
+  it("refuses every change to a card the person can't open", async () => {
+    const { member, otherMember, stranger, board } = await boardWithTeam();
+    const card = await createCard(member.db, column(board, "To do").id, "Call mum");
+    const added = await addSomedayColumn(member.db, card.id);
+
+    for (const outsider of [otherMember, stranger]) {
+      expect(await refusal(sendToSomeday(outsider.db, card.id))).toBe("That card doesn't exist.");
+      expect(await refusal(addSomedayColumn(outsider.db, card.id))).toBe("That card doesn't exist.");
+      expect(await refusal(undoSomedayColumn(outsider.db, card.id, added))).toBe("That card doesn't exist.");
+      expect(await refusal(bringToToday(outsider.db, card.id))).toBe("That card doesn't exist.");
+    }
+    expect(await titlesIn(member.db, board, "Not doing")).toEqual([card.title]);
   });
 });
 
