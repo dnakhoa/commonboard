@@ -388,6 +388,30 @@ export type Database = {
           },
         ]
       }
+      day_closings: {
+        Row: {
+          closed_at: string
+          closed_on: string
+          feeling: Database["public"]["Enums"]["day_feeling"] | null
+          line: string
+          user_id: string
+        }
+        Insert: {
+          closed_at?: string
+          closed_on: string
+          feeling?: Database["public"]["Enums"]["day_feeling"] | null
+          line?: string
+          user_id: string
+        }
+        Update: {
+          closed_at?: string
+          closed_on?: string
+          feeling?: Database["public"]["Enums"]["day_feeling"] | null
+          line?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       my_day_picks: {
         Row: {
           card_id: string
@@ -522,6 +546,17 @@ export type Database = {
         Args: { target_board?: string; target_workspace: string }
         Returns: number
       }
+      close_day: {
+        Args: {
+          choices?: Json
+          closing_day: string
+          closing_feeling?: Database["public"]["Enums"]["day_feeling"]
+          closing_line?: string
+        }
+        Returns: {
+          did_not_fit: string
+        }[]
+      }
       create_board: {
         Args: {
           board_icon?: string
@@ -552,6 +587,13 @@ export type Database = {
         Args: { before_column?: string; target_column: string }
         Returns: undefined
       }
+      my_done_cards: {
+        Args: { target_day: string; target_workspace: string }
+        Returns: {
+          id: string
+          title: string
+        }[]
+      }
       pick_for_my_day: {
         Args: {
           pick_day?: string
@@ -573,6 +615,7 @@ export type Database = {
         Args: { card_title: string; target_card: string }
         Returns: undefined
       }
+      reopen_day: { Args: { closing_day: string }; Returns: undefined }
       send_to_someday: {
         Args: { target_card: string }
         Returns: {
@@ -659,6 +702,7 @@ export type Database = {
         | "focused"
       card_repeat: "daily" | "weekdays" | "weekly"
       column_type: "todo" | "doing" | "waiting" | "done" | "set_aside"
+      day_feeling: "calm" | "good" | "tired" | "meh" | "stressed"
       my_day_part: "day" | "evening"
       workspace_role: "admin" | "member"
     }
@@ -800,6 +844,7 @@ export const Constants = {
       ],
       card_repeat: ["daily", "weekdays", "weekly"],
       column_type: ["todo", "doing", "waiting", "done", "set_aside"],
+      day_feeling: ["calm", "good", "tired", "meh", "stressed"],
       my_day_part: ["day", "evening"],
       workspace_role: ["admin", "member"],
     },
