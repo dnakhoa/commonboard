@@ -146,6 +146,38 @@ revoke all on public.cards from anon, authenticated;
 grant select on public.cards to authenticated;
 grant all on public.cards to service_role;
 
+-- The finished time follows the column: stamped when a card arrives in a done column (from
+-- anywhere that isn't one), cleared when it lands anywhere else. A card moving between two
+-- done columns keeps its time.
+create function private.stamp_card_finished_time()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+  arriving public.column_type;
+  leaving public.column_type;
+begin
+  select c.type into arriving from public.board_columns c where c.id = new.column_id;
+
+  if arriving <> 'done' then
+    new.finished_at := null;
+  elsif tg_op = 'INSERT' then
+    new.finished_at := now();
+  else
+    select c.type into leaving from public.board_columns c where c.id = old.column_id;
+    if leaving is distinct from 'done' then
+      new.finished_at := now();
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+create trigger cards_stamp_finished_time
+  before insert or update of column_id on public.cards
+  for each row execute function private.stamp_card_finished_time();
+
 -- Adds a card at the foot of a column. Returns the new card's id. A column the person can't
 -- change gets the same refusal as one that doesn't exist.
 create function public.create_card(target_column uuid, card_title text)
