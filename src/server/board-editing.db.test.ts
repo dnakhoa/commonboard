@@ -3,6 +3,7 @@ import { type Board, addColumn, getBoard, moveColumn, removeColumn, updateBoard,
 import { boardWithTeam, column, refusal } from "../../test/db/team";
 import { createCard, moveCard } from "./cards";
 import type { Db } from "@/lib/supabase/db";
+import type { BoardColour } from "@/lib/boards/colours";
 
 async function columnsOf(db: Db, code: string) {
   return ((await getBoard(db, code)) as Board).columns.map((c) => `${c.name}:${c.type}`);
@@ -27,6 +28,37 @@ describe("editing a board", () => {
       expect(await refusal(updateBoard(person.db, board.id, "Mine now", null))).toBeDefined();
     }
     expect((await getBoard(member.db, board.code))?.name).toBe("Open day");
+  });
+});
+
+describe("a board's colour", () => {
+  it("changes when asked and stays when not", async () => {
+    const { member, board } = await boardWithTeam();
+    expect(board.colour).toBe("lavender");
+
+    await updateBoard(member.db, board.id, "Open day", null, "peach");
+    expect((await getBoard(member.db, board.code))?.colour).toBe("peach");
+
+    await updateBoard(member.db, board.id, "Open day 2", null);
+    expect(await getBoard(member.db, board.code)).toMatchObject({ name: "Open day 2", colour: "peach" });
+  });
+
+  it("refuses a colour that isn't one of the six", async () => {
+    const { member, board } = await boardWithTeam();
+
+    expect(await refusal(updateBoard(member.db, board.id, "Open day", null, "teal" as BoardColour))).toBe(
+      "Pick one of the six board colours.",
+    );
+    expect((await getBoard(member.db, board.code))?.colour).toBe("lavender");
+  });
+
+  it("refuses people who can't change the board", async () => {
+    const { member, otherMember, stranger, board } = await boardWithTeam();
+
+    for (const person of [otherMember, stranger]) {
+      expect(await refusal(updateBoard(person.db, board.id, "Open day", null, "rose"))).toBeDefined();
+    }
+    expect((await getBoard(member.db, board.code))?.colour).toBe("lavender");
   });
 });
 

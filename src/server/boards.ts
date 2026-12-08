@@ -1,6 +1,7 @@
 // Board service: create boards and read them with their columns. A thin layer over the
 // database, whose row-level security decides who may open which board.
 
+import type { BoardColour } from "@/lib/boards/colours";
 import type { ColumnType } from "@/lib/boards/column-types";
 import type { Db } from "@/lib/supabase/db";
 import { addDays, todayIn } from "@/lib/calendar/calendar";
@@ -13,6 +14,8 @@ export type BoardSummary = {
   name: string;
   /** One emoji shown beside the name, or null for none. */
   icon: string | null;
+  /** The pastel its cards wear on Home. */
+  colour: BoardColour;
 };
 
 /** A column a new board starts with. */
@@ -58,7 +61,7 @@ export async function createBoard(
 
   const { data, error: readError } = await db
     .from("boards")
-    .select("id, code, name, icon")
+    .select("id, code, name, icon, colour")
     .eq("id", id)
     .single();
   if (readError) throw readError;
@@ -69,7 +72,7 @@ export async function createBoard(
 export async function listMyBoards(db: Db, workspaceId: string): Promise<BoardSummary[]> {
   const { data, error } = await db
     .from("boards")
-    .select("id, code, name, icon")
+    .select("id, code, name, icon, colour")
     .eq("workspace_id", workspaceId)
     .order("created_at")
     .order("id");
@@ -81,7 +84,7 @@ export async function listMyBoards(db: Db, workspaceId: string): Promise<BoardSu
 export async function getBoard(db: Db, code: string): Promise<Board | null> {
   const { data, error } = await db
     .from("boards")
-    .select("id, code, name, icon, workspace_id, workspaces(time_zone), board_columns(id, name, type, card_limit)")
+    .select("id, code, name, icon, colour, workspace_id, workspaces(time_zone), board_columns(id, name, type, card_limit)")
     .eq("code", code)
     .order("position", { referencedTable: "board_columns" })
     .order("id", { referencedTable: "board_columns" })
@@ -114,6 +117,7 @@ export async function getBoard(db: Db, code: string): Promise<Board | null> {
     code: data.code,
     name: data.name,
     icon: data.icon,
+    colour: data.colour,
     workspaceId: data.workspace_id,
     timeZone,
     columns: data.board_columns.map((column) => ({
@@ -127,14 +131,22 @@ export async function getBoard(db: Db, code: string): Promise<Board | null> {
 }
 
 /**
- * Renames a board and sets its icon (null for none). Throws a blank or overlong name or an icon
- * that isn't one emoji (22023), or a board out of reach (P0002).
+ * Renames a board, sets its icon (null for none) and, when given, its colour. Throws a blank or
+ * overlong name, an icon that isn't one emoji or an unknown colour (22023), or a board out of
+ * reach (P0002).
  */
-export async function updateBoard(db: Db, boardId: string, name: string, icon: string | null): Promise<void> {
+export async function updateBoard(
+  db: Db,
+  boardId: string,
+  name: string,
+  icon: string | null,
+  colour?: BoardColour,
+): Promise<void> {
   const { error } = await db.rpc("update_board", {
     target_board: boardId,
     board_name: name,
     board_icon: icon as string,
+    board_colour: colour,
   });
   if (error) throw error;
 }

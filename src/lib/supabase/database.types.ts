@@ -76,6 +76,7 @@ export type Database = {
       boards: {
         Row: {
           code: string
+          colour: Database["public"]["Enums"]["board_colour"]
           created_at: string
           created_by: string | null
           icon: string | null
@@ -86,6 +87,7 @@ export type Database = {
         }
         Insert: {
           code: string
+          colour: Database["public"]["Enums"]["board_colour"]
           created_at?: string
           created_by?: string | null
           icon?: string | null
@@ -96,6 +98,7 @@ export type Database = {
         }
         Update: {
           code?: string
+          colour?: Database["public"]["Enums"]["board_colour"]
           created_at?: string
           created_by?: string | null
           icon?: string | null
@@ -582,7 +585,12 @@ export type Database = {
       }
       unpick_from_my_day: { Args: { target_card: string }; Returns: undefined }
       update_board: {
-        Args: { board_icon?: string; board_name: string; target_board: string }
+        Args: {
+          board_colour?: string
+          board_icon?: string
+          board_name: string
+          target_board: string
+        }
         Returns: undefined
       }
       update_column: {
@@ -595,6 +603,7 @@ export type Database = {
       }
     }
     Enums: {
+      board_colour: "lavender" | "mint" | "peach" | "lime" | "sky" | "rose"
       card_event:
         | "created"
         | "moved"
@@ -733,6 +742,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      board_colour: ["lavender", "mint", "peach", "lime", "sky", "rose"],
       card_event: [
         "created",
         "moved",
