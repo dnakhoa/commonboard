@@ -508,6 +508,13 @@ export type Database = {
         }
         Returns: string
       }
+      add_someday_column: {
+        Args: { target_card: string }
+        Returns: {
+          move_id: number
+          someday_column: string
+        }[]
+      }
       bring_back_repeating_cards: {
         Args: { target_board?: string; target_workspace: string }
         Returns: number
@@ -556,6 +563,13 @@ export type Database = {
         Args: { card_title: string; target_card: string }
         Returns: undefined
       }
+      send_to_someday: {
+        Args: { target_card: string }
+        Returns: {
+          move_id: number
+          someday_column: string
+        }[]
+      }
       set_card_due: {
         Args: { due: string; target_card: string }
         Returns: undefined
@@ -581,6 +595,14 @@ export type Database = {
       }
       undo_last_move: {
         Args: { expected_move?: number; target_card: string }
+        Returns: undefined
+      }
+      undo_someday_column: {
+        Args: {
+          expected_move: number
+          target_card: string
+          target_column: string
+        }
         Returns: undefined
       }
       unpick_from_my_day: { Args: { target_card: string }; Returns: undefined }

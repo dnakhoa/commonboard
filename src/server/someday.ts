@@ -1,0 +1,51 @@
+// Someday: cards parked in set-aside columns. A board's Someday column is its first set-aside
+// column; a board without one is asked before it gets a column named Someday.
+
+import type { Db } from "@/lib/supabase/db";
+
+/** Where a card sent to Someday went, or that its board needs a Someday column first. */
+export type SomedaySend =
+  | { columnNeeded: false; columnId: string; moveId: number | null }
+  | { columnNeeded: true };
+
+/**
+ * Moves a card to the foot of its board's first set-aside column. A card already in a set-aside
+ * column stays (no move id). When the board has none, nothing moves and `columnNeeded` is true.
+ * Throws a card out of reach (P0002), written for people.
+ */
+export async function sendToSomeday(db: Db, cardId: string): Promise<SomedaySend> {
+  const { data, error } = await db.rpc("send_to_someday", { target_card: cardId });
+  if (error) throw error;
+  const row = data[0];
+  if (!row?.someday_column) return { columnNeeded: true };
+  return { columnNeeded: false, columnId: row.someday_column, moveId: row.move_id ?? null };
+}
+
+/** What adding a Someday column did, for `undoSomedayColumn`. */
+export type SomedayColumnAdded = { columnId: string; moveId: number | null };
+
+/**
+ * Adds a set-aside column named Someday at the right end of the card's board and moves the card
+ * there. Throws the database's refusals: a card out of reach (P0002), a board at 20 columns or
+ * with a column already called Someday (22023), written for people.
+ */
+export async function addSomedayColumn(db: Db, cardId: string): Promise<SomedayColumnAdded> {
+  const { data, error } = await db.rpc("add_someday_column", { target_card: cardId });
+  if (error) throw error;
+  const [row] = data;
+  return { columnId: row.someday_column, moveId: row.move_id ?? null };
+}
+
+/**
+ * Undoes `addSomedayColumn`: moves the card back and removes the Someday column if it is empty.
+ * Throws a refusal written for people (55000) when the card has moved since.
+ */
+export async function undoSomedayColumn(db: Db, cardId: string, added: SomedayColumnAdded): Promise<void> {
+  const { error } = await db.rpc("undo_someday_column", {
+    target_card: cardId,
+    target_column: added.columnId,
+    // With no move to undo, the database refuses it as one that can't be undone.
+    expected_move: added.moveId ?? -1,
+  });
+  if (error) throw error;
+}
