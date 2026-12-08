@@ -178,6 +178,7 @@ export function BoardColumns({
   }, [toast]);
 
   const over = ghost?.over ?? null;
+  const ghostColumn = ghost && columns.find((column) => column.id === ghost.card.columnId);
 
   return (
     <>
@@ -228,8 +229,7 @@ export function BoardColumns({
                       {isOver && over?.beforeCardId === card.id && <DropLine className="-top-[5px]" />}
                       <CardTile
                         title={card.title}
-                        state={card.state}
-                        face={cardFace(card, timeZone)}
+                        face={cardFace(card, column, timeZone)}
                         moving={view.moving.includes(card.id)}
                         problem={
                           problem && { reason: problem.reason, onRetry: () => move(card, problem.target) }
@@ -249,14 +249,14 @@ export function BoardColumns({
         })}
       </div>
 
-      {ghost && (
+      {ghost && ghostColumn && (
         <div
           aria-hidden="true"
           className="pointer-events-none fixed top-0 left-0 z-50 motion-safe:rotate-2"
           style={{ width: ghost.width, translate: `${ghost.x}px ${ghost.y}px` }}
         >
           <div className="rounded-[10px] shadow-[0_10px_24px_rgba(4,16,45,0.18)] ring-1 ring-accent">
-            <CardTile title={ghost.card.title} state={ghost.card.state} face={cardFace(ghost.card, timeZone)} />
+            <CardTile title={ghost.card.title} face={cardFace(ghost.card, ghostColumn, timeZone)} />
           </div>
         </div>
       )}

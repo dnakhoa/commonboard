@@ -1,28 +1,36 @@
 // What a card's face says, worked out from the card alone so it reads the same everywhere.
 
-import type { CardState } from "@/lib/boards/column-types";
+import { cardState, type ColumnType } from "@/lib/boards/column-types";
 
 export type CardFace = {
   /** Finished and set-aside cards read as history: a muted title. */
-  history: boolean;
-  /** The words on the meta line ("Done 3 Dec", "Not doing"), or null for none. */
-  metaLabel: string | null;
+  muted: boolean;
+  /**
+   * The meta line, or null for none: "Done 3 Dec" for a finished card (shown with a tick),
+   * or the name of the set-aside column the card sits in.
+   */
+  meta: { kind: "finished" | "set_aside"; label: string } | null;
 };
 
+/** The face of `card` as it sits in `column`, whose type gives the card's state. */
 export function cardFace(
-  card: { state: CardState; finishedAt: string | null },
+  card: { finishedAt: string | null },
+  column: { name: string; type: ColumnType },
   timeZone: string,
 ): CardFace {
-  switch (card.state) {
+  switch (cardState(column.type)) {
     case "done":
       return {
-        history: true,
-        metaLabel: card.finishedAt ? `Done ${dayAndMonth(card.finishedAt, timeZone)}` : "Done",
+        muted: true,
+        meta: {
+          kind: "finished",
+          label: card.finishedAt ? `Done ${dayAndMonth(card.finishedAt, timeZone)}` : "Done",
+        },
       };
     case "set_aside":
-      return { history: true, metaLabel: "Not doing" };
+      return { muted: true, meta: { kind: "set_aside", label: column.name } };
     case "open":
-      return { history: false, metaLabel: null };
+      return { muted: false, meta: null };
   }
 }
 

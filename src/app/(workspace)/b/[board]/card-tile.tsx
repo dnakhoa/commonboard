@@ -1,17 +1,14 @@
 import { type CardFace } from "@/lib/cards/card-face";
-import type { CardState } from "@/lib/boards/column-types";
 
 /** The one card design, used wherever a card appears. Topic edges arrive with topics. */
 export function CardTile({
   title,
-  state,
   face,
   pending = false,
   moving = false,
   problem,
 }: {
   title: string;
-  state: CardState;
   face: CardFace;
   /** Shown faded until the server confirms the card. */
   pending?: boolean;
@@ -27,7 +24,7 @@ export function CardTile({
     >
       <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] rounded-l-[10px] bg-line" />
       <h3
-        className={`line-clamp-3 text-[14px] leading-5 font-bold tracking-[-0.005em] break-words ${face.history ? "text-ink-muted" : "text-ink"}`}
+        className={`line-clamp-3 text-[14px] leading-5 font-bold tracking-[-0.005em] break-words ${face.muted ? "text-ink-muted" : "text-ink"}`}
       >
         {title}
       </h3>
@@ -35,11 +32,11 @@ export function CardTile({
         {pending ? (
           <span className="font-semibold">Adding…</span>
         ) : (
-          face.metaLabel && (
+          face.meta && (
             <span
-              className={`inline-flex items-center gap-1 font-semibold tabular-nums ${state === "done" ? "text-done" : ""}`}
+              className={`inline-flex items-center gap-1 font-semibold tabular-nums ${face.meta.kind === "finished" ? "text-done" : ""}`}
             >
-              {state === "done" && (
+              {face.meta.kind === "finished" && (
                 <svg
                   width="13"
                   height="13"
@@ -52,7 +49,7 @@ export function CardTile({
                   <path d="M4 12l5 5L20 6" />
                 </svg>
               )}
-              {face.metaLabel}
+              {face.meta.label}
             </span>
           )
         )}

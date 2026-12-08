@@ -1,11 +1,12 @@
 "use client";
 
 import { type ReactNode, useOptimistic, useRef, useState, useTransition } from "react";
-import { cardFace, emptyColumnText } from "@/lib/cards/card-face";
+import { type CardFace, emptyColumnText } from "@/lib/cards/card-face";
 import { quickAddCardAction } from "./actions";
 import { CardTile } from "./card-tile";
 
-const OPEN_FACE = cardFace({ state: "open", finishedAt: null }, "UTC");
+/** A card still being added: its title, and "Adding…" where the meta line goes. */
+const ADDING_FACE: CardFace = { muted: false, meta: null };
 
 type Adding = { key: number; title: string };
 
@@ -70,7 +71,7 @@ export function ColumnCards({
           </p>
         )}
         {adding.map((card) => (
-          <CardTile key={card.key} title={card.title} state="open" face={OPEN_FACE} pending />
+          <CardTile key={card.key} title={card.title} face={ADDING_FACE} pending />
         ))}
         {open && (
           <div className="flex flex-col gap-[6px] rounded-[10px] border border-accent bg-white px-[10px] py-2 shadow-[0_0_0_3px_var(--color-accent-glow)]">
