@@ -44,6 +44,7 @@ export function CardTile({
   dueTo,
   myDay,
   onFocus,
+  sun,
 }: {
   title: string;
   face: CardFace;
@@ -72,12 +73,15 @@ export function CardTile({
   dueTo?: { choices: DueChoice[]; onPick: (day: string | null) => void };
   myDay?: { picked: boolean; onToggle: () => void };
   onFocus?: () => void;
+  /** A ☀ button in the corner that puts the card on My Day or takes it off; `full` when it holds three. */
+  sun?: { picked: boolean; full: boolean; onToggle: () => void };
 }) {
   const done = face.meta?.kind === "finished";
   const metaLine = pending ? "Adding…" : face.meta && !done ? face.meta.label : null;
   const moves = moveTo && moveTo.choices.length > 0 ? moveTo : null;
   const dues = dueTo && dueTo.choices.length > 0 ? dueTo : null;
   const hasMenu = Boolean(moves || dues || myDay || onFocus);
+  const hasCorner = hasMenu || Boolean(sun);
   const showDoneMark = done && !onCheck;
   const showDoneLabel = done && !(repeat && onCheck);
 
@@ -127,7 +131,7 @@ export function CardTile({
           </svg>
         )}
         <h3
-          className={`min-w-0 flex-1 font-semibold tracking-[-0.005em] [overflow-wrap:anywhere] ${compact ? "line-clamp-4 text-[13px] leading-[18px]" : "line-clamp-6 text-[14px] leading-5"} ${hasMenu ? "pointer-coarse:pr-9" : ""} ${face.muted ? "text-ink-soft" : "text-ink"}`}
+          className={`min-w-0 flex-1 font-semibold tracking-[-0.005em] [overflow-wrap:anywhere] ${compact ? "line-clamp-4 text-[13px] leading-[18px]" : "line-clamp-6 text-[14px] leading-5"} ${hasCorner ? "pointer-coarse:pr-9" : ""} ${sun ? "pr-7" : ""} ${face.muted ? "text-ink-soft" : "text-ink"}`}
         >
           {onOpen ? (
             <button
@@ -205,7 +209,21 @@ export function CardTile({
         </div>
       )}
 
-      {hasMenu && (
+      {sun && (
+        <button
+          type="button"
+          onClick={sun.onToggle}
+          aria-pressed={sun.picked}
+          aria-disabled={sun.full && !sun.picked}
+          aria-label={sun.picked ? `Take “${title}” off My Day` : sun.full ? "My Day holds three" : `Add “${title}” to My Day`}
+          title={sun.picked ? "On My Day" : sun.full ? "My Day holds three" : "Add to My Day"}
+          className={`absolute top-[6px] right-[6px] z-10 flex size-7 items-center justify-center rounded-lg border border-line-soft bg-surface transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none pointer-coarse:top-1 pointer-coarse:right-1 pointer-coarse:size-11 pointer-coarse:opacity-100 ${sun.picked ? "text-[#d9822b] opacity-100" : sun.full ? "cursor-not-allowed text-ink-faint opacity-0" : "text-ink-muted opacity-0 hover:bg-soft"}`}
+        >
+          <SunIcon />
+        </button>
+      )}
+
+      {hasMenu && !sun && (
         <Menu.Root>
           <Menu.Trigger
             aria-label={`Actions for ${title}`}

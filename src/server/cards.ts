@@ -261,6 +261,28 @@ export async function removeCardLink(db: Db, linkId: string): Promise<void> {
   if (error) throw error;
 }
 
+/**
+ * Moves a card to the foot of its board's first done column, or when `done` is false, its first
+ * to-do column (its first column when it has none). Throws a card out of reach (P0002) or a
+ * board with no done column (22023).
+ */
+export async function finishCard(db: Db, cardId: string, done: boolean): Promise<{ moveId: number | null }> {
+  const { data: card, error } = await db.from("cards").select("board_id").eq("id", cardId).maybeSingle();
+  if (error) throw error;
+  if (!card) throw { code: "P0002", message: "That card doesn't exist." };
+  const { data: columns, error: columnsError } = await db
+    .from("board_columns")
+    .select("id, type")
+    .eq("board_id", card.board_id)
+    .order("position");
+  if (columnsError) throw columnsError;
+  const target = done
+    ? columns.find((column) => column.type === "done")
+    : (columns.find((column) => column.type === "todo") ?? columns[0]);
+  if (!target) throw { code: "22023", message: "This card's board has no Done column." };
+  return moveCard(db, cardId, { columnId: target.id });
+}
+
 /** Writes `minutes` of focus on a card to its history. */
 export async function logFocus(db: Db, cardId: string, minutes: number): Promise<void> {
   const { error } = await db.rpc("log_focus", { target_card: cardId, focus_minutes: minutes });

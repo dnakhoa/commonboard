@@ -23,6 +23,7 @@ import {
   setChecklistItemDone,
 } from "@/server/cards";
 import { pickForMyDay, unpickFromMyDay } from "@/server/my-day";
+import { finishCard } from "@/server/cards";
 import type { Db } from "@/lib/supabase/db";
 
 export type ActionResult = { reason: string | null };
@@ -87,6 +88,11 @@ export async function removeCardLinkAction(linkId: string) {
 
 export async function logFocusAction(cardId: string, minutes: number) {
   return run("log the focus time", (db) => logFocus(db, cardId, minutes));
+}
+
+/** Moves a card to its board's first done column, or back to its first to-do column. */
+export async function finishCardAction(cardId: string, done: boolean) {
+  return run(done ? "mark the card done" : "reopen the card", (db) => finishCard(db, cardId, done));
 }
 
 export async function pickForMyDayAction(cardId: string) {

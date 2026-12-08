@@ -1,7 +1,8 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { NEW_CARD_EVENT } from "@/lib/new-card-event";
 import { toast } from "sonner";
 import type { AddTarget } from "@/server/work";
 import { quickAddCardAction } from "./b/[board]/actions";
@@ -14,6 +15,13 @@ export function HomeQuickAdd({ targets }: { targets: AddTarget[] }) {
   const [columnId, setColumnId] = useState(targets[0]?.columnId ?? "");
   const [title, setTitle] = useState("");
   const [reason, setReason] = useState<string | null>(null);
+
+  // The N shortcut starts a card here.
+  useEffect(() => {
+    const focus = () => document.getElementById("home-add")?.focus();
+    window.addEventListener(NEW_CARD_EVENT, focus);
+    return () => window.removeEventListener(NEW_CARD_EVENT, focus);
+  }, []);
   const [pending, startTransition] = useTransition();
   const field = useRef<HTMLInputElement>(null);
   const target = targets.find((each) => each.columnId === columnId) ?? targets[0];
