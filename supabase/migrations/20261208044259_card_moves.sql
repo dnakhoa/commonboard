@@ -86,6 +86,11 @@ begin
   perform 1 from public.boards b where b.id = card_board for update;
   select * into card from public.cards k where k.id = target_card;
 
+  -- Dropped onto itself.
+  if before_card = target_card and card.column_id = target_column then
+    return null;
+  end if;
+
   if before_card is not null then
     select k.position into high
     from public.cards k
