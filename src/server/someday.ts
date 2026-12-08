@@ -1,6 +1,7 @@
 // Someday: cards parked in set-aside columns. A board's Someday column is its first set-aside
 // column; a board without one is asked before it gets a column named Someday.
 
+import type { BoardColour } from "@/lib/boards/colours";
 import type { Db } from "@/lib/supabase/db";
 
 /** Where a card sent to Someday went, or that its board needs a Someday column first. */
@@ -48,4 +49,31 @@ export async function undoSomedayColumn(db: Db, cardId: string, added: SomedayCo
     expected_move: added.moveId ?? -1,
   });
   if (error) throw error;
+}
+
+/** How many Someday cards Home shows. */
+export const SOMEDAY_SHELF_SIZE = 6;
+
+export type SomedayCard = {
+  id: string;
+  title: string;
+  board: { code: string; name: string; icon: string | null; colour: BoardColour };
+};
+
+/**
+ * The cards parked in set-aside columns on the boards in `workspaceId` the signed-in person can
+ * open, newest arrival first, six at most, with how many more there are.
+ */
+export async function listSomeday(db: Db, workspaceId: string): Promise<{ cards: SomedayCard[]; more: number }> {
+  const { data, error } = await db.rpc("someday_cards", {
+    target_workspace: workspaceId,
+    how_many: SOMEDAY_SHELF_SIZE,
+  });
+  if (error) throw error;
+  const cards = data.map((row) => ({
+    id: row.id,
+    title: row.title,
+    board: { code: row.board_code, name: row.board_name, icon: row.board_icon, colour: row.board_colour },
+  }));
+  return { cards, more: Math.max(0, (data[0]?.total ?? 0) - cards.length) };
 }

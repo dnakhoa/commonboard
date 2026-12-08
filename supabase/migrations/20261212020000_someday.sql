@@ -100,3 +100,52 @@ $$;
 
 revoke all on function public.undo_someday_column(uuid, uuid, bigint) from public, anon;
 grant execute on function public.undo_someday_column(uuid, uuid, bigint) to authenticated;
+
+-- Home's Someday shelf: the cards in set-aside columns on the boards in `target_workspace` the
+-- person can open (row-level security decides, as the caller's own reads), newest arrival
+-- first, `how_many` at most, each row carrying how many there are in all. A card arrives when it
+-- is made in, moved into or put back into its column.
+create function public.someday_cards(target_workspace uuid, how_many integer default 6)
+returns table (
+  id uuid,
+  title text,
+  board_code text,
+  board_name text,
+  board_icon text,
+  board_colour public.board_colour,
+  arrived_at timestamptz,
+  total bigint
+)
+language sql
+stable
+set search_path = ''
+as $$
+  with parked as (
+    select
+      k.id,
+      k.title,
+      b.code as board_code,
+      b.name as board_name,
+      b.icon as board_icon,
+      b.colour as board_colour,
+      coalesce((
+        select max(h.happened_at)
+        from public.card_history h
+        where h.card_id = k.id
+          and h.to_column_id = k.column_id
+          and h.event in ('created', 'moved', 'move_undone')
+      ), k.created_at) as arrived_at
+    from public.cards k
+    join public.board_columns c on c.id = k.column_id and c.type = 'set_aside'
+    join public.boards b on b.id = k.board_id
+    where b.workspace_id = target_workspace
+      and k.archived_at is null
+  )
+  select p.*, count(*) over () as total
+  from parked p
+  order by p.arrived_at desc, p.id
+  limit greatest(how_many, 0);
+$$;
+
+revoke all on function public.someday_cards(uuid, integer) from public, anon;
+grant execute on function public.someday_cards(uuid, integer) to authenticated;

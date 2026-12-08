@@ -593,6 +593,19 @@ export type Database = {
         Args: { is_done: boolean; target_item: string }
         Returns: undefined
       }
+      someday_cards: {
+        Args: { how_many?: number; target_workspace: string }
+        Returns: {
+          arrived_at: string
+          board_code: string
+          board_colour: Database["public"]["Enums"]["board_colour"]
+          board_icon: string
+          board_name: string
+          id: string
+          title: string
+          total: number
+        }[]
+      }
       undo_last_move: {
         Args: { expected_move?: number; target_card: string }
         Returns: undefined

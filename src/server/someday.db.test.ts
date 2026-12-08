@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { backdateLatestHistory } from "../../test/db/harness";
 import { boardWithTeam, column, refusal } from "../../test/db/team";
 import { type Board, createBoard, getBoard } from "./boards";
 import { createCard } from "./cards";
-import { addSomedayColumn, sendToSomeday, undoSomedayColumn } from "./someday";
+import { addSomedayColumn, listSomeday, sendToSomeday, undoSomedayColumn } from "./someday";
 
 /** The titles in `name`, top to bottom, read again as `db` sees the board. */
 async function titlesIn(db: Parameters<typeof getBoard>[0], board: Board, name: string) {
@@ -60,6 +61,45 @@ describe("Adding a Someday column", () => {
     const now = (await getBoard(member.db, board.code)) as Board;
     expect(now.columns.map((c) => c.name)).toEqual(["To do", "Doing", "Done"]);
     expect(await titlesIn(member.db, board, "To do")).toEqual([card.title]);
+  });
+});
+
+describe("Home's Someday shelf", () => {
+  it("lists set-aside cards on every board the person can open, newest arrival first, six at most", async () => {
+    const { member, otherMember, stranger, workspace, board } = await boardWithTeam();
+    const made = await createBoard(member.db, workspace.id, "Personal to-dos", {
+      columns: [
+        { name: "To do", type: "todo" },
+        { name: "Someday", type: "set_aside" },
+      ],
+    });
+    const personal = (await getBoard(member.db, made.code)) as Board;
+    const parkedOn = [column(board, "Not doing").id, column(personal, "Someday").id];
+
+    const titles = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
+    for (const [i, title] of titles.entries()) {
+      const card = await createCard(member.db, parkedOn[i % 2], title);
+      backdateLatestHistory(card.id, new Date(Date.UTC(2026, 11, 1 + i)));
+    }
+    const late = await createCard(member.db, column(personal, "To do").id, "Moved in today");
+    backdateLatestHistory(late.id, new Date(Date.UTC(2026, 10, 1)));
+    await sendToSomeday(member.db, late.id);
+    await createCard(member.db, column(board, "To do").id, "Not parked");
+
+    const shelf = await listSomeday(member.db, workspace.id);
+    expect(shelf.cards.map((card) => [card.title, card.board.name])).toEqual([
+      ["Moved in today", "Personal to-dos"],
+      ["Eight", "Personal to-dos"],
+      ["Seven", "Open day"],
+      ["Six", "Personal to-dos"],
+      ["Five", "Open day"],
+      ["Four", "Personal to-dos"],
+    ]);
+    expect(shelf.more).toBe(3);
+
+    // Only boards the person can open.
+    expect(await listSomeday(otherMember.db, workspace.id)).toEqual({ cards: [], more: 0 });
+    expect(await listSomeday(stranger.db, workspace.id)).toEqual({ cards: [], more: 0 });
   });
 });
 
