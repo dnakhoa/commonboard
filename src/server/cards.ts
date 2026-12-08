@@ -55,3 +55,28 @@ export async function createCard(db: Db, columnId: string, title: string): Promi
   if (readError) throw readError;
   return toCard(data);
 }
+
+export type CardHistoryEntry = {
+  event: "created" | "moved" | "field_changed" | "archived" | "restored";
+  /** The column the card left, as it was named then; null when it didn't come from one. */
+  fromColumn: string | null;
+  /** The column the card was made in or went to, as it was named then. */
+  toColumn: string | null;
+  at: string;
+};
+
+/** What happened to a card, oldest first. Empty when the person can't open its board. */
+export async function listCardHistory(db: Db, cardId: string): Promise<CardHistoryEntry[]> {
+  const { data, error } = await db
+    .from("card_history")
+    .select("event, from_column_name, to_column_name, happened_at")
+    .eq("card_id", cardId)
+    .order("id");
+  if (error) throw error;
+  return data.map((row) => ({
+    event: row.event,
+    fromColumn: row.from_column_name,
+    toColumn: row.to_column_name,
+    at: row.happened_at,
+  }));
+}

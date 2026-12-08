@@ -118,6 +118,89 @@ export type Database = {
           },
         ]
       }
+      card_history: {
+        Row: {
+          actor_id: string | null
+          board_id: string
+          card_id: string
+          event: Database["public"]["Enums"]["card_event"]
+          field: string | null
+          from_column_id: string | null
+          from_column_name: string | null
+          from_position: string | null
+          happened_at: string
+          id: number
+          new_value: string | null
+          old_value: string | null
+          to_column_id: string | null
+          to_column_name: string | null
+          to_position: string | null
+        }
+        Insert: {
+          actor_id?: string | null
+          board_id: string
+          card_id: string
+          event: Database["public"]["Enums"]["card_event"]
+          field?: string | null
+          from_column_id?: string | null
+          from_column_name?: string | null
+          from_position?: string | null
+          happened_at?: string
+          id?: never
+          new_value?: string | null
+          old_value?: string | null
+          to_column_id?: string | null
+          to_column_name?: string | null
+          to_position?: string | null
+        }
+        Update: {
+          actor_id?: string | null
+          board_id?: string
+          card_id?: string
+          event?: Database["public"]["Enums"]["card_event"]
+          field?: string | null
+          from_column_id?: string | null
+          from_column_name?: string | null
+          from_position?: string | null
+          happened_at?: string
+          id?: never
+          new_value?: string | null
+          old_value?: string | null
+          to_column_id?: string | null
+          to_column_name?: string | null
+          to_position?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_history_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "card_history_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "card_history_from_column_id_fkey"
+            columns: ["from_column_id"]
+            isOneToOne: false
+            referencedRelation: "board_columns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "card_history_to_column_id_fkey"
+            columns: ["to_column_id"]
+            isOneToOne: false
+            referencedRelation: "board_columns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cards: {
         Row: {
           archived_at: string | null
@@ -274,6 +357,12 @@ export type Database = {
       ensure_my_workspace: { Args: never; Returns: string }
     }
     Enums: {
+      card_event:
+        | "created"
+        | "moved"
+        | "field_changed"
+        | "archived"
+        | "restored"
       column_type: "todo" | "doing" | "waiting" | "done" | "set_aside"
       workspace_role: "admin" | "member"
     }
@@ -403,6 +492,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      card_event: ["created", "moved", "field_changed", "archived", "restored"],
       column_type: ["todo", "doing", "waiting", "done", "set_aside"],
       workspace_role: ["admin", "member"],
     },

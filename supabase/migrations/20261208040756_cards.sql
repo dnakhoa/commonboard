@@ -35,6 +35,29 @@ begin
 end;
 $$;
 
+-- The mirror image: a key below `high` with nothing beneath it. Lower the first digit that
+-- isn't 0; a 1 becomes 0 followed by the top digit, since a key can't end in 0.
+create function private.position_before(high text)
+returns text
+language plpgsql
+immutable
+set search_path = ''
+as $$
+declare
+  digits constant text := '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+  i integer;
+begin
+  for i in 1 .. char_length(high) loop
+    if substr(high, i, 1) = '1' then
+      return substr(high, 1, i - 1) || '0z';
+    elsif substr(high, i, 1) <> '0' then
+      return substr(high, 1, i - 1) || substr(digits, strpos(digits, substr(high, i, 1)) - 1, 1);
+    end if;
+  end loop;
+  raise exception 'Order key % has nothing below it.', high using errcode = '22023';
+end;
+$$;
+
 -- A key strictly between `low` and `high`. A null `low` means "before everything", a null
 -- `high` means "after everything"; both null gives a first key.
 create function private.position_between(low text, high text)
@@ -53,6 +76,9 @@ declare
 begin
   if b is null then
     return private.position_after(a);
+  end if;
+  if a = '' then
+    return private.position_before(b);
   end if;
   if (a collate "C") >= (b collate "C") then
     raise exception 'Order key % is not below %.', a, b using errcode = '22023';
@@ -241,3 +267,88 @@ $$;
 
 revoke all on function public.create_card(uuid, text) from public, anon;
 grant execute on function public.create_card(uuid, text) to authenticated;
+
+-- Card history -------------------------------------------------------------------------------
+--
+-- What happened to each card, written only by the triggers below, so the story is complete
+-- whichever path changed the card. Each row keeps who did it; the app shows what happened and
+-- when. Nobody, the service key included, can write rows directly.
+
+create type public.card_event as enum ('created', 'moved', 'field_changed', 'archived', 'restored');
+
+create table public.card_history (
+  id bigint generated always as identity primary key,
+  card_id uuid not null references public.cards (id) on delete cascade,
+  board_id uuid not null references public.boards (id) on delete cascade,
+  event public.card_event not null,
+  -- created and moved: where the card was and where it went (column and order key). Column
+  -- names are kept as they were then, so the story still reads after a rename; the ids go null
+  -- when a column is removed, which tells a removed column from no column at all.
+  from_column_id uuid references public.board_columns (id) on delete set null,
+  from_column_name text,
+  from_position text collate "C",
+  to_column_id uuid references public.board_columns (id) on delete set null,
+  to_column_name text,
+  to_position text collate "C",
+  -- field_changed: which field, and its value before and after, as text.
+  field text,
+  old_value text,
+  new_value text,
+  actor_id uuid references auth.users (id) on delete set null,
+  happened_at timestamptz not null default now()
+);
+
+create index card_history_card_id_idx on public.card_history (card_id, id);
+create index card_history_board_id_idx on public.card_history (board_id);
+create index card_history_from_column_id_idx on public.card_history (from_column_id);
+create index card_history_to_column_id_idx on public.card_history (to_column_id);
+create index card_history_actor_id_idx on public.card_history (actor_id);
+
+alter table public.card_history enable row level security;
+
+create policy "people who can open a board read its cards' history"
+  on public.card_history for select
+  to authenticated
+  using ((select private.can_open_board(board_id)));
+
+revoke all on public.card_history from anon, authenticated, service_role;
+grant select on public.card_history to authenticated, service_role;
+
+-- Records a card's creation, and every change of its column or its place in a column (a move
+-- within one column has the same from and to column).
+create function private.write_card_history()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := (select auth.uid());
+begin
+  if tg_op = 'INSERT' then
+    insert into public.card_history
+      (card_id, board_id, event, to_column_id, to_column_name, to_position, actor_id)
+    select new.id, new.board_id, 'created', new.column_id, c.name, new.position, me
+    from public.board_columns c
+    where c.id = new.column_id;
+  elsif new.column_id is distinct from old.column_id or new.position is distinct from old.position then
+    insert into public.card_history (
+      card_id, board_id, event,
+      from_column_id, from_column_name, from_position,
+      to_column_id, to_column_name, to_position,
+      actor_id
+    )
+    select new.id, new.board_id, 'moved',
+      old.column_id, f.name, old.position,
+      new.column_id, t.name, new.position,
+      me
+    from public.board_columns f, public.board_columns t
+    where f.id = old.column_id and t.id = new.column_id;
+  end if;
+  return null;
+end;
+$$;
+
+create trigger cards_write_history
+  after insert or update of column_id, position on public.cards
+  for each row execute function private.write_card_history();

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { seedPerson, seedWorkspaceMember } from "../../test/db/harness";
 import { type Board, createBoard, getBoard } from "./boards";
-import { createCard } from "./cards";
+import { createCard, listCardHistory } from "./cards";
 import { ensureMyWorkspace } from "./workspaces";
 
 /** A board made by a workspace member, with the admin, the member and a stranger. */
@@ -102,5 +102,19 @@ describe("a card's state", () => {
     const finished = Date.parse(done.finishedAt ?? "");
     expect(finished).toBeGreaterThanOrEqual(before - 5_000);
     expect(finished).toBeLessThanOrEqual(Date.now() + 5_000);
+  });
+});
+
+describe("a card's history", () => {
+  it("starts with a created row naming the column the card was made in", async () => {
+    const { member, board } = await boardWithTeam();
+    const doing = column(board, "Doing");
+
+    const card = await createCard(member.db, doing.id, "Draft the programme");
+
+    const history = await listCardHistory(member.db, card.id);
+    expect(history).toEqual([
+      { event: "created", fromColumn: null, toColumn: "Doing", at: expect.any(String) },
+    ]);
   });
 });
