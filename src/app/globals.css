@@ -112,6 +112,11 @@
   --color-tab-bar: rgb(255 255 255 / 0.92);
   --shadow-tab-plus: 0 10px 24px rgb(23 24 28 / 0.28);
 
+  /* On this day's postcard on Home: a rust kicker and faint address lines. */
+  --color-postcard-kicker: #b0582e;
+  --color-postcard-lines: rgb(23 24 28 / 0.12);
+  --shadow-postcard: 0 1px 2px rgb(60 40 20 / 0.05), 0 12px 30px rgb(60 40 20 / 0.08);
+
   /* The night card (This evening, closing the day): a deep indigo, the same in dark mode. */
   --color-night: #262257;
   --color-night-card-from: #2e2970;
@@ -195,6 +200,9 @@ html.dark {
   --shadow-window: 0 30px 80px rgb(0 0 0 / 0.35), 0 2px 6px rgb(0 0 0 / 0.2);
   --color-tab-bar: rgb(24 25 28 / 0.92);
   --shadow-tab-plus: 0 10px 24px rgb(0 0 0 / 0.45);
+  --color-postcard-kicker: #e8956b;
+  --color-postcard-lines: rgb(255 255 255 / 0.14);
+  --shadow-postcard: 0 1px 2px rgb(0 0 0 / 0.2), 0 12px 30px rgb(0 0 0 / 0.3);
 
   --color-board-lavender: #2e2a52;
   --color-board-lavender-ink: #d6d1ff;

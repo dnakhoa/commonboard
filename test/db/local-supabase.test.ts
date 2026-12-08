@@ -6,6 +6,7 @@ const LOCAL = {
   PUBLISHABLE_KEY: "sb_publishable_local",
   SECRET_KEY: "sb_secret_local",
   MAILPIT_URL: "http://127.0.0.1:54324",
+  DB_URL: "postgresql://postgres:postgres@127.0.0.1:54322/postgres",
 };
 
 describe("the database tests only ever touch a local Supabase", () => {
@@ -15,6 +16,7 @@ describe("the database tests only ever touch a local Supabase", () => {
       publishableKey: "sb_publishable_local",
       secretKey: "sb_secret_local",
       mailUrl: "http://127.0.0.1:54324",
+      dbUrl: "postgresql://postgres:postgres@127.0.0.1:54322/postgres",
     });
     expect(localSupabaseFromStatus({ ...LOCAL, API_URL: "http://localhost:54321" }).url).toBe(
       "http://localhost:54321",
@@ -34,6 +36,12 @@ describe("the database tests only ever touch a local Supabase", () => {
   it("refuses a mail catcher that isn't local either", () => {
     expect(() =>
       localSupabaseFromStatus({ ...LOCAL, MAILPIT_URL: "https://mail.example.com" }),
+    ).toThrow(/local/i);
+  });
+
+  it("refuses a database that isn't local either", () => {
+    expect(() =>
+      localSupabaseFromStatus({ ...LOCAL, DB_URL: "postgresql://postgres:pw@db.example.com:5432/postgres" }),
     ).toThrow(/local/i);
   });
 });
