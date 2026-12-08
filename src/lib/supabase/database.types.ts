@@ -375,6 +375,10 @@ export type Database = {
         }
         Returns: number
       }
+      set_card_due: {
+        Args: { due: string; target_card: string }
+        Returns: undefined
+      }
       undo_last_move: {
         Args: { expected_move?: number; target_card: string }
         Returns: undefined
