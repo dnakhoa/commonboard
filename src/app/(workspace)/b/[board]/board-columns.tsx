@@ -50,8 +50,8 @@ type View = { cards: Card[]; moving: string[] };
  * The board's columns and cards. A card is dragged with the pointer (mouse or finger) to
  * another column or another place in its own. It moves at once, faded, and both columns keep
  * their counts until the server answers. A refused move puts the card back, the board is read
- * again, and the reason shows on the card with Retry. A move that lands shows a toast with Undo
- * for about ten seconds; Esc dismisses it.
+ * again, and the reason shows on the card with Retry. A move to another column that lands shows a
+ * toast with Undo for about ten seconds (a reorder within a column shows none); Esc dismisses it.
  */
 export function BoardColumns({
   columns,

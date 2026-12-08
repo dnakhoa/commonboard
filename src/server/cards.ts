@@ -69,7 +69,8 @@ export async function createCard(db: Db, columnId: string, title: string): Promi
 
 /**
  * Moves a card to another column, or to another place in its own, in one step. Returns the
- * id of the move (null when the card was dropped where it already was), for `undoLastMove`.
+ * id of the move, for `undoLastMove`: null for a reorder within the card's column (only a change
+ * of column is a move, recorded and undoable) or a drop where the card already was.
  * Throws the database's refusal: a card or column out of reach (P0002), or a column on
  * another board (22023), both written for people.
  */

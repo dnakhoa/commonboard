@@ -59,11 +59,18 @@ describe("placing a card among others", () => {
     await moveCard(member.db, a.id, { columnId: todo.id });
 
     expect((await boardTitles(member.db, board))["To do"]).toEqual(["C", "B", "A"]);
-    expect((await listCardHistory(member.db, c.id)).at(-1)).toMatchObject({
-      event: "moved",
-      fromColumn: "To do",
-      toColumn: "To do",
-    });
+  });
+
+  it("records no move and offers no undo for a reorder: only a change of column is a move", async () => {
+    const { member, todo, a, c } = await todoWithThree();
+
+    const reorder = await moveCard(member.db, c.id, { columnId: todo.id, beforeCardId: a.id });
+
+    expect(reorder.moveId).toBeNull();
+    expect((await listCardHistory(member.db, c.id)).map((h) => h.event)).toEqual(["created"]);
+    expect(await refusal(undoLastMove(member.db, c.id))).toBe(
+      "This card hasn't been moved, so there's nowhere to put it back.",
+    );
   });
 
   it("changes nothing and records nothing when a card is dropped where it already is", async () => {
@@ -210,6 +217,26 @@ describe("undoing a move", () => {
       { event: "move_undone", fromColumn: "Done", toColumn: "To do", at: expect.any(String) },
     ]);
   });
+
+  it("puts a card reordered before its move back where the reorder left it", async () => {
+    const { member, board } = await boardWithTeam();
+    const todo = column(board, "To do");
+    const a = await createCard(member.db, todo.id, "A");
+    await createCard(member.db, todo.id, "B");
+    const c = await createCard(member.db, todo.id, "C");
+    await moveCard(member.db, c.id, { columnId: todo.id, beforeCardId: a.id });
+
+    const { moveId } = await moveCard(member.db, c.id, { columnId: column(board, "Doing").id });
+    expect(moveId).not.toBeNull();
+    await undoLastMove(member.db, c.id, moveId ?? undefined);
+
+    expect(await boardTitles(member.db, board)).toMatchObject({ "To do": ["C", "A", "B"], Doing: [] });
+    expect((await listCardHistory(member.db, c.id)).map((h) => h.event)).toEqual([
+      "created",
+      "moved",
+      "move_undone",
+    ]);
+  });
 });
 
 describe("undo refuses rather than overwrite", () => {
@@ -223,6 +250,20 @@ describe("undo refuses rather than overwrite", () => {
       "This card has moved since, so that move can't be undone.",
     );
     expect((await boardTitles(member.db, board)).Waiting).toEqual(["Book the hall"]);
+  });
+
+  it("when the card has been reordered in its new column since", async () => {
+    const { member, board } = await boardWithTeam();
+    const doing = column(board, "Doing");
+    const card = await createCard(member.db, column(board, "To do").id, "Book the hall");
+    const other = await createCard(member.db, doing.id, "Print flyers");
+    const { moveId } = await moveCard(member.db, card.id, { columnId: doing.id });
+    await moveCard(member.db, card.id, { columnId: doing.id, beforeCardId: other.id });
+
+    expect(await refusal(undoLastMove(member.db, card.id, moveId ?? undefined))).toBe(
+      "This card has moved since, so that move can't be undone.",
+    );
+    expect((await boardTitles(member.db, board)).Doing).toEqual(["Book the hall", "Print flyers"]);
   });
 
   it("when the move was already undone", async () => {
