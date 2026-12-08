@@ -15,3 +15,15 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Clean-room rule
+
+CommonBoard is written from scratch. Never copy code, schema, tests, identifiers or text from any
+other private codebase, including an employer's, even one a contributor wrote. Build from the
+plain-language notes in `docs/research/` and from first principles. Open-source code may be
+reused only where its license allows, with its notice kept.
+
+## Product rules
+
+The principles in `README.md` decide behaviour. Customisation is core: custom columns (each with
+a column type) ship in the first release, custom fields next.
