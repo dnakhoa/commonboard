@@ -10,11 +10,13 @@ import {
   useRef,
   useState,
 } from "react";
-import { Plus, Settings2 } from "lucide-react";
+import { CalendarRange, LayoutGrid, Plus, Settings2 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { CardTile, type RepeatLine } from "@/components/card-tile";
+import { FluentEmoji } from "@/components/fluent-emoji";
 import { useFocus } from "@/components/focus/focus-timer";
+import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
 import { COLUMN_TYPES, columnTypeNote } from "@/lib/boards/column-types";
 import { isDay, todayIn } from "@/lib/calendar/calendar";
 import { NEW_CARD_EVENT } from "@/lib/new-card-event";
@@ -90,7 +92,7 @@ export function BoardColumns({
   today: string;
   myDay: string[];
 }) {
-  const { name, icon, columns, cards, timeZone } = board;
+  const { name, icon, colour, columns, cards, timeZone } = board;
   const query = useSearchParams();
   const openCardId = query.get("card");
   const mode = query.get("view") === "timeline" ? "timeline" : "board";
@@ -459,17 +461,27 @@ export function BoardColumns({
     columns.find((column) => column.type === "todo") ?? columns[0];
 
   return (
-    <>
-      <header className="flex items-center gap-3 px-4 pt-5 md:px-8 md:pt-7">
-        <h1 className="hidden min-w-0 flex-1 items-center gap-3 text-[26px] leading-8 font-bold tracking-[-0.02em] md:flex">
-          {icon && <span aria-hidden="true">{icon}</span>}
-          <span className="truncate">{name}</span>
+    // While a card is open its panel floats over the window's right edge, so on a wide screen the
+    // board makes room for it: the columns shrink beside the panel, never running under it.
+    // Narrower screens show the panel as a sheet from the bottom instead.
+    <div
+      className={`flex min-w-0 flex-1 flex-col transition-[padding] duration-200 ease-out motion-reduce:transition-none ${openCard ? "lg:pr-[468px]" : ""}`}
+    >
+      <header className="flex items-center gap-3 px-4 pt-4 md:gap-[14px] md:px-8 md:pt-7">
+        <span
+          aria-hidden="true"
+          className={`hidden size-14 flex-none items-center justify-center rounded-[18px] text-[30px] leading-none md:flex ${BOARD_COLOUR_CLASSES[colour].fill}`}
+        >
+          {icon ?? <span className={`size-5 rounded-[6px] ${BOARD_COLOUR_CLASSES[colour].mark}`} />}
+        </span>
+        <h1 className="hidden min-w-0 flex-1 truncate font-display text-[34px] leading-[38px] font-bold tracking-[-0.025em] md:block">
+          {name}
         </h1>
         <h1 className="sr-only md:hidden">{name}</h1>
         <div
           role="group"
           aria-label="View"
-          className="flex h-11 flex-none rounded-[10px] bg-column p-[3px] md:h-9"
+          className="flex flex-none gap-[2px] rounded-[13px] bg-surface/70 p-[3px] shadow-[inset_0_0_0_1px_var(--color-line)]"
         >
           {(["board", "timeline"] as const).map((each) => (
             <button
@@ -479,8 +491,13 @@ export function BoardColumns({
               onClick={() =>
                 setQuery({ view: each === "board" ? null : each, from: null })
               }
-              className={`rounded-lg px-3 text-[13px] font-semibold ${mode === each ? "bg-surface text-ink shadow-[0_1px_2px_rgba(16,24,40,0.08)]" : "text-ink-muted hover:text-ink"}`}
+              className={`flex h-11 items-center gap-[6px] rounded-[10px] px-3 text-[13px] font-bold md:h-[34px] ${mode === each ? "bg-surface text-ink shadow-[0_1px_3px_rgb(23_24_28/0.1)]" : "text-ink-muted hover:text-ink"}`}
             >
+              {each === "board" ? (
+                <LayoutGrid size={15} strokeWidth={2} aria-hidden="true" />
+              ) : (
+                <CalendarRange size={15} strokeWidth={2} aria-hidden="true" />
+              )}
               {each === "board" ? "Board" : "Timeline"}
             </button>
           ))}
@@ -488,7 +505,7 @@ export function BoardColumns({
         <button
           type="button"
           onClick={() => setEditOpen(true)}
-          className="ml-auto flex h-11 flex-none items-center gap-2 rounded-[10px] border border-line bg-surface px-3 text-[13px] font-semibold text-ink hover:bg-soft md:ml-0 md:h-9"
+          className="ml-auto flex h-11 flex-none items-center gap-2 rounded-[13px] bg-surface/70 px-3 text-[13px] font-bold text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-surface md:ml-0 md:h-10"
         >
           <Settings2 size={16} aria-hidden="true" />
           Edit board
@@ -500,7 +517,7 @@ export function BoardColumns({
               setAddingIn(firstOpenColumn.id);
               setPhoneColumnId(firstOpenColumn.id);
             }}
-            className="hidden h-9 flex-none items-center gap-[6px] rounded-[10px] bg-accent px-[14px] text-[14px] font-semibold text-on-accent hover:bg-accent-hover md:flex"
+            className="hidden h-10 flex-none items-center gap-[6px] rounded-[13px] bg-accent px-[14px] text-[14px] font-bold text-on-accent hover:bg-accent-hover md:flex"
           >
             <Plus size={16} strokeWidth={2.4} aria-hidden="true" />
             New card
@@ -520,38 +537,36 @@ export function BoardColumns({
       ) : (
         <>
           {/* Phones: one column at a time, picked here. */}
-          <div
-            role="tablist"
-            aria-label="Columns"
-            className="no-scrollbar sticky top-14 z-20 flex gap-2 overflow-x-auto border-b border-sidebar-line bg-sidebar px-4 py-3 md:hidden"
-          >
-            {columns.map((column) => {
-              const selected = column.id === phoneColumnId;
-              const count = cards.filter(
-                (card) => card.columnId === column.id,
-              ).length;
-              return (
-                <button
-                  key={column.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  onClick={() => setPhoneColumnId(column.id)}
-                  className={`flex h-9 flex-none items-center gap-[6px] rounded-full border px-3 text-[14px] font-semibold ${selected ? "border-ink bg-ink text-canvas" : "border-line bg-surface text-ink"}`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="size-2 rounded-full"
-                    style={{ background: COLUMN_TYPES[column.type].accent }}
-                  />
-                  {column.name}
-                  <span className="opacity-70 tabular-nums">{count}</span>
-                </button>
-              );
-            })}
+          <div className="sticky top-14 z-20 px-4 pt-3 md:hidden">
+            <div
+              role="tablist"
+              aria-label="Columns"
+              className="no-scrollbar flex gap-[2px] overflow-x-auto rounded-[13px] bg-surface/85 p-[3px] shadow-[inset_0_0_0_1px_var(--color-line)] backdrop-blur-md"
+            >
+              {columns.map((column) => {
+                const selected = column.id === phoneColumnId;
+                const count = cards.filter(
+                  (card) => card.columnId === column.id,
+                ).length;
+                return (
+                  <button
+                    key={column.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => setPhoneColumnId(column.id)}
+                    className={`flex h-11 flex-[1_0_auto] items-center justify-center gap-1 rounded-[10px] px-3 text-[13px] font-bold whitespace-nowrap ${selected ? "bg-surface text-ink shadow-[0_1px_3px_rgb(23_24_28/0.1)]" : "text-ink-muted"}`}
+                  >
+                    {column.name}
+                    <span aria-hidden="true">·</span>
+                    <span className="tabular-nums">{count}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="no-scrollbar flex items-start gap-3 overflow-x-auto px-4 pt-4 pb-6 md:px-8 md:pt-5">
+          <div className="no-scrollbar flex items-start gap-4 overflow-x-auto px-4 pt-3 pb-6 md:px-8 md:pt-6">
             {columns.map((column) => {
               const { accent, label } = COLUMN_TYPES[column.type];
               const note = columnTypeNote(column);
@@ -576,21 +591,25 @@ export function BoardColumns({
                   key={column.id}
                   aria-label={column.name}
                   data-column-id={column.id}
-                  className={`flex min-w-0 flex-col gap-2 md:max-w-[320px] md:min-w-[220px] md:flex-[1_1_220px] ${column.id === phoneColumnId ? "flex-1" : "max-md:hidden"}`}
+                  className={`flex min-w-0 flex-col md:max-w-[340px] md:min-w-[220px] md:flex-[1_1_240px] md:rounded-lane md:p-3 md:shadow-[inset_0_0_0_1px_var(--color-lane-line)] ${column.type === "set_aside" ? "md:bg-lane-set-aside" : "md:bg-lane"} ${isOver ? "rounded-lane ring-2 ring-accent max-md:ring-offset-4 max-md:ring-offset-transparent" : ""} ${column.id === phoneColumnId ? "flex-1" : "max-md:hidden"}`}
                 >
-                  <div className="hidden h-8 items-center gap-2 px-[6px] md:flex">
-                    <span
-                      aria-hidden="true"
-                      title={note ?? label}
-                      className="size-[10px] flex-none rounded-full"
-                      style={{ background: accent }}
-                    />
+                  <div className="hidden items-center gap-2 px-[6px] pt-1 pb-3 md:flex">
+                    {column.type === "set_aside" ? (
+                      <FluentEmoji name="card_file_box" size={20} />
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        title={note ?? label}
+                        className="size-[10px] flex-none rounded-[4px]"
+                        style={{ background: accent }}
+                      />
+                    )}
                     {note && <span className="sr-only">{note}</span>}
-                    <h2 className="truncate text-[14px] leading-5 font-bold">
+                    <h2 className="truncate font-sans text-[15px] leading-5 font-bold">
                       {column.name}
                     </h2>
                     <span
-                      className="text-[13px] font-semibold text-ink-faint tabular-nums"
+                      className="text-[12px] font-bold text-ink-faint tabular-nums"
                       aria-label={cardCountLabel(count, column.limit)}
                     >
                       {column.limit ? `${count} / ${column.limit}` : count}
@@ -603,7 +622,6 @@ export function BoardColumns({
                     onOpenChange={(open) =>
                       setAddingIn(open ? column.id : null)
                     }
-                    highlighted={isOver}
                   >
                     {shown.map((card) => {
                       const problem = problems[card.id];
@@ -622,6 +640,7 @@ export function BoardColumns({
                             <DropLine className="-top-[5px]" />
                           )}
                           <CardTile
+                            variant="board"
                             title={card.title}
                             face={cardFace(card, column, timeZone)}
                             moving={view.moving.includes(card.id)}
@@ -675,8 +694,9 @@ export function BoardColumns({
           className="pointer-events-none fixed top-0 left-0 z-50 motion-safe:rotate-2"
           style={{ width: ghost.width, translate: `${ghost.x}px ${ghost.y}px` }}
         >
-          <div className="rounded-xl shadow-[0_10px_24px_rgba(16,24,40,0.18)] ring-1 ring-accent">
+          <div className="rounded-tile shadow-[0_10px_24px_rgba(16,24,40,0.18)] ring-1 ring-accent">
             <CardTile
+              variant="board"
               title={ghost.card.title}
               face={cardFace(ghost.card, ghostColumn, timeZone)}
               checklist={ghost.card.checklist}
@@ -689,7 +709,7 @@ export function BoardColumns({
       <CardPanel
         card={openCard}
         columns={columns}
-        board={{ name, icon }}
+        board={{ name, icon, colour }}
         timeZone={timeZone}
         myDay={{
           picked: Boolean(openCard && picks.includes(openCard.id)),
@@ -702,7 +722,7 @@ export function BoardColumns({
       <EditBoard
         open={editOpen}
         onOpenChange={setEditOpen}
-        board={{ id: board.id, name, icon, colour: board.colour }}
+        board={{ id: board.id, name, icon, colour }}
         columns={columns}
         cardCounts={Object.fromEntries(
           columns.map((column) => [
@@ -711,7 +731,7 @@ export function BoardColumns({
           ]),
         )}
       />
-    </>
+    </div>
   );
 }
 
