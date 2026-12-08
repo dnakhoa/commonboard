@@ -106,20 +106,35 @@ app, so history stays correct whether a change comes from the UI, a script or an
 
 - [Next.js](https://nextjs.org) (App Router) with TypeScript
 - [Tailwind CSS](https://tailwindcss.com)
-- [Supabase](https://supabase.com): Postgres, auth, row-level security and realtime *(being added)*
+- [Supabase](https://supabase.com): Postgres, auth, row-level security and realtime
+- [Vitest](https://vitest.dev) for unit and database tests
 
 ## Getting started
 
-Requires Node.js 20 or later.
+Requires Node.js 22.12 or later, Docker, and the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started).
 
 ```bash
 git clone https://github.com/dnakhoa/commonboard.git
 cd commonboard
-npm install
+npm install                  # also installs the pre-push hook
+supabase start               # local Supabase in Docker, with the migrations applied
+cp .env.example .env.local   # the local stack's URL and publishable key
 npm run dev
 ```
 
-Then open <http://localhost:3000>.
+Then open <http://localhost:3000> and sign in with any email address. The sign-in link lands in
+the local mail catcher at <http://127.0.0.1:54324>.
+
+Checks:
+
+```bash
+npm run lint
+npm run typecheck
+npm test                     # unit tests
+npm run test:db              # database tests, against the local stack
+supabase db reset            # re-apply the migrations after changing them
+npm run db:types             # regenerate the database types after changing the schema
+```
 
 ## Contributing
 
