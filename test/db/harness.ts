@@ -4,6 +4,7 @@
 // The secret (service) key is used here only to seed: create people and set up rows no public
 // call can create yet. Service functions under test always get a person's own client.
 
+import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { inject } from "vitest";
@@ -28,6 +29,24 @@ export function seedDb(): Db {
   const { url, secretKey } = inject("supabase");
   seedClient ??= createClient<Database>(url, secretKey, clientOptions);
   return seedClient;
+}
+
+/**
+ * Moves a card's latest history row (its last move, say) to `at`. Card history is append-only to
+ * every API role, the service key included, so this goes straight to the local database with psql.
+ */
+export function backdateLatestHistory(cardId: string, at: Date): void {
+  const { dbUrl } = inject("supabase");
+  execFileSync(
+    "psql",
+    [dbUrl, "--quiet", "--no-psqlrc", "-v", "ON_ERROR_STOP=1", "-v", `card=${cardId}`, "-v", `at=${at.toISOString()}`],
+    {
+      input:
+        "update public.card_history set happened_at = :'at'::timestamptz " +
+        "where id = (select max(id) from public.card_history where card_id = :'card'::uuid);",
+      stdio: ["pipe", "ignore", "pipe"],
+    },
+  );
 }
 
 /** A client with no session: someone who has not signed in. */
