@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { seedDb } from "../../test/db/harness";
 import { boardWithTeam, column } from "../../test/db/team";
 import { type Board, getBoard } from "./boards";
 import { createCard, listCardHistory, moveCard } from "./cards";
@@ -88,3 +89,65 @@ describe("placing a card among others", () => {
     expect((await boardTitles(member.db, board))["To do"]).toEqual(["B", "C", "X"]);
   });
 });
+
+describe("a moved card's state and history", () => {
+  async function cardOf(db: Parameters<typeof getBoard>[0], board: Board, id: string) {
+    return ((await getBoard(db, board.code)) as Board).cards.find((card) => card.id === id);
+  }
+
+  it("is finished on entering a done column, keeps that time between done columns, and reopens on leaving", async () => {
+    const { member, board } = await boardWithTeam();
+    const card = await createCard(member.db, column(board, "Doing").id, "Send the invites");
+    const before = Date.now();
+
+    await moveCard(member.db, card.id, { columnId: column(board, "Done").id });
+    const finished = await cardOf(member.db, board, card.id);
+    expect(finished?.state).toBe("done");
+    expect(Date.parse(finished?.finishedAt ?? "")).toBeGreaterThanOrEqual(before - 5_000);
+
+    // A second done column: the card stays finished, at the time it first got there.
+    const { data: shipped } = await seedDbColumn(board.id, "Shipped", "done", "a5");
+    await moveCard(member.db, card.id, { columnId: shipped });
+    expect((await cardOf(member.db, board, card.id))?.finishedAt).toBe(finished?.finishedAt);
+
+    await moveCard(member.db, card.id, { columnId: column(board, "Waiting").id });
+    expect(await cardOf(member.db, board, card.id)).toMatchObject({ state: "open", finishedAt: null });
+  });
+
+  it("is set aside without a finished time when it goes to a set-aside column", async () => {
+    const { member, board } = await boardWithTeam();
+    const card = await createCard(member.db, column(board, "Done").id, "Hire a magician");
+
+    await moveCard(member.db, card.id, { columnId: column(board, "Not doing").id });
+
+    expect(await cardOf(member.db, board, card.id)).toMatchObject({
+      state: "set_aside",
+      finishedAt: null,
+    });
+  });
+
+  it("records each move with the column it left and the column it entered", async () => {
+    const { member, board } = await boardWithTeam();
+    const card = await createCard(member.db, column(board, "To do").id, "Book the hall");
+
+    await moveCard(member.db, card.id, { columnId: column(board, "Doing").id });
+    await moveCard(member.db, card.id, { columnId: column(board, "Waiting").id });
+
+    expect(await listCardHistory(member.db, card.id)).toEqual([
+      { event: "created", fromColumn: null, toColumn: "To do", at: expect.any(String) },
+      { event: "moved", fromColumn: "To do", toColumn: "Doing", at: expect.any(String) },
+      { event: "moved", fromColumn: "Doing", toColumn: "Waiting", at: expect.any(String) },
+    ]);
+  });
+});
+
+/** A second column made with the secret key: the column editor doesn't exist yet. */
+async function seedDbColumn(boardId: string, name: string, type: "done" | "todo", position: string) {
+  const { data, error } = await seedDb()
+    .from("board_columns")
+    .insert({ board_id: boardId, name, type, position })
+    .select("id")
+    .single();
+  if (error) throw error;
+  return { data: data.id };
+}
