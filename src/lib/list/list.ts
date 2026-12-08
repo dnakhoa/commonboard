@@ -5,6 +5,7 @@
 
 import { COLUMN_TYPES, cardState, type ColumnType } from "@/lib/boards/column-types";
 import { addDays, isOverdue, mondayOf, shortDay } from "@/lib/calendar/calendar";
+import { repeatText } from "@/lib/cards/repeats";
 import type { Database } from "@/lib/supabase/database.types";
 
 type CardRepeat = Database["public"]["Enums"]["card_repeat"];
@@ -47,12 +48,6 @@ const BUCKET_ORDER: DueBucket[] = ["overdue", "today", "this_week", "next_week",
 const TYPE_ORDER: ColumnType[] = ["doing", "waiting", "todo", "done", "set_aside"];
 
 const GROUPINGS: ListGrouping[] = ["board", "type", "due"];
-
-const REPEAT_LABELS: Record<CardRepeat, string> = {
-  daily: "Every day",
-  weekdays: "Every weekday",
-  weekly: "Every week",
-};
 
 /** What the list link asks for, with anything missing or malformed read as the default. */
 export function readListQuery(query: Record<string, string | string[] | undefined>): ListQuery {
@@ -165,19 +160,19 @@ function compare(a: string, b: string): number {
  * the danger tone), the repeat ("Every week") for an undated repeating card, or null for none.
  */
 export function dueLabel(
-  card: { dueOn: string | null; repeats: CardRepeat | null; column: { type: ColumnType } },
+  card: { dueOn: string | null; repeats: CardRepeat | null; repeatDays?: number | null; column: { type: ColumnType } },
   today: string,
 ): { text: string; late: boolean } | null {
   if (card.dueOn !== null) {
     const late = isOverdue(card, today);
     return { text: late ? `Was due ${shortDay(card.dueOn)}` : shortDay(card.dueOn), late };
   }
-  return card.repeats ? { text: REPEAT_LABELS[card.repeats], late: false } : null;
+  return card.repeats ? { text: repeatText(card.repeats, card.repeatDays ?? null), late: false } : null;
 }
 
-/** "Repeats every weekday", for the repeat mark beside a title. */
-export function repeatLabel(repeats: CardRepeat): string {
-  return `Repeats ${REPEAT_LABELS[repeats].toLowerCase()}`;
+/** "Repeats every weekday" or "Repeats 5 days after done", for the repeat mark beside a title. */
+export function repeatLabel(repeats: CardRepeat, days: number | null = null): string {
+  return `Repeats ${repeatText(repeats, days).toLowerCase()}`;
 }
 
 /** "2 of 4": a card's checklist, or null when it has none. */
