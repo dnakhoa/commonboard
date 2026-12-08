@@ -2,18 +2,19 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { COLUMN_TYPES, type ColumnType } from "@/lib/boards/column-types";
 import { mondayOf, todayIn } from "@/lib/calendar/calendar";
-import { greeting, todaySections } from "@/lib/home/today";
+import { planOrder } from "@/lib/home/evening";
+import { todaySections } from "@/lib/home/today";
 import { isLookBackDay, weekLookBack } from "@/lib/home/week";
 import { personFromClaims } from "@/lib/people/person";
 import { createRequestDb } from "@/lib/supabase/server";
 import { listMyBoards } from "@/server/boards";
-import { listMyDay } from "@/server/my-day";
-import { listAddTargets, listMyWork } from "@/server/work";
+import { listMyDayByPart } from "@/server/my-day";
+import { listAddTargets, listMyWork, type WorkCard } from "@/server/work";
 import { ensureMyWorkspace } from "@/server/workspaces";
 import { BoardTiles } from "./board-tiles";
 import { FirstRun } from "./first-run";
 import { HomeQuickAdd } from "./home-quick-add";
-import { HomeCard, MyDayProvider, MyDaySection, WeekLookBack } from "./my-day";
+import { EveningSection, FromTodaySection, HomeCard, MyDayProvider, MyDaySection, WeekLookBack } from "./my-day";
 import { OnThisDay } from "./on-this-day";
 import { PageLoading } from "./page-loading";
 
@@ -21,8 +22,9 @@ const PAGE = "flex w-full flex-col px-4 pt-5 pb-10 md:px-12 md:pt-10";
 const H1 =
   "text-[24px] leading-[30px] font-bold tracking-[-0.02em] md:text-[30px] md:leading-9";
 
-// Home: what the person picked for today, what they're doing, waiting on, and could start next,
-// across all their boards; on Fridays, a look back at their week.
+// Home: what the person picked for today and for this evening, what they're doing, waiting on,
+// and could start next, across all their boards; on Fridays, a look back at their week. The
+// greeting stands on the sky above the window (the layout's head slot, @head/page.tsx).
 // Someone with no boards yet is asked what they'd like to keep track of instead.
 export default function HomePage() {
   return (
@@ -50,21 +52,13 @@ async function Today() {
     );
   }
 
-  const { boards, work, targets, timeZone, now, person, picks, day } = today;
-  const hello = greeting(now, timeZone, person.name);
+  const { boards, work, targets, timeZone, now, picks, day } = today;
   const sections = todaySections(work, now);
   const more = sections.toDoCount - sections.upNext.length;
 
   return (
     <MyDayProvider picked={picks}>
       <div className={`${PAGE} max-w-[1080px] gap-6`}>
-        <div className="flex flex-col gap-1">
-          <span className="text-[13px] font-semibold text-ink-muted">
-            {hello.day}
-          </span>
-          <h1 className={H1}>{hello.hello}</h1>
-        </div>
-
         <HomeQuickAdd targets={targets} />
 
         {isLookBackDay(day) && (
@@ -76,7 +70,7 @@ async function Today() {
 
         <div className="flex flex-wrap items-start gap-8">
           <div className="flex min-w-0 flex-[999_1_460px] flex-col gap-7">
-            <MyDaySection work={work} timeZone={timeZone} />
+            <TodayPlan work={work} timeZone={timeZone} now={now} />
             <Section
               title="Doing now"
               type="doing"
@@ -125,6 +119,30 @@ async function Today() {
   );
 }
 
+/**
+ * My Day and This evening, in the order the clock asks for. Before five: My Day, then This
+ * evening as a small night card. From five: This evening as a big night card, then the day's
+ * picks as a quiet list.
+ */
+function TodayPlan({ work, timeZone, now }: { work: WorkCard[]; timeZone: string; now: Date }) {
+  if (planOrder(now, timeZone)[0] === "evening") {
+    return (
+      <div className="flex flex-col gap-4 md:gap-[22px]">
+        <EveningSection work={work} timeZone={timeZone} big />
+        <FromTodaySection work={work} />
+      </div>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-[14px] md:gap-[22px]">
+      <MyDaySection work={work} timeZone={timeZone} />
+      <div className="grid items-start gap-[14px] md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+        <EveningSection work={work} timeZone={timeZone} />
+      </div>
+    </div>
+  );
+}
+
 /** Everything Home shows, read for the signed-in person in their workspace's time zone. */
 async function readToday() {
   const db = await createRequestDb();
@@ -140,7 +158,7 @@ async function readToday() {
   // Read after the request's own data, so the page is rendered for this visit, not prerendered.
   const now = new Date();
   const day = todayIn(now, workspace.timeZone);
-  const picks = await listMyDay(db, day);
+  const picks = await listMyDayByPart(db, day);
   return {
     person,
     boards,
