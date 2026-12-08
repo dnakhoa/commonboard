@@ -14,6 +14,7 @@ import { BoardTiles } from "./board-tiles";
 import { FirstRun } from "./first-run";
 import { HomeQuickAdd } from "./home-quick-add";
 import { HomeCard, MyDayProvider, MyDaySection, WeekLookBack } from "./my-day";
+import { OnThisDay } from "./on-this-day";
 import { PageLoading } from "./page-loading";
 
 const PAGE = "flex w-full flex-col px-4 pt-5 pb-10 md:px-12 md:pt-10";
@@ -114,6 +115,7 @@ async function Today() {
           </div>
 
           <aside className="hidden min-w-0 flex-[1_1_260px] flex-col gap-[10px] md:flex">
+            <OnThisDay day={day} timeZone={timeZone} />
             <h2 className="text-[15px] font-bold">Your boards</h2>
             <BoardTiles boards={boards} work={work} />
           </aside>
