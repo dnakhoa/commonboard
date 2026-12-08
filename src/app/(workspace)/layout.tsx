@@ -1,24 +1,44 @@
 import { Suspense } from "react";
 import { FocusProvider } from "@/components/focus/focus-timer";
+import { SkyShell } from "@/components/sky-shell";
+import { skyFor } from "@/lib/theme/sky";
 import { Sidebar, SidebarPlaceholder } from "./sidebar";
+import { readSignedIn } from "./signed-in";
 
-// The app shell: the light workspace sidebar beside the page on wide screens; on a phone a top
-// bar above it and a tab bar below. The navigation reads the session, so it streams in behind
-// its own boundary and the rest of the shell renders at once. Each page sets its own padding.
+// The app shell (the v2 look): a sky that follows the time of day behind everything, the
+// sidebar standing on the sky, and the page in a frosted window beside it. On a phone the window
+// runs edge to edge under a band of sky that holds the top bar, with the tab bar below.
 // The focus timer runs across every page, so it lives here.
 export default function WorkspaceLayout({ children }: LayoutProps<"/">) {
   return (
     <FocusProvider>
-      {/* On a phone the page ends clear of the tab bar, and of the focus pill above it while
-          one shows, so the last card never sits under them. */}
-      <div className="group/shell flex min-h-screen flex-col md:flex-row">
-        <Suspense fallback={<SidebarPlaceholder />}>
-          <Sidebar />
-        </Suspense>
-        <main className="flex min-w-0 flex-1 flex-col pb-20 max-md:group-has-[[data-focus-pill]]/shell:pb-[calc(11.5rem+env(safe-area-inset-bottom))] md:pb-0">
-          {children}
-        </main>
-      </div>
+      {/* The sky depends on the workspace's clock, so the shell waits for it rather than paint
+          a sky that might be wrong. */}
+      <Suspense fallback={<div className="min-h-screen" />}>
+        <WorkspaceShell>{children}</WorkspaceShell>
+      </Suspense>
     </FocusProvider>
+  );
+}
+
+async function WorkspaceShell({ children }: { children: React.ReactNode }) {
+  const { workspace } = await readSignedIn();
+  // Read after the request's own data, so the sky is chosen for this visit, not prerendered.
+  const sky = skyFor(new Date(), workspace.timeZone);
+
+  return (
+    <SkyShell sky={sky} timeZone={workspace.timeZone} className="group/shell relative flex min-h-screen flex-col md:flex-row">
+      {/* The navigation reads the person's boards, so it streams in behind its own boundary. */}
+      <Suspense fallback={<SidebarPlaceholder />}>
+        <Sidebar />
+      </Suspense>
+      <main className="flex min-w-0 flex-1 flex-col md:py-[14px] md:pr-[14px]">
+        {/* On a phone the page ends clear of the tab bar, and of the focus pill above it while
+            one shows, so the last card never sits under them. Each page sets its own padding. */}
+        <div className="glass-window flex min-w-0 flex-1 flex-col rounded-t-window border-x-0 border-b-0 pb-20 max-md:group-has-[[data-focus-pill]]/shell:pb-[calc(11.5rem+env(safe-area-inset-bottom))] md:rounded-window md:border md:pb-0">
+          {children}
+        </div>
+      </main>
+    </SkyShell>
   );
 }
