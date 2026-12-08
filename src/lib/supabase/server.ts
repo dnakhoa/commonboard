@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import type { Database } from "./database.types";
 import type { Db } from "./db";
@@ -10,6 +11,9 @@ import { supabaseEnv } from "./env";
  */
 export async function createRequestDb(): Promise<Db> {
   const cookieStore = await cookies();
+  // The client reads the clock (session expiry); tell Next this is request-time work so it is
+  // never captured in a prerender.
+  await io();
   const { url, publishableKey } = supabaseEnv();
 
   return createServerClient<Database>(url, publishableKey, {
