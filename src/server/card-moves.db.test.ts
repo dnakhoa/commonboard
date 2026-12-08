@@ -211,3 +211,89 @@ describe("undoing a move", () => {
     ]);
   });
 });
+
+describe("undo refuses rather than overwrite", () => {
+  it("when the card has moved again since, by anyone", async () => {
+    const { admin, member, board } = await boardWithTeam();
+    const card = await createCard(member.db, column(board, "To do").id, "Book the hall");
+    const { moveId } = await moveCard(member.db, card.id, { columnId: column(board, "Doing").id });
+    await moveCard(admin.db, card.id, { columnId: column(board, "Waiting").id });
+
+    expect(await refusal(undoLastMove(member.db, card.id, moveId ?? undefined))).toBe(
+      "This card has moved since, so that move can't be undone.",
+    );
+    expect((await boardTitles(member.db, board)).Waiting).toEqual(["Book the hall"]);
+  });
+
+  it("when the move was already undone", async () => {
+    const { member, board } = await boardWithTeam();
+    const card = await createCard(member.db, column(board, "To do").id, "Book the hall");
+    const { moveId } = await moveCard(member.db, card.id, { columnId: column(board, "Doing").id });
+    await undoLastMove(member.db, card.id, moveId ?? undefined);
+
+    expect(await refusal(undoLastMove(member.db, card.id, moveId ?? undefined))).toBe(
+      "This card has moved since, so that move can't be undone.",
+    );
+    expect(await refusal(undoLastMove(member.db, card.id))).toBe(
+      "This card has moved since, so that move can't be undone.",
+    );
+    expect((await boardTitles(member.db, board))["To do"]).toEqual(["Book the hall"]);
+  });
+
+  it("when the column it came from has been removed", async () => {
+    const { member, board } = await boardWithTeam();
+    const card = await createCard(member.db, column(board, "Waiting").id, "Hear back from the caterer");
+    await moveCard(member.db, card.id, { columnId: column(board, "Doing").id });
+    // Column removal belongs to the column editor, which doesn't exist yet.
+    const { error } = await seedDb().from("board_columns").delete().eq("id", column(board, "Waiting").id);
+    if (error) throw error;
+
+    expect(await refusal(undoLastMove(member.db, card.id))).toBe(
+      'The column "Waiting" it came from has been removed.',
+    );
+    expect((await boardTitles(member.db, board)).Doing).toEqual(["Hear back from the caterer"]);
+  });
+
+  it("when the card has never been moved", async () => {
+    const { member, board } = await boardWithTeam();
+    const card = await createCard(member.db, column(board, "To do").id, "Book the hall");
+
+    expect(await refusal(undoLastMove(member.db, card.id))).toBe(
+      "This card hasn't been moved, so there's nowhere to put it back.",
+    );
+  });
+
+  it("for people who can't open the board", async () => {
+    const { member, otherMember, stranger, board } = await boardWithTeam();
+    const card = await createCard(member.db, column(board, "To do").id, "Book the hall");
+    const { moveId } = await moveCard(member.db, card.id, { columnId: column(board, "Doing").id });
+
+    for (const person of [otherMember, stranger]) {
+      expect(await refusal(undoLastMove(person.db, card.id, moveId ?? undefined))).toBe(
+        "That card doesn't exist.",
+      );
+    }
+    expect((await boardTitles(member.db, board)).Doing).toEqual(["Book the hall"]);
+  });
+});
+
+describe("undo when the old place has been taken", () => {
+  it("puts the card back just below the card that took its place", async () => {
+    const { member, board } = await boardWithTeam();
+    const todo = column(board, "To do");
+    await createCard(member.db, todo.id, "A");
+    const x = await createCard(member.db, todo.id, "X");
+    const b = await createCard(member.db, todo.id, "B");
+    const y = await createCard(member.db, column(board, "Doing").id, "Y");
+
+    const { moveId } = await moveCard(member.db, x.id, { columnId: column(board, "Done").id });
+    await moveCard(member.db, y.id, { columnId: todo.id, beforeCardId: b.id });
+    await undoLastMove(member.db, x.id, moveId ?? undefined);
+
+    expect((await boardTitles(member.db, board))["To do"]).toEqual(["A", "Y", "X", "B"]);
+    // The column's order still has room everywhere: a card can land above each of them.
+    const z = await createCard(member.db, column(board, "Doing").id, "Z");
+    await moveCard(member.db, z.id, { columnId: todo.id, beforeCardId: x.id });
+    expect((await boardTitles(member.db, board))["To do"]).toEqual(["A", "Y", "Z", "X", "B"]);
+  });
+});
