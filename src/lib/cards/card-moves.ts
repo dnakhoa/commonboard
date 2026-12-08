@@ -1,9 +1,10 @@
 // What the board shows while a card is dragged and dropped, before the server has answered.
 
-export type DropTarget = {
+/** Where a card goes: a column, and the card to land just above in it. */
+export type MoveTarget = {
   columnId: string;
-  /** The card to land just above; null means the foot of the column. */
-  beforeCardId: string | null;
+  /** The card to land just above; null or omitted (or no longer in that column) means the foot. */
+  beforeCardId?: string | null;
 };
 
 type Placed = { id: string; columnId: string };
@@ -12,7 +13,7 @@ type Placed = { id: string; columnId: string };
  * The cards (in board order) with `cardId` moved to `target`, or null when it would land
  * where it already is, so there is nothing to send.
  */
-export function withCardMoved<T extends Placed>(cards: T[], cardId: string, target: DropTarget): T[] | null {
+export function withCardMoved<T extends Placed>(cards: T[], cardId: string, target: MoveTarget): T[] | null {
   const card = cards.find((c) => c.id === cardId);
   if (!card || target.beforeCardId === cardId) return null;
 

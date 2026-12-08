@@ -12,7 +12,7 @@ import {
 } from "react";
 import { COLUMN_TYPES, columnTypeNote } from "@/lib/boards/column-types";
 import { cardFace } from "@/lib/cards/card-face";
-import { cardAbove, type DropTarget, movedText, withCardMoved } from "@/lib/cards/card-moves";
+import { cardAbove, type MoveTarget, movedText, withCardMoved } from "@/lib/cards/card-moves";
 import type { Column } from "@/server/boards";
 import type { Card } from "@/server/cards";
 import { moveCardAction, undoMoveAction } from "./actions";
@@ -35,9 +35,9 @@ type Press = {
   dragging: boolean;
 };
 
-type Ghost = { card: Card; x: number; y: number; width: number; over: DropTarget | null };
+type Ghost = { card: Card; x: number; y: number; width: number; over: MoveTarget | null };
 
-type Problem = { reason: string; target: DropTarget };
+type Problem = { reason: string; target: MoveTarget };
 
 type Toast =
   | { kind: "moved"; text: string; cardId: string; moveId: number }
@@ -63,7 +63,7 @@ export function BoardColumns({
   timeZone: string;
 }) {
   const base = useMemo<View>(() => ({ cards, moving: [] }), [cards]);
-  const [view, showMove] = useOptimistic(base, (current: View, move: { cardId: string; target: DropTarget }) => ({
+  const [view, showMove] = useOptimistic(base, (current: View, move: { cardId: string; target: MoveTarget }) => ({
     cards: withCardMoved(current.cards, move.cardId, move.target) ?? current.cards,
     moving: [...current.moving, move.cardId],
   }));
@@ -72,14 +72,14 @@ export function BoardColumns({
   const [ghost, setGhost] = useState<Ghost | null>(null);
   const press = useRef<Press | null>(null);
 
-  function move(card: Card, target: DropTarget) {
+  function move(card: Card, target: MoveTarget) {
     if (!withCardMoved(view.cards, card.id, target)) return;
     const columnName = columns.find((column) => column.id === target.columnId)?.name ?? "";
     setProblems((current) => withoutKey(current, card.id));
     setToast(null);
     startTransition(async () => {
       showMove({ cardId: card.id, target });
-      const { moveId, reason } = await moveCardAction(card.id, target.columnId, target.beforeCardId);
+      const { moveId, reason } = await moveCardAction(card.id, target);
       startTransition(() => {
         if (reason) {
           setProblems((current) => ({ ...current, [card.id]: { reason, target } }));
@@ -238,7 +238,7 @@ export function BoardColumns({
                     </div>
                   );
                 })}
-                {isOver && over?.beforeCardId === null && (
+                {isOver && !over?.beforeCardId && (
                   <div className="relative -mt-2 h-0">
                     <DropLine className="top-[3px]" />
                   </div>
@@ -314,7 +314,7 @@ export function BoardColumns({
 }
 
 /** Where a card dragged to (x, y) would land: the column under the pointer, above which card. */
-function dropTargetAt(x: number, y: number, draggedId: string): DropTarget | null {
+function dropTargetAt(x: number, y: number, draggedId: string): MoveTarget | null {
   const column = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-column-id]");
   if (!column?.dataset.columnId) return null;
   const slots = Array.from(column.querySelectorAll<HTMLElement>("[data-card-id]"))

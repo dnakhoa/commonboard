@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { createRequestDb } from "@/lib/supabase/server";
+import type { MoveTarget } from "@/lib/cards/card-moves";
 import { createCard, moveCard, undoLastMove } from "@/server/cards";
 
 export type QuickAddResult = { reason: string | null };
@@ -24,16 +25,12 @@ export async function quickAddCardAction(columnId: string, title: string): Promi
 export type MoveResult = { moveId: number | null; reason: string | null };
 
 /**
- * Moves a card to a column, above `beforeCardId` or at the foot. Either way the board is read
+ * Moves a card to `target`: a column, above a card or at the foot. Either way the board is read
  * again, so a refused move shows the truth. A refusal comes back as words for the person.
  */
-export async function moveCardAction(
-  cardId: string,
-  columnId: string,
-  beforeCardId: string | null,
-): Promise<MoveResult> {
+export async function moveCardAction(cardId: string, target: MoveTarget): Promise<MoveResult> {
   try {
-    const { moveId } = await moveCard(await createRequestDb(), cardId, { columnId, beforeCardId });
+    const { moveId } = await moveCard(await createRequestDb(), cardId, target);
     return { moveId, reason: null };
   } catch (error) {
     if (isRefusal(error)) return { moveId: null, reason: error.message };

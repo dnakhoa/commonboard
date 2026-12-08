@@ -2,6 +2,7 @@
 // orders cards, stamps their finished time and refuses what the person may not do.
 
 import { type CardState, cardState, type ColumnType } from "@/lib/boards/column-types";
+import type { MoveTarget } from "@/lib/cards/card-moves";
 import type { Database } from "@/lib/supabase/database.types";
 import type { Db } from "@/lib/supabase/db";
 
@@ -56,12 +57,6 @@ export async function createCard(db: Db, columnId: string, title: string): Promi
   if (readError) throw readError;
   return toCard(data);
 }
-
-export type MoveTarget = {
-  columnId: string;
-  /** The card to land just above; omitted (or no longer in that column) means the foot. */
-  beforeCardId?: string | null;
-};
 
 /**
  * Moves a card to another column, or to another place in its own, in one step. Returns the
