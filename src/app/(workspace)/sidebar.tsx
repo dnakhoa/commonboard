@@ -1,9 +1,12 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { LogoMark } from "@/components/logo-mark";
+import { boardPath } from "@/lib/boards/board-link";
 import { createRequestDb } from "@/lib/supabase/server";
+import { listMyBoards } from "@/server/boards";
 import { ensureMyWorkspace, type WorkspaceRole } from "@/server/workspaces";
 import { signOutAction } from "./actions";
+import { SidebarBoards } from "./sidebar-boards";
 
 const ROLE_LABEL: Record<WorkspaceRole, string> = { admin: "Admin", member: "Member" };
 
@@ -15,6 +18,7 @@ export async function Sidebar() {
   if (!email) redirect("/sign-in");
 
   const workspace = await ensureMyWorkspace(db);
+  const boards = await listMyBoards(db, workspace.id);
 
   return (
     <SidebarFrame workspaceName={workspace.name}>
@@ -22,7 +26,9 @@ export async function Sidebar() {
         <span className="px-[10px] pb-[6px] text-[11px] font-bold tracking-[0.06em] text-sidebar-muted uppercase">
           Boards
         </span>
-        <p className="px-[10px] text-[13px] text-sidebar-muted">No boards yet.</p>
+        <SidebarBoards
+          boards={boards.map((board) => ({ name: board.name, href: boardPath(board) }))}
+        />
       </div>
 
       <div className="mt-auto flex items-center gap-[10px] rounded-[10px] bg-white/6 p-[10px]">

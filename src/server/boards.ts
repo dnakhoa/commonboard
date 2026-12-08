@@ -1,10 +1,8 @@
 // Board service: create boards and read them with their columns. A thin layer over the
 // database, whose row-level security decides who may open which board.
 
+import type { ColumnType } from "@/lib/boards/column-types";
 import type { Db } from "@/lib/supabase/db";
-import type { Database } from "@/lib/supabase/database.types";
-
-export type ColumnType = Database["public"]["Enums"]["column_type"];
 
 export type BoardSummary = {
   id: string;

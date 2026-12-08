@@ -63,8 +63,8 @@ These decide every feature, and settle any question the code leaves open.
 ### First release
 
 - [ ] Boards, columns and cards; archive instead of delete
-- [ ] **Your own columns:** add, rename and reorder them, each with a type (to do, doing, done,
-      set aside) so reports still understand them
+- [ ] **Your own columns:** add, rename and reorder them, each with a type (to do, doing,
+      waiting, done, set aside) so reports still understand them
 - [ ] Board view with drag and drop, reorder and undo
 - [ ] Card panel that saves as you type, with a full activity history
 - [ ] Search and filters, kept in the link
