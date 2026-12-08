@@ -42,13 +42,26 @@ export async function sendSignInLink(
 }
 
 /**
- * Signs `db` in with the token hash from an emailed link. False when the link is missing,
- * already used or expired.
+ * Signs `db` in with the query parameters an emailed link arrived with. Our own email template
+ * sends a `token_hash`; Supabase's default email (a hosted project without the custom template)
+ * goes through Supabase's verify endpoint and arrives with a one-time `code` instead, which only
+ * the browser that asked for the link can exchange. False when the link is missing, already
+ * used, expired or opened elsewhere.
  */
-export async function confirmSignIn(db: Db, tokenHash: string | null): Promise<boolean> {
-  if (!tokenHash) return false;
-  const { error } = await db.auth.verifyOtp({ type: "email", token_hash: tokenHash });
-  return !error;
+export async function confirmSignIn(db: Db, link: URLSearchParams): Promise<boolean> {
+  const tokenHash = link.get("token_hash");
+  if (tokenHash) {
+    const { error } = await db.auth.verifyOtp({ type: "email", token_hash: tokenHash });
+    return !error;
+  }
+
+  const code = link.get("code");
+  if (code) {
+    const { error } = await db.auth.exchangeCodeForSession(code);
+    return !error;
+  }
+
+  return false;
 }
 
 /** Ends the person's session. */

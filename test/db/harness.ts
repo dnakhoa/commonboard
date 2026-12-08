@@ -37,6 +37,40 @@ export function signedOutDb(): Db {
 }
 
 /**
+ * A signed-out client that signs in the way the app's server client does: PKCE, keeping the
+ * code verifier it makes when it asks for a link, as a browser keeps it in a cookie.
+ */
+export function pkceBrowserDb(): Db {
+  const { url, publishableKey } = inject("supabase");
+  return createClient<Database>(url, publishableKey, {
+    auth: { ...clientOptions.auth, flowType: "pkce" },
+  });
+}
+
+/**
+ * Where a hosted project's default sign-in email lands: it links to Supabase's verify endpoint,
+ * which redirects to the app with a one-time `code`. Takes the local email's link (the custom
+ * template's `token_hash` link) and returns that landing URL.
+ */
+export async function landingFromSupabaseVerify(localLink: string): Promise<URL> {
+  const { url } = inject("supabase");
+  const link = new URL(localLink);
+  const redirectTo = new URL(link);
+  redirectTo.searchParams.delete("token_hash");
+  redirectTo.searchParams.delete("type");
+
+  const verify = new URL("/auth/v1/verify", url);
+  verify.searchParams.set("token", link.searchParams.get("token_hash") ?? "");
+  verify.searchParams.set("type", "magiclink");
+  verify.searchParams.set("redirect_to", redirectTo.toString());
+
+  const response = await fetch(verify, { redirect: "manual" });
+  const location = response.headers.get("location");
+  if (!location) throw new Error(`Supabase's verify endpoint gave ${response.status}, no redirect.`);
+  return new URL(location);
+}
+
+/**
  * Creates a new person with a unique email and signs them in the way the app does: a magic
  * link's token hash verified by the client. `label` only makes the email readable in failures.
  */

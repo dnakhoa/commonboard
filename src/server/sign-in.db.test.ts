@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { latestEmailLink, seedPerson, signedOutDb, uniqueEmail } from "../../test/db/harness";
+import {
+  landingFromSupabaseVerify,
+  latestEmailLink,
+  pkceBrowserDb,
+  seedPerson,
+  signedOutDb,
+  uniqueEmail,
+} from "../../test/db/harness";
 import { confirmSignIn, sendSignInLink, signOut } from "./sign-in";
 import { ensureMyWorkspace } from "./workspaces";
 
@@ -12,7 +19,7 @@ describe("signing in with a link sent by email", () => {
     const sent = await sendSignInLink(signedOutDb(), email, { appOrigin: APP, next: "/" });
     const link = new URL(await latestEmailLink(email));
     const browser = signedOutDb();
-    const confirmed = await confirmSignIn(browser, link.searchParams.get("token_hash"));
+    const confirmed = await confirmSignIn(browser, link.searchParams);
 
     expect(sent).toEqual({ ok: true });
     expect(`${link.origin}${link.pathname}`).toBe(`${APP}/auth/confirm`);
@@ -32,15 +39,42 @@ describe("signing in with a link sent by email", () => {
   it("works only once", async () => {
     const email = uniqueEmail("person");
     await sendSignInLink(signedOutDb(), email, { appOrigin: APP, next: "/" });
-    const tokenHash = new URL(await latestEmailLink(email)).searchParams.get("token_hash");
-    await confirmSignIn(signedOutDb(), tokenHash);
+    const params = new URL(await latestEmailLink(email)).searchParams;
+    await confirmSignIn(signedOutDb(), params);
 
-    expect(await confirmSignIn(signedOutDb(), tokenHash)).toBe(false);
+    expect(await confirmSignIn(signedOutDb(), params)).toBe(false);
   });
 
   it("refuses a missing or made-up token", async () => {
-    expect(await confirmSignIn(signedOutDb(), null)).toBe(false);
-    expect(await confirmSignIn(signedOutDb(), "not-a-real-token")).toBe(false);
+    expect(await confirmSignIn(signedOutDb(), new URLSearchParams())).toBe(false);
+    expect(await confirmSignIn(signedOutDb(), new URLSearchParams("token_hash=made-up"))).toBe(
+      false,
+    );
+  });
+
+  it("also signs in from a link that arrives with a one-time code", async () => {
+    const email = uniqueEmail("hosted");
+    const browser = pkceBrowserDb();
+    await sendSignInLink(browser, email, { appOrigin: APP, next: "/b/spring" });
+
+    const landing = await landingFromSupabaseVerify(await latestEmailLink(email));
+    const confirmed = await confirmSignIn(browser, landing.searchParams);
+
+    expect(landing.searchParams.get("next")).toBe("/b/spring");
+    expect(confirmed).toBe(true);
+    expect(await ensureMyWorkspace(browser)).toMatchObject({ myRole: "admin" });
+  });
+
+  it("refuses a one-time code opened in another browser or used twice", async () => {
+    const email = uniqueEmail("hosted");
+    const browser = pkceBrowserDb();
+    await sendSignInLink(browser, email, { appOrigin: APP, next: "/" });
+    const landing = await landingFromSupabaseVerify(await latestEmailLink(email));
+
+    expect(await confirmSignIn(pkceBrowserDb(), landing.searchParams)).toBe(false);
+    expect(await confirmSignIn(browser, landing.searchParams)).toBe(true);
+    expect(await confirmSignIn(browser, landing.searchParams)).toBe(false);
+    expect(await confirmSignIn(signedOutDb(), new URLSearchParams("code=made-up"))).toBe(false);
   });
 
   it("says so when the address isn't an email address", async () => {
