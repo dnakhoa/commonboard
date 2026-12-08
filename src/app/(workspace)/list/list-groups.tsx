@@ -192,7 +192,7 @@ function rowLabel(card: WorkCard, today: string): string {
     `${card.board.name} · ${card.column.name}`,
     card.dueOn !== null && due && (due.late ? due.text : `due ${due.text}`),
     checklist && `checklist ${checklist}`,
-    card.repeats && repeatLabel(card.repeats).toLowerCase(),
+    card.repeats && repeatLabel(card.repeats, card.repeatDays).toLowerCase(),
   ]
     .filter(Boolean)
     .join(", ");

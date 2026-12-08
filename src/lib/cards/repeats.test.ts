@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { backText, isRepeatDay, repeatDots } from "./repeats";
+import { afterNext, backText, isRepeatDay, repeatDots, repeatText } from "./repeats";
 
 // Wednesday 9 December 2026.
 const today = "2026-12-09";
@@ -29,5 +29,21 @@ describe("repeating cards", () => {
   it("says when a done card comes back", () => {
     expect(backText("2026-12-10", today)).toBe("Back tomorrow");
     expect(backText("2026-12-14", today)).toBe("Back Mon 14 Dec");
+  });
+
+  it("names each rule, and how long after done an after card comes back", () => {
+    expect(repeatText("weekdays", null)).toBe("Every weekday");
+    expect(repeatText("after", 5)).toBe("5 days after done");
+    expect(repeatText("after", 1)).toBe("A day after done");
+    expect(repeatText("after", 7)).toBe("A week after done");
+    expect(repeatText("after", 14)).toBe("Two weeks after done");
+    expect(repeatText("after", 30)).toBe("A month after done");
+    expect(repeatText("after", 21)).toBe("21 days after done");
+  });
+
+  it("says when an after card is next back: from today while open, its planned day once done", () => {
+    expect(afterNext({ days: 5, comesBackOn: null }, today)).toEqual({ ready: true, back: "Mon 14 Dec" });
+    expect(afterNext({ days: 5, comesBackOn: "2026-12-10" }, today)).toEqual({ ready: false, back: "Back tomorrow" });
+    expect(afterNext({ days: 5, comesBackOn: "2026-12-14" }, today)).toEqual({ ready: false, back: "Back Mon 14 Dec" });
   });
 });

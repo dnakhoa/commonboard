@@ -5,6 +5,7 @@ import type { BoardColour } from "@/lib/boards/colours";
 import type { ColumnType } from "@/lib/boards/column-types";
 import type { Db } from "@/lib/supabase/db";
 import { addDays, todayIn } from "@/lib/calendar/calendar";
+import { LAST_DONE_DAYS } from "@/lib/cards/repeats";
 import { bringBackRepeatingCards, type Card, CARD_FIELDS, listDoneDays, toCard } from "./cards";
 
 export type BoardSummary = {
@@ -108,9 +109,15 @@ export async function getBoard(db: Db, code: string): Promise<Board | null> {
   if (cardsError) throw cardsError;
 
   const doneColumnIds = data.board_columns.filter((c) => c.type === "done").map((c) => c.id);
-  const repeating = cards.filter((card) => card.repeats).map((card) => card.id);
+  // Two weeks of done days for the dots; an "after" card shows its last few, however long ago.
+  const byRule = (after: boolean) =>
+    cards.filter((card) => card.repeats && (card.repeats === "after") === after).map((card) => card.id);
   const since = addDays(todayIn(new Date(), timeZone), -15);
-  const doneDays = await listDoneDays(db, repeating, doneColumnIds, since, timeZone);
+  const [doneDays, afterDoneDays] = await Promise.all([
+    listDoneDays(db, byRule(false), doneColumnIds, since, timeZone),
+    listDoneDays(db, byRule(true), doneColumnIds, "1970-01-01", timeZone),
+  ]);
+  for (const [id, days] of afterDoneDays) doneDays.set(id, days.sort().reverse().slice(0, LAST_DONE_DAYS));
 
   return {
     id: data.id,

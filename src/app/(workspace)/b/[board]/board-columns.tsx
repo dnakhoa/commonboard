@@ -21,7 +21,7 @@ import { COLUMN_TYPES, columnTypeNote } from "@/lib/boards/column-types";
 import { isDay, todayIn } from "@/lib/calendar/calendar";
 import { NEW_CARD_EVENT } from "@/lib/new-card-event";
 import { cardFace } from "@/lib/cards/card-face";
-import { backText, REPEAT_LABELS, repeatDots } from "@/lib/cards/repeats";
+import { backText, repeatDots, repeatText } from "@/lib/cards/repeats";
 import {
   cardAbove,
   HOLD_TO_DRAG_MS,
@@ -187,8 +187,12 @@ export function BoardColumns({
       label:
         done && card.comesBackOn
           ? backText(card.comesBackOn, today)
-          : REPEAT_LABELS[card.repeats],
-      dots: repeatDots(card.repeats, card.doneDays, today, created, done),
+          : repeatText(card.repeats, card.repeatDays),
+      // An "after" card has no days it is due on, so no dots.
+      dots:
+        card.repeats === "after"
+          ? null
+          : repeatDots(card.repeats, card.doneDays, today, created, done),
     };
   }
 
