@@ -41,7 +41,7 @@ export function signedOutDb(): Db {
  * link's token hash verified by the client. `label` only makes the email readable in failures.
  */
 export async function seedPerson(label = "person"): Promise<Person> {
-  const email = `${label}-${randomUUID().slice(0, 8)}@example.test`;
+  const email = uniqueEmail(label);
   const seed = seedDb();
 
   const created = await seed.auth.admin.createUser({ email, email_confirm: true });
@@ -73,4 +73,32 @@ export async function seedWorkspaceMember(
     .from("workspace_members")
     .insert({ workspace_id: workspaceId, user_id: person.id, role });
   if (error) throw error;
+}
+
+/** An email address no other test uses. `label` only makes it readable in failures. */
+export function uniqueEmail(label = "person"): string {
+  return `${label}-${randomUUID().slice(0, 8)}@example.test`;
+}
+
+/**
+ * The link in the newest email sent to `email`, read from the local mail catcher. Waits a few
+ * seconds for the email to arrive.
+ */
+export async function latestEmailLink(email: string): Promise<string> {
+  const { mailUrl } = inject("supabase");
+  const query = encodeURIComponent(`to:"${email}"`);
+
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const search = await fetch(`${mailUrl}/api/v1/search?query=${query}&limit=1`);
+    const { messages } = (await search.json()) as { messages: { ID: string }[] };
+    if (messages.length > 0) {
+      const message = await fetch(`${mailUrl}/api/v1/message/${messages[0].ID}`);
+      const { HTML } = (await message.json()) as { HTML: string };
+      const href = HTML.match(/href="([^"]+)"/)?.[1];
+      if (!href) throw new Error(`The email to ${email} has no link.`);
+      return href.replaceAll("&amp;", "&");
+    }
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+  throw new Error(`No email reached ${email} in the local mail catcher.`);
 }

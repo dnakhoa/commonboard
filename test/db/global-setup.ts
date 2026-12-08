@@ -5,6 +5,8 @@ export type LocalSupabase = {
   url: string;
   publishableKey: string;
   secretKey: string;
+  /** The local mail catcher (Mailpit), where sign-in emails land. */
+  mailUrl: string;
 };
 
 declare module "vitest" {
@@ -20,12 +22,14 @@ export default function setup(project: TestProject) {
 }
 
 function readLocalSupabase(): LocalSupabase {
-  const { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY } = process.env;
-  if (SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY && SUPABASE_SECRET_KEY) {
+  const { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY, SUPABASE_MAIL_URL } =
+    process.env;
+  if (SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY && SUPABASE_SECRET_KEY && SUPABASE_MAIL_URL) {
     return {
       url: SUPABASE_URL,
       publishableKey: SUPABASE_PUBLISHABLE_KEY,
       secretKey: SUPABASE_SECRET_KEY,
+      mailUrl: SUPABASE_MAIL_URL,
     };
   }
 
@@ -46,5 +50,6 @@ function readLocalSupabase(): LocalSupabase {
     url: status.API_URL,
     publishableKey: status.PUBLISHABLE_KEY,
     secretKey: status.SECRET_KEY,
+    mailUrl: status.MAILPIT_URL ?? status.INBUCKET_URL,
   };
 }

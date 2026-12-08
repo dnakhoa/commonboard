@@ -45,7 +45,7 @@ jobs:
         with:
           version: 2.116.0
       - name: Start local Supabase with this branch's migrations
-        run: supabase start -x studio,mailpit
+        run: supabase start -x studio
       - name: Database types match the migrations
         run: |
           npm run db:types
