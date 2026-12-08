@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardAbove, movedText, withCardMoved } from "./card-moves";
+import { cardAbove, HOLD_TO_DRAG_MS, movedText, pressState, withCardMoved } from "./card-moves";
 
 const board = [
   { id: "a", columnId: "todo" },
@@ -56,6 +56,25 @@ describe("which card a dragged card lands above", () => {
   it("is none (the foot) below the last card's middle, or in an empty column", () => {
     expect(cardAbove(slots, 230)).toBeNull();
     expect(cardAbove([], 100)).toBeNull();
+  });
+});
+
+describe("when a press on a card becomes a drag", () => {
+  it("with a mouse, as soon as the pointer travels a few pixels, however briefly held", () => {
+    expect(pressState("mouse", 3, 0)).toBe("pressing");
+    expect(pressState("mouse", 6, 0)).toBe("dragging");
+    expect(pressState("mouse", 40, 50)).toBe("dragging");
+  });
+
+  it("with a finger, only after it is held still for a moment", () => {
+    expect(pressState("touch", 0, 0)).toBe("pressing");
+    expect(pressState("touch", 4, HOLD_TO_DRAG_MS - 1)).toBe("pressing");
+    expect(pressState("touch", 4, HOLD_TO_DRAG_MS)).toBe("dragging");
+  });
+
+  it("never, with a finger that moves before the hold is up: that is a swipe, which scrolls", () => {
+    expect(pressState("touch", 20, 100)).toBe("cancelled");
+    expect(pressState("pen", 20, 100)).toBe("cancelled");
   });
 });
 

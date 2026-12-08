@@ -12,22 +12,35 @@ import {
 } from "react";
 import { COLUMN_TYPES, columnTypeNote } from "@/lib/boards/column-types";
 import { cardFace } from "@/lib/cards/card-face";
-import { cardAbove, type MoveTarget, movedText, withCardMoved } from "@/lib/cards/card-moves";
+import {
+  cardAbove,
+  HOLD_TO_DRAG_MS,
+  type MoveTarget,
+  movedText,
+  pressState,
+  withCardMoved,
+} from "@/lib/cards/card-moves";
 import type { Column } from "@/server/boards";
 import type { Card } from "@/server/cards";
 import { moveCardAction, undoMoveAction } from "./actions";
 import { CardTile } from "./card-tile";
 import { ColumnCards } from "./column-cards";
 
-/** How far (in px, across plus down) the pointer travels before a press becomes a drag. */
-const DRAG_THRESHOLD = 6;
 /** How long the toast after a move stays up. */
 const TOAST_MS = 10_000;
 
 type Press = {
   card: Card;
+  /** "mouse" drags at once; a finger or pen drags after a press-and-hold. */
+  pointerType: string;
+  startedAt: number;
   startX: number;
   startY: number;
+  /** Where the pointer is now, for lifting the card when a hold is up. */
+  x: number;
+  y: number;
+  /** Lifts the card when a finger has held it long enough. */
+  holdTimer?: number;
   /** Where on the card it was grabbed, so the ghost stays under the pointer at that spot. */
   offsetX: number;
   offsetY: number;
@@ -48,7 +61,8 @@ type View = { cards: Card[]; moving: string[] };
 
 /**
  * The board's columns and cards. A card is dragged with the pointer (mouse or finger) to
- * another column or another place in its own. It moves at once, faded, and both columns keep
+ * another column or another place in its own. A mouse drags at once; a finger first holds the
+ * card for a moment, so a swipe that starts on a card still scrolls. It moves at once, faded, and both columns keep
  * their counts until the server answers. A refused move puts the card back, the board is read
  * again, and the reason shows on the card with Retry. A move to another column that lands shows a
  * toast with Undo for about ten seconds (a reorder within a column shows none); Esc dismisses it.
@@ -109,38 +123,71 @@ export function BoardColumns({
     if (event.button !== 0 || !event.isPrimary) return;
     if ((event.target as HTMLElement).closest("button, a, input, textarea, select")) return;
     const box = event.currentTarget.getBoundingClientRect();
-    press.current = {
+    const held: Press = {
       card,
+      pointerType: event.pointerType,
+      startedAt: event.timeStamp,
       startX: event.clientX,
       startY: event.clientY,
+      x: event.clientX,
+      y: event.clientY,
       offsetX: event.clientX - box.left,
       offsetY: event.clientY - box.top,
       width: box.width,
       dragging: false,
     };
+    endPress();
+    press.current = held;
+    if (held.pointerType !== "mouse") {
+      held.holdTimer = window.setTimeout(() => {
+        if (press.current !== held || held.dragging) return;
+        held.dragging = true;
+        followPointer(held);
+      }, HOLD_TO_DRAG_MS);
+    }
+  }
+
+  /** Forgets the press in progress, if any. */
+  function endPress() {
+    window.clearTimeout(press.current?.holdTimer);
+    press.current = null;
+  }
+
+  /** Draws the dragged card under the pointer, and where it would land. */
+  function followPointer(held: Press) {
+    setGhost({
+      card: held.card,
+      x: held.x - held.offsetX,
+      y: held.y - held.offsetY,
+      width: held.width,
+      over: dropTargetAt(held.x, held.y, held.card.id),
+    });
   }
 
   const onPointerMove = useEffectEvent((event: PointerEvent) => {
     const held = press.current;
     if (!held) return;
+    held.x = event.clientX;
+    held.y = event.clientY;
     if (!held.dragging) {
-      const travelled = Math.abs(event.clientX - held.startX) + Math.abs(event.clientY - held.startY);
-      if (travelled < DRAG_THRESHOLD) return;
+      const travelled = Math.abs(held.x - held.startX) + Math.abs(held.y - held.startY);
+      const state = pressState(held.pointerType, travelled, event.timeStamp - held.startedAt);
+      if (state === "cancelled") return endPress(); // a swipe: the page scrolls
+      if (state === "pressing") return;
       held.dragging = true;
     }
     event.preventDefault();
-    setGhost({
-      card: held.card,
-      x: event.clientX - held.offsetX,
-      y: event.clientY - held.offsetY,
-      width: held.width,
-      over: dropTargetAt(event.clientX, event.clientY, held.card.id),
-    });
+    followPointer(held);
+  });
+
+  // Once a finger is dragging a card, its moves drag the card rather than scroll the page.
+  const onTouchMove = useEffectEvent((event: TouchEvent) => {
+    if (press.current?.dragging && event.cancelable) event.preventDefault();
   });
 
   const onPointerUp = useEffectEvent((event: PointerEvent) => {
     const held = press.current;
-    press.current = null;
+    endPress();
     if (!held?.dragging) return;
     setGhost(null);
     const target = event.type === "pointerup" ? dropTargetAt(event.clientX, event.clientY, held.card.id) : null;
@@ -150,7 +197,7 @@ export function BoardColumns({
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (event.key !== "Escape" || event.defaultPrevented) return;
     if (press.current?.dragging) {
-      press.current = null;
+      endPress();
       setGhost(null);
     } else if (toast) {
       setToast(null);
@@ -160,11 +207,14 @@ export function BoardColumns({
   useEffect(() => {
     const options = { passive: false } as const;
     window.addEventListener("pointermove", onPointerMove, options);
+    window.addEventListener("touchmove", onTouchMove, options);
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerUp);
     window.addEventListener("keydown", onKeyDown);
     return () => {
+      window.clearTimeout(press.current?.holdTimer);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("pointercancel", onPointerUp);
       window.removeEventListener("keydown", onKeyDown);
@@ -224,7 +274,11 @@ export function BoardColumns({
                       key={card.id}
                       data-card-id={card.id}
                       onPointerDown={(event) => startPress(event, card)}
-                      className={`relative cursor-grab touch-none select-none ${ghost?.card.id === card.id ? "opacity-40" : ""}`}
+                      // A held finger lifts the card; it shouldn't also open the long-press menu.
+                      onContextMenu={(event) => {
+                        if (press.current) event.preventDefault();
+                      }}
+                      className={`relative cursor-grab select-none [-webkit-touch-callout:none] ${ghost?.card.id === card.id ? "opacity-40" : ""}`}
                     >
                       {isOver && over?.beforeCardId === card.id && <DropLine className="-top-[5px]" />}
                       <CardTile

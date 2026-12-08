@@ -40,6 +40,27 @@ export function cardAbove(slots: { id: string; top: number; height: number }[], 
   return slots.find((slot) => y < slot.top + slot.height / 2)?.id ?? null;
 }
 
+/** How far (in px, across plus down) a mouse travels before a press becomes a drag. */
+export const DRAG_THRESHOLD = 6;
+/** How long a finger holds a card before it lifts for dragging. */
+export const HOLD_TO_DRAG_MS = 300;
+/** How far a finger may drift during that hold; further, and it is a swipe that scrolls. */
+const HOLD_TOLERANCE = 10;
+
+/**
+ * What a press on a card has become, `travelled` px and `heldMs` after it started. A mouse drags
+ * at once. A finger (or pen) drags only after a press-and-hold, so a swipe across cards scrolls.
+ */
+export function pressState(
+  pointerType: string,
+  travelled: number,
+  heldMs: number,
+): "pressing" | "dragging" | "cancelled" {
+  if (pointerType === "mouse") return travelled >= DRAG_THRESHOLD ? "dragging" : "pressing";
+  if (heldMs >= HOLD_TO_DRAG_MS) return "dragging";
+  return travelled > HOLD_TOLERANCE ? "cancelled" : "pressing";
+}
+
 /** The toast after a move. */
 export function movedText(title: string, columnName: string): string {
   return `Moved “${title}” to ${columnName}`;
