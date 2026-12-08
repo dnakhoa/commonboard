@@ -61,7 +61,7 @@ describe("Capturing a card from Home", () => {
 
     const captured = await captureCard(member.db, toDo, plan("Stretch", { pickFor: "evening" }));
 
-    expect(captured.notes).toEqual(["This evening already holds two, so it isn't in tonight."]);
+    expect(captured).toMatchObject({ notes: ["This evening already holds two, so it isn't in tonight."] });
   });
 
   it("adds a someday card straight to the board's first set-aside column, without picking it", async () => {

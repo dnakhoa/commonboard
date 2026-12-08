@@ -140,6 +140,11 @@
   /* A chip for something on today: the sun's warm cream. */
   --color-sun-soft: #fff3dc;
   --color-sun-ink: #9a5b00;
+  /* Capture's chips under the field: This evening (lilac) and Someday (sage). */
+  --color-evening-soft: #e7e3fa;
+  --color-evening-ink: #3d3480;
+  --color-someday-soft: #eef4e6;
+  --color-someday-ink: #44622a;
 
   /* On this day's postcard on Home: a rust kicker and faint address lines. */
   --color-postcard-kicker: #b0582e;
@@ -274,6 +279,10 @@ html.dark {
   --color-next-ink: #bfe8cf;
   --color-sun-soft: #3a2d17;
   --color-sun-ink: #f5c27a;
+  --color-evening-soft: #2c2852;
+  --color-evening-ink: #cfc8f7;
+  --color-someday-soft: #26301f;
+  --color-someday-ink: #b8d69c;
   --color-postcard-kicker: #e8956b;
   --color-postcard-lines: rgb(255 255 255 / 0.14);
   --shadow-postcard: 0 1px 2px rgb(0 0 0 / 0.2), 0 12px 30px rgb(0 0 0 / 0.3);

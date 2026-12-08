@@ -4,10 +4,16 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { type Sky, skyFor } from "@/lib/theme/sky";
 
 const SkyContext = createContext<Sky>("morning");
+const TimeZoneContext = createContext("UTC");
 
 /** The sky showing now (morning, dusk or night), for a client component that changes with it. */
 export function useSky(): Sky {
   return useContext(SkyContext);
+}
+
+/** The workspace's time zone ("Australia/Melbourne"), for a client component that needs its day. */
+export function useWorkspaceTimeZone(): string {
+  return useContext(TimeZoneContext);
 }
 
 /**
@@ -49,10 +55,12 @@ export function SkyShell({
 
   return (
     <SkyContext value={sky}>
-      <div data-sky={sky} className={className}>
-        <div aria-hidden="true" className="sky-backdrop" />
-        {children}
-      </div>
+      <TimeZoneContext value={timeZone}>
+        <div data-sky={sky} className={className}>
+          <div aria-hidden="true" className="sky-backdrop" />
+          {children}
+        </div>
+      </TimeZoneContext>
     </SkyContext>
   );
 }
