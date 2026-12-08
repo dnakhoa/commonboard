@@ -1,5 +1,12 @@
+import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { seedPerson, seedWorkspaceMember } from "../../test/db/harness";
+import {
+  type Person,
+  seedDb,
+  seedPerson,
+  seedWorkspaceMember,
+  signedOutDb,
+} from "../../test/db/harness";
 import { type Board, createBoard, getBoard } from "./boards";
 import { createCard, listCardHistory } from "./cards";
 import { ensureMyWorkspace } from "./workspaces";
@@ -116,5 +123,88 @@ describe("a card's history", () => {
     expect(history).toEqual([
       { event: "created", fromColumn: null, toColumn: "Doing", at: expect.any(String) },
     ]);
+  });
+});
+
+describe("who can add and see cards", () => {
+  async function boardWithCard() {
+    const people = await boardWithTeam();
+    const otherMember = await seedPerson("other-member");
+    await seedWorkspaceMember(people.workspace.id, otherMember, "member");
+    const todo = column(people.board, "To do");
+    const card = await createCard(people.member.db, todo.id, "Book the hall");
+    return { ...people, otherMember, todo, card };
+  }
+
+  it("lets a workspace admin add cards to a board they aren't on", async () => {
+    const { admin, board, todo } = await boardWithCard();
+
+    const card = await createCard(admin.db, todo.id, "Check the budget");
+
+    expect(card.number).toBe(2);
+    expect((await getBoard(admin.db, board.code))?.cards.map((c) => c.title)).toEqual([
+      "Book the hall",
+      "Check the budget",
+    ]);
+  });
+
+  it("refuses people who can't open the board the same way as a column that doesn't exist", async () => {
+    const { otherMember, stranger, member, board, todo } = await boardWithCard();
+
+    for (const person of [otherMember, stranger]) {
+      expect(await refusal(createCard(person.db, todo.id, "Sneaky"))).toBe("That column doesn't exist.");
+      expect(await refusal(createCard(person.db, randomUUID(), "Sneaky"))).toBe(
+        "That column doesn't exist.",
+      );
+    }
+    expect(await refusal(createCard(signedOutDb(), todo.id, "Sneaky"))).toBeDefined();
+    expect((await getBoard(member.db, board.code))?.cards.map((c) => c.title)).toEqual([
+      "Book the hall",
+    ]);
+  });
+
+  it("keeps cards and their history out of reach of people who can't open the board", async () => {
+    const { otherMember, stranger, member, card } = await boardWithCard();
+    const cardsSeenBy = async (person: Person) => {
+      const { data, error } = await person.db.from("cards").select("id").eq("id", card.id);
+      if (error) throw error;
+      return data.length;
+    };
+
+    expect(await cardsSeenBy(member)).toBe(1);
+    for (const person of [otherMember, stranger]) {
+      expect(await cardsSeenBy(person)).toBe(0);
+      expect(await listCardHistory(person.db, card.id)).toEqual([]);
+    }
+  });
+
+  it("refuses writes that skip the card service, and history written by anyone but the database", async () => {
+    const { member, board, todo, card } = await boardWithCard();
+
+    const added = await member.db.from("cards").insert({
+      board_id: board.id,
+      column_id: todo.id,
+      position: "z",
+      number: 99,
+      title: "Sideways",
+    });
+    const renamed = await member.db.from("cards").update({ title: "Mine" }).eq("id", card.id);
+    const forged = await member.db
+      .from("card_history")
+      .insert({ card_id: card.id, board_id: board.id, event: "created" });
+    const forgedWithSecretKey = await seedDb()
+      .from("card_history")
+      .insert({ card_id: card.id, board_id: board.id, event: "created" });
+
+    expect([added, renamed, forged, forgedWithSecretKey].map((r) => r.error?.code)).toEqual([
+      "42501",
+      "42501",
+      "42501",
+      "42501",
+    ]);
+    expect((await getBoard(member.db, board.code))?.cards.map((c) => c.title)).toEqual([
+      "Book the hall",
+    ]);
+    expect(await listCardHistory(member.db, card.id)).toHaveLength(1);
   });
 });
