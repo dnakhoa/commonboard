@@ -74,11 +74,16 @@ export function stillOpen<T extends OpenCard>(work: T[], picks: { day: string[];
 export function closingStamp(now: Date, timeZone: string): { long: string; short: string } {
   const part = (options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat("en-GB", { ...options, timeZone }).format(now);
-  const time = new Intl.DateTimeFormat("en-AU", { hour: "numeric", minute: "2-digit", hour12: true, timeZone })
-    .format(now)
-    .replace(/\s*([ap])\.?m\.?$/i, (_, ap: string) => ` ${ap.toLowerCase()}m`);
+  const time = clockTime(now, timeZone);
   return {
     long: `${part({ weekday: "long" })} ${part({ day: "numeric", month: "long" })} · ${time}`,
     short: `${part({ weekday: "short" })} ${part({ day: "numeric", month: "short" })} · ${time}`,
   };
+}
+
+/** "9:30 pm": the time of `now` on the workspace's clock. */
+export function clockTime(now: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat("en-AU", { hour: "numeric", minute: "2-digit", hour12: true, timeZone })
+    .format(now)
+    .replace(/\s*([ap])\.?m\.?$/i, (_, ap: string) => ` ${ap.toLowerCase()}m`);
 }
