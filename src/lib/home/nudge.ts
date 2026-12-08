@@ -9,6 +9,9 @@ export const NUDGE_TIMES = ["20:30", "21:00", "21:30", "22:00"] as const;
 /** The nudge's time ("21:30"), or null when the person wants no nudge. */
 export type NudgeAt = (typeof NUDGE_TIMES)[number] | null;
 
+/** The nudge time for someone who never picked one, as the database starts it. */
+export const DEFAULT_NUDGE_AT: NudgeAt = "21:30";
+
 /** The choices for "Nudge me at", in the order the select lists them. */
 export const NUDGE_CHOICES: readonly { value: NudgeAt; label: string }[] = [
   { value: null, label: "No nudge" },

@@ -447,6 +447,24 @@ export type Database = {
           },
         ]
       }
+      person_settings: {
+        Row: {
+          nudge_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          nudge_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          nudge_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       workspace_members: {
         Row: {
           created_at: string
@@ -650,6 +668,7 @@ export type Database = {
         Args: { is_done: boolean; target_item: string }
         Returns: undefined
       }
+      set_nudge_time: { Args: { nudge: string }; Returns: undefined }
       someday_cards: {
         Args: { how_many?: number; target_workspace: string }
         Returns: {
