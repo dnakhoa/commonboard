@@ -6,14 +6,17 @@ import { defineConfig } from "vitest/config";
 // One file: `npx vitest run <path>` (the file's name picks its project).
 export default defineConfig({
   resolve: { tsconfigPaths: true },
+  // Never load .env files: .env.local may hold a hosted project's keys. The database tests take
+  // their URL and keys from `supabase status` only (test/db/global-setup.ts).
+  envDir: false,
   test: {
     projects: [
       {
         extends: true,
         test: {
           name: "unit",
-          include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
-          exclude: ["src/**/*.db.test.ts"],
+          include: ["src/**/*.test.ts", "src/**/*.test.tsx", "test/**/*.test.ts"],
+          exclude: ["**/*.db.test.ts"],
           environment: "node",
         },
       },
