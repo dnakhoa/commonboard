@@ -20,7 +20,23 @@ describe("quick-adding a card", () => {
       title: "Book the hall",
       state: "open",
       finishedAt: null,
+      dueOn: null,
+      assigneeId: null,
     });
+  });
+
+  it("reads a card's due date and assignee with the board", async () => {
+    const { member, board } = await boardWithTeam();
+    const card = await createCard(member.db, column(board, "To do").id, "Book the hall");
+    // Seeded: no public call sets these yet.
+    const { error } = await seedDb()
+      .from("cards")
+      .update({ due_on: "2026-12-10", assignee_id: member.id })
+      .eq("id", card.id);
+    if (error) throw error;
+
+    const after = await getBoard(member.db, board.code);
+    expect(after?.cards[0]).toMatchObject({ dueOn: "2026-12-10", assigneeId: member.id });
   });
 
   it("numbers cards per board and keeps each column in the order cards were added", async () => {

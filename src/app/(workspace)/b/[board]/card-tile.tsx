@@ -28,36 +28,35 @@ export function CardTile({
       >
         {title}
       </h3>
-      <div className="flex items-center gap-[10px] text-[12px] leading-4 text-ink-muted">
-        {pending ? (
-          <span className="font-semibold">Adding…</span>
-        ) : (
-          face.meta && (
-            <span
-              className={`inline-flex items-center gap-1 font-semibold tabular-nums ${face.meta.kind === "finished" ? "text-done" : ""}`}
-            >
-              {face.meta.kind === "finished" && (
-                <svg
-                  width="13"
-                  height="13"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.6"
-                  aria-hidden="true"
-                >
-                  <path d="M4 12l5 5L20 6" />
-                </svg>
-              )}
-              {face.meta.label}
-            </span>
-          )
-        )}
-        <span className="ml-auto inline-flex size-6 flex-none items-center justify-center rounded-full bg-[#f0f1f3] text-[10px] font-extrabold text-ink-soft">
-          <span aria-hidden="true">–</span>
-          <span className="sr-only">Not assigned</span>
-        </span>
-      </div>
+      {(pending || face.meta) && (
+        <div className="flex items-center gap-[10px] text-[12px] leading-4 text-ink-muted">
+          {pending ? (
+            <span className="font-semibold">Adding…</span>
+          ) : (
+            face.meta && (
+              <span
+                className={`inline-flex items-center gap-1 font-semibold tabular-nums ${face.meta.kind === "finished" ? "text-done" : ""}`}
+              >
+                {face.meta.kind === "finished" && (
+                  <svg
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M4 12l5 5L20 6" />
+                  </svg>
+                )}
+                {face.meta.kind === "due" && <span className="sr-only">Due </span>}
+                {face.meta.label}
+              </span>
+            )
+          )}
+        </div>
+      )}
       {problem && (
         <div className="flex items-center gap-2 border-t border-line pt-2">
           <p role="alert" className="min-w-0 flex-1 text-[12px] leading-4 font-semibold text-danger">

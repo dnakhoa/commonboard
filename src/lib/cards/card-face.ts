@@ -7,14 +7,14 @@ export type CardFace = {
   muted: boolean;
   /**
    * The meta line, or null for none: "Done 3 Dec" for a finished card (shown with a tick),
-   * or the name of the set-aside column the card sits in.
+   * the name of the set-aside column the card sits in, or an open card's due day ("Thu 10 Dec").
    */
-  meta: { kind: "finished" | "set_aside"; label: string } | null;
+  meta: { kind: "finished" | "set_aside" | "due"; label: string } | null;
 };
 
 /** The face of `card` as it sits in `column`, whose type gives the card's state. */
 export function cardFace(
-  card: { finishedAt: string | null },
+  card: { finishedAt: string | null; dueOn: string | null },
   column: { name: string; type: ColumnType },
   timeZone: string,
 ): CardFace {
@@ -30,8 +30,21 @@ export function cardFace(
     case "set_aside":
       return { muted: true, meta: { kind: "set_aside", label: column.name } };
     case "open":
-      return { muted: false, meta: null };
+      return { muted: false, meta: card.dueOn ? { kind: "due", label: calendarDay(card.dueOn) } : null };
   }
+}
+
+/**
+ * "Thu 10 Dec" for the date "2026-12-10". A due date is a day on the calendar, not an instant,
+ * so it reads the same in every time zone: it is formatted in UTC, the frame it was parsed in.
+ */
+function calendarDay(date: string): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  }).format(new Date(`${date}T00:00:00Z`));
 }
 
 /** "3 Dec": the day of `instant` in `timeZone`. */

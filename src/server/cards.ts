@@ -16,10 +16,15 @@ export type Card = {
   state: CardState;
   /** When the card entered a done column; null while it isn't in one. */
   finishedAt: string | null;
+  /** The day the card is due ("2026-12-10"), or null when it has no due date. */
+  dueOn: string | null;
+  /** Who is doing the card, or null when nobody is. */
+  assigneeId: string | null;
 };
 
 /** What to read for a card; its column's type gives its state. */
-export const CARD_FIELDS = "id, number, column_id, title, finished_at, board_columns(type)";
+export const CARD_FIELDS =
+  "id, number, column_id, title, finished_at, due_on, assignee_id, board_columns(type)";
 
 type CardRow = {
   id: string;
@@ -27,6 +32,8 @@ type CardRow = {
   column_id: string;
   title: string;
   finished_at: string | null;
+  due_on: string | null;
+  assignee_id: string | null;
   board_columns: { type: ColumnType };
 };
 
@@ -38,6 +45,8 @@ export function toCard(row: CardRow): Card {
     title: row.title,
     state: cardState(row.board_columns.type),
     finishedAt: row.finished_at,
+    dueOn: row.due_on,
+    assigneeId: row.assignee_id,
   };
 }
 
