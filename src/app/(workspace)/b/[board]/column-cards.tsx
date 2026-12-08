@@ -116,7 +116,7 @@ export function ColumnCards({
               type="button"
               onPointerDown={(event) => event.preventDefault()}
               onClick={add}
-              className="flex h-10 items-center rounded-lg bg-accent px-4 text-[14px] font-semibold text-white"
+              className="flex h-10 items-center rounded-lg bg-accent px-4 text-[14px] font-semibold text-on-accent"
             >
               Add
             </button>

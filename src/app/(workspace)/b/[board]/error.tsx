@@ -16,7 +16,7 @@ export default function BoardError({ retry }: { error: unknown; retry: () => voi
       <button
         type="button"
         onClick={() => retry()}
-        className="flex h-10 items-center rounded-lg bg-accent px-4 text-[13px] font-bold text-white hover:bg-accent-hover"
+        className="flex h-10 items-center rounded-lg bg-accent px-4 text-[13px] font-bold text-on-accent hover:bg-accent-hover"
       >
         Retry
       </button>

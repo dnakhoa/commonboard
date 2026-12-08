@@ -119,7 +119,7 @@ export function NewBoardForm({ compact = false }: { compact?: boolean }) {
       <button
         type="submit"
         disabled={pending}
-        className="flex h-11 items-center justify-center self-start rounded-[10px] bg-accent px-5 text-[15px] font-semibold text-white hover:bg-accent-hover disabled:opacity-70"
+        className="flex h-11 items-center justify-center self-start rounded-[10px] bg-accent px-5 text-[15px] font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-70"
       >
         {pending ? "Making your board…" : "Create board"}
       </button>

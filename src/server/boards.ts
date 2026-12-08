@@ -3,7 +3,8 @@
 
 import type { ColumnType } from "@/lib/boards/column-types";
 import type { Db } from "@/lib/supabase/db";
-import { type Card, CARD_FIELDS, toCard } from "./cards";
+import { addDays, todayIn } from "@/lib/calendar/calendar";
+import { bringBackRepeatingCards, type Card, CARD_FIELDS, listDoneDays, toCard } from "./cards";
 
 export type BoardSummary = {
   id: string;
@@ -89,6 +90,10 @@ export async function getBoard(db: Db, code: string): Promise<Board | null> {
   if (!data) return null;
   // Everyone who can open a board belongs to its workspace (guests, who won't, aren't built yet).
   if (!data.workspaces) throw new Error(`The workspace of board ${data.code} could not be read.`);
+  const timeZone = data.workspaces.time_zone;
+
+  // Repeating cards whose day has come go back before the board is read.
+  await bringBackRepeatingCards(db, data.workspace_id, data.id);
 
   const { data: cards, error: cardsError } = await db
     .from("cards")
@@ -99,19 +104,79 @@ export async function getBoard(db: Db, code: string): Promise<Board | null> {
     .order("id");
   if (cardsError) throw cardsError;
 
+  const doneColumnIds = data.board_columns.filter((c) => c.type === "done").map((c) => c.id);
+  const repeating = cards.filter((card) => card.repeats).map((card) => card.id);
+  const since = addDays(todayIn(new Date(), timeZone), -15);
+  const doneDays = await listDoneDays(db, repeating, doneColumnIds, since, timeZone);
+
   return {
     id: data.id,
     code: data.code,
     name: data.name,
     icon: data.icon,
     workspaceId: data.workspace_id,
-    timeZone: data.workspaces.time_zone,
+    timeZone,
     columns: data.board_columns.map((column) => ({
       id: column.id,
       name: column.name,
       type: column.type,
       limit: column.card_limit,
     })),
-    cards: cards.map(toCard),
+    cards: cards.map((row) => ({ ...toCard(row), doneDays: doneDays.get(row.id) ?? [] })),
   };
+}
+
+/**
+ * Renames a board and sets its icon (null for none). Throws a blank or overlong name or an icon
+ * that isn't one emoji (22023), or a board out of reach (P0002).
+ */
+export async function updateBoard(db: Db, boardId: string, name: string, icon: string | null): Promise<void> {
+  const { error } = await db.rpc("update_board", {
+    target_board: boardId,
+    board_name: name,
+    board_icon: icon as string,
+  });
+  if (error) throw error;
+}
+
+/**
+ * Adds a column called `name` of `type`, before `beforeColumnId` or at the right end. Returns
+ * its id. Throws a blank, overlong or repeated name, or a twenty-first column (22023).
+ */
+export async function addColumn(
+  db: Db,
+  boardId: string,
+  name: string,
+  type: ColumnType,
+  beforeColumnId?: string,
+): Promise<string> {
+  const { data, error } = await db.rpc("add_column", {
+    target_board: boardId,
+    column_name: name,
+    column_type: type,
+    before_column: beforeColumnId,
+  });
+  if (error) throw error;
+  return data;
+}
+
+/** Renames a column and sets its type. A change to or from done stamps or clears finished times. */
+export async function updateColumn(db: Db, columnId: string, name: string, type: ColumnType): Promise<void> {
+  const { error } = await db.rpc("update_column", { target_column: columnId, column_name: name, column_type: type });
+  if (error) throw error;
+}
+
+/** Moves a column to sit before `beforeColumnId`, or to the right end. */
+export async function moveColumn(db: Db, columnId: string, beforeColumnId?: string): Promise<void> {
+  const { error } = await db.rpc("move_column", { target_column: columnId, before_column: beforeColumnId });
+  if (error) throw error;
+}
+
+/**
+ * Removes a column. Its cards go to the foot of `moveCardsTo`; a column with cards and nowhere to
+ * send them is refused (55000), and so is a board's last column (22023).
+ */
+export async function removeColumn(db: Db, columnId: string, moveCardsTo?: string): Promise<void> {
+  const { error } = await db.rpc("remove_column", { target_column: columnId, move_cards_to: moveCardsTo });
+  if (error) throw error;
 }

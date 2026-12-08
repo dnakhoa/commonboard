@@ -1,7 +1,9 @@
 import { notFound, redirect } from "next/navigation";
 import { boardCodeFromSlug, boardPath } from "@/lib/boards/board-link";
 import { createRequestDb } from "@/lib/supabase/server";
+import { todayIn } from "@/lib/calendar/calendar";
 import { getBoard } from "@/server/boards";
+import { listMyDay } from "@/server/my-day";
 import { BoardView } from "./board-view";
 
 // One board, found by the code at the end of its link. A board that doesn't exist and one the
@@ -12,13 +14,16 @@ export default async function BoardPage({ params, searchParams }: PageProps<"/b/
   const code = boardCodeFromSlug(slug);
   if (!code) notFound();
 
-  const board = await getBoard(await createRequestDb(), code);
+  const db = await createRequestDb();
+  const board = await getBoard(db, code);
   if (!board) notFound();
 
   const path = boardPath(board);
   if (path !== `/b/${slug}`) redirect(withQuery(path, await searchParams));
 
-  return <BoardView board={board} />;
+  const today = todayIn(new Date(), board.timeZone);
+  const myDay = await listMyDay(db, today);
+  return <BoardView board={board} today={today} myDay={myDay} />;
 }
 
 function withQuery(path: string, query: Record<string, string | string[] | undefined>): string {

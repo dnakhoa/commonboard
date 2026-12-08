@@ -50,7 +50,7 @@ export function SignedInHandOff({ next }: { next: string }) {
   return (
     <div role="status" className="flex w-full max-w-[380px] flex-col items-start gap-[18px]">
       <svg width="48" height="48" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="11" fill="#22A06B" />
+        <circle cx="12" cy="12" r="11" className="fill-done-fill" />
         <path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       <div className="flex flex-col gap-2">
@@ -66,7 +66,7 @@ export function SignedInHandOff({ next }: { next: string }) {
           <button
             type="button"
             onClick={close}
-            className="h-11 rounded-[10px] bg-accent px-[18px] text-[15px] font-semibold text-white hover:bg-accent-hover"
+            className="h-11 rounded-[10px] bg-accent px-[18px] text-[15px] font-semibold text-on-accent hover:bg-accent-hover"
           >
             Close this tab
           </button>

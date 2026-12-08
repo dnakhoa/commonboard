@@ -1,15 +1,19 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
-import { CalendarDays, Home, LayoutGrid, MoreHorizontal, Plus, Search } from "lucide-react";
+import { CalendarDays, Home, LayoutGrid, List, MoreHorizontal, Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { FocusPill, FocusWidget } from "@/components/focus/focus-timer";
 import { LogoMark } from "@/components/logo-mark";
-import { MENU_ITEM, MENU_POPUP } from "@/components/ui/styles";
+import { MENU_ITEM, MENU_LABEL, MENU_POPUP } from "@/components/ui/styles";
 import type { Person } from "@/lib/people/person";
+import type { ThemeChoice } from "@/lib/theme/theme";
+import { THEME_LABELS, useTheme } from "@/lib/theme/use-theme";
 import { signOutAction } from "./actions";
 import { SearchDialog } from "./search-dialog";
+import { Shortcuts } from "./shortcuts";
 
 export type NavBoard = { name: string; href: string; icon: string | null; open: number };
 
@@ -18,17 +22,20 @@ const ROW =
 
 /**
  * Finding your way around: on a wide screen a light sidebar (search, Home, Calendar, your boards,
- * you); on a phone a top bar with the page's name and search, and a bar of four tabs at the bottom.
+ * List, you, and the focus timer); on a phone a top bar with the page's name and search, a bar of
+ * five tabs at the bottom, and the focus timer as a pill above it.
  */
 export function WorkspaceNav({ boards, person }: { boards: NavBoard[]; person: Person }) {
   const pathname = usePathname();
   const [searching, setSearching] = useState(false);
   const current = boards.find((board) => board.href === pathname);
-  const phoneTitle = current ? current.name : pathname === "/" ? "Today" : pathname === "/boards" ? "Boards" : pathname === "/calendar" ? "Calendar" : "CommonBoard";
+  const phoneTitle = current ? current.name : pathname === "/" ? "Today" : pathname === "/boards" ? "Boards" : pathname === "/calendar" ? "Calendar" : pathname === "/list" ? "List" : pathname === "/share" ? "Add to CommonBoard" : "CommonBoard";
 
   return (
     <>
       <SearchDialog open={searching} onOpenChange={setSearching} />
+      <Shortcuts onSearch={() => setSearching(true)} />
+      <FocusPill />
 
       {/* Wide screens: the sidebar. */}
       <nav
@@ -61,6 +68,10 @@ export function WorkspaceNav({ boards, person }: { boards: NavBoard[]; person: P
             <CalendarDays size={18} strokeWidth={1.8} aria-hidden="true" />
             Calendar
           </Link>
+          <Link href="/list" aria-current={pathname === "/list" ? "page" : undefined} className={ROW}>
+            <List size={18} strokeWidth={1.8} aria-hidden="true" />
+            List
+          </Link>
         </div>
 
         <div className="flex min-h-0 flex-col gap-[2px] overflow-y-auto">
@@ -92,7 +103,8 @@ export function WorkspaceNav({ boards, person }: { boards: NavBoard[]; person: P
           </Link>
         </div>
 
-        <div className="mt-auto">
+        <div className="mt-auto flex flex-col gap-[10px]">
+          <FocusWidget />
           <AccountMenu person={person} />
         </div>
       </nav>
@@ -118,13 +130,16 @@ export function WorkspaceNav({ boards, person }: { boards: NavBoard[]; person: P
       {/* Phones: the tab bar. */}
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-30 grid h-16 grid-cols-4 border-t border-sidebar-line bg-sidebar pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid h-16 grid-cols-5 border-t border-sidebar-line bg-sidebar pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         <TabLink href="/" label="Home" current={pathname === "/"}>
           <Home size={22} strokeWidth={1.8} aria-hidden="true" />
         </TabLink>
         <TabLink href="/calendar" label="Calendar" current={pathname === "/calendar"}>
           <CalendarDays size={22} strokeWidth={1.8} aria-hidden="true" />
+        </TabLink>
+        <TabLink href="/list" label="List" current={pathname === "/list"}>
+          <List size={22} strokeWidth={1.8} aria-hidden="true" />
         </TabLink>
         <TabLink href="/boards" label="Boards" current={pathname === "/boards" || pathname.startsWith("/b/")}>
           <LayoutGrid size={22} strokeWidth={1.8} aria-hidden="true" />
@@ -202,6 +217,7 @@ function AccountMenu({ person }: { person: Person }) {
             <Menu.LinkItem render={<Link href="/you" />} className={MENU_ITEM}>
               Your name
             </Menu.LinkItem>
+            <ThemeChoices />
             <Menu.Item className={MENU_ITEM} onClick={() => signOutAction()}>
               Sign out
             </Menu.Item>
@@ -209,5 +225,24 @@ function AccountMenu({ person }: { person: Person }) {
         </Menu.Positioner>
       </Menu.Portal>
     </Menu.Root>
+  );
+}
+
+function ThemeChoices() {
+  const [theme, setTheme] = useTheme();
+  return (
+    <Menu.RadioGroup value={theme} onValueChange={(value) => setTheme(value as ThemeChoice)} className="my-1 border-y border-line-soft py-1">
+      <Menu.GroupLabel className={MENU_LABEL}>Appearance</Menu.GroupLabel>
+      {THEME_LABELS.map(([value, label]) => (
+        <Menu.RadioItem key={value} value={value} closeOnClick={false} className={MENU_ITEM}>
+          <span className="flex-1">{label}</span>
+          <Menu.RadioItemIndicator className="text-accent-ink">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+          </Menu.RadioItemIndicator>
+        </Menu.RadioItem>
+      ))}
+    </Menu.RadioGroup>
   );
 }

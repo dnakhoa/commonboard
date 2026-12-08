@@ -20,11 +20,25 @@ export type Card = {
   dueOn: string | null;
   /** Who is doing the card, or null when nobody is. */
   assigneeId: string | null;
+  /** The day work on the card starts, or null. With the due day it places the card on a timeline. */
+  startOn: string | null;
+  /** How often the card comes back after it's done, or null when it doesn't. */
+  repeats: CardRepeat | null;
+  /** The day a done repeating card comes back, or null while it isn't waiting to. */
+  comesBackOn: string | null;
+  /** The card's checklist, counted; null when it has none. */
+  checklist: { done: number; total: number } | null;
+  /** When the card was made. */
+  createdAt: string;
+  /** For a repeating card read with its board: the recent days it was done, in the board's time zone. */
+  doneDays: string[];
 };
+
+export type CardRepeat = Database["public"]["Enums"]["card_repeat"];
 
 /** What to read for a card; its column's type gives its state. */
 export const CARD_FIELDS =
-  "id, number, column_id, title, finished_at, due_on, assignee_id, board_columns(type)";
+  "id, number, column_id, title, finished_at, due_on, assignee_id, start_on, repeats, comes_back_on, created_at, board_columns!cards_column_id_board_id_fkey(type), card_checklist_items(done)";
 
 type CardRow = {
   id: string;
@@ -34,7 +48,12 @@ type CardRow = {
   finished_at: string | null;
   due_on: string | null;
   assignee_id: string | null;
+  start_on: string | null;
+  repeats: CardRepeat | null;
+  comes_back_on: string | null;
+  created_at: string;
   board_columns: { type: ColumnType };
+  card_checklist_items: { done: boolean }[];
 };
 
 export function toCard(row: CardRow): Card {
@@ -47,7 +66,18 @@ export function toCard(row: CardRow): Card {
     finishedAt: row.finished_at,
     dueOn: row.due_on,
     assigneeId: row.assignee_id,
+    startOn: row.start_on,
+    repeats: row.repeats,
+    comesBackOn: row.comes_back_on,
+    checklist: countChecklist(row.card_checklist_items),
+    createdAt: row.created_at,
+    doneDays: [],
   };
+}
+
+function countChecklist(items: { done: boolean }[]): Card["checklist"] {
+  if (items.length === 0) return null;
+  return { done: items.filter((item) => item.done).length, total: items.length };
 }
 
 /**
@@ -118,6 +148,10 @@ export type CardHistoryEntry = {
   fromColumn: string | null;
   /** The column the card was made in or went to, as it was named then. */
   toColumn: string | null;
+  /** For a change of field or a focus: which field ("due_on", "start_on", "title", "minutes"). */
+  field: string | null;
+  oldValue: string | null;
+  newValue: string | null;
   at: string;
 };
 
@@ -125,7 +159,7 @@ export type CardHistoryEntry = {
 export async function listCardHistory(db: Db, cardId: string): Promise<CardHistoryEntry[]> {
   const { data, error } = await db
     .from("card_history")
-    .select("event, from_column_name, to_column_name, happened_at")
+    .select("event, from_column_name, to_column_name, field, old_value, new_value, happened_at")
     .eq("card_id", cardId)
     .order("id");
   if (error) throw error;
@@ -133,6 +167,155 @@ export async function listCardHistory(db: Db, cardId: string): Promise<CardHisto
     event: row.event,
     fromColumn: row.from_column_name,
     toColumn: row.to_column_name,
+    field: row.field,
+    oldValue: row.old_value,
+    newValue: row.new_value,
     at: row.happened_at,
   }));
+}
+
+/** Renames a card. Throws a blank or overlong title (22023) or a card out of reach (P0002). */
+export async function renameCard(db: Db, cardId: string, title: string): Promise<void> {
+  const { error } = await db.rpc("rename_card", { target_card: cardId, card_title: title });
+  if (error) throw error;
+}
+
+/** Replaces a card's notes. Throws overlong notes (22023) or a card out of reach (P0002). */
+export async function setCardNotes(db: Db, cardId: string, notes: string): Promise<void> {
+  const { error } = await db.rpc("set_card_notes", { target_card: cardId, notes });
+  if (error) throw error;
+}
+
+/** Sets the day work on a card starts, or takes it off when `start` is null. */
+export async function setCardStart(db: Db, cardId: string, start: string | null): Promise<void> {
+  // The generated type has no null for an argument; the function takes one and clears the day.
+  const { error } = await db.rpc("set_card_start", { target_card: cardId, start: start as string });
+  if (error) throw error;
+}
+
+/** Makes a card come back after it's done, by `rule`, or stops it when `rule` is null. */
+export async function setCardRepeat(db: Db, cardId: string, rule: CardRepeat | null): Promise<void> {
+  const { error } = await db.rpc("set_card_repeat", { target_card: cardId, rule: rule as CardRepeat });
+  if (error) throw error;
+}
+
+/** Brings back the workspace's done repeating cards whose day has come; returns how many. */
+export async function bringBackRepeatingCards(db: Db, workspaceId: string, boardId?: string): Promise<number> {
+  const { data, error } = await db.rpc("bring_back_repeating_cards", {
+    target_workspace: workspaceId,
+    target_board: boardId,
+  });
+  if (error) throw error;
+  return data;
+}
+
+export type ChecklistItem = { id: string; text: string; done: boolean };
+export type CardLink = { id: string; url: string; title: string };
+
+export type CardDetails = {
+  notes: string;
+  checklist: ChecklistItem[];
+  links: CardLink[];
+  history: CardHistoryEntry[];
+};
+
+/** What the card panel shows beyond the card's face. Null when the card is out of reach. */
+export async function getCardDetails(db: Db, cardId: string): Promise<CardDetails | null> {
+  const [card, items, links, history] = await Promise.all([
+    db.from("cards").select("description").eq("id", cardId).maybeSingle(),
+    db.from("card_checklist_items").select("id, text, done").eq("card_id", cardId).order("position"),
+    db.from("card_links").select("id, url, title").eq("card_id", cardId).order("created_at").order("id"),
+    listCardHistory(db, cardId),
+  ]);
+  for (const result of [card, items, links]) if (result.error) throw result.error;
+  if (!card.data) return null;
+  return { notes: card.data.description, checklist: items.data ?? [], links: links.data ?? [], history };
+}
+
+/** Adds an item to the foot of a card's checklist; returns its id. */
+export async function addChecklistItem(db: Db, cardId: string, text: string): Promise<string> {
+  const { data, error } = await db.rpc("add_checklist_item", { target_card: cardId, item_text: text });
+  if (error) throw error;
+  return data;
+}
+
+export async function setChecklistItemDone(db: Db, itemId: string, done: boolean): Promise<void> {
+  const { error } = await db.rpc("set_checklist_item_done", { target_item: itemId, is_done: done });
+  if (error) throw error;
+}
+
+export async function removeChecklistItem(db: Db, itemId: string): Promise<void> {
+  const { error } = await db.rpc("remove_checklist_item", { target_item: itemId });
+  if (error) throw error;
+}
+
+/** Adds a web link to a card; returns its id. Throws one that isn't a web link (22023). */
+export async function addCardLink(db: Db, cardId: string, url: string, title = ""): Promise<string> {
+  const { data, error } = await db.rpc("add_card_link", { target_card: cardId, link_url: url, link_title: title });
+  if (error) throw error;
+  return data;
+}
+
+export async function removeCardLink(db: Db, linkId: string): Promise<void> {
+  const { error } = await db.rpc("remove_card_link", { target_link: linkId });
+  if (error) throw error;
+}
+
+/**
+ * Moves a card to the foot of its board's first done column, or when `done` is false, its first
+ * to-do column (its first column when it has none). Throws a card out of reach (P0002) or a
+ * board with no done column (22023).
+ */
+export async function finishCard(db: Db, cardId: string, done: boolean): Promise<{ moveId: number | null }> {
+  const { data: card, error } = await db.from("cards").select("board_id").eq("id", cardId).maybeSingle();
+  if (error) throw error;
+  if (!card) throw { code: "P0002", message: "That card doesn't exist." };
+  const { data: columns, error: columnsError } = await db
+    .from("board_columns")
+    .select("id, type")
+    .eq("board_id", card.board_id)
+    .order("position");
+  if (columnsError) throw columnsError;
+  const target = done
+    ? columns.find((column) => column.type === "done")
+    : (columns.find((column) => column.type === "todo") ?? columns[0]);
+  if (!target) throw { code: "22023", message: "This card's board has no Done column." };
+  return moveCard(db, cardId, { columnId: target.id });
+}
+
+/** Writes `minutes` of focus on a card to its history. */
+export async function logFocus(db: Db, cardId: string, minutes: number): Promise<void> {
+  const { error } = await db.rpc("log_focus", { target_card: cardId, focus_minutes: minutes });
+  if (error) throw error;
+}
+
+/**
+ * The days ("2026-12-09") in `timeZone` on which each of `cardIds` went into a done column,
+ * since `since`. Read for repeating cards, to show which days they were done.
+ */
+export async function listDoneDays(
+  db: Db,
+  cardIds: string[],
+  doneColumnIds: string[],
+  since: string,
+  timeZone: string,
+): Promise<Map<string, string[]>> {
+  const days = new Map<string, string[]>();
+  if (cardIds.length === 0 || doneColumnIds.length === 0) return days;
+  const { data, error } = await db
+    .from("card_history")
+    .select("card_id, happened_at")
+    .in("card_id", cardIds)
+    .in("to_column_id", doneColumnIds)
+    .in("event", ["created", "moved"])
+    .gte("happened_at", since);
+  if (error) throw error;
+  const format = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" });
+  for (const row of data) {
+    const day = format.format(new Date(row.happened_at));
+    const list = days.get(row.card_id) ?? [];
+    if (!list.includes(day)) list.push(day);
+    days.set(row.card_id, list);
+  }
+  return days;
 }

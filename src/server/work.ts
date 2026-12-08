@@ -4,6 +4,7 @@
 
 import type { ColumnType } from "@/lib/boards/column-types";
 import type { Db } from "@/lib/supabase/db";
+import { bringBackRepeatingCards, type CardRepeat } from "./cards";
 
 export type WorkCard = {
   id: string;
@@ -12,6 +13,13 @@ export type WorkCard = {
   finishedAt: string | null;
   /** The day the card is due ("2026-12-10"), or null when it has no due date. */
   dueOn: string | null;
+  /** The day work on the card starts, or null. */
+  startOn: string | null;
+  repeats: CardRepeat | null;
+  /** The day a done repeating card comes back, or null. */
+  comesBackOn: string | null;
+  /** The card's checklist, counted; null when it has none. */
+  checklist: { done: number; total: number } | null;
   board: { id: string; code: string; name: string; icon: string | null };
   column: { id: string; name: string; type: ColumnType };
 };
@@ -22,10 +30,12 @@ export type WorkCard = {
  * isn't in the workspace.
  */
 export async function listMyWork(db: Db, workspaceId: string): Promise<WorkCard[]> {
+  // Repeating cards whose day has come go back before the work is read.
+  await bringBackRepeatingCards(db, workspaceId);
   const { data, error } = await db
     .from("cards")
     .select(
-      "id, title, finished_at, due_on, position, board_columns!inner(id, name, type, position), boards!inner(id, code, name, icon, created_at, workspace_id)",
+      "id, title, finished_at, due_on, start_on, repeats, comes_back_on, position, card_checklist_items(done), board_columns!cards_column_id_board_id_fkey!inner(id, name, type, position), boards!inner(id, code, name, icon, created_at, workspace_id)",
     )
     .eq("boards.workspace_id", workspaceId)
     .is("archived_at", null);
@@ -45,6 +55,16 @@ export async function listMyWork(db: Db, workspaceId: string): Promise<WorkCard[
       title: row.title,
       finishedAt: row.finished_at,
       dueOn: row.due_on,
+      startOn: row.start_on,
+      repeats: row.repeats,
+      comesBackOn: row.comes_back_on,
+      checklist:
+        row.card_checklist_items.length === 0
+          ? null
+          : {
+              done: row.card_checklist_items.filter((item) => item.done).length,
+              total: row.card_checklist_items.length,
+            },
       board: { id: row.boards.id, code: row.boards.code, name: row.boards.name, icon: row.boards.icon },
       column: { id: row.board_columns.id, name: row.board_columns.name, type: row.board_columns.type },
     }));

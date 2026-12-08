@@ -31,7 +31,7 @@ export function NameForm({ defaultName, submitLabel }: { defaultName: string; su
         <button
           type="submit"
           disabled={pending}
-          className="h-11 rounded-[10px] bg-accent px-4 text-[14px] font-semibold text-white hover:bg-accent-hover disabled:opacity-70"
+          className="h-11 rounded-[10px] bg-accent px-4 text-[14px] font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-70"
         >
           {pending ? "Saving…" : submitLabel}
         </button>

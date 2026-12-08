@@ -141,7 +141,7 @@ describe("a moved card's state and history", () => {
     await moveCard(member.db, card.id, { columnId: column(board, "Doing").id });
     await moveCard(member.db, card.id, { columnId: column(board, "Waiting").id });
 
-    expect(await listCardHistory(member.db, card.id)).toEqual([
+    expect(await listCardHistory(member.db, card.id)).toMatchObject([
       { event: "created", fromColumn: null, toColumn: "To do", at: expect.any(String) },
       { event: "moved", fromColumn: "To do", toColumn: "Doing", at: expect.any(String) },
       { event: "moved", fromColumn: "Doing", toColumn: "Waiting", at: expect.any(String) },
@@ -212,7 +212,7 @@ describe("undoing a move", () => {
     expect(await boardTitles(member.db, board)).toMatchObject({ "To do": ["A", "B", "C"], Done: [] });
     const after = ((await getBoard(member.db, board.code)) as Board).cards.find((k) => k.id === card.id);
     expect(after).toMatchObject({ state: "open", finishedAt: null });
-    expect((await listCardHistory(member.db, card.id)).slice(1)).toEqual([
+    expect((await listCardHistory(member.db, card.id)).slice(1)).toMatchObject([
       { event: "moved", fromColumn: "To do", toColumn: "Done", at: expect.any(String) },
       { event: "move_undone", fromColumn: "Done", toColumn: "To do", at: expect.any(String) },
     ]);

@@ -33,6 +33,74 @@
 
   --color-danger: #b42318;
   --color-danger-soft: #fdecea;
+
+  --color-accent-ink: #3442b8;
+  --color-on-accent: #ffffff;
+  --color-done-fill: #22a06b;
+  --color-scrim: rgb(16 24 40 / 0.28);
+  /* My Day's warm card. */
+  --color-warm: #fff7ec;
+  --color-warm-line: #f3dfc0;
+  /* Timeline bars, by the type of the card's column. */
+  --color-bar-todo: #e4e8ee;
+  --color-bar-doing: #dce0fb;
+  --color-bar-waiting: #fbebd2;
+  --color-bar-done: #d7f0e3;
+
+  /* Each column type's dot. */
+  --color-type-todo: #94a3b8;
+  --color-type-doing: #4353d9;
+  --color-type-waiting: #e8a33d;
+  --color-type-done: #22a06b;
+  --color-type-set-aside: #c4c4c0;
+}
+
+/*
+ * Dark mode: the same tokens, darker. The html element gets the class "dark" from the account
+ * menu's choice (or the system's, when the choice is System) before the page paints.
+ */
+html.dark {
+  color-scheme: dark;
+  --color-canvas: #141518;
+  --color-surface: #1d1f23;
+  --color-ink: #ecedef;
+  --color-ink-soft: #c4c7cc;
+  --color-ink-muted: #9ea2aa;
+  --color-ink-faint: #858a92;
+  --color-column: #202226;
+  --color-column-today: #22253a;
+  --color-line: #30333a;
+  --color-line-soft: #2a2d33;
+  --color-card-line: #2e3137;
+  --color-card-line-hover: #40444c;
+  --color-field-line: #3a3e46;
+  --color-ghost-hover: #272a30;
+  --color-soft: #26282d;
+  --color-done: #5bd39a;
+  --color-accent: #8b97ff;
+  --color-accent-hover: #a3adff;
+  --color-accent-soft: #262a4a;
+  --color-accent-ring: rgb(139 151 255 / 0.45);
+  --color-accent-glow: rgb(139 151 255 / 0.2);
+  --color-sidebar: #18191c;
+  --color-sidebar-line: #26282d;
+  --color-sidebar-hover: #272a30;
+  --color-danger: #ff8a80;
+  --color-danger-soft: #3a1f1d;
+  --color-accent-ink: #b4bcff;
+  --color-on-accent: #12142b;
+  --color-done-fill: #2fb57a;
+  --color-scrim: rgb(0 0 0 / 0.5);
+  --color-warm: #2a2418;
+  --color-warm-line: #4a3d25;
+  --color-bar-todo: #2c3138;
+  --color-bar-doing: #2e3463;
+  --color-bar-waiting: #4a3a20;
+  --color-bar-done: #1f3d30;
+  --color-type-todo: #8c98ab;
+  --color-type-doing: #8b97ff;
+  --color-type-set-aside: #6b6f76;
+  --color-type-done: #2fb57a;
 }
 
 body {
@@ -66,4 +134,41 @@ button:not(:disabled),
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* A burst of colour when a card is done; none for people who ask for less motion. */
+.done-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.done-burst i {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--c);
+  transform: rotate(var(--a));
+  animation: done-fly 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+@keyframes done-fly {
+  0% { transform: rotate(var(--a)) translateY(-6px) scale(1); opacity: 1; }
+  100% { transform: rotate(var(--a)) translateY(-30px) scale(0.3); opacity: 0; }
+}
+.done-pop {
+  animation: done-pop 0.35s ease-out;
+}
+@keyframes done-pop {
+  0% { transform: scale(0.7); }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .done-burst { display: none; }
+  .done-pop { animation: none; }
 }

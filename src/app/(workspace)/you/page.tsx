@@ -4,10 +4,11 @@ import { personFromClaims } from "@/lib/people/person";
 import { createRequestDb } from "@/lib/supabase/server";
 import { signOutAction } from "../actions";
 import { NameForm } from "../name-form";
+import { ThemePicker } from "./theme-picker";
 
 export const metadata: Metadata = { title: "You · CommonBoard" };
 
-// The signed-in person: the name the app calls them, their email, and signing out.
+// The signed-in person: the name the app calls them, their email, how the app looks, and signing out.
 export default async function YouPage() {
   const db = await createRequestDb();
   const { data } = await db.auth.getClaims();
@@ -22,6 +23,9 @@ export default async function YouPage() {
         <div className="flex flex-col gap-1 border-t border-line-soft pt-4">
           <span className="text-[13px] font-semibold">Email</span>
           <span className="text-[14px] text-ink-muted">{person.email}</span>
+        </div>
+        <div className="border-t border-line-soft pt-4">
+          <ThemePicker />
         </div>
       </section>
       <form action={signOutAction}>

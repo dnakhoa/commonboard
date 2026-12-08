@@ -1,0 +1,22 @@
+// Light, dark, or whatever the device uses. The choice lives in this browser's localStorage, and
+// a small script in the page's head applies it before anything paints, so a page never flashes.
+
+export type ThemeChoice = "light" | "dark" | "system";
+
+export const THEME_KEY = "commonboard:theme";
+
+/** Runs in the head, before paint: puts "dark" on the html element when it should be dark. */
+export const THEME_SCRIPT = `(function(){try{var c=localStorage.getItem("${THEME_KEY}");var d=c==="dark"||(c!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d)}catch(e){}})()`;
+
+export function readTheme(): ThemeChoice {
+  const stored = window.localStorage.getItem(THEME_KEY);
+  return stored === "light" || stored === "dark" ? stored : "system";
+}
+
+/** Saves `choice` and applies it now. */
+export function applyTheme(choice: ThemeChoice) {
+  if (choice === "system") window.localStorage.removeItem(THEME_KEY);
+  else window.localStorage.setItem(THEME_KEY, choice);
+  const dark = choice === "dark" || (choice === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.classList.toggle("dark", dark);
+}

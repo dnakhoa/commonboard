@@ -128,6 +128,10 @@ export function CalendarView({
       title,
       finishedAt: null,
       dueOn: day,
+      startOn: null,
+      repeats: null,
+      comesBackOn: null,
+      checklist: null,
       board: target.board,
       column: { id: target.columnId, name: target.columnName, type: "todo" },
     };
@@ -338,7 +342,7 @@ export function CalendarView({
                     {isToday ? "Today" : weekdayOf(day)}
                   </span>
                   <span
-                    className={`flex h-[26px] min-w-[26px] items-center justify-center rounded-full px-1 text-[14px] font-bold tabular-nums ${isToday ? "bg-accent text-white" : "text-ink"}`}
+                    className={`flex h-[26px] min-w-[26px] items-center justify-center rounded-full px-1 text-[14px] font-bold tabular-nums ${isToday ? "bg-accent text-on-accent" : "text-ink"}`}
                   >
                     {dayNumber(day)}
                   </span>
@@ -393,7 +397,7 @@ export function CalendarView({
                   className={`flex min-h-[100px] min-w-0 flex-col gap-[2px] rounded-xl border border-sidebar-line p-[6px] ${lit(day) ? "bg-accent-soft shadow-[inset_0_0_0_2px_var(--color-accent)]" : inMonth ? "bg-surface" : "bg-soft"}`}
                 >
                   <span
-                    className={`flex h-[22px] min-w-[22px] items-center justify-center self-start rounded-full px-1 text-[12px] font-bold tabular-nums ${isToday ? "bg-accent text-white" : inMonth ? "text-ink" : "text-ink-faint"}`}
+                    className={`flex h-[22px] min-w-[22px] items-center justify-center self-start rounded-full px-1 text-[12px] font-bold tabular-nums ${isToday ? "bg-accent text-on-accent" : inMonth ? "text-ink" : "text-ink-faint"}`}
                   >
                     {dayNumber(day)}
                   </span>
@@ -500,13 +504,13 @@ export function CalendarView({
                 }}
                 aria-pressed={picked}
                 aria-label={`${longDay(day)}${isToday ? ", today" : ""}, ${count === 0 ? "nothing due" : `${count} ${count === 1 ? "card" : "cards"}`}`}
-                className={`flex h-16 flex-col items-center justify-center gap-[2px] rounded-[14px] ${picked ? "bg-ink text-white" : isToday ? "bg-accent-soft text-accent-hover" : "text-ink"}`}
+                className={`flex h-16 flex-col items-center justify-center gap-[2px] rounded-[14px] ${picked ? "bg-ink text-canvas" : isToday ? "bg-accent-soft text-accent-hover" : "text-ink"}`}
               >
                 <span className="text-[11px] font-semibold opacity-80">{weekdayOf(day)}</span>
                 <span className="text-[17px] font-bold tabular-nums">{dayNumber(day)}</span>
                 <span
                   aria-hidden="true"
-                  className={`size-[5px] rounded-full ${count === 0 ? "bg-transparent" : picked ? "bg-white" : "bg-accent"}`}
+                  className={`size-[5px] rounded-full ${count === 0 ? "bg-transparent" : picked ? "bg-surface" : "bg-accent"}`}
                 />
               </button>
             );
