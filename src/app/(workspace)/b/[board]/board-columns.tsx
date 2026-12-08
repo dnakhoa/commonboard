@@ -332,7 +332,7 @@ export function BoardColumns({
         ?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 
-  /** Keys on a picked card: arrows pick, Enter opens, 1–5 move, D due, T My Day, F focus. */
+  /** Keys on a picked card: arrows pick, Enter opens, 1–9 move, D due, T My Day, F focus. */
   const onCardKey = useEffectEvent((event: KeyboardEvent) => {
     if (
       event.defaultPrevented ||

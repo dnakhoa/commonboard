@@ -18,7 +18,7 @@ const ANYWHERE: [string, string[]][] = [
 const ON_A_CARD: [string, string[]][] = [
   ["Pick a card", ["←", "↑", "↓", "→"]],
   ["Open it", ["↵"]],
-  ["Move to column 1–5", ["1", "…", "5"]],
+  ["Move to column 1–9", ["1", "…", "9"]],
   ["Due date", ["D"]],
   ["Add to My Day", ["T"]],
   ["Start a 25-min focus", ["F"]],
