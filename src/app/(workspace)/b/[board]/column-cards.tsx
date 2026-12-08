@@ -10,7 +10,8 @@ const OPEN_FACE = cardFace({ state: "open", finishedAt: null }, "UTC");
 type Adding = { key: number; title: string };
 
 /**
- * A column's cards (rendered on the server, passed in as children) and its quick add.
+ * A column's body: its cards (passed in as children by BoardColumns, which drags them) and its
+ * quick add.
  * "Add a card" opens a title field at the foot. Enter adds the card and keeps the field open
  * for the next one; Esc closes it. On touch, Add and Close buttons stand in for the keys. Each
  * new card shows faded until the server confirms it; a refused title goes back into the field
