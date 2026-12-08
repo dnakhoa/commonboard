@@ -1,0 +1,525 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  public: {
+    Tables: {
+      board_columns: {
+        Row: {
+          board_id: string
+          card_limit: number | null
+          created_at: string
+          id: string
+          name: string
+          position: string
+          type: Database["public"]["Enums"]["column_type"]
+        }
+        Insert: {
+          board_id: string
+          card_limit?: number | null
+          created_at?: string
+          id?: string
+          name: string
+          position: string
+          type: Database["public"]["Enums"]["column_type"]
+        }
+        Update: {
+          board_id?: string
+          card_limit?: number | null
+          created_at?: string
+          id?: string
+          name?: string
+          position?: string
+          type?: Database["public"]["Enums"]["column_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "board_columns_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      board_members: {
+        Row: {
+          board_id: string
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          board_id: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          board_id?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "board_members_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      boards: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string | null
+          id: string
+          last_card_number: number
+          name: string
+          workspace_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          last_card_number?: number
+          name: string
+          workspace_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          last_card_number?: number
+          name?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "boards_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "my_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "boards_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      card_history: {
+        Row: {
+          actor_id: string | null
+          board_id: string
+          card_id: string
+          event: Database["public"]["Enums"]["card_event"]
+          field: string | null
+          from_column_id: string | null
+          from_column_name: string | null
+          from_position: string | null
+          happened_at: string
+          id: number
+          new_value: string | null
+          old_value: string | null
+          to_column_id: string | null
+          to_column_name: string | null
+          to_position: string | null
+        }
+        Insert: {
+          actor_id?: string | null
+          board_id: string
+          card_id: string
+          event: Database["public"]["Enums"]["card_event"]
+          field?: string | null
+          from_column_id?: string | null
+          from_column_name?: string | null
+          from_position?: string | null
+          happened_at?: string
+          id?: never
+          new_value?: string | null
+          old_value?: string | null
+          to_column_id?: string | null
+          to_column_name?: string | null
+          to_position?: string | null
+        }
+        Update: {
+          actor_id?: string | null
+          board_id?: string
+          card_id?: string
+          event?: Database["public"]["Enums"]["card_event"]
+          field?: string | null
+          from_column_id?: string | null
+          from_column_name?: string | null
+          from_position?: string | null
+          happened_at?: string
+          id?: never
+          new_value?: string | null
+          old_value?: string | null
+          to_column_id?: string | null
+          to_column_name?: string | null
+          to_position?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_history_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "card_history_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "card_history_from_column_id_fkey"
+            columns: ["from_column_id"]
+            isOneToOne: false
+            referencedRelation: "board_columns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "card_history_to_column_id_fkey"
+            columns: ["to_column_id"]
+            isOneToOne: false
+            referencedRelation: "board_columns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cards: {
+        Row: {
+          archived_at: string | null
+          assignee_id: string | null
+          blocked_note: string
+          board_id: string
+          column_id: string
+          created_at: string
+          created_by: string | null
+          description: string
+          due_on: string | null
+          finished_at: string | null
+          first_due_on: string | null
+          id: string
+          number: number
+          position: string
+          title: string
+          topic_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          archived_at?: string | null
+          assignee_id?: string | null
+          blocked_note?: string
+          board_id: string
+          column_id: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          due_on?: string | null
+          finished_at?: string | null
+          first_due_on?: string | null
+          id?: string
+          number: number
+          position: string
+          title: string
+          topic_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          assignee_id?: string | null
+          blocked_note?: string
+          board_id?: string
+          column_id?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          due_on?: string | null
+          finished_at?: string | null
+          first_due_on?: string | null
+          id?: string
+          number?: number
+          position?: string
+          title?: string
+          topic_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cards_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cards_column_id_board_id_fkey"
+            columns: ["column_id", "board_id"]
+            isOneToOne: false
+            referencedRelation: "board_columns"
+            referencedColumns: ["id", "board_id"]
+          },
+        ]
+      }
+      workspace_members: {
+        Row: {
+          created_at: string
+          role: Database["public"]["Enums"]["workspace_role"]
+          user_id: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          role?: Database["public"]["Enums"]["workspace_role"]
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          role?: Database["public"]["Enums"]["workspace_role"]
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_members_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "my_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workspace_members_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workspaces: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          time_zone: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          time_zone?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          time_zone?: string
+        }
+        Relationships: []
+      }
+    }
+    Views: {
+      my_workspaces: {
+        Row: {
+          created_at: string | null
+          id: string | null
+          my_role: Database["public"]["Enums"]["workspace_role"] | null
+          name: string | null
+          time_zone: string | null
+        }
+        Relationships: []
+      }
+    }
+    Functions: {
+      create_board: {
+        Args: { board_name: string; target_workspace: string }
+        Returns: string
+      }
+      create_card: {
+        Args: { card_title: string; target_column: string }
+        Returns: string
+      }
+      ensure_my_workspace: { Args: never; Returns: string }
+      move_card: {
+        Args: {
+          before_card?: string
+          target_card: string
+          target_column: string
+        }
+        Returns: number
+      }
+      undo_last_move: {
+        Args: { expected_move?: number; target_card: string }
+        Returns: undefined
+      }
+    }
+    Enums: {
+      card_event:
+        | "created"
+        | "moved"
+        | "move_undone"
+        | "field_changed"
+        | "archived"
+        | "restored"
+      column_type: "todo" | "doing" | "waiting" | "done" | "set_aside"
+      workspace_role: "admin" | "member"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      card_event: [
+        "created",
+        "moved",
+        "move_undone",
+        "field_changed",
+        "archived",
+        "restored",
+      ],
+      column_type: ["todo", "doing", "waiting", "done", "set_aside"],
+      workspace_role: ["admin", "member"],
+    },
+  },
+} as const
+

@@ -1,0 +1,8 @@
+<!--
+  RedirectTo is the app's /auth/confirm?next=... URL, set by the sign-in form. The route
+  verifies the token hash, so the link works in any browser, not only the one that asked.
+-->
+<h2>Sign in to CommonBoard</h2>
+<p>Click the link below to sign in. It works once and expires in an hour.</p>
+<p><a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email">Sign in to CommonBoard</a></p>
+<p>If you did not ask to sign in, you can ignore this email.</p>
