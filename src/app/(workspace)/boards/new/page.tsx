@@ -5,11 +5,16 @@ export const metadata: Metadata = { title: "New board · CommonBoard" };
 
 export default function NewBoardPage() {
   return (
-    <div className="flex w-full max-w-[480px] flex-col gap-5">
-      <h1 className="text-[26px] leading-[34px] font-bold tracking-[-0.02em]">New board</h1>
-      <section className="rounded-xl border border-line bg-white p-6 shadow-[0_1px_2px_rgba(4,16,45,0.06)]">
-        <NewBoardForm />
-      </section>
+    <div className="flex w-full max-w-[880px] flex-col gap-6 px-4 pt-5 pb-10 md:px-12 md:pt-10">
+      <div className="flex flex-col gap-2">
+        <h1 className="text-[24px] leading-[30px] font-bold tracking-[-0.02em] md:text-[30px] md:leading-9">
+          New board
+        </h1>
+        <p className="text-[15px] leading-6 text-ink-muted">
+          Pick a starting point. You can rename the columns, add your own and change everything later.
+        </p>
+      </div>
+      <NewBoardForm />
     </div>
   );
 }
