@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { COLUMN_TYPES } from "@/lib/boards/column-types";
+import { TemplateColumns } from "@/components/template-columns";
 import { BOARD_ICONS, BOARD_TEMPLATES, boardTemplate } from "@/lib/boards/templates";
 import { createBoardAction, type NewBoardState } from "./actions";
 
@@ -40,7 +40,7 @@ export function NewBoardForm({ compact = false }: { compact?: boolean }) {
             return (
               <label
                 key={template.id}
-                className={`flex cursor-pointer flex-col gap-[10px] rounded-2xl border bg-surface p-4 transition-[border-color,box-shadow] duration-150 motion-reduce:transition-none ${selected ? "border-accent shadow-[0_0_0_3px_var(--color-accent-glow)]" : "border-line hover:border-card-line-hover"}`}
+                className={`flex cursor-pointer flex-col gap-[10px] rounded-2xl border bg-surface p-4 transition-[border-color,box-shadow] duration-150 motion-reduce:transition-none has-[input:focus-visible]:shadow-[0_0_0_3px_var(--color-accent-ring)] ${selected ? "border-accent shadow-[0_0_0_3px_var(--color-accent-glow)]" : "border-line hover:border-card-line-hover"}`}
               >
                 <input
                   type="radio"
@@ -57,21 +57,7 @@ export function NewBoardForm({ compact = false }: { compact?: boolean }) {
                   {template.name}
                 </span>
                 <span className="text-[14px] leading-5 text-ink-muted">{template.blurb}</span>
-                <span className="flex flex-wrap gap-[6px]">
-                  {template.columns.map((column) => (
-                    <span
-                      key={column.name}
-                      className="inline-flex h-6 items-center gap-[6px] rounded-full bg-soft px-2 text-[12px] font-semibold text-ink-soft"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="size-[6px] rounded-full"
-                        style={{ background: COLUMN_TYPES[column.type].accent }}
-                      />
-                      {column.name}
-                    </span>
-                  ))}
-                </span>
+                <TemplateColumns columns={template.columns} />
               </label>
             );
           })}
@@ -110,7 +96,7 @@ export function NewBoardForm({ compact = false }: { compact?: boolean }) {
           {BOARD_ICONS.map((choice) => (
             <label
               key={choice}
-              className={`flex size-11 cursor-pointer items-center justify-center rounded-[10px] border text-[20px] ${choice === icon ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-card-line-hover"}`}
+              className={`flex size-11 cursor-pointer items-center justify-center rounded-[10px] border text-[20px] has-[input:focus-visible]:shadow-[0_0_0_3px_var(--color-accent-ring)] ${choice === icon ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-card-line-hover"}`}
             >
               <input
                 type="radio"

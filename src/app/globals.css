@@ -51,9 +51,12 @@ button:not(:disabled),
   cursor: pointer;
 }
 
-:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--color-accent-ring);
+/* In the base layer, so a component that shows focus its own way can switch this off. */
+@layer base {
+  :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--color-accent-ring);
+  }
 }
 
 /* Scrollers that keep their scrolling but hide the bar: column tabs on a phone, the board row. */

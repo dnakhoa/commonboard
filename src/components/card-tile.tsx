@@ -93,7 +93,7 @@ export function CardTile({
         <Menu.Root>
           <Menu.Trigger
             aria-label={`Actions for ${title}`}
-            className="absolute top-[6px] right-[6px] flex size-7 items-center justify-center rounded-lg border border-line-soft bg-surface text-ink-muted opacity-0 shadow-[0_1px_2px_rgba(16,24,40,0.06)] transition-opacity duration-150 group-hover:opacity-100 hover:bg-soft focus-visible:opacity-100 data-[popup-open]:opacity-100 motion-reduce:transition-none pointer-coarse:size-9 pointer-coarse:opacity-100"
+            className="absolute top-[6px] right-[6px] flex size-7 items-center justify-center rounded-lg border border-line-soft bg-surface text-ink-muted opacity-0 shadow-[0_1px_2px_rgba(16,24,40,0.06)] transition-opacity duration-150 group-hover:opacity-100 hover:bg-soft focus-visible:opacity-100 focus-visible:shadow-[0_0_0_3px_var(--color-accent-ring)] data-[popup-open]:opacity-100 motion-reduce:transition-none pointer-coarse:size-9 pointer-coarse:opacity-100"
           >
             <MoreHorizontal size={18} aria-hidden="true" />
           </Menu.Trigger>

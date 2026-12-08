@@ -54,3 +54,34 @@ export async function listMyWork(db: Db, workspaceId: string): Promise<WorkCard[
 function compare(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
+
+export type AddTarget = {
+  columnId: string;
+  columnName: string;
+  board: { id: string; code: string; name: string; icon: string | null };
+};
+
+/**
+ * Where a card added from Home can go: for each of the workspace's boards, oldest first, its
+ * leftmost to-do column, or its leftmost column when it has no to-do column.
+ */
+export async function listAddTargets(db: Db, workspaceId: string): Promise<AddTarget[]> {
+  const { data, error } = await db
+    .from("board_columns")
+    .select("id, name, type, position, boards!inner(id, code, name, icon, created_at, workspace_id)")
+    .eq("boards.workspace_id", workspaceId);
+  if (error) throw error;
+
+  const ordered = data.toSorted(
+    (a, b) =>
+      compare(a.boards.created_at, b.boards.created_at) ||
+      compare(a.boards.id, b.boards.id) ||
+      compare(a.position, b.position),
+  );
+  const byBoard = Map.groupBy(ordered, (column) => column.boards.id);
+  return [...byBoard.values()].map((columns) => {
+    const column = columns.find((each) => each.type === "todo") ?? columns[0];
+    const { id, code, name, icon } = column.boards;
+    return { columnId: column.id, columnName: column.name, board: { id, code, name, icon } };
+  });
+}

@@ -3,7 +3,7 @@ import { seedPerson } from "../../test/db/harness";
 import { column } from "../../test/db/team";
 import { createBoard, getBoard } from "./boards";
 import { createCard, moveCard } from "./cards";
-import { listMyWork } from "./work";
+import { listAddTargets, listMyWork } from "./work";
 import { ensureMyWorkspace } from "./workspaces";
 
 async function personWithTwoBoards() {
@@ -46,4 +46,26 @@ describe("a person's work across boards", () => {
     expect(await listMyWork(stranger.db, workspace.id)).toEqual([]);
     expect(await listMyWork(stranger.db, theirs.id)).toEqual([]);
   });
+
+  it("offers each board's first to-do column as where a card from Home goes", async () => {
+    const mai = await seedPerson("admin");
+    const workspace = await ensureMyWorkspace(mai.db);
+    const project = await createBoard(mai.db, workspace.id, "Thesis", {
+      columns: [
+        { name: "Ideas", type: "set_aside" },
+        { name: "Next", type: "todo" },
+        { name: "Done", type: "done" },
+      ],
+    });
+    const plain = await createBoard(mai.db, workspace.id, "Someday", { columns: [{ name: "Maybe", type: "waiting" }] });
+
+    const targets = await listAddTargets(mai.db, workspace.id);
+
+    expect(targets.map((target) => [target.board.code, target.columnName])).toEqual([
+      [project.code, "Next"],
+      [plain.code, "Maybe"],
+    ]);
+    expect(await listAddTargets((await seedPerson("stranger")).db, workspace.id)).toEqual([]);
+  });
 });
+
