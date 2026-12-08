@@ -22,6 +22,7 @@ import {
   setCardStart,
   setChecklistItemDone,
 } from "@/server/cards";
+import { addCardFile, discardCardFileUpload, removeCardFile, startCardFileUpload } from "@/server/card-files";
 import { type MyDayPart, pickForMyDay, unpickFromMyDay } from "@/server/my-day";
 import { finishCard } from "@/server/cards";
 import type { Db } from "@/lib/supabase/db";
@@ -84,6 +85,44 @@ export async function addCardLinkAction(cardId: string, url: string, title: stri
 
 export async function removeCardLinkAction(linkId: string) {
   return run("remove the link", (db) => removeCardLink(db, linkId));
+}
+
+/** Where the browser sends a file for the card, or why it can't go on the card. */
+export async function startCardFileUploadAction(
+  cardId: string,
+  file: { name: string; size: number },
+): Promise<{ reason: string } | { reason: null; path: string; url: string }> {
+  try {
+    const { path, url } = await startCardFileUpload(await createRequestDb(), cardId, file);
+    return { reason: null, path, url };
+  } catch (error) {
+    if (isRefusal(error)) return { reason: error.message };
+    console.error("start an upload failed", error);
+    return { reason: `Couldn't upload ${file.name}. Try again.` };
+  }
+}
+
+/** Puts an uploaded file on the card; its id, or why it couldn't go on. */
+export async function addCardFileAction(
+  cardId: string,
+  path: string,
+  name: string,
+): Promise<{ reason: string; id: null } | { reason: null; id: string }> {
+  const added: { id: string | null } = { id: null };
+  const { reason } = await run(`add ${name}`, async (db) => {
+    added.id = await addCardFile(db, cardId, path, name);
+  });
+  if (reason !== null || added.id === null) return { reason: reason ?? `Couldn't add ${name}. Try again.`, id: null };
+  return { reason: null, id: added.id };
+}
+
+/** Deletes the bytes of an upload that was cancelled after they arrived. */
+export async function discardCardFileUploadAction(cardId: string, path: string) {
+  return run("cancel the upload", (db) => discardCardFileUpload(db, cardId, path));
+}
+
+export async function removeCardFileAction(fileId: string) {
+  return run("remove the file", (db) => removeCardFile(db, fileId));
 }
 
 export async function logFocusAction(cardId: string, minutes: number) {

@@ -5,6 +5,7 @@ import { type CardState, cardState, type ColumnType } from "@/lib/boards/column-
 import type { MoveTarget } from "@/lib/cards/card-moves";
 import type { Database } from "@/lib/supabase/database.types";
 import type { Db } from "@/lib/supabase/db";
+import { type CardFile, listCardFiles } from "./card-files";
 
 export type Card = {
   id: string;
@@ -231,20 +232,22 @@ export type CardDetails = {
   notes: string;
   checklist: ChecklistItem[];
   links: CardLink[];
+  files: CardFile[];
   history: CardHistoryEntry[];
 };
 
 /** What the card panel shows beyond the card's face. Null when the card is out of reach. */
 export async function getCardDetails(db: Db, cardId: string): Promise<CardDetails | null> {
-  const [card, items, links, history] = await Promise.all([
+  const [card, items, links, files, history] = await Promise.all([
     db.from("cards").select("description").eq("id", cardId).maybeSingle(),
     db.from("card_checklist_items").select("id, text, done").eq("card_id", cardId).order("position"),
     db.from("card_links").select("id, url, title").eq("card_id", cardId).order("created_at").order("id"),
+    listCardFiles(db, cardId),
     listCardHistory(db, cardId),
   ]);
   for (const result of [card, items, links]) if (result.error) throw result.error;
   if (!card.data) return null;
-  return { notes: card.data.description, checklist: items.data ?? [], links: links.data ?? [], history };
+  return { notes: card.data.description, checklist: items.data ?? [], links: links.data ?? [], files, history };
 }
 
 /** Adds an item to the foot of a card's checklist; returns its id. */

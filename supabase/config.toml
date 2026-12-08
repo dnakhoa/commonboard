@@ -112,8 +112,8 @@ port = 54324
 # sender_name = "Admin"
 
 [storage]
-# Off: no file uploads in the first release.
-enabled = false
+# On for files on cards: the card-files bucket is made by a migration, so hosted gets it too.
+enabled = true
 # The maximum file size allowed (e.g. "5MB", "500KB").
 file_size_limit = "50MiB"
 

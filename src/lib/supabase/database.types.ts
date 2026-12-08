@@ -169,6 +169,54 @@ export type Database = {
           },
         ]
       }
+      card_files: {
+        Row: {
+          board_id: string
+          card_id: string
+          content_type: string
+          created_at: string
+          id: string
+          name: string
+          size_bytes: number
+          storage_path: string
+        }
+        Insert: {
+          board_id: string
+          card_id: string
+          content_type?: string
+          created_at?: string
+          id?: string
+          name: string
+          size_bytes: number
+          storage_path: string
+        }
+        Update: {
+          board_id?: string
+          card_id?: string
+          content_type?: string
+          created_at?: string
+          id?: string
+          name?: string
+          size_bytes?: number
+          storage_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_files_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "card_files_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       card_history: {
         Row: {
           actor_id: string | null
@@ -539,6 +587,10 @@ export type Database = {
       }
     }
     Functions: {
+      add_card_file: {
+        Args: { file_name: string; file_path: string; target_card: string }
+        Returns: string
+      }
       add_card_link: {
         Args: { link_title?: string; link_url: string; target_card: string }
         Returns: string
@@ -623,6 +675,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      remove_card_file: { Args: { target_file: string }; Returns: string }
       remove_card_link: { Args: { target_link: string }; Returns: undefined }
       remove_checklist_item: {
         Args: { target_item: string }
