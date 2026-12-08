@@ -3,7 +3,7 @@ import { seedDb, signedOutDb } from "../../test/db/harness";
 import { boardWithTeam, column, refusal } from "../../test/db/team";
 import { createBoard } from "./boards";
 import { type Board, getBoard } from "./boards";
-import { createCard, listCardHistory, moveCard } from "./cards";
+import { createCard, listCardHistory, moveCard, undoLastMove } from "./cards";
 
 /** Titles per column, left to right, as the person sees the board. */
 async function boardTitles(db: Parameters<typeof getBoard>[0], board: Board) {
@@ -188,5 +188,26 @@ describe("who can move cards, and where to", () => {
     expect(await refusal(moveCard(signedOutDb(), card.id, { columnId: doing.id }))).toBeDefined();
     expect(await boardTitles(member.db, board)).toMatchObject({ "To do": ["Book the hall"], Doing: [] });
     expect((await listCardHistory(member.db, card.id)).map((h) => h.event)).toEqual(["created"]);
+  });
+});
+
+describe("undoing a move", () => {
+  it("puts the card back in its old column and place, and records the undo", async () => {
+    const { member, board } = await boardWithTeam();
+    const todo = column(board, "To do");
+    await createCard(member.db, todo.id, "A");
+    const card = await createCard(member.db, todo.id, "B");
+    await createCard(member.db, todo.id, "C");
+
+    const { moveId } = await moveCard(member.db, card.id, { columnId: column(board, "Done").id });
+    await undoLastMove(member.db, card.id, moveId ?? undefined);
+
+    expect(await boardTitles(member.db, board)).toMatchObject({ "To do": ["A", "B", "C"], Done: [] });
+    const after = ((await getBoard(member.db, board.code)) as Board).cards.find((k) => k.id === card.id);
+    expect(after).toMatchObject({ state: "open", finishedAt: null });
+    expect((await listCardHistory(member.db, card.id)).slice(1)).toEqual([
+      { event: "moved", fromColumn: "To do", toColumn: "Done", at: expect.any(String) },
+      { event: "move_undone", fromColumn: "Done", toColumn: "To do", at: expect.any(String) },
+    ]);
   });
 });
