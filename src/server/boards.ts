@@ -10,7 +10,12 @@ export type BoardSummary = {
   /** Identifies the board in its link. */
   code: string;
   name: string;
+  /** One emoji shown beside the name, or null for none. */
+  icon: string | null;
 };
+
+/** A column a new board starts with. */
+export type StartingColumn = { name: string; type: ColumnType };
 
 export type Column = {
   id: string;
@@ -31,23 +36,28 @@ export type Board = BoardSummary & {
 };
 
 /**
- * Creates a board in `workspaceId` with the signed-in person on it, seeded with five columns.
- * Throws when the person isn't in that workspace (the same as when it doesn't exist).
+ * Creates a board in `workspaceId` with the signed-in person on it. It starts with `columns`,
+ * left to right, or when none are given with To do, Doing, Waiting, Done and Not doing.
+ * Throws when the person isn't in that workspace (the same as when it doesn't exist), and the
+ * database's refusals of a name, icon or column (code 22023), written for people.
  */
 export async function createBoard(
   db: Db,
   workspaceId: string,
   name: string,
+  { icon, columns }: { icon?: string | null; columns?: StartingColumn[] } = {},
 ): Promise<BoardSummary> {
   const { data: id, error } = await db.rpc("create_board", {
     target_workspace: workspaceId,
     board_name: name,
+    board_icon: icon ?? undefined,
+    starting_columns: columns,
   });
   if (error) throw error;
 
   const { data, error: readError } = await db
     .from("boards")
-    .select("id, code, name")
+    .select("id, code, name, icon")
     .eq("id", id)
     .single();
   if (readError) throw readError;
@@ -58,7 +68,7 @@ export async function createBoard(
 export async function listMyBoards(db: Db, workspaceId: string): Promise<BoardSummary[]> {
   const { data, error } = await db
     .from("boards")
-    .select("id, code, name")
+    .select("id, code, name, icon")
     .eq("workspace_id", workspaceId)
     .order("created_at")
     .order("id");
@@ -70,7 +80,7 @@ export async function listMyBoards(db: Db, workspaceId: string): Promise<BoardSu
 export async function getBoard(db: Db, code: string): Promise<Board | null> {
   const { data, error } = await db
     .from("boards")
-    .select("id, code, name, workspace_id, workspaces(time_zone), board_columns(id, name, type, card_limit)")
+    .select("id, code, name, icon, workspace_id, workspaces(time_zone), board_columns(id, name, type, card_limit)")
     .eq("code", code)
     .order("position", { referencedTable: "board_columns" })
     .order("id", { referencedTable: "board_columns" })
@@ -93,6 +103,7 @@ export async function getBoard(db: Db, code: string): Promise<Board | null> {
     id: data.id,
     code: data.code,
     name: data.name,
+    icon: data.icon,
     workspaceId: data.workspace_id,
     timeZone: data.workspaces.time_zone,
     columns: data.board_columns.map((column) => ({

@@ -78,6 +78,7 @@ export type Database = {
           code: string
           created_at: string
           created_by: string | null
+          icon: string | null
           id: string
           last_card_number: number
           name: string
@@ -87,6 +88,7 @@ export type Database = {
           code: string
           created_at?: string
           created_by?: string | null
+          icon?: string | null
           id?: string
           last_card_number?: number
           name: string
@@ -96,6 +98,7 @@ export type Database = {
           code?: string
           created_at?: string
           created_by?: string | null
+          icon?: string | null
           id?: string
           last_card_number?: number
           name?: string
@@ -351,7 +354,12 @@ export type Database = {
     }
     Functions: {
       create_board: {
-        Args: { board_name: string; target_workspace: string }
+        Args: {
+          board_icon?: string
+          board_name: string
+          starting_columns?: Json
+          target_workspace: string
+        }
         Returns: string
       }
       create_card: {
