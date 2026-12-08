@@ -12,9 +12,11 @@ import { listMyDayByPart } from "@/server/my-day";
 import { listAddTargets, listMyWork, type WorkCard } from "@/server/work";
 import { ensureMyWorkspace } from "@/server/workspaces";
 import { BoardTiles } from "./board-tiles";
+import { DayClosed } from "./day-closed";
 import { FirstRun } from "./first-run";
 import { HomeQuickAdd } from "./home-quick-add";
 import { EveningSection, FromTodaySection, HomeCard, MyDayProvider, MyDaySection, WeekLookBack } from "./my-day";
+import { readMyClosing } from "./my-closing";
 import { OnThisDay } from "./on-this-day";
 import { PageLoading } from "./page-loading";
 import { SomedayShelf } from "./someday-shelf";
@@ -26,7 +28,8 @@ const H1 =
 // Home: what the person picked for today and for this evening, what they're doing, waiting on,
 // and could start next, across all their boards; on Fridays, a look back at their week. The
 // greeting stands on the sky above the window (the layout's head slot, @head/page.tsx).
-// Someone with no boards yet is asked what they'd like to keep track of instead.
+// Someone with no boards yet is asked what they'd like to keep track of instead. Once the day is
+// closed, Home is Day closed until the next day.
 export default function HomePage() {
   return (
     <Suspense fallback={<PageLoading />}>
@@ -36,6 +39,8 @@ export default function HomePage() {
 }
 
 async function Today() {
+  const { closing } = await readMyClosing();
+  if (closing) return <DayClosed closing={closing} />;
   const today = await readToday();
 
   if (today.boards.length === 0) {

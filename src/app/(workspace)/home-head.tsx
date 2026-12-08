@@ -1,16 +1,19 @@
+import Link from "next/link";
 import { FluentEmoji } from "@/components/fluent-emoji";
 import { planOrder } from "@/lib/home/evening";
 import { greeting } from "@/lib/home/today";
+import { readMyClosing } from "./my-closing";
 import { readSignedIn } from "./signed-in";
 
 /**
  * Home's head, standing on the sky above the window: the day and a greeting on the workspace's
- * clock, under a sun until five and a moon from then, when This evening comes first.
+ * clock, under a sun until five and a moon from then, when This evening comes first. From five it
+ * offers Close the day. Once the day is closed Day closed stands on the sky alone, so no head.
  */
 export async function HomeHead() {
   const { person, workspace } = await readSignedIn();
-  // Read after the request's own data, so the greeting is for this visit, not prerendered.
-  const now = new Date();
+  const { now, closing } = await readMyClosing();
+  if (closing) return null;
   const hello = greeting(now, workspace.timeZone, person.name);
   const evening = planOrder(now, workspace.timeZone)[0] === "evening";
 
@@ -23,6 +26,16 @@ export async function HomeHead() {
           {hello.hello}
         </h1>
       </div>
+      {/* #30's nudge ("Close the day" / "Not tonight" at the chosen time) belongs here too. */}
+      {evening && (
+        <Link
+          href="/close"
+          className="ml-auto flex h-10 flex-none items-center gap-2 self-center rounded-[13px] bg-white pr-4 pl-[10px] text-[13px] font-bold text-night outline-offset-2 focus-visible:outline-2 focus-visible:outline-on-sky"
+        >
+          <FluentEmoji name="teacup_without_handle" size={22} />
+          Close the day
+        </Link>
+      )}
     </div>
   );
 }

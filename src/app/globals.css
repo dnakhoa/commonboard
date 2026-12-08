@@ -199,6 +199,18 @@
   --color-ask-yes-from: #5b4ba8;
   --color-ask-yes-to: #3e3590;
   --shadow-ask-yes: 0 10px 24px rgb(62 53 144 / 0.3);
+  /* Close the day: the sheet on the sky, its blocks, the choice segments, the feelings and the
+     done chips. The teacup button reuses the ask-yes gradient. */
+  --color-close-sheet: rgb(255 255 255 / 0.86);
+  --color-close-sheet-line: rgb(255 255 255 / 0.9);
+  --shadow-close-sheet: 0 30px 80px rgb(20 10 60 / 0.35);
+  --color-close-block: rgb(255 255 255 / 0.72);
+  --color-segments: #f1eeea;
+  --color-segment-on: #ffffff;
+  --shadow-segment-on: 0 1px 3px rgb(23 24 28 / 0.12);
+  --shadow-feeling-on: 0 10px 24px rgb(91 75 168 / 0.18);
+  --color-done-chip: #eaf6ef;
+  --color-done-chip-ink: #1d5a3b;
 }
 
 /*
@@ -315,6 +327,16 @@ html.dark {
   --color-mini-new-card: #2e2a52;
   --color-ask-keep: #2a2c31;
   --shadow-ask-yes: 0 10px 24px rgb(0 0 0 / 0.35);
+  --color-close-sheet: rgb(29 31 35 / 0.86);
+  --color-close-sheet-line: rgb(255 255 255 / 0.08);
+  --shadow-close-sheet: 0 30px 80px rgb(0 0 0 / 0.45);
+  --color-close-block: rgb(255 255 255 / 0.04);
+  --color-segments: #2a2c31;
+  --color-segment-on: #3a3d44;
+  --shadow-segment-on: 0 1px 3px rgb(0 0 0 / 0.4);
+  --shadow-feeling-on: 0 10px 24px rgb(0 0 0 / 0.35);
+  --color-done-chip: rgb(47 181 122 / 0.16);
+  --color-done-chip-ink: #8fe0b8;
 }
 
 /*
@@ -410,6 +432,15 @@ html.dark [data-sky] {
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
+  }
+  /* A page that stands on the sky itself (Close the day, Day closed) marks its root
+     [data-on-sky], and the window around it steps aside. */
+  .glass-window:has([data-on-sky]) {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   /* The night card's face: deep indigo with a lilac glow in the top corner. */
