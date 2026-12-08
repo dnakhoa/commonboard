@@ -121,6 +121,51 @@ export type Database = {
           },
         ]
       }
+      card_checklist_items: {
+        Row: {
+          board_id: string
+          card_id: string
+          created_at: string
+          done: boolean
+          id: string
+          position: number
+          text: string
+        }
+        Insert: {
+          board_id: string
+          card_id: string
+          created_at?: string
+          done?: boolean
+          id?: string
+          position: number
+          text: string
+        }
+        Update: {
+          board_id?: string
+          card_id?: string
+          created_at?: string
+          done?: boolean
+          id?: string
+          position?: number
+          text?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_checklist_items_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "card_checklist_items_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       card_history: {
         Row: {
           actor_id: string | null
@@ -204,6 +249,48 @@ export type Database = {
           },
         ]
       }
+      card_links: {
+        Row: {
+          board_id: string
+          card_id: string
+          created_at: string
+          id: string
+          title: string
+          url: string
+        }
+        Insert: {
+          board_id: string
+          card_id: string
+          created_at?: string
+          id?: string
+          title?: string
+          url: string
+        }
+        Update: {
+          board_id?: string
+          card_id?: string
+          created_at?: string
+          id?: string
+          title?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_links_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "card_links_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cards: {
         Row: {
           archived_at: string | null
@@ -211,6 +298,8 @@ export type Database = {
           blocked_note: string
           board_id: string
           column_id: string
+          comes_back_on: string | null
+          comes_back_to: string | null
           created_at: string
           created_by: string | null
           description: string
@@ -220,6 +309,8 @@ export type Database = {
           id: string
           number: number
           position: string
+          repeats: Database["public"]["Enums"]["card_repeat"] | null
+          start_on: string | null
           title: string
           topic_id: string | null
           updated_at: string
@@ -230,6 +321,8 @@ export type Database = {
           blocked_note?: string
           board_id: string
           column_id: string
+          comes_back_on?: string | null
+          comes_back_to?: string | null
           created_at?: string
           created_by?: string | null
           description?: string
@@ -239,6 +332,8 @@ export type Database = {
           id?: string
           number: number
           position: string
+          repeats?: Database["public"]["Enums"]["card_repeat"] | null
+          start_on?: string | null
           title: string
           topic_id?: string | null
           updated_at?: string
@@ -249,6 +344,8 @@ export type Database = {
           blocked_note?: string
           board_id?: string
           column_id?: string
+          comes_back_on?: string | null
+          comes_back_to?: string | null
           created_at?: string
           created_by?: string | null
           description?: string
@@ -258,6 +355,8 @@ export type Database = {
           id?: string
           number?: number
           position?: string
+          repeats?: Database["public"]["Enums"]["card_repeat"] | null
+          start_on?: string | null
           title?: string
           topic_id?: string | null
           updated_at?: string
@@ -276,6 +375,42 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "board_columns"
             referencedColumns: ["id", "board_id"]
+          },
+          {
+            foreignKeyName: "cards_comes_back_to_fkey"
+            columns: ["comes_back_to"]
+            isOneToOne: false
+            referencedRelation: "board_columns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      my_day_picks: {
+        Row: {
+          card_id: string
+          created_at: string
+          picked_on: string
+          user_id: string
+        }
+        Insert: {
+          card_id: string
+          created_at?: string
+          picked_on: string
+          user_id: string
+        }
+        Update: {
+          card_id?: string
+          created_at?: string
+          picked_on?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "my_day_picks_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -353,6 +488,27 @@ export type Database = {
       }
     }
     Functions: {
+      add_card_link: {
+        Args: { link_title?: string; link_url: string; target_card: string }
+        Returns: string
+      }
+      add_checklist_item: {
+        Args: { item_text: string; target_card: string }
+        Returns: string
+      }
+      add_column: {
+        Args: {
+          before_column?: string
+          column_name: string
+          column_type: Database["public"]["Enums"]["column_type"]
+          target_board: string
+        }
+        Returns: string
+      }
+      bring_back_repeating_cards: {
+        Args: { target_board?: string; target_workspace: string }
+        Returns: number
+      }
       create_board: {
         Args: {
           board_icon?: string
@@ -367,6 +523,10 @@ export type Database = {
         Returns: string
       }
       ensure_my_workspace: { Args: never; Returns: string }
+      log_focus: {
+        Args: { focus_minutes: number; target_card: string }
+        Returns: undefined
+      }
       move_card: {
         Args: {
           before_card?: string
@@ -375,12 +535,62 @@ export type Database = {
         }
         Returns: number
       }
+      move_column: {
+        Args: { before_column?: string; target_column: string }
+        Returns: undefined
+      }
+      pick_for_my_day: { Args: { target_card: string }; Returns: undefined }
+      remove_card_link: { Args: { target_link: string }; Returns: undefined }
+      remove_checklist_item: {
+        Args: { target_item: string }
+        Returns: undefined
+      }
+      remove_column: {
+        Args: { move_cards_to?: string; target_column: string }
+        Returns: undefined
+      }
+      rename_card: {
+        Args: { card_title: string; target_card: string }
+        Returns: undefined
+      }
       set_card_due: {
         Args: { due: string; target_card: string }
         Returns: undefined
       }
+      set_card_notes: {
+        Args: { notes: string; target_card: string }
+        Returns: undefined
+      }
+      set_card_repeat: {
+        Args: {
+          rule: Database["public"]["Enums"]["card_repeat"]
+          target_card: string
+        }
+        Returns: undefined
+      }
+      set_card_start: {
+        Args: { start: string; target_card: string }
+        Returns: undefined
+      }
+      set_checklist_item_done: {
+        Args: { is_done: boolean; target_item: string }
+        Returns: undefined
+      }
       undo_last_move: {
         Args: { expected_move?: number; target_card: string }
+        Returns: undefined
+      }
+      unpick_from_my_day: { Args: { target_card: string }; Returns: undefined }
+      update_board: {
+        Args: { board_icon?: string; board_name: string; target_board: string }
+        Returns: undefined
+      }
+      update_column: {
+        Args: {
+          column_name: string
+          column_type: Database["public"]["Enums"]["column_type"]
+          target_column: string
+        }
         Returns: undefined
       }
     }
@@ -392,6 +602,8 @@ export type Database = {
         | "field_changed"
         | "archived"
         | "restored"
+        | "focused"
+      card_repeat: "daily" | "weekdays" | "weekly"
       column_type: "todo" | "doing" | "waiting" | "done" | "set_aside"
       workspace_role: "admin" | "member"
     }
@@ -528,7 +740,9 @@ export const Constants = {
         "field_changed",
         "archived",
         "restored",
+        "focused",
       ],
+      card_repeat: ["daily", "weekdays", "weekly"],
       column_type: ["todo", "doing", "waiting", "done", "set_aside"],
       workspace_role: ["admin", "member"],
     },

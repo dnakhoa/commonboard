@@ -128,6 +128,10 @@ export function CalendarView({
       title,
       finishedAt: null,
       dueOn: day,
+      startOn: null,
+      repeats: null,
+      comesBackOn: null,
+      checklist: null,
       board: target.board,
       column: { id: target.columnId, name: target.columnName, type: "todo" },
     };
