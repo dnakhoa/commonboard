@@ -1,7 +1,14 @@
 import { COLUMN_TYPES, columnTypeNote } from "@/lib/boards/column-types";
+import { cardFace } from "@/lib/cards/card-face";
 import type { Board, Column } from "@/server/boards";
+import type { Card } from "@/server/cards";
+import { CardTile } from "./card-tile";
+import { ColumnCards } from "./column-cards";
 
-/** The board as columns. Cards arrive in a later release step; until then every board is empty. */
+// Days on card faces ("Done 3 Dec") are read in this time zone until workspaces have their own.
+const TIME_ZONE = "UTC";
+
+/** The board as columns of cards. */
 export function BoardView({ board }: { board: Board }) {
   return (
     <>
@@ -10,26 +17,32 @@ export function BoardView({ board }: { board: Board }) {
         <h1 className="text-[26px] leading-[34px] font-bold tracking-[-0.02em]">{board.name}</h1>
       </header>
 
-      <div className="flex flex-col items-center gap-1 rounded-xl border border-dashed border-dash-line bg-white px-6 py-5 text-center">
-        <p className="text-[15px] leading-6 font-semibold text-ink">No cards on this board yet.</p>
-        <p className="text-[13px] leading-5 text-ink-soft">
-          A card is one piece of work: a title, the column it sits in, and who is doing it.
-        </p>
-      </div>
+      {board.cards.length === 0 && (
+        <div className="flex flex-col items-center gap-1 rounded-xl border border-dashed border-dash-line bg-white px-6 py-5 text-center">
+          <p className="text-[15px] leading-6 font-semibold text-ink">No cards on this board yet.</p>
+          <p className="text-[13px] leading-5 text-ink-soft">
+            A card is one piece of work: a title, the column it sits in, and who is doing it.
+          </p>
+        </div>
+      )}
 
       <div className="flex items-stretch gap-[14px] overflow-x-auto pb-3">
         {board.columns.map((column) => (
-          <BoardColumn key={column.id} column={column} />
+          <BoardColumn
+            key={column.id}
+            column={column}
+            cards={board.cards.filter((card) => card.columnId === column.id)}
+          />
         ))}
       </div>
     </>
   );
 }
 
-function BoardColumn({ column }: { column: Column }) {
+function BoardColumn({ column, cards }: { column: Column; cards: Card[] }) {
   const { accent } = COLUMN_TYPES[column.type];
   const note = columnTypeNote(column);
-  const count = 0;
+  const count = cards.length;
 
   return (
     <section
@@ -54,7 +67,16 @@ function BoardColumn({ column }: { column: Column }) {
         </div>
         {note && <span className="text-[12px] leading-4 text-ink-muted">{note}</span>}
       </div>
-      <div className="min-h-[240px] flex-1 p-[10px]" />
+      <ColumnCards columnId={column.id} columnName={column.name} empty={count === 0}>
+        {cards.map((card) => (
+          <CardTile
+            key={card.id}
+            title={card.title}
+            state={card.state}
+            face={cardFace(card, TIME_ZONE)}
+          />
+        ))}
+      </ColumnCards>
     </section>
   );
 }

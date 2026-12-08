@@ -13,11 +13,14 @@
   --color-line: #d4dae4;
   --color-field-line: #7a899a;
   --color-ghost-hover: #e6e9ee;
+  --color-card-line: #e6e6e6;
+  --color-done: #157a5a;
 
   --color-accent: #4353d9;
   --color-accent-hover: #3442b8;
   --color-accent-soft: #eef0fd;
   --color-accent-ring: rgb(67 83 217 / 0.35);
+  --color-accent-glow: rgb(67 83 217 / 0.15);
 
   --color-sidebar: #12141c;
   --color-sidebar-text: #c4c7cc;
