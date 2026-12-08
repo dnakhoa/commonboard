@@ -15,7 +15,7 @@ export type DueChoice = { label: string; hint: string; day: string | null };
 /** A repeating card's line: "Every day", or "Back tomorrow" once it's done, and its last two weeks. */
 export type RepeatLine = { label: string; dots: RepeatDot[] | null };
 
-const BURST_COLOURS = ["var(--color-done-fill)", "var(--color-accent)", "var(--color-type-waiting)", "#f472b6"];
+const BURST_COLOURS = ["var(--color-done-fill)", "var(--color-accent)", "var(--color-type-waiting)", "var(--color-burst-pink)"];
 
 /**
  * The one card design, used wherever a card appears. Given `moveTo`, a ⋯ button opens a menu
@@ -217,7 +217,7 @@ export function CardTile({
           aria-disabled={sun.full && !sun.picked}
           aria-label={sun.picked ? `Take “${title}” off My Day` : sun.full ? "My Day holds three" : `Add “${title}” to My Day`}
           title={sun.picked ? "On My Day" : sun.full ? "My Day holds three" : "Add to My Day"}
-          className={`absolute top-[6px] right-[6px] z-10 flex size-7 items-center justify-center rounded-lg border border-line-soft bg-surface transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none pointer-coarse:top-1 pointer-coarse:right-1 pointer-coarse:size-11 pointer-coarse:opacity-100 ${sun.picked ? "text-[#d9822b] opacity-100" : sun.full ? "cursor-not-allowed text-ink-faint opacity-0" : "text-ink-muted opacity-0 hover:bg-soft"}`}
+          className={`absolute top-[6px] right-[6px] z-10 flex size-7 items-center justify-center rounded-lg border border-line-soft bg-surface transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none pointer-coarse:top-1 pointer-coarse:right-1 pointer-coarse:size-11 pointer-coarse:opacity-100 ${sun.picked ? "text-sun opacity-100" : sun.full ? "cursor-not-allowed text-ink-faint opacity-0" : "text-ink-muted opacity-0 hover:bg-soft"}`}
         >
           <SunIcon />
         </button>

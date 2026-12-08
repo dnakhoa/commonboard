@@ -70,7 +70,7 @@ export function MyDaySection({ work, timeZone }: { work: WorkCard[]; timeZone: s
   return (
     <section aria-labelledby="my-day" className="flex flex-col gap-3 rounded-2xl border border-warm-line bg-warm p-4">
       <div className="flex flex-wrap items-center gap-x-[10px] gap-y-1">
-        <span className="text-[#d9822b]">
+        <span className="text-sun">
           <SunIcon size={22} />
         </span>
         <h2 id="my-day" className="m-0 text-[18px] leading-6 font-bold tracking-[-0.01em]">
@@ -108,7 +108,7 @@ export function MyDaySection({ work, timeZone }: { work: WorkCard[]; timeZone: s
                           style={
                             {
                               "--a": `${i * 36}deg`,
-                              "--c": ["var(--color-done-fill)", "var(--color-accent)", "#e8a33d", "#f472b6"][i % 4],
+                              "--c": ["var(--color-done-fill)", "var(--color-accent)", "var(--color-type-waiting)", "var(--color-burst-pink)"][i % 4],
                             } as React.CSSProperties
                           }
                         />
