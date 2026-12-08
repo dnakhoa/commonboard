@@ -5,11 +5,11 @@ import type { Database } from "@/lib/supabase/database.types";
 export type ColumnType = Database["public"]["Enums"]["column_type"];
 
 export const COLUMN_TYPES: Record<ColumnType, { label: string; accent: string }> = {
-  todo: { label: "To do", accent: "#94A3B8" },
-  doing: { label: "Doing", accent: "#4353D9" },
-  waiting: { label: "Waiting", accent: "#E8A33D" },
-  done: { label: "Done", accent: "#22A06B" },
-  set_aside: { label: "Set aside", accent: "#C4C4C0" },
+  todo: { label: "To do", accent: "var(--color-type-todo)" },
+  doing: { label: "Doing", accent: "var(--color-type-doing)" },
+  waiting: { label: "Waiting", accent: "var(--color-type-waiting)" },
+  done: { label: "Done", accent: "var(--color-type-done)" },
+  set_aside: { label: "Set aside", accent: "var(--color-type-set-aside)" },
 };
 
 /** A card's state, which only its column's type decides. */
@@ -24,3 +24,12 @@ export function columnTypeNote(column: { name: string; type: ColumnType }): stri
   const { label } = COLUMN_TYPES[column.type];
   return column.name.toLowerCase() === label.toLowerCase() ? null : `Type: ${label}`;
 }
+
+/** What a card in a column of each type means, shown when a column is edited. */
+export const COLUMN_TYPE_HELP: Record<ColumnType, string> = {
+  todo: "Not started yet.",
+  doing: "Being worked on. Shows on Home under Doing now.",
+  waiting: "Stuck on someone or something else.",
+  done: "Finished. A card that lands here gets a done date.",
+  set_aside: "Parked or dropped. Kept, but out of the way.",
+};

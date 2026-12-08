@@ -1,0 +1,362 @@
+"use client";
+
+import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
+import { startTransition, useState } from "react";
+import { toast } from "sonner";
+import { Drawer, FIELD } from "@/components/drawer";
+import { COLUMN_TYPE_HELP, COLUMN_TYPES, type ColumnType } from "@/lib/boards/column-types";
+import { BOARD_ICON_NAMES, BOARD_ICONS } from "@/lib/boards/templates";
+import type { Column } from "@/server/boards";
+import {
+  addColumnAction,
+  type EditResult,
+  moveColumnAction,
+  removeColumnAction,
+  updateBoardAction,
+  updateColumnAction,
+} from "./board-edit-actions";
+
+const TYPE_ORDER: ColumnType[] = ["todo", "doing", "waiting", "done", "set_aside"];
+
+/**
+ * Edit board: its name, its icon, and its columns (add, rename, retype, reorder, remove). Every
+ * change saves as it is made. Removing a column that holds cards first asks where they go;
+ * removing an empty one happens at once, with Undo.
+ */
+export function EditBoard({
+  open,
+  onOpenChange,
+  board,
+  columns,
+  cardCounts,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  board: { id: string; name: string; icon: string | null };
+  columns: Column[];
+  /** How many cards each column holds, by column id. */
+  cardCounts: Record<string, number>;
+}) {
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const [flash, setFlash] = useState<string | null>(null);
+
+  function save(change: () => Promise<EditResult>, after?: () => void) {
+    startTransition(async () => {
+      const { reason } = await change();
+      if (reason) toast.error(reason);
+      else after?.();
+    });
+  }
+
+  function addColumn() {
+    const name = freeName(columns.map((column) => column.name));
+    const firstDone = columns.find((column) => column.type === "done");
+    save(
+      () => addColumnAction(board.id, name, "todo", firstDone?.id ?? null),
+      () => setFlash(name),
+    );
+  }
+
+  function remove(column: Column, index: number) {
+    if ((cardCounts[column.id] ?? 0) > 0) {
+      setConfirming(column.id);
+      return;
+    }
+    const next = columns[index + 1]?.id ?? null;
+    save(
+      () => removeColumnAction(column.id, null),
+      () =>
+        toast(`Removed “${column.name}”`, {
+          duration: 10_000,
+          action: {
+            label: "Undo",
+            onClick: () => save(() => addColumnAction(board.id, column.name, column.type, next)),
+          },
+        }),
+    );
+  }
+
+  return (
+    <Drawer open={open} onOpenChange={onOpenChange} label="Edit board" width={440}>
+      <BoardName key={board.name} board={board} onSave={(name) => save(() => updateBoardAction(board.id, name, board.icon))} />
+
+      <div className="flex flex-col gap-2">
+        <span className={FIELD.label} id="board-icon-label">
+          Icon
+        </span>
+        <div role="group" aria-labelledby="board-icon-label" className="grid grid-cols-[repeat(auto-fill,44px)] gap-[6px] md:grid-cols-[repeat(7,40px)]">
+          {BOARD_ICONS.map((icon, i) => (
+            <IconChoice
+              key={icon}
+              pressed={board.icon === icon}
+              label={BOARD_ICON_NAMES[i]}
+              onPick={() => save(() => updateBoardAction(board.id, board.name, icon))}
+            >
+              {icon}
+            </IconChoice>
+          ))}
+          <IconChoice
+            pressed={!board.icon}
+            label="No icon"
+            onPick={() => save(() => updateBoardAction(board.id, board.name, null))}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="text-ink-faint">
+              <circle cx="12" cy="12" r="8" />
+              <path d="M6.5 17.5l11-11" />
+            </svg>
+          </IconChoice>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <span className={FIELD.label}>Columns</span>
+          <span className={FIELD.hint}>A column&rsquo;s type says what a card in it means.</span>
+        </div>
+        {columns.map((column, index) => (
+          <ColumnRow
+            key={column.id}
+            column={column}
+            first={index === 0}
+            last={index === columns.length - 1}
+            flash={flash === column.name}
+            confirming={confirming === column.id}
+            cardCount={cardCounts[column.id] ?? 0}
+            others={columns.filter((other) => other.id !== column.id)}
+            onRename={(name) => save(() => updateColumnAction(column.id, name, column.type))}
+            onRetype={(type) => save(() => updateColumnAction(column.id, column.name, type))}
+            onUp={() => save(() => moveColumnAction(column.id, columns[index - 1].id))}
+            onDown={() => save(() => moveColumnAction(column.id, columns[index + 2]?.id ?? null))}
+            onRemove={() => remove(column, index)}
+            onConfirm={(moveTo) =>
+              save(
+                () => removeColumnAction(column.id, moveTo),
+                () => setConfirming(null),
+              )
+            }
+            onCancel={() => setConfirming(null)}
+          />
+        ))}
+        <button
+          type="button"
+          onClick={addColumn}
+          className="flex h-11 items-center justify-center gap-2 rounded-xl border border-dashed border-field-line text-[14px] font-semibold text-ink-muted hover:border-accent hover:text-accent-ink md:h-10"
+        >
+          <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
+          Add a column
+        </button>
+      </div>
+      <p className={FIELD.hint}>Changes save as you make them.</p>
+    </Drawer>
+  );
+}
+
+function BoardName({ board, onSave }: { board: { name: string }; onSave: (name: string) => void }) {
+  const [draft, setDraft] = useState(board.name);
+  function commit() {
+    const name = draft.trim();
+    if (!name) setDraft(board.name);
+    else if (name !== board.name) onSave(name);
+  }
+  return (
+    <div className="flex flex-col gap-2">
+      <label className={FIELD.label} htmlFor="board-name">
+        Name
+      </label>
+      <input
+        id="board-name"
+        className={FIELD.input}
+        value={draft}
+        maxLength={80}
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={commit}
+        onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
+      />
+    </div>
+  );
+}
+
+function IconChoice({
+  pressed,
+  label,
+  onPick,
+  children,
+}: {
+  pressed: boolean;
+  label: string;
+  onPick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      aria-label={label}
+      onClick={onPick}
+      className={`flex size-11 items-center justify-center rounded-[10px] border text-[19px] md:size-10 ${pressed ? "border-accent bg-accent-soft shadow-[0_0_0_1px_var(--color-accent)]" : "border-line bg-surface hover:bg-soft"}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+function ColumnRow({
+  column,
+  first,
+  last,
+  flash,
+  confirming,
+  cardCount,
+  others,
+  onRename,
+  onRetype,
+  onUp,
+  onDown,
+  onRemove,
+  onConfirm,
+  onCancel,
+}: {
+  column: Column;
+  first: boolean;
+  last: boolean;
+  flash: boolean;
+  confirming: boolean;
+  cardCount: number;
+  others: Column[];
+  onRename: (name: string) => void;
+  onRetype: (type: ColumnType) => void;
+  onUp: () => void;
+  onDown: () => void;
+  onRemove: () => void;
+  onConfirm: (moveTo: string) => void;
+  onCancel: () => void;
+}) {
+  const [draft, setDraft] = useState(column.name);
+  const [moveTo, setMoveTo] = useState(others[0]?.id ?? "");
+  const nameId = `column-name-${column.id}`;
+  const typeId = `column-type-${column.id}`;
+
+  function commit() {
+    const name = draft.trim();
+    if (!name) setDraft(column.name);
+    else if (name !== column.name) onRename(name);
+  }
+
+  return (
+    <div
+      className={`flex flex-col gap-[6px] rounded-xl border bg-surface p-[10px] ${flash ? "border-accent shadow-[0_0_0_3px_var(--color-accent-ring)]" : "border-line"}`}
+    >
+      <div className="flex items-center gap-[6px]">
+        <div className="flex flex-col gap-[2px] max-md:flex-row">
+          <ReorderButton disabled={first} label={`Move ${column.name} left`} onClick={onUp}>
+            <ChevronUp size={14} strokeWidth={3} aria-hidden="true" />
+          </ReorderButton>
+          <ReorderButton disabled={last} label={`Move ${column.name} right`} onClick={onDown}>
+            <ChevronDown size={14} strokeWidth={3} aria-hidden="true" />
+          </ReorderButton>
+        </div>
+        <span aria-hidden="true" className="size-[10px] flex-none rounded-full" style={{ background: COLUMN_TYPES[column.type].accent }} />
+        <label className="sr-only" htmlFor={nameId}>
+          Column name
+        </label>
+        <input
+          id={nameId}
+          autoFocus={flash}
+          value={draft}
+          maxLength={40}
+          onChange={(event) => setDraft(event.target.value)}
+          onBlur={commit}
+          onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
+          className="h-11 min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-2 text-[16px] font-bold text-ink outline-none hover:border-line focus:border-accent focus:bg-surface focus:shadow-[0_0_0_3px_var(--color-accent-ring)] md:h-9 md:text-[14px]"
+        />
+        <label className="sr-only" htmlFor={typeId}>
+          Type of {column.name}
+        </label>
+        <select
+          id={typeId}
+          value={column.type}
+          onChange={(event) => onRetype(event.target.value as ColumnType)}
+          className={`${FIELD.select} w-[112px] flex-none`}
+        >
+          {TYPE_ORDER.map((type) => (
+            <option key={type} value={type}>
+              {COLUMN_TYPES[type].label}
+            </option>
+          ))}
+        </select>
+        <button type="button" aria-label={`Remove ${column.name}`} onClick={onRemove} className={FIELD.iconButton}>
+          <Trash2 size={16} aria-hidden="true" />
+        </button>
+      </div>
+      <span className={`${FIELD.hint} md:pl-[62px]`}>{COLUMN_TYPE_HELP[column.type]}</span>
+      {confirming && (
+        <div className="flex flex-col gap-[10px] rounded-[10px] bg-danger-soft p-3">
+          <p className="m-0 text-[13px] leading-[18px] text-ink">
+            &ldquo;{column.name}&rdquo; has {cardCount} {cardCount === 1 ? "card" : "cards"}. Move{" "}
+            {cardCount === 1 ? "it" : "them"} to
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="sr-only" htmlFor={`move-to-${column.id}`}>
+              Move the cards to
+            </label>
+            <select
+              id={`move-to-${column.id}`}
+              value={moveTo}
+              onChange={(event) => setMoveTo(event.target.value)}
+              className={`${FIELD.select} min-w-0 flex-1`}
+            >
+              {others.map((other) => (
+                <option key={other.id} value={other.id}>
+                  {other.name}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={() => onConfirm(moveTo)}
+              className="h-11 rounded-[9px] bg-danger px-3 text-[13px] font-bold text-surface md:h-[34px]"
+            >
+              Move and remove
+            </button>
+            <button type="button" onClick={onCancel} className={FIELD.ghost}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ReorderButton({
+  disabled,
+  label,
+  onClick,
+  children,
+}: {
+  disabled: boolean;
+  label: string;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-disabled={disabled}
+      onClick={() => !disabled && onClick()}
+      className="flex h-11 w-9 items-center justify-center rounded-md text-ink-muted hover:bg-ghost-hover hover:text-ink aria-disabled:cursor-default aria-disabled:opacity-35 aria-disabled:hover:bg-transparent md:h-[18px] md:w-7"
+    >
+      {children}
+    </button>
+  );
+}
+
+/** "New column", or "New column 2" and on when that name is taken. */
+function freeName(taken: string[]): string {
+  const lower = new Set(taken.map((name) => name.toLowerCase()));
+  for (let n = 1; ; n++) {
+    const name = n === 1 ? "New column" : `New column ${n}`;
+    if (!lower.has(name.toLowerCase())) return name;
+  }
+}

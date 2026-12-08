@@ -75,7 +75,7 @@ export function SignInForm({ next, linkFailed }: { next: string; linkFailed: boo
       <button
         type="submit"
         disabled={pending}
-        className="flex h-[46px] items-center justify-center rounded-[10px] bg-accent px-4 text-[15px] font-semibold text-white hover:bg-accent-hover disabled:opacity-70"
+        className="flex h-[46px] items-center justify-center rounded-[10px] bg-accent px-4 text-[15px] font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-70"
       >
         {pending ? "Sending…" : "Email me a sign-in link"}
       </button>

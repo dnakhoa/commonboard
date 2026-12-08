@@ -66,6 +66,22 @@ export const BOARD_TEMPLATES: BoardTemplate[] = [
 /** Icons offered when making a board. */
 export const BOARD_ICONS = ["📚", "✅", "🧭", "🗂️", "🎓", "💼", "🏠", "✈️", "💡", "🎯", "🛠️", "🌱"];
 
+/** What a screen reader says for each of BOARD_ICONS, in the same order. */
+export const BOARD_ICON_NAMES = [
+  "Books",
+  "Tick",
+  "Compass",
+  "Folders",
+  "Graduation cap",
+  "Briefcase",
+  "House",
+  "Plane",
+  "Light bulb",
+  "Target",
+  "Tools",
+  "Seedling",
+];
+
 export function boardTemplate(id: string): BoardTemplate | undefined {
   return BOARD_TEMPLATES.find((template) => template.id === id);
 }

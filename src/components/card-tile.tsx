@@ -5,17 +5,25 @@ import { MoreHorizontal } from "lucide-react";
 import { MENU_ITEM, MENU_LABEL, MENU_POPUP } from "@/components/ui/styles";
 import { COLUMN_TYPES, type ColumnType } from "@/lib/boards/column-types";
 import type { CardFace } from "@/lib/cards/card-face";
+import type { RepeatDot } from "@/lib/cards/repeats";
 
 export type MoveChoice = { columnId: string; name: string; type: ColumnType };
 
 /** A day the card's ⋯ menu can make it due: "Tomorrow", "Thu 10 Dec"; `day` null takes it off. */
 export type DueChoice = { label: string; hint: string; day: string | null };
 
+/** A repeating card's line: "Every day", or "Back tomorrow" once it's done, and its last two weeks. */
+export type RepeatLine = { label: string; dots: RepeatDot[] | null };
+
+const BURST_COLOURS = ["var(--color-done-fill)", "var(--color-accent)", "var(--color-type-waiting)", "#f472b6"];
+
 /**
  * The one card design, used wherever a card appears. Given `moveTo`, a ⋯ button opens a menu
  * that moves the card to another column, so moving never needs a drag; given `dueTo`, the same
- * menu gives the card another due day. The button shows on hover, on keyboard focus, and always
- * on touch screens. `compact` is for narrow columns, such as a calendar's days.
+ * menu gives the card another due day; given `myDay` and `onFocus`, it adds the card to My Day
+ * and starts a focus on it. The button shows on hover, on keyboard focus, and always on touch
+ * screens. Given `onOpen`, the title opens the card. `compact` is for narrow columns, such as a
+ * calendar's days.
  */
 export function CardTile({
   title,
@@ -23,10 +31,19 @@ export function CardTile({
   pending = false,
   moving = false,
   compact = false,
+  selected = false,
+  focusing = false,
+  burst = false,
   problem,
   where,
+  checklist,
+  repeat,
+  onCheck,
+  onOpen,
   moveTo,
   dueTo,
+  myDay,
+  onFocus,
 }: {
   title: string;
   face: CardFace;
@@ -35,26 +52,69 @@ export function CardTile({
   /** Shown faded until the server confirms the card's move. */
   moving?: boolean;
   compact?: boolean;
+  /** Picked with the keyboard. */
+  selected?: boolean;
+  /** The focus timer is running on this card. */
+  focusing?: boolean;
+  /** Just done: a burst of colour around its check. */
+  burst?: boolean;
   /** Why the card's last move was refused, with a way to try it again. */
   problem?: { reason: string; onRetry: () => void };
   /** The board and column it sits in, for views that show cards from many boards. */
   where?: { icon: string | null; label: string };
+  /** The card's checklist, counted. */
+  checklist?: { done: number; total: number } | null;
+  repeat?: RepeatLine | null;
+  /** Given, a round check before the title marks the card done (or not done) in one tap. */
+  onCheck?: () => void;
+  onOpen?: () => void;
   moveTo?: { choices: MoveChoice[]; onMove: (columnId: string) => void };
   dueTo?: { choices: DueChoice[]; onPick: (day: string | null) => void };
+  myDay?: { picked: boolean; onToggle: () => void };
+  onFocus?: () => void;
 }) {
   const done = face.meta?.kind === "finished";
   const metaLine = pending ? "Adding…" : face.meta && !done ? face.meta.label : null;
   const moves = moveTo && moveTo.choices.length > 0 ? moveTo : null;
   const dues = dueTo && dueTo.choices.length > 0 ? dueTo : null;
-  const hasMenu = Boolean(moves || dues);
+  const hasMenu = Boolean(moves || dues || myDay || onFocus);
+  const showDoneMark = done && !onCheck;
+  const showDoneLabel = done && !(repeat && onCheck);
 
   return (
     <article
       aria-busy={pending || moving || undefined}
-      className={`group relative flex flex-col rounded-xl border bg-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-[border-color,box-shadow] duration-150 hover:border-card-line-hover hover:shadow-[0_4px_14px_rgba(16,24,40,0.08)] motion-reduce:transition-none ${compact ? "gap-[6px] px-3 py-[10px]" : "gap-2 px-[14px] py-3"} ${problem ? "border-danger" : "border-card-line"} ${pending || moving ? "opacity-60" : ""}`}
+      className={`group relative flex flex-col rounded-xl border bg-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-[border-color,box-shadow] duration-150 hover:border-card-line-hover hover:shadow-[0_4px_14px_rgba(16,24,40,0.08)] motion-reduce:transition-none ${compact ? "gap-[6px] px-3 py-[10px]" : "gap-2 px-[14px] py-3"} ${problem ? "border-danger" : selected ? "border-accent shadow-[0_0_0_3px_var(--color-accent-ring)]" : focusing ? "border-accent" : "border-card-line"} ${pending || moving ? "opacity-60" : ""}`}
     >
       <div className="flex items-start gap-2">
-        {done && (
+        {onCheck && (
+          <button
+            type="button"
+            onClick={onCheck}
+            aria-label={done ? `Not done yet: ${title}` : `Done: ${title}`}
+            aria-pressed={done}
+            className="group/check relative z-10 -my-[10px] -mr-[6px] -ml-[10px] flex size-11 flex-none items-center justify-center rounded-xl"
+          >
+            <span
+              className={`relative flex size-6 items-center justify-center rounded-full border-2 transition-colors duration-150 motion-reduce:transition-none ${done ? "border-done-fill bg-done-fill text-surface" : "border-field-line bg-surface text-transparent group-hover/check:border-done-fill group-hover/check:text-done-fill"} ${burst ? "done-pop" : ""}`}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
+              {burst && (
+                <span className="done-burst" aria-hidden="true">
+                  {Array.from({ length: 10 }, (_, i) => (
+                    <i
+                      key={i}
+                      style={{ "--a": `${i * 36}deg`, "--c": BURST_COLOURS[i % BURST_COLOURS.length] } as React.CSSProperties}
+                    />
+                  ))}
+                </span>
+              )}
+            </span>
+          </button>
+        )}
+        {showDoneMark && (
           <svg
             width={compact ? 16 : 18}
             height={compact ? 16 : 18}
@@ -62,24 +122,61 @@ export function CardTile({
             aria-hidden="true"
             className="mt-px flex-none"
           >
-            <circle cx="12" cy="12" r="10" fill="#22A06B" />
-            <path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="12" cy="12" r="10" className="fill-done-fill" />
+            <path d="M7.5 12.5l3 3 6-6.5" fill="none" className="stroke-surface" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         )}
         <h3
           className={`min-w-0 flex-1 font-semibold tracking-[-0.005em] [overflow-wrap:anywhere] ${compact ? "line-clamp-4 text-[13px] leading-[18px]" : "line-clamp-6 text-[14px] leading-5"} ${hasMenu ? "pointer-coarse:pr-9" : ""} ${face.muted ? "text-ink-soft" : "text-ink"}`}
         >
-          {title}
+          {onOpen ? (
+            <button
+              type="button"
+              data-card-open
+              onClick={onOpen}
+              className="text-left outline-none after:absolute after:inset-0 after:rounded-xl after:content-[''] focus-visible:shadow-none focus-visible:after:shadow-[0_0_0_3px_var(--color-accent-ring)]"
+            >
+              {title}
+            </button>
+          ) : (
+            title
+          )}
         </h3>
       </div>
 
-      {(done || metaLine || where) && (
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] leading-4 font-semibold text-ink-muted">
-          {done && <span className="text-done tabular-nums">{face.meta!.label}</span>}
+      {(showDoneLabel || metaLine || where || focusing || checklist || repeat) && (
+        <div className="flex flex-wrap items-center gap-x-[10px] gap-y-1 text-[12px] leading-4 font-semibold text-ink-muted">
+          {focusing && (
+            <span className="inline-flex items-center gap-1 text-accent-ink">
+              <TimerIcon />
+              Focusing
+            </span>
+          )}
+          {showDoneLabel && <span className="text-done tabular-nums">{face.meta!.label}</span>}
           {metaLine && (
             <span className={`tabular-nums ${face.meta?.kind === "overdue" ? "text-danger" : ""}`}>
               {face.meta?.kind === "due" && <span className="sr-only">Due </span>}
               {metaLine}
+            </span>
+          )}
+          {checklist && (
+            <span className="inline-flex items-center gap-1 tabular-nums">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="4" y="4" width="16" height="16" rx="4" />
+                <path d="M8.5 12l2.5 2.5 4.5-5" />
+              </svg>
+              <span className="sr-only">Checklist: </span>
+              {checklist.done} of {checklist.total}
+            </span>
+          )}
+          {repeat && (
+            <span className="inline-flex items-center gap-1">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M17 2l3 3-3 3" />
+                <path d="M4 11V9a4 4 0 014-4h12M7 22l-3-3 3-3" />
+                <path d="M20 13v2a4 4 0 01-4 4H4" />
+              </svg>
+              {repeat.label}
             </span>
           )}
           {where && (
@@ -91,8 +188,10 @@ export function CardTile({
         </div>
       )}
 
+      {repeat?.dots && <RepeatDots dots={repeat.dots} />}
+
       {problem && (
-        <div className="flex items-center gap-2 border-t border-line pt-2">
+        <div className="relative z-10 flex items-center gap-2 border-t border-line pt-2">
           <p role="alert" className="min-w-0 flex-1 text-[12px] leading-4 font-semibold text-danger">
             {problem.reason}
           </p>
@@ -110,20 +209,38 @@ export function CardTile({
         <Menu.Root>
           <Menu.Trigger
             aria-label={`Actions for ${title}`}
-            className="absolute top-[6px] right-[6px] flex size-7 items-center justify-center rounded-lg border border-line-soft bg-surface text-ink-muted opacity-0 shadow-[0_1px_2px_rgba(16,24,40,0.06)] transition-opacity duration-150 group-hover:opacity-100 hover:bg-soft focus-visible:opacity-100 focus-visible:shadow-[0_0_0_3px_var(--color-accent-ring)] data-[popup-open]:opacity-100 motion-reduce:transition-none pointer-coarse:top-1 pointer-coarse:right-1 pointer-coarse:size-11 pointer-coarse:opacity-100"
+            className="absolute top-[6px] right-[6px] z-10 flex size-7 items-center justify-center rounded-lg border border-line-soft bg-surface text-ink-muted opacity-0 shadow-[0_1px_2px_rgba(16,24,40,0.06)] transition-opacity duration-150 group-hover:opacity-100 hover:bg-soft focus-visible:opacity-100 focus-visible:shadow-[0_0_0_3px_var(--color-accent-ring)] data-[popup-open]:opacity-100 motion-reduce:transition-none pointer-coarse:top-1 pointer-coarse:right-1 pointer-coarse:size-11 pointer-coarse:opacity-100"
           >
             <MoreHorizontal size={18} aria-hidden="true" />
           </Menu.Trigger>
           <Menu.Portal>
             <Menu.Positioner side="bottom" align="end" sideOffset={6} collisionPadding={8} className="z-50 outline-none">
-              <Menu.Popup className={`${MENU_POPUP} w-[208px]`}>
+              <Menu.Popup className={`${MENU_POPUP} w-[224px]`}>
+                {(myDay || onFocus) && (
+                  <Menu.Group>
+                    {myDay && (
+                      <Menu.Item className={`${MENU_ITEM} pointer-coarse:h-11`} onClick={myDay.onToggle}>
+                        <SunIcon />
+                        <span className="flex-1 truncate">{myDay.picked ? "Take off My Day" : "Add to My Day"}</span>
+                        <Key>T</Key>
+                      </Menu.Item>
+                    )}
+                    {onFocus && (
+                      <Menu.Item className={`${MENU_ITEM} pointer-coarse:h-11`} onClick={onFocus}>
+                        <TimerIcon size={15} />
+                        <span className="flex-1 truncate">Start a 25-min focus</span>
+                        <Key>F</Key>
+                      </Menu.Item>
+                    )}
+                  </Menu.Group>
+                )}
                 {moves && (
                   <Menu.Group>
                     <Menu.GroupLabel className={MENU_LABEL}>Move to</Menu.GroupLabel>
                     {moves.choices.map((choice) => (
                       <Menu.Item
                         key={choice.columnId}
-                        className={MENU_ITEM}
+                        className={`${MENU_ITEM} pointer-coarse:h-11`}
                         onClick={() => moves.onMove(choice.columnId)}
                       >
                         <span
@@ -157,5 +274,59 @@ export function CardTile({
         </Menu.Root>
       )}
     </article>
+  );
+}
+
+/** Fourteen dots, oldest first: filled when done, a ring when missed, a dash when not due. */
+export function RepeatDots({ dots, gap = 4 }: { dots: RepeatDot[]; gap?: number }) {
+  return (
+    <div
+      className="flex items-center"
+      style={{ gap }}
+      role="img"
+      aria-label={`The last two weeks: ${dots.map((dot) => dot.label).join(", ")}`}
+    >
+      {dots.map((dot) => (
+        <i
+          key={dot.day}
+          title={dot.label}
+          className={`block flex-none rounded-full ${
+            dot.kind === "done"
+              ? "size-[9px] bg-done-fill"
+              : dot.kind === "miss"
+                ? "size-[9px] border-[1.5px] border-field-line"
+                : dot.kind === "now"
+                  ? "size-[9px] border-[1.5px] border-dashed border-done-fill"
+                  : "h-[2px] w-[9px] bg-line"
+          }`}
+        />
+      ))}
+    </div>
+  );
+}
+
+function Key({ children }: { children: React.ReactNode }) {
+  return (
+    <kbd className="rounded-md border border-line px-[5px] font-sans text-[11px] leading-[18px] font-semibold text-ink-faint max-md:hidden">
+      {children}
+    </kbd>
+  );
+}
+
+export function SunIcon({ size = 15 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="flex-none">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+    </svg>
+  );
+}
+
+export function TimerIcon({ size = 12 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" className="flex-none">
+      <circle cx="12" cy="13" r="8" />
+      <path d="M12 9v4l2.5 2M9 2h6" />
+    </svg>
   );
 }

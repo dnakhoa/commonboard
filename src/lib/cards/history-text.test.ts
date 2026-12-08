@@ -1,0 +1,26 @@
+import { describe, expect, it } from "vitest";
+import { type HistoryEntry, historyText, historyWhen } from "./history-text";
+
+const none = { fromColumn: null, toColumn: null, field: null, oldValue: null, newValue: null };
+const entry = (overrides: Partial<HistoryEntry>): HistoryEntry => ({ event: "created", ...none, ...overrides });
+
+describe("a card's history, in words", () => {
+  it("says where the card went", () => {
+    expect(historyText(entry({ toColumn: "To do" }))).toBe("Added to To do");
+    expect(historyText(entry({ event: "moved", fromColumn: "To do", toColumn: "Doing" }))).toBe(
+      "Moved from To do to Doing",
+    );
+    expect(historyText(entry({ event: "move_undone", toColumn: "To do" }))).toBe("Move undone: back in To do");
+  });
+
+  it("says what changed", () => {
+    expect(historyText(entry({ event: "field_changed", field: "due_on", newValue: "2026-12-10" }))).toBe("Due Thu 10 Dec");
+    expect(historyText(entry({ event: "field_changed", field: "start_on" }))).toBe("Start date taken off");
+    expect(historyText(entry({ event: "field_changed", field: "title", oldValue: "Old" }))).toBe("Renamed from “Old”");
+    expect(historyText(entry({ event: "focused", field: "minutes", newValue: "25" }))).toBe("Focused for 25 min");
+  });
+
+  it("says when, in the workspace's time zone", () => {
+    expect(historyWhen("2026-12-09T03:05:00Z", "Australia/Sydney")).toBe("9 Dec, 14:05");
+  });
+});

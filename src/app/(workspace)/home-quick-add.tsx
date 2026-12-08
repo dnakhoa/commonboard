@@ -84,7 +84,7 @@ export function HomeQuickAdd({ targets }: { targets: AddTarget[] }) {
         <button
           type="submit"
           disabled={pending}
-          className="h-10 rounded-[10px] bg-accent px-4 text-[14px] font-semibold text-white hover:bg-accent-hover disabled:opacity-70"
+          className="h-10 rounded-[10px] bg-accent px-4 text-[14px] font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-70"
         >
           {pending ? "Adding…" : "Add"}
         </button>

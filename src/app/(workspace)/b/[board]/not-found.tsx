@@ -14,7 +14,7 @@ export default function BoardNotFound() {
       </div>
       <Link
         href="/"
-        className="flex h-10 items-center rounded-lg border border-line bg-white px-4 text-[13px] font-bold text-ink hover:bg-ghost-hover"
+        className="flex h-10 items-center rounded-lg border border-line bg-surface px-4 text-[13px] font-bold text-ink hover:bg-ghost-hover"
       >
         Go to home
       </Link>
