@@ -702,7 +702,7 @@ export function BoardColumns({
       <EditBoard
         open={editOpen}
         onOpenChange={setEditOpen}
-        board={{ id: board.id, name, icon }}
+        board={{ id: board.id, name, icon, colour: board.colour }}
         columns={columns}
         cardCounts={Object.fromEntries(
           columns.map((column) => [

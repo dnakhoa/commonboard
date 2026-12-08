@@ -22,6 +22,7 @@ export async function Sidebar() {
         name: board.name,
         href: boardPath(board),
         icon: board.icon,
+        colour: board.colour,
         open: work.filter((card) => card.board.id === board.id && cardState(card.column.type) === "open").length,
       }))}
     />

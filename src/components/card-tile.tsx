@@ -3,6 +3,7 @@
 import { Menu } from "@base-ui/react/menu";
 import { MoreHorizontal } from "lucide-react";
 import { MENU_ITEM, MENU_LABEL, MENU_POPUP } from "@/components/ui/styles";
+import { BOARD_COLOUR_CLASSES, type BoardColour } from "@/lib/boards/colours";
 import { COLUMN_TYPES, type ColumnType } from "@/lib/boards/column-types";
 import type { CardFace } from "@/lib/cards/card-face";
 import type { RepeatDot } from "@/lib/cards/repeats";
@@ -61,8 +62,11 @@ export function CardTile({
   burst?: boolean;
   /** Why the card's last move was refused, with a way to try it again. */
   problem?: { reason: string; onRetry: () => void };
-  /** The board and column it sits in, for views that show cards from many boards. */
-  where?: { icon: string | null; label: string };
+  /**
+   * The board and column it sits in, for views that show cards from many boards. Given the
+   * board's colour, it shows as a chip in the board's pastel.
+   */
+  where?: { icon: string | null; label: string; colour?: BoardColour };
   /** The card's checklist, counted. */
   checklist?: { done: number; total: number } | null;
   repeat?: RepeatLine | null;
@@ -184,7 +188,9 @@ export function CardTile({
             </span>
           )}
           {where && (
-            <span className="inline-flex min-w-0 items-center gap-1">
+            <span
+              className={`inline-flex min-w-0 items-center gap-1 ${where.colour ? `h-6 rounded-full px-2 ${BOARD_COLOUR_CLASSES[where.colour].fill} ${BOARD_COLOUR_CLASSES[where.colour].ink}` : ""}`}
+            >
               {where.icon && <span aria-hidden="true">{where.icon}</span>}
               <span className="truncate">{where.label}</span>
             </span>

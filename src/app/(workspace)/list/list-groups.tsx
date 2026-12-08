@@ -110,7 +110,7 @@ function WideRow({ card, today }: { card: WorkCard; today: string }) {
         )}
       </span>
       <span className={`${CELL} text-ink-soft`}>
-        <BoardIcon icon={card.board.icon} size={14} />
+        <BoardIcon icon={card.board.icon} colour={card.board.colour} size={14} />
         <span className="truncate">{card.board.name}</span>
       </span>
       <span className={`${CELL} text-ink-soft`}>

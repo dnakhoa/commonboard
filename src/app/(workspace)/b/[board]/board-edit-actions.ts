@@ -4,6 +4,7 @@
 // person, or null when it went through, and has the board read again.
 
 import { refresh } from "next/cache";
+import type { BoardColour } from "@/lib/boards/colours";
 import type { ColumnType } from "@/lib/boards/column-types";
 import type { Db } from "@/lib/supabase/db";
 import { createRequestDb } from "@/lib/supabase/server";
@@ -24,8 +25,8 @@ async function run(what: string, change: (db: Db) => Promise<unknown>): Promise<
   }
 }
 
-export async function updateBoardAction(boardId: string, name: string, icon: string | null) {
-  return run("save the board", (db) => updateBoard(db, boardId, name, icon));
+export async function updateBoardAction(boardId: string, name: string, icon: string | null, colour?: BoardColour) {
+  return run("save the board", (db) => updateBoard(db, boardId, name, icon, colour));
 }
 
 export async function addColumnAction(

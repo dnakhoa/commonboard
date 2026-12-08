@@ -9,6 +9,7 @@ import { BottomSheet } from "@/components/bottom-sheet";
 import { FocusPill, FocusWidget } from "@/components/focus/focus-timer";
 import { LogoMark } from "@/components/logo-mark";
 import { MENU_ITEM, MENU_LABEL, MENU_POPUP } from "@/components/ui/styles";
+import { BOARD_COLOUR_CLASSES, type BoardColour } from "@/lib/boards/colours";
 import type { Person } from "@/lib/people/person";
 import type { ThemeChoice } from "@/lib/theme/theme";
 import { THEME_LABELS, useTheme } from "@/lib/theme/use-theme";
@@ -18,7 +19,7 @@ import { HomeQuickAdd } from "./home-quick-add";
 import { SearchDialog } from "./search-dialog";
 import { Shortcuts } from "./shortcuts";
 
-export type NavBoard = { name: string; href: string; icon: string | null; open: number };
+export type NavBoard = { name: string; href: string; icon: string | null; colour: BoardColour; open: number };
 
 // A sidebar row, standing on the sky: its colours follow the sky (see the on-sky tokens).
 const ROW =
@@ -87,7 +88,7 @@ export function WorkspaceNav({ boards, person, targets }: { boards: NavBoard[]; 
               aria-current={board.href === pathname ? "page" : undefined}
               className={ROW}
             >
-              <BoardIcon icon={board.icon} />
+              <BoardIcon icon={board.icon} colour={board.colour} />
               <span className="min-w-0 flex-1 truncate">{board.name}</span>
               {board.open > 0 && (
                 <span className="text-[12px] font-bold text-on-sky-faint tabular-nums" aria-label={`${board.open} open`}>
@@ -115,7 +116,7 @@ export function WorkspaceNav({ boards, person, targets }: { boards: NavBoard[]; 
       {/* Phones: the top bar, in a band of sky that blurs the page scrolling under it. */}
       <header className="sticky top-0 z-30 flex h-14 items-center gap-[6px] bg-sky-band pr-1 pl-4 text-on-sky backdrop-blur-xl md:hidden">
         {current ? (
-          <BoardIcon icon={current.icon} />
+          <BoardIcon icon={current.icon} colour={current.colour} />
         ) : (
           <LogoMark size={24} />
         )}
@@ -228,14 +229,23 @@ function Avatar({ person, className }: { person: Person; className: string }) {
   );
 }
 
-export function BoardIcon({ icon, size = 15 }: { icon: string | null; size?: number }) {
+/** A board's emoji, or with none a small square in the board's colour. */
+export function BoardIcon({
+  icon,
+  colour = "lavender",
+  size = 15,
+}: {
+  icon: string | null;
+  colour?: BoardColour;
+  size?: number;
+}) {
   return icon ? (
     <span aria-hidden="true" className="w-5 flex-none text-center leading-none" style={{ fontSize: size }}>
       {icon}
     </span>
   ) : (
     <span aria-hidden="true" className="flex w-5 flex-none justify-center">
-      <span className="size-[10px] rounded-[3px] bg-board-lavender-mark" />
+      <span className={`size-[10px] rounded-[3px] ${BOARD_COLOUR_CLASSES[colour].mark}`} />
     </span>
   );
 }
