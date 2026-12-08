@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { seedDb } from "../../test/db/harness";
-import { boardWithTeam, column } from "../../test/db/team";
+import { seedDb, signedOutDb } from "../../test/db/harness";
+import { boardWithTeam, column, refusal } from "../../test/db/team";
+import { createBoard } from "./boards";
 import { type Board, getBoard } from "./boards";
 import { createCard, listCardHistory, moveCard } from "./cards";
 
@@ -151,3 +152,41 @@ async function seedDbColumn(boardId: string, name: string, type: "done" | "todo"
   if (error) throw error;
   return { data: data.id };
 }
+
+describe("who can move cards, and where to", () => {
+  it("refuses a column on another board, leaving the card where it was", async () => {
+    const { member, workspace, board } = await boardWithTeam();
+    const card = await createCard(member.db, column(board, "To do").id, "Book the hall");
+    const other = await createBoard(member.db, workspace.id, "Newsletter");
+    const elsewhere = column((await getBoard(member.db, other.code)) as Board, "Doing");
+
+    expect(await refusal(moveCard(member.db, card.id, { columnId: elsewhere.id }))).toBe(
+      "A card can only move to a column on its own board.",
+    );
+    expect((await boardTitles(member.db, board))["To do"]).toEqual(["Book the hall"]);
+  });
+
+  it("lets a workspace admin move cards on a board they aren't on", async () => {
+    const { admin, member, board } = await boardWithTeam();
+    const card = await createCard(member.db, column(board, "To do").id, "Book the hall");
+
+    await moveCard(admin.db, card.id, { columnId: column(board, "Doing").id });
+
+    expect((await boardTitles(member.db, board)).Doing).toEqual(["Book the hall"]);
+  });
+
+  it("refuses people who can't open the board as if the card didn't exist", async () => {
+    const { member, otherMember, stranger, board } = await boardWithTeam();
+    const card = await createCard(member.db, column(board, "To do").id, "Book the hall");
+    const doing = column(board, "Doing");
+
+    for (const person of [otherMember, stranger]) {
+      expect(await refusal(moveCard(person.db, card.id, { columnId: doing.id }))).toBe(
+        "That card doesn't exist.",
+      );
+    }
+    expect(await refusal(moveCard(signedOutDb(), card.id, { columnId: doing.id }))).toBeDefined();
+    expect(await boardTitles(member.db, board)).toMatchObject({ "To do": ["Book the hall"], Doing: [] });
+    expect((await listCardHistory(member.db, card.id)).map((h) => h.event)).toEqual(["created"]);
+  });
+});
