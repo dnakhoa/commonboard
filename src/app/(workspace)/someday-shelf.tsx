@@ -7,17 +7,18 @@ import { SomedayStickers } from "./someday-stickers";
 /**
  * Home's Someday shelf: the newest cards set aside on the person's boards as small tilted
  * stickers, each with a sun that brings it into today, and how many more wait on the boards.
- * Nothing at all when nothing is set aside; it streams in after the page.
+ * Nothing at all when nothing is set aside; it streams in after the page. `hint` shows the line
+ * under the heading on wide screens (the evening aside leaves it out).
  */
-export function SomedayShelf() {
+export function SomedayShelf({ hint = true }: { hint?: boolean }) {
   return (
     <Suspense fallback={null}>
-      <Shelf />
+      <Shelf hint={hint} />
     </Suspense>
   );
 }
 
-async function Shelf() {
+async function Shelf({ hint }: { hint: boolean }) {
   const { db, workspace } = await readSignedIn();
   const { cards, more } = await listSomeday(db, workspace.id);
   if (cards.length === 0) return null;
@@ -34,9 +35,11 @@ async function Shelf() {
           <h2 id="someday" className="m-0 font-display text-[20px] leading-6 font-bold tracking-[-0.025em] md:text-[22px] md:leading-[26px]">
             Someday
           </h2>
-          <p className="mt-0.5 hidden text-[13px] text-ink-muted md:block">
-            Set aside on every board. Tap ☀ to bring one to today.
-          </p>
+          {hint && (
+            <p className="mt-0.5 hidden text-[13px] text-ink-muted md:block">
+              Set aside on every board. Tap ☀ to bring one to today.
+            </p>
+          )}
         </div>
       </div>
       <SomedayStickers cards={cards} />

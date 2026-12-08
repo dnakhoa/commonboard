@@ -392,18 +392,21 @@ export type Database = {
         Row: {
           card_id: string
           created_at: string
+          part: Database["public"]["Enums"]["my_day_part"]
           picked_on: string
           user_id: string
         }
         Insert: {
           card_id: string
           created_at?: string
+          part?: Database["public"]["Enums"]["my_day_part"]
           picked_on: string
           user_id: string
         }
         Update: {
           card_id?: string
           created_at?: string
+          part?: Database["public"]["Enums"]["my_day_part"]
           picked_on?: string
           user_id?: string
         }
@@ -549,7 +552,14 @@ export type Database = {
         Args: { before_column?: string; target_column: string }
         Returns: undefined
       }
-      pick_for_my_day: { Args: { target_card: string }; Returns: undefined }
+      pick_for_my_day: {
+        Args: {
+          pick_day?: string
+          pick_part?: Database["public"]["Enums"]["my_day_part"]
+          target_card: string
+        }
+        Returns: undefined
+      }
       remove_card_link: { Args: { target_link: string }; Returns: undefined }
       remove_checklist_item: {
         Args: { target_item: string }
@@ -649,6 +659,7 @@ export type Database = {
         | "focused"
       card_repeat: "daily" | "weekdays" | "weekly"
       column_type: "todo" | "doing" | "waiting" | "done" | "set_aside"
+      my_day_part: "day" | "evening"
       workspace_role: "admin" | "member"
     }
     CompositeTypes: {
@@ -789,6 +800,7 @@ export const Constants = {
       ],
       card_repeat: ["daily", "weekdays", "weekly"],
       column_type: ["todo", "doing", "waiting", "done", "set_aside"],
+      my_day_part: ["day", "evening"],
       workspace_role: ["admin", "member"],
     },
   },

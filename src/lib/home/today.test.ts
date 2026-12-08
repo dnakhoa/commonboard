@@ -6,7 +6,7 @@ describe("greeting", () => {
   it("says the day and the time of day where the workspace is", () => {
     // 07:30 UTC is 20:30 in Auckland (NZDT, UTC+13) on the same day.
     expect(greeting(new Date("2026-12-08T07:30:00Z"), "Pacific/Auckland", "Khoa")).toEqual({
-      day: "Tuesday, 8 December",
+      day: "Tuesday 8 December",
       hello: "Good evening, Khoa",
     });
   });
@@ -14,13 +14,18 @@ describe("greeting", () => {
   it("turns over the day by the workspace's clock, not the server's", () => {
     // 23:30 UTC on the 7th is already the 8th, 10:30 in the morning, in Melbourne (UTC+11).
     expect(greeting(new Date("2026-12-07T23:30:00Z"), "Australia/Melbourne", null)).toEqual({
-      day: "Tuesday, 8 December",
+      day: "Tuesday 8 December",
       hello: "Good morning",
     });
   });
 
   it("says afternoon from noon", () => {
     expect(greeting(new Date("2026-12-08T12:00:00Z"), "UTC", "Mai").hello).toBe("Good afternoon, Mai");
+  });
+
+  it("says evening from five, when This evening comes first", () => {
+    expect(greeting(new Date("2026-12-08T16:59:00Z"), "UTC", null).hello).toBe("Good afternoon");
+    expect(greeting(new Date("2026-12-08T17:00:00Z"), "UTC", null).hello).toBe("Good evening");
   });
 });
 

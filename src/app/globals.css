@@ -152,6 +152,8 @@
   --color-night-card-to: #262257;
   --color-night-card-glow: rgb(160 140 255 / 0.35);
   --color-night-card-hint: #c9c2f2;
+  /* The quiet line under a full This evening. */
+  --color-night-card-note: #d9d3fa;
 
   /* The six board colours, in the order new boards take them. Each has a pastel fill, the ink
      that reads on it, and a strong mark (a dot, a sticker's edge). */
