@@ -6,10 +6,12 @@ import { FluentEmoji } from "@/components/fluent-emoji";
 import { closingStamp, stillOpen } from "@/lib/home/close-day";
 import { listDoneToday } from "@/server/day-closings";
 import { listMyDayByPart } from "@/server/my-day";
+import { readMySettings } from "@/server/settings";
 import { listMyWork } from "@/server/work";
 import { DayClosed } from "../day-closed";
 import { readMyClosing } from "../my-closing";
 import { PageLoading } from "../page-loading";
+import { NudgePicker } from "../nudge-picker";
 import { readSignedIn } from "../signed-in";
 import { CloseTheDay } from "./close-the-day";
 
@@ -32,10 +34,11 @@ async function CloseTheDayView() {
   if (closing) return <DayClosed closing={closing} />;
 
   const { db, workspace } = await readSignedIn();
-  const [work, picks, done] = await Promise.all([
+  const [work, picks, done, { nudgeAt }] = await Promise.all([
     listMyWork(db, workspace.id),
     listMyDayByPart(db, day),
     listDoneToday(db, workspace.id, day),
+    readMySettings(db),
   ]);
   const open = stillOpen(work, picks).map(({ card, part, meta }) => ({
     id: card.id,
@@ -69,7 +72,7 @@ async function CloseTheDayView() {
             <X size={22} strokeWidth={2.2} aria-hidden="true" />
           </Link>
         </header>
-        <CloseTheDay day={day} done={done} open={open} />
+        <CloseTheDay day={day} done={done} open={open} nudge={<NudgePicker nudgeAt={nudgeAt} look="foot" />} />
       </div>
     </div>
   );

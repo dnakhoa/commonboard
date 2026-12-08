@@ -2,23 +2,26 @@ import Link from "next/link";
 import { FluentEmoji } from "@/components/fluent-emoji";
 import { planOrder } from "@/lib/home/evening";
 import { greeting } from "@/lib/home/today";
+import { readMySettings } from "@/server/settings";
+import { HomeNudge } from "./home-nudge";
 import { readMyClosing } from "./my-closing";
 import { readSignedIn } from "./signed-in";
 
 /**
  * Home's head, standing on the sky above the window: the day and a greeting on the workspace's
  * clock, under a sun until five and a moon from then, when This evening comes first. From five it
- * offers Close the day. Once the day is closed Day closed stands on the sky alone, so no head.
+ * offers Close the day, and from the person's nudge time the nudge stands in its place (until Not
+ * tonight). Once the day is closed Day closed stands on the sky alone, so no head.
  */
 export async function HomeHead() {
-  const { person, workspace } = await readSignedIn();
-  const { now, closing } = await readMyClosing();
+  const { db, person, workspace } = await readSignedIn();
+  const [{ now, closing }, { nudgeAt }] = await Promise.all([readMyClosing(), readMySettings(db)]);
   if (closing) return null;
   const hello = greeting(now, workspace.timeZone, person.name);
   const evening = planOrder(now, workspace.timeZone)[0] === "evening";
 
   return (
-    <div className="flex items-end gap-3 px-5 pt-2 pb-[18px] md:items-center md:gap-4 md:pt-4 md:pr-[22px] md:pb-5 md:pl-[14px]">
+    <div className="flex items-end gap-3 px-5 pt-2 max-md:flex-wrap pb-[18px] md:items-center md:gap-4 md:pt-4 md:pr-[22px] md:pb-5 md:pl-[14px]">
       <FluentEmoji name={evening ? "crescent_moon" : "sun"} size={72} className="max-md:size-[52px]" />
       <div className="min-w-0">
         <p className="m-0 text-[13px] leading-[18px] font-bold text-on-sky-soft">{hello.day}</p>
@@ -26,16 +29,17 @@ export async function HomeHead() {
           {hello.hello}
         </h1>
       </div>
-      {/* #30's nudge ("Close the day" / "Not tonight" at the chosen time) belongs here too. */}
-      {evening && (
-        <Link
-          href="/close"
-          className="ml-auto flex h-10 flex-none items-center gap-2 self-center rounded-[13px] bg-white pr-4 pl-[10px] text-[13px] font-bold text-night outline-offset-2 focus-visible:outline-2 focus-visible:outline-on-sky"
-        >
-          <FluentEmoji name="teacup_without_handle" size={22} />
-          Close the day
-        </Link>
-      )}
+      <HomeNudge nudgeAt={nudgeAt}>
+        {evening && (
+          <Link
+            href="/close"
+            className="ml-auto flex h-10 flex-none items-center gap-2 self-center rounded-[13px] bg-white pr-4 pl-[10px] text-[13px] font-bold text-night outline-offset-2 focus-visible:outline-2 focus-visible:outline-on-sky"
+          >
+            <FluentEmoji name="teacup_without_handle" size={22} />
+            Close the day
+          </Link>
+        )}
+      </HomeNudge>
     </div>
   );
 }

@@ -26,7 +26,7 @@ const BLOCK_TITLE = "m-0 mb-3 font-display text-[18px] leading-[22px] font-bold 
  * Close the day's sheet: what was finished today, each card still open with Tomorrow, Someday or
  * Let it go (Tomorrow to start), how today felt and one line, then the teacup button that applies
  * it all at once. Someday on a board with no set-aside column asks first; "Keep it" turns the
- * choice back to Tomorrow. `nudge` is the foot's slot for the nudge time (#30).
+ * choice back to Tomorrow. `nudge` is the foot's slot for the nudge time.
  */
 export function CloseTheDay({
   day,
@@ -162,7 +162,7 @@ export function CloseTheDay({
         </div>
       </section>
 
-      {/* The foot: the nudge time (#30) on the left, the teacup button on the right. On a phone
+      {/* The foot: the nudge time on the left, the teacup button on the right. On a phone
           the button runs the full width and stays in reach above the tab bar. */}
       <div className="mt-[18px] flex items-center gap-3 max-md:sticky max-md:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-md:-mx-[14px] max-md:border-t max-md:border-line max-md:bg-panel max-md:px-[14px] max-md:py-3">
         {nudge}

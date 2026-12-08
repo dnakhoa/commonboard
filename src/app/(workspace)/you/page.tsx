@@ -2,18 +2,22 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { personFromClaims } from "@/lib/people/person";
 import { createRequestDb } from "@/lib/supabase/server";
+import { readMySettings } from "@/server/settings";
 import { signOutAction } from "../actions";
 import { NameForm } from "../name-form";
+import { NudgePicker } from "../nudge-picker";
 import { ThemePicker } from "./theme-picker";
 
 export const metadata: Metadata = { title: "You · CommonBoard" };
 
-// The signed-in person: the name the app calls them, their email, how the app looks, and signing out.
+// The signed-in person: the name the app calls them, their email, how the app looks, when Home
+// nudges them to close the day, and signing out.
 export default async function YouPage() {
   const db = await createRequestDb();
   const { data } = await db.auth.getClaims();
   if (!data?.claims.email) redirect("/sign-in");
   const person = personFromClaims(data.claims);
+  const { nudgeAt } = await readMySettings(db);
 
   return (
     <div className="flex w-full max-w-[520px] flex-col gap-6 px-4 pt-5 pb-10 md:px-12 md:pt-10">
@@ -26,6 +30,9 @@ export default async function YouPage() {
         </div>
         <div className="border-t border-line-soft pt-4">
           <ThemePicker />
+        </div>
+        <div className="border-t border-line-soft pt-4">
+          <NudgePicker nudgeAt={nudgeAt} look="row" />
         </div>
       </section>
       <form action={signOutAction}>

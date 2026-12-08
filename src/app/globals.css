@@ -216,6 +216,13 @@
   --shadow-feeling-on: 0 10px 24px rgb(91 75 168 / 0.18);
   --color-done-chip: #eaf6ef;
   --color-done-chip-ink: #1d5a3b;
+  /* The nudge to close the day: a frosted line on the night sky (it only shows after 8:30 pm), and
+     the "Nudge me at" select at the foot of Close the day. */
+  --color-nudge: rgb(255 255 255 / 0.12);
+  --color-nudge-line: rgb(255 255 255 / 0.18);
+  --color-nudge-note: rgb(255 255 255 / 0.72);
+  --color-nudge-no: rgb(255 255 255 / 0.85);
+  --color-nudge-select: rgb(255 255 255 / 0.8);
 }
 
 /*
@@ -346,6 +353,7 @@ html.dark {
   --shadow-feeling-on: 0 10px 24px rgb(0 0 0 / 0.35);
   --color-done-chip: rgb(47 181 122 / 0.16);
   --color-done-chip-ink: #8fe0b8;
+  --color-nudge-select: rgb(255 255 255 / 0.06);
 }
 
 /*
