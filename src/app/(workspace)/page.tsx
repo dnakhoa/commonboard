@@ -16,6 +16,7 @@ import { HomeQuickAdd } from "./home-quick-add";
 import { HomeCard, MyDayProvider, MyDaySection, WeekLookBack } from "./my-day";
 import { OnThisDay } from "./on-this-day";
 import { PageLoading } from "./page-loading";
+import { SomedayShelf } from "./someday-shelf";
 
 const PAGE = "flex w-full flex-col px-4 pt-5 pb-10 md:px-12 md:pt-10";
 const H1 =
@@ -77,6 +78,7 @@ async function Today() {
         <div className="flex flex-wrap items-start gap-8">
           <div className="flex min-w-0 flex-[999_1_460px] flex-col gap-7">
             <MyDaySection work={work} timeZone={timeZone} />
+            <SomedayShelf />
             <Section
               title="Doing now"
               type="doing"

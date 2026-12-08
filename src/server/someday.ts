@@ -2,6 +2,7 @@
 // column; a board without one is asked before it gets a column named Someday.
 
 import type { BoardColour } from "@/lib/boards/colours";
+import type { ColumnType } from "@/lib/boards/column-types";
 import type { Db } from "@/lib/supabase/db";
 import { finishCard } from "./cards";
 import { pickForMyDay } from "./my-day";
@@ -88,4 +89,38 @@ export async function listSomeday(db: Db, workspaceId: string): Promise<{ cards:
 export async function bringToToday(db: Db, cardId: string): Promise<void> {
   await pickForMyDay(db, cardId);
   await finishCard(db, cardId, false);
+}
+
+/** What the Someday question shows: the card, where it is now, and its board in miniature. */
+export type SomedayAsk = {
+  card: { id: string; title: string };
+  /** The name of the card's column now, for "Keep it in To do". */
+  columnName: string;
+  board: { name: string; icon: string | null; colour: BoardColour };
+  /** The board's columns, left to right. */
+  columns: { name: string; type: ColumnType }[];
+};
+
+/** The Someday question for a card whose board has no set-aside column; null when out of reach. */
+export async function readSomedayAsk(db: Db, cardId: string): Promise<SomedayAsk | null> {
+  const { data: card, error } = await db
+    .from("cards")
+    .select("id, title, column_id, board_id, boards!inner(name, icon, colour)")
+    .eq("id", cardId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!card) return null;
+  const { data: columns, error: columnsError } = await db
+    .from("board_columns")
+    .select("id, name, type")
+    .eq("board_id", card.board_id)
+    .order("position")
+    .order("id");
+  if (columnsError) throw columnsError;
+  return {
+    card: { id: card.id, title: card.title },
+    columnName: columns.find((column) => column.id === card.column_id)?.name ?? "",
+    board: { name: card.boards.name, icon: card.boards.icon, colour: card.boards.colour },
+    columns: columns.map(({ name, type }) => ({ name, type })),
+  };
 }
