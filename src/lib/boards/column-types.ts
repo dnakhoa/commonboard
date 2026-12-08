@@ -12,6 +12,13 @@ export const COLUMN_TYPES: Record<ColumnType, { label: string; accent: string }>
   set_aside: { label: "Set aside", accent: "#9CA3AF" },
 };
 
+/** A card's state, which only its column's type decides. */
+export type CardState = "open" | "done" | "set_aside";
+
+export function cardState(type: ColumnType): CardState {
+  return type === "done" || type === "set_aside" ? type : "open";
+}
+
 /** "Type: …" under a column's name, or null when the name already says the type. */
 export function columnTypeNote(column: { name: string; type: ColumnType }): string | null {
   const { label } = COLUMN_TYPES[column.type];

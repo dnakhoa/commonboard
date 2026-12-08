@@ -79,6 +79,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           id: string
+          last_card_number: number
           name: string
           workspace_id: string
         }
@@ -87,6 +88,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          last_card_number?: number
           name: string
           workspace_id: string
         }
@@ -95,6 +97,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          last_card_number?: number
           name?: string
           workspace_id?: string
         }
@@ -112,6 +115,81 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "workspaces"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      cards: {
+        Row: {
+          archived_at: string | null
+          assignee_id: string | null
+          blocked_note: string
+          board_id: string
+          column_id: string
+          created_at: string
+          created_by: string | null
+          description: string
+          due_on: string | null
+          finished_at: string | null
+          first_due_on: string | null
+          id: string
+          number: number
+          position: string
+          title: string
+          topic_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          archived_at?: string | null
+          assignee_id?: string | null
+          blocked_note?: string
+          board_id: string
+          column_id: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          due_on?: string | null
+          finished_at?: string | null
+          first_due_on?: string | null
+          id?: string
+          number: number
+          position: string
+          title: string
+          topic_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          assignee_id?: string | null
+          blocked_note?: string
+          board_id?: string
+          column_id?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          due_on?: string | null
+          finished_at?: string | null
+          first_due_on?: string | null
+          id?: string
+          number?: number
+          position?: string
+          title?: string
+          topic_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cards_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cards_column_id_board_id_fkey"
+            columns: ["column_id", "board_id"]
+            isOneToOne: false
+            referencedRelation: "board_columns"
+            referencedColumns: ["id", "board_id"]
           },
         ]
       }
@@ -187,6 +265,10 @@ export type Database = {
     Functions: {
       create_board: {
         Args: { board_name: string; target_workspace: string }
+        Returns: string
+      }
+      create_card: {
+        Args: { card_title: string; target_column: string }
         Returns: string
       }
       ensure_my_workspace: { Args: never; Returns: string }

@@ -3,6 +3,7 @@
 
 import type { ColumnType } from "@/lib/boards/column-types";
 import type { Db } from "@/lib/supabase/db";
+import { type Card, CARD_FIELDS, toCard } from "./cards";
 
 export type BoardSummary = {
   id: string;
@@ -23,6 +24,8 @@ export type Board = BoardSummary & {
   workspaceId: string;
   /** Left to right. */
   columns: Column[];
+  /** The board's cards that aren't archived, top to bottom within each column. */
+  cards: Card[];
 };
 
 /**
@@ -61,7 +64,7 @@ export async function listMyBoards(db: Db, workspaceId: string): Promise<BoardSu
   return data;
 }
 
-/** A board and its columns, or null when it doesn't exist or the person can't open it. */
+/** A board with its columns and cards, or null when it doesn't exist or the person can't open it. */
 export async function getBoard(db: Db, code: string): Promise<Board | null> {
   const { data, error } = await db
     .from("boards")
@@ -72,6 +75,15 @@ export async function getBoard(db: Db, code: string): Promise<Board | null> {
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
+
+  const { data: cards, error: cardsError } = await db
+    .from("cards")
+    .select(CARD_FIELDS)
+    .eq("board_id", data.id)
+    .is("archived_at", null)
+    .order("position")
+    .order("id");
+  if (cardsError) throw cardsError;
 
   return {
     id: data.id,
@@ -84,5 +96,6 @@ export async function getBoard(db: Db, code: string): Promise<Board | null> {
       type: column.type,
       limit: column.card_limit,
     })),
+    cards: cards.map(toCard),
   };
 }
