@@ -3,13 +3,49 @@
 
 import { addDays, shortDay } from "@/lib/calendar/calendar";
 
-export type RepeatRule = "daily" | "weekdays" | "weekly";
+/** How a card repeats. "after" brings it back a set number of days after it was finished. */
+export type RepeatRule = "daily" | "weekdays" | "weekly" | "after";
 
+/** How many of the days an "after" card was done its panel lists. */
+export const LAST_DONE_DAYS = 5;
+
+/** The rules as the card panel's Repeats select offers them. */
 export const REPEAT_LABELS: Record<RepeatRule, string> = {
   daily: "Every day",
   weekdays: "Every weekday",
   weekly: "Every week",
+  after: "After it’s done…",
 };
+
+/** The days an "after" card may wait, and the quick picks its panel offers. */
+export const AFTER_DAYS = { min: 1, max: 365, first: 7 } as const;
+export const AFTER_QUICK_PICKS = [
+  { days: 3, label: "3 days" },
+  { days: 7, label: "A week" },
+  { days: 14, label: "Two weeks" },
+  { days: 30, label: "A month" },
+] as const;
+
+const AFTER_NAMES: Record<number, string> = { 1: "A day", 7: "A week", 14: "Two weeks", 30: "A month" };
+
+/** "Every weekday", or for an "after" card "5 days after done" / "A week after done". */
+export function repeatText(rule: RepeatRule, days: number | null): string {
+  if (rule !== "after") return REPEAT_LABELS[rule];
+  const n = days ?? AFTER_DAYS.first;
+  return `${AFTER_NAMES[n] ?? `${n} days`} after done`;
+}
+
+/**
+ * When an "after" card is next back. While it isn't done it is ready now, and back `days` after
+ * today once ticked ("Mon 14 Dec"); once done, its planned day ("Back tomorrow").
+ */
+export function afterNext(
+  card: { days: number; comesBackOn: string | null },
+  today: string,
+): { ready: boolean; back: string } {
+  if (card.comesBackOn) return { ready: false, back: backText(card.comesBackOn, today) };
+  return { ready: true, back: shortDay(addDays(today, card.days)) };
+}
 
 /** One day in a repeating card's row of dots. */
 export type RepeatDot = {

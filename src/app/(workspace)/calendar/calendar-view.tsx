@@ -130,6 +130,7 @@ export function CalendarView({
       dueOn: day,
       startOn: null,
       repeats: null,
+      repeatDays: null,
       comesBackOn: null,
       checklist: null,
       board: target.board,

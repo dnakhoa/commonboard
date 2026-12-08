@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { FluentEmoji } from "@/components/fluent-emoji";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
 import { COLUMN_TYPES } from "@/lib/boards/column-types";
-import type { SomedayAsk } from "@/server/someday";
+import type { SomedayAsk, SomedayPicture } from "@/server/someday";
 import { addSomedayColumnAction, sendToSomedayAction, undoSomedayColumnAction } from "./someday-actions";
 
 /** How long the toast after adding a Someday column stays up, with its Undo. */
@@ -98,7 +98,7 @@ export function SomedayQuestion({
   onAdd,
   onKeep,
 }: {
-  ask: SomedayAsk | null;
+  ask: SomedayPicture | null;
   pending: boolean;
   onAdd: () => void;
   onKeep: () => void;
@@ -133,7 +133,7 @@ function Question({
   onAdd,
   onKeep,
 }: {
-  ask: SomedayAsk;
+  ask: SomedayPicture;
   pending: boolean;
   onAdd: () => void;
   onKeep: () => void;

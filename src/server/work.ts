@@ -17,6 +17,8 @@ export type WorkCard = {
   /** The day work on the card starts, or null. */
   startOn: string | null;
   repeats: CardRepeat | null;
+  /** For a card that repeats "after" it's done: how many days after. */
+  repeatDays: number | null;
   /** The day a done repeating card comes back, or null. */
   comesBackOn: string | null;
   /** The card's checklist, counted; null when it has none. */
@@ -36,7 +38,7 @@ export async function listMyWork(db: Db, workspaceId: string): Promise<WorkCard[
   const { data, error } = await db
     .from("cards")
     .select(
-      "id, title, finished_at, due_on, start_on, repeats, comes_back_on, position, card_checklist_items(done), board_columns!cards_column_id_board_id_fkey!inner(id, name, type, position), boards!inner(id, code, name, icon, colour, created_at, workspace_id)",
+      "id, title, finished_at, due_on, start_on, repeats, repeat_days, comes_back_on, position, card_checklist_items(done), board_columns!cards_column_id_board_id_fkey!inner(id, name, type, position), boards!inner(id, code, name, icon, colour, created_at, workspace_id)",
     )
     .eq("boards.workspace_id", workspaceId)
     .is("archived_at", null);
@@ -58,6 +60,7 @@ export async function listMyWork(db: Db, workspaceId: string): Promise<WorkCard[
       dueOn: row.due_on,
       startOn: row.start_on,
       repeats: row.repeats,
+      repeatDays: row.repeat_days,
       comesBackOn: row.comes_back_on,
       checklist:
         row.card_checklist_items.length === 0

@@ -62,8 +62,8 @@ export async function setCardStartAction(cardId: string, start: string | null) {
   return run("change the start date", (db) => setCardStart(db, cardId, start));
 }
 
-export async function setCardRepeatAction(cardId: string, rule: CardRepeat | null) {
-  return run("change how the card repeats", (db) => setCardRepeat(db, cardId, rule));
+export async function setCardRepeatAction(cardId: string, rule: CardRepeat | null, days?: number) {
+  return run("change how the card repeats", (db) => setCardRepeat(db, cardId, rule, days));
 }
 
 export async function addChecklistItemAction(cardId: string, text: string) {
