@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { createRequestDb } from "@/lib/supabase/server";
-import { createCard } from "@/server/cards";
+import { createCard, moveCard, undoLastMove } from "@/server/cards";
 
 export type QuickAddResult = { reason: string | null };
 
@@ -21,11 +21,48 @@ export async function quickAddCardAction(columnId: string, title: string): Promi
   return { reason: null };
 }
 
+export type MoveResult = { moveId: number | null; reason: string | null };
+
+/**
+ * Moves a card to a column, above `beforeCardId` or at the foot. Either way the board is read
+ * again, so a refused move shows the truth. A refusal comes back as words for the person.
+ */
+export async function moveCardAction(
+  cardId: string,
+  columnId: string,
+  beforeCardId: string | null,
+): Promise<MoveResult> {
+  try {
+    const { moveId } = await moveCard(await createRequestDb(), cardId, { columnId, beforeCardId });
+    return { moveId, reason: null };
+  } catch (error) {
+    if (isRefusal(error)) return { moveId: null, reason: error.message };
+    console.error("Move failed", error);
+    return { moveId: null, reason: "Couldn't move the card." };
+  } finally {
+    refresh();
+  }
+}
+
+/** Undoes the move `moveId` of a card. A refusal (it moved since, ...) comes back as words. */
+export async function undoMoveAction(cardId: string, moveId: number): Promise<{ reason: string | null }> {
+  try {
+    await undoLastMove(await createRequestDb(), cardId, moveId);
+    return { reason: null };
+  } catch (error) {
+    if (isRefusal(error)) return { reason: error.message };
+    console.error("Undo failed", error);
+    return { reason: "Couldn't undo the move. Try again." };
+  } finally {
+    refresh();
+  }
+}
+
 function isRefusal(error: unknown): error is { message: string } {
   return (
     typeof error === "object" &&
     error !== null &&
     "code" in error &&
-    (error.code === "22023" || error.code === "P0002")
+    (error.code === "22023" || error.code === "P0002" || error.code === "55000")
   );
 }
