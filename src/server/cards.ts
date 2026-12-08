@@ -2,6 +2,7 @@
 // orders cards, stamps their finished time and refuses what the person may not do.
 
 import { type CardState, cardState, type ColumnType } from "@/lib/boards/column-types";
+import type { Database } from "@/lib/supabase/database.types";
 import type { Db } from "@/lib/supabase/db";
 
 export type Card = {
@@ -56,8 +57,47 @@ export async function createCard(db: Db, columnId: string, title: string): Promi
   return toCard(data);
 }
 
+export type MoveTarget = {
+  columnId: string;
+  /** The card to land just above; omitted (or no longer in that column) means the foot. */
+  beforeCardId?: string | null;
+};
+
+/**
+ * Moves a card to another column, or to another place in its own, in one step. Returns the
+ * id of the move (null when the card was dropped where it already was), for `undoLastMove`.
+ * Throws the database's refusal: a card or column out of reach (P0002), or a column on
+ * another board (22023), both written for people.
+ */
+export async function moveCard(
+  db: Db,
+  cardId: string,
+  target: MoveTarget,
+): Promise<{ moveId: number | null }> {
+  const { data, error } = await db.rpc("move_card", {
+    target_card: cardId,
+    target_column: target.columnId,
+    before_card: target.beforeCardId ?? undefined,
+  });
+  if (error) throw error;
+  return { moveId: data };
+}
+
+/**
+ * Puts a card back where its last move took it from. Given `moveId`, undoes only that move.
+ * Throws a refusal written for people (55000) when the card has moved since, its old column
+ * has been removed, or it hasn't been moved.
+ */
+export async function undoLastMove(db: Db, cardId: string, moveId?: number): Promise<void> {
+  const { error } = await db.rpc("undo_last_move", {
+    target_card: cardId,
+    expected_move: moveId,
+  });
+  if (error) throw error;
+}
+
 export type CardHistoryEntry = {
-  event: "created" | "moved" | "field_changed" | "archived" | "restored";
+  event: Database["public"]["Enums"]["card_event"];
   /** The column the card left, as it was named then; null when it didn't come from one. */
   fromColumn: string | null;
   /** The column the card was made in or went to, as it was named then. */

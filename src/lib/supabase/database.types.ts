@@ -355,11 +355,24 @@ export type Database = {
         Returns: string
       }
       ensure_my_workspace: { Args: never; Returns: string }
+      move_card: {
+        Args: {
+          before_card?: string
+          target_card: string
+          target_column: string
+        }
+        Returns: number
+      }
+      undo_last_move: {
+        Args: { expected_move?: number; target_card: string }
+        Returns: undefined
+      }
     }
     Enums: {
       card_event:
         | "created"
         | "moved"
+        | "move_undone"
         | "field_changed"
         | "archived"
         | "restored"
@@ -492,7 +505,14 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      card_event: ["created", "moved", "field_changed", "archived", "restored"],
+      card_event: [
+        "created",
+        "moved",
+        "move_undone",
+        "field_changed",
+        "archived",
+        "restored",
+      ],
       column_type: ["todo", "doing", "waiting", "done", "set_aside"],
       workspace_role: ["admin", "member"],
     },
