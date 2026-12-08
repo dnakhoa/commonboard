@@ -1,11 +1,12 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
-import { Plus, X } from "lucide-react";
+import { ChevronDown, Columns3, Plus, Repeat, X } from "lucide-react";
 import { startTransition, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { SunIcon, TimerIcon } from "@/components/card-tile";
-import { Drawer, FIELD } from "@/components/drawer";
+import { FIELD } from "@/components/drawer";
+import { BOARD_COLOUR_CLASSES, type BoardColour } from "@/lib/boards/colours";
 import { shortDay } from "@/lib/calendar/calendar";
 import { historyText, historyWhen } from "@/lib/cards/history-text";
 import { REPEAT_LABELS, type RepeatRule } from "@/lib/cards/repeats";
@@ -27,10 +28,18 @@ import {
 } from "../../card-actions";
 import { lookUpLink } from "../../link-actions";
 
+/** A field's small capitals label in the panel. */
+const LABEL = "text-[12px] leading-4 font-bold tracking-[0.02em] text-ink-muted uppercase";
+
+/** A text field in the panel, on the panel's warm fill. */
+const PANEL_INPUT =
+  "h-12 w-full min-w-0 rounded-[14px] border border-transparent bg-panel-field px-[14px] text-[16px] font-medium text-ink outline-none placeholder:text-ink-faint focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-ring)] lg:text-[14px]";
+
 /**
  * A card, open: its title, column, due and start days, how it repeats, My Day and focus, notes,
- * checklist, links and history. Every change saves as it is made. A drawer on a desktop, the
- * whole screen on a phone.
+ * checklist, links and history. Every change saves as it is made. On a wide screen it floats
+ * over the window's right edge (the board makes room for it); narrower, it is a sheet that rises
+ * from the bottom. Esc, the close button and a click outside close it; focus stays inside.
  */
 export function CardPanel({
   card,
@@ -44,7 +53,7 @@ export function CardPanel({
 }: {
   card: Card | null;
   columns: Column[];
-  board: { name: string; icon: string | null };
+  board: { name: string; icon: string | null; colour: BoardColour };
   timeZone: string;
   myDay: { picked: boolean; onToggle: () => void };
   onMove: (columnId: string) => void;
@@ -53,33 +62,50 @@ export function CardPanel({
 }) {
   const column = card && columns.find((each) => each.id === card.columnId);
   return (
-    <Drawer
-      open={Boolean(card)}
-      onOpenChange={(open) => !open && onClose()}
-      label={card?.title ?? "Card"}
-      width={540}
-      head={
-        <span className="flex min-w-0 flex-1 items-center gap-[6px] text-[13px] font-semibold text-ink-muted">
-          {board.icon && <span aria-hidden="true">{board.icon}</span>}
-          <span className="truncate">
-            {board.name}
-            {column && ` · ${column.name}`}
-          </span>
-        </span>
-      }
-    >
-      {card && (
-        <PanelBody
-          key={card.id}
-          card={card}
-          columns={columns}
-          timeZone={timeZone}
-          myDay={myDay}
-          onMove={onMove}
-          onFocus={onFocus}
-        />
-      )}
-    </Drawer>
+    <Dialog.Root open={Boolean(card)} onOpenChange={(open) => !open && onClose()}>
+      <Dialog.Portal>
+        <Dialog.Backdrop className="fixed inset-0 z-40 bg-sheet-scrim transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 motion-reduce:transition-none lg:bg-transparent" />
+        <Dialog.Popup
+          aria-label={card?.title ?? "Card"}
+          className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-h-[92dvh] w-full max-w-[640px] flex-col rounded-t-window bg-surface text-ink shadow-sheet outline-none transition-transform duration-200 ease-out data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full motion-reduce:transition-none lg:inset-y-[14px] lg:right-[14px] lg:left-auto lg:mx-0 lg:max-h-none lg:w-[440px] lg:max-w-none lg:rounded-window lg:bg-panel lg:shadow-[var(--shadow-panel),0_0_0_1px_var(--color-panel-line)] lg:backdrop-blur-[30px] lg:data-[ending-style]:translate-x-[calc(100%+14px)] lg:data-[ending-style]:translate-y-0 lg:data-[starting-style]:translate-x-[calc(100%+14px)] lg:data-[starting-style]:translate-y-0"
+        >
+          <span aria-hidden="true" className="mx-auto mt-[10px] h-[5px] w-10 flex-none rounded-full bg-field-line lg:hidden" />
+          <div className="flex flex-none items-center gap-2 pt-1 pr-2 pl-[18px] lg:pt-4 lg:pr-5 lg:pl-6">
+            <span className="flex min-w-0 flex-1 items-center gap-2 text-[12px] font-bold text-ink-muted lg:text-[13px]">
+              {board.icon ? (
+                <span aria-hidden="true" className="flex-none text-[18px] leading-none">
+                  {board.icon}
+                </span>
+              ) : (
+                <span aria-hidden="true" className={`size-[10px] flex-none rounded-[3px] ${BOARD_COLOUR_CLASSES[board.colour].mark}`} />
+              )}
+              <span className="truncate">
+                {board.name}
+                {column && ` · ${column.name}`}
+              </span>
+            </span>
+            <Dialog.Close aria-label="Close" className="group/close flex size-11 flex-none items-center justify-center rounded-[11px]">
+              <span className="flex size-[34px] items-center justify-center rounded-[11px] bg-soft text-ink-soft group-hover/close:bg-ghost-hover group-hover/close:text-ink">
+                <X size={16} strokeWidth={2.2} aria-hidden="true" />
+              </span>
+            </Dialog.Close>
+          </div>
+          <div className="flex min-h-0 flex-1 flex-col gap-[22px] overflow-y-auto px-[18px] pt-1 pb-[calc(28px+env(safe-area-inset-bottom))] lg:px-6 lg:pb-7">
+            {card && (
+              <PanelBody
+                key={card.id}
+                card={card}
+                columns={columns}
+                timeZone={timeZone}
+                myDay={myDay}
+                onMove={onMove}
+                onFocus={onFocus}
+              />
+            )}
+          </div>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
 
@@ -127,59 +153,64 @@ function PanelBody({
         <Title key={card.title} title={card.title} onSave={(title) => save(() => renameCardAction(card.id, title))} />
       </Dialog.Title>
 
-      <div className="grid grid-cols-[96px_1fr] items-center gap-x-3 gap-y-2">
-        <label className="text-[13px] font-semibold text-ink-muted" htmlFor="card-column">
-          Column
-        </label>
-        <div>
-          <select
+      <div className="flex flex-col gap-[18px]">
+        <div className="flex flex-col gap-2">
+          <label className={LABEL} htmlFor="card-column">
+            Column
+          </label>
+          <SelectBox
             id="card-column"
+            icon={<Columns3 size={18} strokeWidth={2.2} />}
             value={card.columnId}
-            onChange={(event) => onMove(event.target.value)}
-            className={FIELD.select}
+            onChange={(value) => onMove(value)}
           >
             {columns.map((each) => (
               <option key={each.id} value={each.id}>
                 {each.name}
               </option>
             ))}
-          </select>
+          </SelectBox>
         </div>
 
-        <label className="text-[13px] font-semibold text-ink-muted" htmlFor="card-due">
-          Due
-        </label>
-        <DayField
-          id="card-due"
-          day={card.dueOn}
-          empty="No due date"
-          clearLabel="Take off the due date"
-          onPick={(day) => save(() => setCardDueAction(card.id, day))}
-        />
+        <div className="grid grid-cols-2 gap-3">
+          <div className="flex min-w-0 flex-col gap-2">
+            <label className={LABEL} htmlFor="card-due">
+              Due
+            </label>
+            <DayField
+              id="card-due"
+              day={card.dueOn}
+              empty="No due date"
+              clearLabel="Take off the due date"
+              onPick={(day) => save(() => setCardDueAction(card.id, day))}
+            />
+          </div>
+          <div className="flex min-w-0 flex-col gap-2">
+            <label className={LABEL} htmlFor="card-start">
+              Starts
+            </label>
+            <DayField
+              id="card-start"
+              day={card.startOn}
+              empty="No start date"
+              clearLabel="Take off the start date"
+              onPick={(day) => save(() => setCardStartAction(card.id, day))}
+            />
+          </div>
+        </div>
 
-        <label className="text-[13px] font-semibold text-ink-muted" htmlFor="card-start">
-          Starts
-        </label>
-        <DayField
-          id="card-start"
-          day={card.startOn}
-          empty="No start date"
-          clearLabel="Take off the start date"
-          onPick={(day) => save(() => setCardStartAction(card.id, day))}
-        />
-
-        <label className="text-[13px] font-semibold text-ink-muted" htmlFor="card-repeat">
-          Repeats
-        </label>
-        <div>
-          <select
+        <div className="flex flex-col gap-2">
+          <label className={LABEL} htmlFor="card-repeat">
+            Repeats
+          </label>
+          <SelectBox
             id="card-repeat"
+            icon={<Repeat size={18} strokeWidth={2.2} />}
             value={card.repeats ?? "never"}
-            onChange={(event) => {
-              const rule = event.target.value === "never" ? null : (event.target.value as RepeatRule);
+            onChange={(value) => {
+              const rule = value === "never" ? null : (value as RepeatRule);
               save(() => setCardRepeatAction(card.id, rule));
             }}
-            className={FIELD.select}
           >
             <option value="never">Never</option>
             {(Object.keys(REPEAT_LABELS) as RepeatRule[]).map((rule) => (
@@ -187,7 +218,7 @@ function PanelBody({
                 {REPEAT_LABELS[rule]}
               </option>
             ))}
-          </select>
+          </SelectBox>
         </div>
       </div>
 
@@ -196,12 +227,16 @@ function PanelBody({
           type="button"
           aria-pressed={myDay.picked}
           onClick={myDay.onToggle}
-          className={`${FIELD.chip} md:h-9 md:px-[14px] ${myDay.picked ? "border-transparent bg-accent-soft text-accent-ink" : ""}`}
+          className={`inline-flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-bold whitespace-nowrap lg:h-10 ${myDay.picked ? "bg-sun-soft text-sun-ink" : "bg-panel-field text-ink hover:bg-ghost-hover"}`}
         >
           <SunIcon />
           {myDay.picked ? "On My Day" : "Add to My Day"}
         </button>
-        <button type="button" onClick={onFocus} className={`${FIELD.chip} md:h-9 md:px-[14px]`}>
+        <button
+          type="button"
+          onClick={onFocus}
+          className="inline-flex h-11 items-center gap-2 rounded-full bg-panel-field px-4 text-[13px] font-bold whitespace-nowrap text-ink hover:bg-ghost-hover lg:h-10"
+        >
           <TimerIcon size={15} />
           Start a 25-min focus
         </button>
@@ -212,13 +247,13 @@ function PanelBody({
           <Notes key={details.notes} notes={details.notes} onSave={(notes) => save(() => setCardNotesAction(card.id, notes))} />
           <Checklist details={details} cardId={card.id} save={save} />
           <Links details={details} cardId={card.id} save={save} />
-          <section className="flex flex-col gap-[10px]">
-            <h3 className="m-0 text-[13px] font-bold">History</h3>
+          <section className="flex flex-col gap-2">
+            <h3 className={`m-0 ${LABEL}`}>History</h3>
             <ol className="m-0 flex list-none flex-col p-0">
               {details.history.toReversed().map((entry, i) => (
-                <li key={i} className="flex items-start gap-[10px] py-[6px] text-[13px] leading-[18px] text-ink-soft">
-                  <span aria-hidden="true" className="flex w-5 flex-none justify-center pt-px text-ink-faint">
-                    •
+                <li key={i} className="flex items-start gap-[10px] py-[6px] text-[13px] leading-[18px] font-medium text-ink-soft">
+                  <span aria-hidden="true" className="flex h-[18px] w-[22px] flex-none items-center justify-center">
+                    <span className="size-[7px] rounded-full bg-field-line" />
                   </span>
                   <span className="min-w-0 flex-1">{historyText(entry)}</span>
                   <span className="text-[12px] whitespace-nowrap text-ink-faint tabular-nums">{historyWhen(entry.at, timeZone)}</span>
@@ -231,6 +266,43 @@ function PanelBody({
         <p className="text-[13px] text-ink-muted">Loading…</p>
       )}
     </>
+  );
+}
+
+/** A native select dressed as the panel's field: an icon before the choice, a chevron after. */
+function SelectBox({
+  id,
+  icon,
+  value,
+  onChange,
+  children,
+}: {
+  id: string;
+  icon: React.ReactNode;
+  value: string;
+  onChange: (value: string) => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="relative">
+      <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-[14px] flex -translate-y-1/2 text-ink-soft">
+        {icon}
+      </span>
+      <select
+        id={id}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="h-12 w-full appearance-none truncate rounded-[14px] bg-panel-field pr-10 pl-11 text-[16px] font-bold text-ink outline-none lg:text-[15px]"
+      >
+        {children}
+      </select>
+      <ChevronDown
+        size={16}
+        strokeWidth={2.2}
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 right-[14px] -translate-y-1/2 text-ink-muted"
+      />
+    </div>
   );
 }
 
@@ -259,7 +331,7 @@ function Title({ title, onSave }: { title: string; onSave: (title: string) => vo
             event.currentTarget.blur();
           }
         }}
-        className="-mx-2 w-[calc(100%+16px)] resize-none rounded-lg border border-transparent bg-transparent px-2 py-1 text-[21px] leading-7 pointer-coarse:py-2 font-bold tracking-[-0.015em] text-ink [field-sizing:content] outline-none hover:border-line focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-ring)]"
+        className="-mx-2 w-[calc(100%+16px)] resize-none rounded-[14px] border border-transparent bg-transparent px-2 py-1 font-display text-[26px] leading-[30px] font-bold tracking-[-0.025em] text-ink [field-sizing:content] outline-none pointer-coarse:py-2 hover:border-line focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-ring)] lg:text-[30px] lg:leading-[34px]"
       />
     </>
   );
@@ -280,23 +352,21 @@ function DayField({
   onPick: (day: string | null) => void;
 }) {
   return (
-    <div className="flex items-center gap-1">
-      <span className={`${FIELD.chip} relative ${day ? "" : "border-dashed text-ink-muted"}`}>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-          <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
-          <path d="M3.5 10h17M8 3v4M16 3v4" />
-        </svg>
-        {day ? shortDay(day) : empty}
-        <input
-          id={id}
-          type="date"
-          value={day ?? ""}
-          onChange={(event) => event.target.value && onPick(event.target.value)}
-          className="absolute -inset-px cursor-pointer opacity-0"
-        />
-      </span>
+    <div className="relative flex h-12 min-w-0 items-center gap-[10px] rounded-[14px] bg-panel-field pl-[14px] text-[15px] font-bold text-ink has-[input:focus-visible]:shadow-[0_0_0_3px_var(--color-accent-ring)]">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" className="flex-none text-ink-soft">
+        <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+        <path d="M3.5 10h17M8 3v4M16 3v4" />
+      </svg>
+      <span className={`min-w-0 flex-1 truncate ${day ? "" : "font-semibold text-ink-muted"}`}>{day ? shortDay(day) : empty}</span>
+      <input
+        id={id}
+        type="date"
+        value={day ?? ""}
+        onChange={(event) => event.target.value && onPick(event.target.value)}
+        className="absolute inset-0 cursor-pointer opacity-0"
+      />
       {day && (
-        <button type="button" aria-label={clearLabel} onClick={() => onPick(null)} className={FIELD.iconButton}>
+        <button type="button" aria-label={clearLabel} onClick={() => onPick(null)} className="relative z-10 flex size-11 flex-none items-center justify-center rounded-[12px] text-ink-muted hover:text-ink">
           <X size={14} aria-hidden="true" />
         </button>
       )}
@@ -307,8 +377,8 @@ function DayField({
 function Notes({ notes, onSave }: { notes: string; onSave: (notes: string) => void }) {
   const [draft, setDraft] = useState(notes);
   return (
-    <section className="flex flex-col gap-[10px]">
-      <label className="text-[13px] font-bold" htmlFor="card-notes">
+    <section className="flex flex-col gap-2">
+      <label className={LABEL} htmlFor="card-notes">
         Notes
       </label>
       <textarea
@@ -318,7 +388,7 @@ function Notes({ notes, onSave }: { notes: string; onSave: (notes: string) => vo
         maxLength={20000}
         onChange={(event) => setDraft(event.target.value)}
         onBlur={() => draft !== notes && onSave(draft)}
-        className="min-h-[84px] w-full resize-y rounded-[10px] border border-line bg-surface px-3 py-[10px] text-[16px] leading-[21px] text-ink outline-none focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-ring)] md:text-[14px]"
+        className="min-h-[96px] w-full resize-y rounded-[14px] border border-transparent bg-panel-field px-[14px] py-3 text-[16px] leading-[22px] font-medium text-ink outline-none placeholder:text-ink-faint focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-ring)] lg:text-[14px]"
       />
     </section>
   );
@@ -346,23 +416,23 @@ function Checklist({
   }
 
   return (
-    <section className="flex flex-col gap-[10px]">
-      <h3 className="m-0 flex items-center gap-2 text-[13px] font-bold">
+    <section className="flex flex-col gap-2">
+      <h3 className={`m-0 flex items-center gap-2 ${LABEL}`}>
         Checklist
         {items.length > 0 && (
-          <span className="font-semibold text-ink-faint tabular-nums">
+          <span className="tracking-normal text-ink-faint normal-case tabular-nums">
             {done} of {items.length}
           </span>
         )}
       </h3>
       {items.length > 0 && (
-        <div aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-column">
+        <div aria-hidden="true" className="h-[6px] overflow-hidden rounded-full bg-panel-field">
           <i className="block h-full rounded-full bg-done-fill" style={{ width: `${(done / items.length) * 100}%` }} />
         </div>
       )}
       <ul className="m-0 flex list-none flex-col p-0">
         {items.map((item) => (
-          <li key={item.id} className="group/item flex min-h-11 items-center gap-[10px] text-[14px] md:min-h-8">
+          <li key={item.id} className="group/item flex min-h-11 items-center gap-[10px] text-[14px] font-semibold md:min-h-9">
             <button
               type="button"
               role="checkbox"
@@ -372,14 +442,14 @@ function Checklist({
               className="-m-3 flex size-11 flex-none items-center justify-center md:-m-[6px] md:size-8"
             >
               <span
-                className={`flex size-5 items-center justify-center rounded-md border-[1.5px] ${item.done ? "border-accent bg-accent text-on-accent" : "border-field-line bg-surface text-transparent"}`}
+                className={`flex size-[22px] items-center justify-center rounded-full border-2 ${item.done ? "border-done-fill bg-done-fill text-surface" : "border-field-line bg-surface text-transparent"}`}
               >
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12.5l4.5 4.5L19 7.5" />
                 </svg>
               </span>
             </button>
-            <span className={`min-w-0 flex-1 ${item.done ? "text-ink-muted line-through" : ""}`}>{item.text}</span>
+            <span className={`min-w-0 flex-1 ${item.done ? "text-ink-muted line-through" : "text-ink-soft"}`}>{item.text}</span>
             <button
               type="button"
               aria-label={`Remove ${item.text}`}
@@ -408,10 +478,10 @@ function Checklist({
               setAdding(false);
             }
           }}
-          className={FIELD.input}
+          className={PANEL_INPUT}
         />
       ) : (
-        <button type="button" onClick={() => setAdding(true)} className={`${FIELD.ghost} self-start px-0`}>
+        <button type="button" onClick={() => setAdding(true)} className={`${FIELD.ghost} self-start px-0 font-bold`}>
           <Plus size={16} aria-hidden="true" />
           Add an item
         </button>
@@ -451,13 +521,13 @@ function Links({
   }
 
   return (
-    <section className="flex flex-col gap-[10px]">
-      <h3 className="m-0 text-[13px] font-bold">Links</h3>
+    <section className="flex flex-col gap-2">
+      <h3 className={`m-0 ${LABEL}`}>Links</h3>
       {details.links.map((link) => {
         const host = hostOf(link.url);
         return (
-          <div key={link.id} className="flex items-center gap-[10px] rounded-[10px] border border-line bg-surface py-2 pr-1 pl-[10px]">
-            <span aria-hidden="true" className="flex size-7 flex-none items-center justify-center rounded-lg bg-soft text-[11px] font-extrabold text-ink-muted uppercase">
+          <div key={link.id} className="flex items-center gap-[10px] rounded-[14px] bg-panel-field py-2 pr-1 pl-[10px]">
+            <span aria-hidden="true" className="flex size-8 flex-none items-center justify-center rounded-[10px] bg-surface text-[11px] font-extrabold text-ink-muted uppercase">
               {host === "doi.org" ? "DOI" : host.slice(0, 2)}
             </span>
             <a href={link.url} target="_blank" rel="noreferrer" className="min-w-0 flex-1 hover:underline">
@@ -491,9 +561,12 @@ function Links({
           value={draft}
           placeholder="Paste a link or DOI"
           onChange={(event) => setDraft(event.target.value)}
-          className={FIELD.input}
+          className={PANEL_INPUT}
         />
-        <button type="submit" className={`${FIELD.button} md:h-10`}>
+        <button
+          type="submit"
+          className="inline-flex h-12 flex-none items-center rounded-[14px] bg-surface px-4 text-[14px] font-bold text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-soft"
+        >
           Add
         </button>
       </form>

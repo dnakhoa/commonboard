@@ -24,15 +24,12 @@ export function ColumnCards({
   columnName,
   open,
   onOpenChange,
-  highlighted,
   children,
 }: {
   columnId: string;
   columnName: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** A dragged card is over this column. */
-  highlighted: boolean;
   children: ReactNode;
 }) {
   const [draft, setDraft] = useState("");
@@ -66,15 +63,13 @@ export function ColumnCards({
   }
 
   return (
-    <div
-      className={`flex flex-col gap-2 rounded-2xl bg-column p-2 ${highlighted ? "ring-2 ring-accent" : ""}`}
-    >
+    <div className="flex flex-col gap-[10px]">
       {children}
       {adding.map((card) => (
-        <CardTile key={card.key} title={card.title} face={ADDING_FACE} pending />
+        <CardTile key={card.key} variant="board" title={card.title} face={ADDING_FACE} pending />
       ))}
       {open ? (
-        <div className="flex flex-col gap-[6px] rounded-xl border border-accent bg-surface px-3 py-[10px] shadow-[0_0_0_3px_var(--color-accent-glow)]">
+        <div className="flex flex-col gap-[6px] rounded-tile border border-accent bg-surface px-[14px] py-3 shadow-[0_0_0_3px_var(--color-accent-glow)]">
           <label htmlFor={inputId} className="sr-only">
             New card title for {columnName}
           </label>
@@ -101,7 +96,7 @@ export function ColumnCards({
             aria-invalid={reason ? true : undefined}
             aria-describedby={reason ? `${inputId}-reason` : `${inputId}-hint`}
             placeholder="What needs doing?"
-            className="h-8 border-0 bg-transparent text-[14px] font-semibold text-ink outline-none placeholder:text-ink-faint focus-visible:shadow-none"
+            className="h-8 border-0 bg-transparent text-[16px] font-bold text-ink outline-none placeholder:text-ink-faint focus-visible:shadow-none md:text-[15px]"
           />
           {reason && (
             <p id={`${inputId}-reason`} role="alert" className="text-[12px] leading-4 font-semibold text-danger">
@@ -134,7 +129,7 @@ export function ColumnCards({
         <button
           type="button"
           onClick={() => onOpenChange(true)}
-          className="flex h-9 items-center gap-2 rounded-[10px] px-2 text-left text-[14px] font-medium text-ink-muted hover:bg-ghost-hover hover:text-ink pointer-coarse:h-11"
+          className="flex h-12 items-center gap-2 rounded-tile px-[14px] text-left text-[14px] font-bold text-ink-muted shadow-[inset_0_0_0_2px_var(--color-line)] hover:bg-surface/60 hover:text-ink"
         >
           <Plus size={16} aria-hidden="true" />
           Add a card
