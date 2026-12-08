@@ -34,7 +34,8 @@ describe("a person's work across boards", () => {
       ["Read Tang 2019", "Reading", "Doing", "doing"],
       ["Renew passport", "Errands", "To do", "todo"],
     ]);
-    expect(work[0].board).toMatchObject({ code: reading.code, icon: "📚" });
+    expect(work[0].board).toMatchObject({ code: reading.code, icon: "📚", colour: "lavender" });
+    expect(work[2].board.colour).toBe("mint");
   });
 
   it("leaves out other people's workspaces", async () => {
@@ -61,9 +62,9 @@ describe("a person's work across boards", () => {
 
     const targets = await listAddTargets(mai.db, workspace.id);
 
-    expect(targets.map((target) => [target.board.code, target.columnName])).toEqual([
-      [project.code, "Next"],
-      [plain.code, "Maybe"],
+    expect(targets.map((target) => [target.board.code, target.columnName, target.board.colour])).toEqual([
+      [project.code, "Next", "lavender"],
+      [plain.code, "Maybe", "mint"],
     ]);
     expect(await listAddTargets((await seedPerson("stranger")).db, workspace.id)).toEqual([]);
   });
