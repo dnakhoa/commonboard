@@ -57,7 +57,7 @@ describe("creating a board", () => {
     const first = await createBoard(mai.db, workspace.id, "Hiring");
     const second = await createBoard(mai.db, workspace.id, "Hiring");
 
-    expect(first.code).toMatch(/^[a-z0-9]{8}$/);
+    expect(first.code).toMatch(/^[0-9a-f]{8}$/);
     expect(second.code).not.toBe(first.code);
   });
 

@@ -13,7 +13,7 @@ create table public.boards (
   id uuid primary key default gen_random_uuid(),
   workspace_id uuid not null references public.workspaces (id) on delete cascade,
   -- Short random code that identifies the board in its link (/b/<name>-<code>).
-  code text not null unique check (code ~ '^[a-z0-9]{8}$'),
+  code text not null unique check (code ~ '^[0-9a-f]{8}$'),
   name text not null check (name = btrim(name) and char_length(name) between 1 and 80),
   created_by uuid references auth.users (id) on delete set null,
   created_at timestamptz not null default now()
