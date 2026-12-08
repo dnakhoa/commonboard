@@ -29,6 +29,23 @@ describe("repeating cards", () => {
     expect(read).toMatchObject({ columnId: doing.id, state: "open", finishedAt: null });
   });
 
+  it("comes back the given number of days after it was finished", async () => {
+    const { member, board, workspace } = await boardWithTeam();
+    const today = todayIn(new Date(), board.timeZone);
+    const doing = column(board, "Doing");
+    const card = await createCard(member.db, doing.id, "Water the plants");
+    await setCardRepeat(member.db, card.id, "after", 5);
+
+    await moveCard(member.db, card.id, { columnId: column(board, "Done").id });
+    const read = ((await getBoard(member.db, board.code)) as Board).cards[0];
+    expect(read).toMatchObject({ state: "done", repeats: "after", repeatDays: 5, comesBackOn: addDays(today, 5) });
+
+    const { error } = await seedDb().from("cards").update({ comes_back_on: today }).eq("id", card.id);
+    if (error) throw error;
+    const work = await listMyWork(member.db, workspace.id);
+    expect(work.find((k) => k.id === card.id)).toMatchObject({ column: { id: doing.id }, comesBackOn: null });
+  });
+
   it("stays done once it stops repeating", async () => {
     const { member, board } = await boardWithTeam();
     const card = await createCard(member.db, column(board, "To do").id, "Stretch");

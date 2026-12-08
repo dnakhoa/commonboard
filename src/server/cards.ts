@@ -24,6 +24,8 @@ export type Card = {
   startOn: string | null;
   /** How often the card comes back after it's done, or null when it doesn't. */
   repeats: CardRepeat | null;
+  /** For a card that repeats "after" it's done: how many days after. Null for any other. */
+  repeatDays: number | null;
   /** The day a done repeating card comes back, or null while it isn't waiting to. */
   comesBackOn: string | null;
   /** The card's checklist, counted; null when it has none. */
@@ -38,7 +40,7 @@ export type CardRepeat = Database["public"]["Enums"]["card_repeat"];
 
 /** What to read for a card; its column's type gives its state. */
 export const CARD_FIELDS =
-  "id, number, column_id, title, finished_at, due_on, assignee_id, start_on, repeats, comes_back_on, created_at, board_columns!cards_column_id_board_id_fkey(type), card_checklist_items(done)";
+  "id, number, column_id, title, finished_at, due_on, assignee_id, start_on, repeats, repeat_days, comes_back_on, created_at, board_columns!cards_column_id_board_id_fkey(type), card_checklist_items(done)";
 
 type CardRow = {
   id: string;
@@ -50,6 +52,7 @@ type CardRow = {
   assignee_id: string | null;
   start_on: string | null;
   repeats: CardRepeat | null;
+  repeat_days: number | null;
   comes_back_on: string | null;
   created_at: string;
   board_columns: { type: ColumnType };
@@ -68,6 +71,7 @@ export function toCard(row: CardRow): Card {
     assigneeId: row.assignee_id,
     startOn: row.start_on,
     repeats: row.repeats,
+    repeatDays: row.repeat_days,
     comesBackOn: row.comes_back_on,
     checklist: countChecklist(row.card_checklist_items),
     createdAt: row.created_at,
@@ -193,9 +197,17 @@ export async function setCardStart(db: Db, cardId: string, start: string | null)
   if (error) throw error;
 }
 
-/** Makes a card come back after it's done, by `rule`, or stops it when `rule` is null. */
-export async function setCardRepeat(db: Db, cardId: string, rule: CardRepeat | null): Promise<void> {
-  const { error } = await db.rpc("set_card_repeat", { target_card: cardId, rule: rule as CardRepeat });
+/**
+ * Makes a card come back after it's done, by `rule`, or stops it when `rule` is null. "after"
+ * needs `days` (1 to 365); the other rules ignore it. A card resting in Done re-plans its return.
+ */
+export async function setCardRepeat(
+  db: Db,
+  cardId: string,
+  rule: CardRepeat | null,
+  days?: number,
+): Promise<void> {
+  const { error } = await db.rpc("set_card_repeat", { target_card: cardId, rule: rule as CardRepeat, days });
   if (error) throw error;
 }
 

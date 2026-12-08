@@ -312,6 +312,7 @@ export type Database = {
           id: string
           number: number
           position: string
+          repeat_days: number | null
           repeats: Database["public"]["Enums"]["card_repeat"] | null
           start_on: string | null
           title: string
@@ -335,6 +336,7 @@ export type Database = {
           id?: string
           number: number
           position: string
+          repeat_days?: number | null
           repeats?: Database["public"]["Enums"]["card_repeat"] | null
           start_on?: string | null
           title: string
@@ -358,6 +360,7 @@ export type Database = {
           id?: string
           number?: number
           position?: string
+          repeat_days?: number | null
           repeats?: Database["public"]["Enums"]["card_repeat"] | null
           start_on?: string | null
           title?: string
@@ -566,6 +569,7 @@ export type Database = {
       }
       set_card_repeat: {
         Args: {
+          days?: number
           rule: Database["public"]["Enums"]["card_repeat"]
           target_card: string
         }
@@ -612,7 +616,7 @@ export type Database = {
         | "archived"
         | "restored"
         | "focused"
-      card_repeat: "daily" | "weekdays" | "weekly"
+      card_repeat: "daily" | "weekdays" | "weekly" | "after"
       column_type: "todo" | "doing" | "waiting" | "done" | "set_aside"
       workspace_role: "admin" | "member"
     }
@@ -752,7 +756,7 @@ export const Constants = {
         "restored",
         "focused",
       ],
-      card_repeat: ["daily", "weekdays", "weekly"],
+      card_repeat: ["daily", "weekdays", "weekly", "after"],
       column_type: ["todo", "doing", "waiting", "done", "set_aside"],
       workspace_role: ["admin", "member"],
     },
