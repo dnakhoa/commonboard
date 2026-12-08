@@ -50,9 +50,13 @@ export function pkceBrowserDb(): Db {
 /**
  * Where a hosted project's default sign-in email lands: it links to Supabase's verify endpoint,
  * which redirects to the app with a one-time `code`. Takes the local email's link (the custom
- * template's `token_hash` link) and returns that landing URL.
+ * template's `token_hash` link) and returns that landing URL. `type` is the email's kind: a
+ * newcomer's first link confirms their sign-up ("signup"); later ones are "magiclink".
  */
-export async function landingFromSupabaseVerify(localLink: string): Promise<URL> {
+export async function landingFromSupabaseVerify(
+  localLink: string,
+  type: "signup" | "magiclink",
+): Promise<URL> {
   const { url } = inject("supabase");
   const link = new URL(localLink);
   const redirectTo = new URL(link);
@@ -61,7 +65,7 @@ export async function landingFromSupabaseVerify(localLink: string): Promise<URL>
 
   const verify = new URL("/auth/v1/verify", url);
   verify.searchParams.set("token", link.searchParams.get("token_hash") ?? "");
-  verify.searchParams.set("type", "magiclink");
+  verify.searchParams.set("type", type);
   verify.searchParams.set("redirect_to", redirectTo.toString());
 
   const response = await fetch(verify, { redirect: "manual" });
@@ -124,9 +128,9 @@ export function uniqueEmail(label = "person"): string {
 
 /**
  * The link in the newest email sent to `email`, read from the local mail catcher. Waits a few
- * seconds for the email to arrive.
+ * seconds for the email to arrive; given `not`, waits for a newer email whose link differs.
  */
-export async function latestEmailLink(email: string): Promise<string> {
+export async function latestEmailLink(email: string, { not }: { not?: string } = {}): Promise<string> {
   const { mailUrl } = inject("supabase");
   const query = encodeURIComponent(`to:"${email}"`);
 
@@ -138,7 +142,8 @@ export async function latestEmailLink(email: string): Promise<string> {
       const { HTML } = (await message.json()) as { HTML: string };
       const href = HTML.match(/href="([^"]+)"/)?.[1];
       if (!href) throw new Error(`The email to ${email} has no link.`);
-      return href.replaceAll("&amp;", "&");
+      const link = href.replaceAll("&amp;", "&");
+      if (link !== not) return link;
     }
     await new Promise((resolve) => setTimeout(resolve, 200));
   }

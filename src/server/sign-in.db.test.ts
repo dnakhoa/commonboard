@@ -71,7 +71,7 @@ describe("signing in with a link sent by email", () => {
     const browser = pkceBrowserDb();
     await sendSignInLink(browser, email, { appOrigin: APP, next: "/b/spring" });
 
-    const landing = await landingFromSupabaseVerify(await latestEmailLink(email));
+    const landing = await landingFromSupabaseVerify(await latestEmailLink(email), "signup");
     const confirmed = await confirmSignIn(browser, landing.searchParams);
 
     expect(landing.searchParams.get("next")).toBe("/b/spring");
@@ -83,7 +83,7 @@ describe("signing in with a link sent by email", () => {
     const email = uniqueEmail("hosted");
     const browser = pkceBrowserDb();
     await sendSignInLink(browser, email, { appOrigin: APP, next: "/" });
-    const landing = await landingFromSupabaseVerify(await latestEmailLink(email));
+    const landing = await landingFromSupabaseVerify(await latestEmailLink(email), "signup");
 
     expect(await confirmSignIn(pkceBrowserDb(), landing.searchParams)).toBe(false);
     expect(await confirmSignIn(browser, landing.searchParams)).toBe(true);
@@ -95,6 +95,45 @@ describe("signing in with a link sent by email", () => {
     const sent = await sendSignInLink(signedOutDb(), "not an email", { appOrigin: APP, next: "/" });
 
     expect(sent).toEqual({ ok: false, reason: "Enter a valid email address." });
+  });
+});
+
+describe("who gets a session", () => {
+  const PASSWORD = "correct-horse-battery-staple";
+
+  it("not someone signing up with a password: only an emailed link proves the address", async () => {
+    const email = uniqueEmail("password");
+    const db = signedOutDb();
+
+    const { data } = await db.auth.signUp({ email, password: PASSWORD });
+
+    expect(data.session).toBeNull();
+    expect((await db.auth.getSession()).data.session).toBeNull();
+    expect((await signedOutDb().auth.signInWithPassword({ email, password: PASSWORD })).data.session).toBeNull();
+  });
+
+  it("a brand-new person who opens their emailed link", async () => {
+    const email = uniqueEmail("newcomer");
+    await sendSignInLink(signedOutDb(), email, { appOrigin: APP, next: "/" });
+    const browser = signedOutDb();
+
+    expect(await confirmSignIn(browser, new URL(await latestEmailLink(email)).searchParams)).toBe(true);
+    expect((await browser.auth.getSession()).data.session?.user.email).toBe(email);
+  });
+
+  it("never someone using a password they set on another person's address before that person signed in", async () => {
+    const email = uniqueEmail("owner");
+    await signedOutDb().auth.signUp({ email, password: PASSWORD });
+    const unasked = await latestEmailLink(email);
+    // The owner then asks for a link. Supabase sends one email a second per address.
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    expect(await sendSignInLink(signedOutDb(), email, { appOrigin: APP, next: "/" })).toEqual({ ok: true });
+    const link = await latestEmailLink(email, { not: unasked });
+    expect(await confirmSignIn(signedOutDb(), new URL(link).searchParams)).toBe(true);
+
+    const attempt = await signedOutDb().auth.signInWithPassword({ email, password: PASSWORD });
+
+    expect(attempt.data.session).toBeNull();
   });
 });
 
