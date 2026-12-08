@@ -395,18 +395,21 @@ export type Database = {
         Row: {
           card_id: string
           created_at: string
+          part: Database["public"]["Enums"]["my_day_part"]
           picked_on: string
           user_id: string
         }
         Insert: {
           card_id: string
           created_at?: string
+          part?: Database["public"]["Enums"]["my_day_part"]
           picked_on: string
           user_id: string
         }
         Update: {
           card_id?: string
           created_at?: string
+          part?: Database["public"]["Enums"]["my_day_part"]
           picked_on?: string
           user_id?: string
         }
@@ -511,6 +514,13 @@ export type Database = {
         }
         Returns: string
       }
+      add_someday_column: {
+        Args: { target_card: string }
+        Returns: {
+          move_id: number
+          someday_column: string
+        }[]
+      }
       bring_back_repeating_cards: {
         Args: { target_board?: string; target_workspace: string }
         Returns: number
@@ -545,7 +555,14 @@ export type Database = {
         Args: { before_column?: string; target_column: string }
         Returns: undefined
       }
-      pick_for_my_day: { Args: { target_card: string }; Returns: undefined }
+      pick_for_my_day: {
+        Args: {
+          pick_day?: string
+          pick_part?: Database["public"]["Enums"]["my_day_part"]
+          target_card: string
+        }
+        Returns: undefined
+      }
       remove_card_link: { Args: { target_link: string }; Returns: undefined }
       remove_checklist_item: {
         Args: { target_item: string }
@@ -558,6 +575,13 @@ export type Database = {
       rename_card: {
         Args: { card_title: string; target_card: string }
         Returns: undefined
+      }
+      send_to_someday: {
+        Args: { target_card: string }
+        Returns: {
+          move_id: number
+          someday_column: string
+        }[]
       }
       set_card_due: {
         Args: { due: string; target_card: string }
@@ -583,8 +607,29 @@ export type Database = {
         Args: { is_done: boolean; target_item: string }
         Returns: undefined
       }
+      someday_cards: {
+        Args: { how_many?: number; target_workspace: string }
+        Returns: {
+          arrived_at: string
+          board_code: string
+          board_colour: Database["public"]["Enums"]["board_colour"]
+          board_icon: string
+          board_name: string
+          id: string
+          title: string
+          total: number
+        }[]
+      }
       undo_last_move: {
         Args: { expected_move?: number; target_card: string }
+        Returns: undefined
+      }
+      undo_someday_column: {
+        Args: {
+          expected_move: number
+          target_card: string
+          target_column: string
+        }
         Returns: undefined
       }
       unpick_from_my_day: { Args: { target_card: string }; Returns: undefined }
@@ -618,6 +663,7 @@ export type Database = {
         | "focused"
       card_repeat: "daily" | "weekdays" | "weekly" | "after"
       column_type: "todo" | "doing" | "waiting" | "done" | "set_aside"
+      my_day_part: "day" | "evening"
       workspace_role: "admin" | "member"
     }
     CompositeTypes: {
@@ -758,6 +804,7 @@ export const Constants = {
       ],
       card_repeat: ["daily", "weekdays", "weekly", "after"],
       column_type: ["todo", "doing", "waiting", "done", "set_aside"],
+      my_day_part: ["day", "evening"],
       workspace_role: ["admin", "member"],
     },
   },

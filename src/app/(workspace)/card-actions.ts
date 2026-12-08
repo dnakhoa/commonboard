@@ -22,7 +22,7 @@ import {
   setCardStart,
   setChecklistItemDone,
 } from "@/server/cards";
-import { pickForMyDay, unpickFromMyDay } from "@/server/my-day";
+import { type MyDayPart, pickForMyDay, unpickFromMyDay } from "@/server/my-day";
 import { finishCard } from "@/server/cards";
 import type { Db } from "@/lib/supabase/db";
 
@@ -95,8 +95,11 @@ export async function finishCardAction(cardId: string, done: boolean) {
   return run(done ? "mark the card done" : "reopen the card", (db) => finishCard(db, cardId, done));
 }
 
-export async function pickForMyDayAction(cardId: string) {
-  return run("add the card to My Day", (db) => pickForMyDay(db, cardId));
+/** Puts the card in today's My Day, or This evening; a card already in the other one moves. */
+export async function pickForMyDayAction(cardId: string, part: MyDayPart = "day") {
+  return run(part === "day" ? "add the card to My Day" : "add the card to This evening", (db) =>
+    pickForMyDay(db, cardId, { part }),
+  );
 }
 
 export async function unpickFromMyDayAction(cardId: string) {

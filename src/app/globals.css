@@ -152,6 +152,8 @@
   --color-night-card-to: #262257;
   --color-night-card-glow: rgb(160 140 255 / 0.35);
   --color-night-card-hint: #c9c2f2;
+  /* The quiet line under a full This evening. */
+  --color-night-card-note: #d9d3fa;
 
   /* The six board colours, in the order new boards take them. Each has a pastel fill, the ink
      that reads on it, and a strong mark (a dot, a sticker's edge). */
@@ -173,6 +175,30 @@
   --color-board-rose: #fbe1ea;
   --color-board-rose-ink: #7a2346;
   --color-board-rose-mark: #d9487a;
+
+  /* Someday: Home's shelf of tilted stickers, each with a sun to bring it into today. */
+  --color-shelf-from: #eef4e6;
+  --color-shelf-to: #e4eedb;
+  --shadow-sticker: 0 2px 0 rgb(47 74 34 / 0.1), 0 6px 16px rgb(47 74 34 / 0.08);
+  --color-sticker-sun: #fff3dc;
+  --color-sticker-sun-ink: #c27a12;
+
+  /* The Someday question: the board in miniature, its new column ringed, and the two answers. */
+  --color-ask-scrim: rgb(20 16 50 / 0.42);
+  --shadow-ask: 0 40px 100px rgb(20 10 60 / 0.4);
+  --color-mini-from: #f3f7ff;
+  --color-mini-to: #eef1fb;
+  --color-mini-column: rgb(255 255 255 / 0.8);
+  --color-mini-bar: #e8eaf0;
+  --color-mini-new: #ffffff;
+  --color-mini-new-ring: #6b5bc2;
+  --shadow-mini-new: 0 10px 24px rgb(107 91 194 / 0.25);
+  --color-mini-new-ink: #3d3480;
+  --color-mini-new-card: #efecf9;
+  --color-ask-keep: #f3f0ec;
+  --color-ask-yes-from: #5b4ba8;
+  --color-ask-yes-to: #3e3590;
+  --shadow-ask-yes: 0 10px 24px rgb(62 53 144 / 0.3);
 }
 
 /*
@@ -270,6 +296,25 @@ html.dark {
   --color-board-rose: #42232f;
   --color-board-rose-ink: #f6c6d6;
   --color-board-rose-mark: #ec7aa1;
+
+  --color-shelf-from: #1f2a1b;
+  --color-shelf-to: #1a2417;
+  --shadow-sticker: 0 2px 0 rgb(0 0 0 / 0.25), 0 6px 16px rgb(0 0 0 / 0.25);
+  --color-sticker-sun: #3a2c14;
+  --color-sticker-sun-ink: #f0b65a;
+  --color-ask-scrim: rgb(0 0 0 / 0.55);
+  --shadow-ask: 0 40px 100px rgb(0 0 0 / 0.55);
+  --color-mini-from: #23262e;
+  --color-mini-to: #1f2229;
+  --color-mini-column: rgb(255 255 255 / 0.05);
+  --color-mini-bar: #33363e;
+  --color-mini-new: #2a2d36;
+  --color-mini-new-ring: #8b80ff;
+  --shadow-mini-new: 0 10px 24px rgb(0 0 0 / 0.35);
+  --color-mini-new-ink: #d6d1ff;
+  --color-mini-new-card: #2e2a52;
+  --color-ask-keep: #2a2c31;
+  --shadow-ask-yes: 0 10px 24px rgb(0 0 0 / 0.35);
 }
 
 /*

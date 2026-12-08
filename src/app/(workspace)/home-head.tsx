@@ -1,0 +1,28 @@
+import { FluentEmoji } from "@/components/fluent-emoji";
+import { planOrder } from "@/lib/home/evening";
+import { greeting } from "@/lib/home/today";
+import { readSignedIn } from "./signed-in";
+
+/**
+ * Home's head, standing on the sky above the window: the day and a greeting on the workspace's
+ * clock, under a sun until five and a moon from then, when This evening comes first.
+ */
+export async function HomeHead() {
+  const { person, workspace } = await readSignedIn();
+  // Read after the request's own data, so the greeting is for this visit, not prerendered.
+  const now = new Date();
+  const hello = greeting(now, workspace.timeZone, person.name);
+  const evening = planOrder(now, workspace.timeZone)[0] === "evening";
+
+  return (
+    <div className="flex items-end gap-3 px-5 pt-2 pb-[18px] md:items-center md:gap-4 md:pt-4 md:pr-[22px] md:pb-5 md:pl-[14px]">
+      <FluentEmoji name={evening ? "crescent_moon" : "sun"} size={72} className="max-md:size-[52px]" />
+      <div className="min-w-0">
+        <p className="m-0 text-[13px] leading-[18px] font-bold text-on-sky-soft">{hello.day}</p>
+        <h1 className="m-0 mt-[2px] font-display text-[34px] leading-9 font-bold tracking-[-0.025em] [overflow-wrap:anywhere] text-on-sky md:text-[52px] md:leading-[54px]">
+          {hello.hello}
+        </h1>
+      </div>
+    </div>
+  );
+}
