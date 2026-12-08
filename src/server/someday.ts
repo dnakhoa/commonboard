@@ -91,6 +91,12 @@ export async function bringToToday(db: Db, cardId: string): Promise<void> {
   await finishCard(db, cardId, false);
 }
 
+/**
+ * What the Someday question draws: the card's title, the column it would stay in, and its board
+ * in miniature. Capture asks before its card exists, so the card here has no id.
+ */
+export type SomedayPicture = Omit<SomedayAsk, "card"> & { card: { title: string } };
+
 /** What the Someday question shows: the card, where it is now, and its board in miniature. */
 export type SomedayAsk = {
   card: { id: string; title: string };
