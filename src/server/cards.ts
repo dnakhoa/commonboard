@@ -32,7 +32,10 @@ export type Card = {
   checklist: { done: number; total: number } | null;
   /** When the card was made. */
   createdAt: string;
-  /** For a repeating card read with its board: the recent days it was done, in the board's time zone. */
+  /**
+   * For a repeating card read with its board: the recent days it was done, in the board's time
+   * zone. For an "after" card, its last few, however long ago, latest first.
+   */
   doneDays: string[];
 };
 

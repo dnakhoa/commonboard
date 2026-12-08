@@ -5,6 +5,9 @@ import { addDays, shortDay } from "@/lib/calendar/calendar";
 
 export type RepeatRule = "daily" | "weekdays" | "weekly";
 
+/** How many of the days an "after" card was done its panel lists. */
+export const LAST_DONE_DAYS = 5;
+
 export const REPEAT_LABELS: Record<RepeatRule, string> = {
   daily: "Every day",
   weekdays: "Every weekday",
