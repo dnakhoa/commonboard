@@ -1,0 +1,37 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { personFromClaims } from "@/lib/people/person";
+import { createRequestDb } from "@/lib/supabase/server";
+import { signOutAction } from "../actions";
+import { NameForm } from "../name-form";
+
+export const metadata: Metadata = { title: "You · CommonBoard" };
+
+// The signed-in person: the name the app calls them, their email, and signing out.
+export default async function YouPage() {
+  const db = await createRequestDb();
+  const { data } = await db.auth.getClaims();
+  if (!data?.claims.email) redirect("/sign-in");
+  const person = personFromClaims(data.claims);
+
+  return (
+    <div className="flex w-full max-w-[520px] flex-col gap-6 px-4 pt-5 pb-10 md:px-12 md:pt-10">
+      <h1 className="text-[24px] leading-[30px] font-bold tracking-[-0.02em] md:text-[30px] md:leading-9">You</h1>
+      <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5">
+        <NameForm defaultName={person.name ?? ""} submitLabel="Save" />
+        <div className="flex flex-col gap-1 border-t border-line-soft pt-4">
+          <span className="text-[13px] font-semibold">Email</span>
+          <span className="text-[14px] text-ink-muted">{person.email}</span>
+        </div>
+      </section>
+      <form action={signOutAction}>
+        <button
+          type="submit"
+          className="flex h-11 items-center rounded-[10px] border border-field-line bg-surface px-4 text-[14px] font-semibold hover:bg-soft"
+        >
+          Sign out
+        </button>
+      </form>
+    </div>
+  );
+}
