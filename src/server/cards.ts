@@ -89,6 +89,17 @@ export async function moveCard(
 }
 
 /**
+ * Sets the day a card is due ("2026-12-10"), or takes its due day off when `due` is null. The
+ * card keeps the first day it was ever given. Throws the database's refusal: a card out of reach
+ * or archived (P0002), written for people.
+ */
+export async function setCardDue(db: Db, cardId: string, due: string | null): Promise<void> {
+  // The generated type has no null for an argument; the function takes one and clears the day.
+  const { error } = await db.rpc("set_card_due", { target_card: cardId, due: due as string });
+  if (error) throw error;
+}
+
+/**
  * Puts a card back where its last move took it from. Given `moveId`, undoes only that move.
  * Throws a refusal written for people (55000) when the card has moved since, its old column
  * has been removed, or it hasn't been moved.

@@ -1,7 +1,7 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
-import { Home, LayoutGrid, MoreHorizontal, Plus, Search } from "lucide-react";
+import { CalendarDays, Home, LayoutGrid, MoreHorizontal, Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -17,14 +17,14 @@ const ROW =
   "flex h-9 items-center gap-[10px] rounded-lg px-[10px] text-[14px] font-semibold text-ink hover:bg-sidebar-hover aria-[current=page]:bg-accent-soft aria-[current=page]:text-accent-hover";
 
 /**
- * Finding your way around: on a wide screen a light sidebar (search, Home, your boards, you);
- * on a phone a top bar with the page's name and search, and a bar of three tabs at the bottom.
+ * Finding your way around: on a wide screen a light sidebar (search, Home, Calendar, your boards,
+ * you); on a phone a top bar with the page's name and search, and a bar of four tabs at the bottom.
  */
 export function WorkspaceNav({ boards, person }: { boards: NavBoard[]; person: Person }) {
   const pathname = usePathname();
   const [searching, setSearching] = useState(false);
   const current = boards.find((board) => board.href === pathname);
-  const phoneTitle = current ? current.name : pathname === "/" ? "Today" : pathname === "/boards" ? "Boards" : "CommonBoard";
+  const phoneTitle = current ? current.name : pathname === "/" ? "Today" : pathname === "/boards" ? "Boards" : pathname === "/calendar" ? "Calendar" : "CommonBoard";
 
   return (
     <>
@@ -52,10 +52,16 @@ export function WorkspaceNav({ boards, person }: { boards: NavBoard[]; person: P
           </kbd>
         </button>
 
-        <Link href="/" aria-current={pathname === "/" ? "page" : undefined} className={ROW}>
-          <Home size={18} strokeWidth={1.8} aria-hidden="true" />
-          Home
-        </Link>
+        <div className="flex flex-col gap-[2px]">
+          <Link href="/" aria-current={pathname === "/" ? "page" : undefined} className={ROW}>
+            <Home size={18} strokeWidth={1.8} aria-hidden="true" />
+            Home
+          </Link>
+          <Link href="/calendar" aria-current={pathname === "/calendar" ? "page" : undefined} className={ROW}>
+            <CalendarDays size={18} strokeWidth={1.8} aria-hidden="true" />
+            Calendar
+          </Link>
+        </div>
 
         <div className="flex min-h-0 flex-col gap-[2px] overflow-y-auto">
           <span className="px-[10px] pb-1 text-[12px] font-semibold text-ink-faint">Boards</span>
@@ -112,10 +118,13 @@ export function WorkspaceNav({ boards, person }: { boards: NavBoard[]; person: P
       {/* Phones: the tab bar. */}
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-30 grid h-16 grid-cols-3 border-t border-sidebar-line bg-sidebar pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid h-16 grid-cols-4 border-t border-sidebar-line bg-sidebar pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         <TabLink href="/" label="Home" current={pathname === "/"}>
           <Home size={22} strokeWidth={1.8} aria-hidden="true" />
+        </TabLink>
+        <TabLink href="/calendar" label="Calendar" current={pathname === "/calendar"}>
+          <CalendarDays size={22} strokeWidth={1.8} aria-hidden="true" />
         </TabLink>
         <TabLink href="/boards" label="Boards" current={pathname === "/boards" || pathname.startsWith("/b/")}>
           <LayoutGrid size={22} strokeWidth={1.8} aria-hidden="true" />
