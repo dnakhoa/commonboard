@@ -1,9 +1,6 @@
 import type { Board } from "@/server/boards";
 import { BoardColumns } from "./board-columns";
 
-// Days on card faces ("Done 3 Dec") are read in this time zone until workspaces have their own.
-const TIME_ZONE = "UTC";
-
 /** The board as columns of cards. */
 export function BoardView({ board }: { board: Board }) {
   return (
@@ -22,7 +19,7 @@ export function BoardView({ board }: { board: Board }) {
         </div>
       )}
 
-      <BoardColumns columns={board.columns} cards={board.cards} timeZone={TIME_ZONE} />
+      <BoardColumns columns={board.columns} cards={board.cards} timeZone={board.timeZone} />
     </>
   );
 }

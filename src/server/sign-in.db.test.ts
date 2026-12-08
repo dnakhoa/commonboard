@@ -27,6 +27,20 @@ describe("signing in with a link sent by email", () => {
     expect(await ensureMyWorkspace(browser)).toMatchObject({ myRole: "admin" });
   });
 
+  it("gives a newcomer's workspace the time zone of the browser they asked from", async () => {
+    const email = uniqueEmail("newcomer");
+
+    await sendSignInLink(signedOutDb(), email, {
+      appOrigin: APP,
+      next: "/",
+      timeZone: "Pacific/Auckland",
+    });
+    const browser = signedOutDb();
+    await confirmSignIn(browser, new URL(await latestEmailLink(email)).searchParams);
+
+    expect(await ensureMyWorkspace(browser)).toMatchObject({ timeZone: "Pacific/Auckland" });
+  });
+
   it("brings the person back to the page they were trying to open", async () => {
     const email = uniqueEmail("returning");
 

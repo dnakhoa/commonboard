@@ -15,10 +15,12 @@ export async function requestSignInLink(
 ): Promise<SignInState> {
   const email = String(form.get("email") ?? "").trim();
   const next = String(form.get("next") ?? "");
+  const timeZone = String(form.get("timeZone") ?? "");
 
   const result = await sendSignInLink(await createRequestDb(), email, {
     appOrigin: await requestOrigin(),
     next,
+    timeZone,
   });
   return result.ok ? { status: "sent", email } : { status: "error", email, reason: result.reason };
 }

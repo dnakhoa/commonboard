@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { type Person, seedDb, signedOutDb } from "../../test/db/harness";
+import { cardFace } from "@/lib/cards/card-face";
+import { type Person, seedDb, seedPerson, signedOutDb } from "../../test/db/harness";
 import { boardWithTeam, column, refusal } from "../../test/db/team";
 import { type Board, createBoard, getBoard } from "./boards";
 import { createCard, listCardHistory } from "./cards";
+import { ensureMyWorkspace } from "./workspaces";
 
 describe("quick-adding a card", () => {
   it("puts the card at the foot of the column it was typed into", async () => {
@@ -37,6 +39,26 @@ describe("quick-adding a card", () => {
 
     const after = await getBoard(member.db, board.code);
     expect(after?.cards[0]).toMatchObject({ dueOn: "2026-12-10", assigneeId: member.id });
+  });
+
+  it("shows the day a card was finished in its workspace's time zone", async () => {
+    const mai = await seedPerson("admin", { timeZone: "Pacific/Auckland" });
+    const workspace = await ensureMyWorkspace(mai.db);
+    const created = await createBoard(mai.db, workspace.id, "Open day");
+    const board = (await getBoard(mai.db, created.code)) as Board;
+    const card = await createCard(mai.db, column(board, "Done").id, "Book the hall");
+    // Seeded: finished late in the evening, UTC, which is the next morning in Auckland.
+    const { error } = await seedDb()
+      .from("cards")
+      .update({ finished_at: "2026-12-02T23:30:00Z" })
+      .eq("id", card.id);
+    if (error) throw error;
+
+    const after = (await getBoard(mai.db, board.code)) as Board;
+    expect(after.timeZone).toBe("Pacific/Auckland");
+    expect(cardFace(after.cards[0], column(after, "Done"), after.timeZone).meta?.label).toBe(
+      "Done 3 Dec",
+    );
   });
 
   it("numbers cards per board and keeps each column in the order cards were added", async () => {

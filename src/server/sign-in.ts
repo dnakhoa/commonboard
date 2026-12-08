@@ -10,12 +10,14 @@ const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * Emails a sign-in link. The link opens `appOrigin`/auth/confirm, which signs the person in and
- * then takes them to `next` (a path inside the app).
+ * then takes them to `next` (a path inside the app). `timeZone` is the browser's IANA time zone:
+ * kept for a newcomer (Supabase ignores it for someone who already has an account), it becomes
+ * the zone of the workspace their first sign-in creates.
  */
 export async function sendSignInLink(
   db: Db,
   email: string,
-  { appOrigin, next }: { appOrigin: string; next?: string | null },
+  { appOrigin, next, timeZone }: { appOrigin: string; next?: string | null; timeZone?: string | null },
 ): Promise<SendResult> {
   const address = email.trim();
   if (!EMAIL_SHAPE.test(address)) return { ok: false, reason: "Enter a valid email address." };
@@ -25,7 +27,11 @@ export async function sendSignInLink(
 
   const { error } = await db.auth.signInWithOtp({
     email: address,
-    options: { shouldCreateUser: true, emailRedirectTo: confirm.toString() },
+    options: {
+      shouldCreateUser: true,
+      emailRedirectTo: confirm.toString(),
+      data: timeZone ? { time_zone: timeZone } : undefined,
+    },
   });
   if (!error) return { ok: true };
 

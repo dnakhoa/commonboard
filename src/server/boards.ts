@@ -22,6 +22,8 @@ export type Column = {
 
 export type Board = BoardSummary & {
   workspaceId: string;
+  /** The IANA time zone of the board's workspace, which every day on its cards is read in. */
+  timeZone: string;
   /** Left to right. */
   columns: Column[];
   /** The board's cards that aren't archived, top to bottom within each column. */
@@ -68,13 +70,15 @@ export async function listMyBoards(db: Db, workspaceId: string): Promise<BoardSu
 export async function getBoard(db: Db, code: string): Promise<Board | null> {
   const { data, error } = await db
     .from("boards")
-    .select("id, code, name, workspace_id, board_columns(id, name, type, card_limit)")
+    .select("id, code, name, workspace_id, workspaces(time_zone), board_columns(id, name, type, card_limit)")
     .eq("code", code)
     .order("position", { referencedTable: "board_columns" })
     .order("id", { referencedTable: "board_columns" })
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
+  // Everyone who can open a board belongs to its workspace (guests, who won't, aren't built yet).
+  if (!data.workspaces) throw new Error(`The workspace of board ${data.code} could not be read.`);
 
   const { data: cards, error: cardsError } = await db
     .from("cards")
@@ -90,6 +94,7 @@ export async function getBoard(db: Db, code: string): Promise<Board | null> {
     code: data.code,
     name: data.name,
     workspaceId: data.workspace_id,
+    timeZone: data.workspaces.time_zone,
     columns: data.board_columns.map((column) => ({
       id: column.id,
       name: column.name,

@@ -73,12 +73,20 @@ export async function landingFromSupabaseVerify(localLink: string): Promise<URL>
 /**
  * Creates a new person with a unique email and signs them in the way the app does: a magic
  * link's token hash verified by the client. `label` only makes the email readable in failures.
+ * `timeZone` is the zone their browser gave when they signed up, as the sign-in form sends it.
  */
-export async function seedPerson(label = "person"): Promise<Person> {
+export async function seedPerson(
+  label = "person",
+  { timeZone }: { timeZone?: string } = {},
+): Promise<Person> {
   const email = uniqueEmail(label);
   const seed = seedDb();
 
-  const created = await seed.auth.admin.createUser({ email, email_confirm: true });
+  const created = await seed.auth.admin.createUser({
+    email,
+    email_confirm: true,
+    user_metadata: timeZone ? { time_zone: timeZone } : undefined,
+  });
   if (created.error) throw created.error;
 
   const link = await seed.auth.admin.generateLink({ type: "magiclink", email });

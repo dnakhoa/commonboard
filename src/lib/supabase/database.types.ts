@@ -318,18 +318,21 @@ export type Database = {
           created_by: string | null
           id: string
           name: string
+          time_zone: string
         }
         Insert: {
           created_at?: string
           created_by?: string | null
           id?: string
           name: string
+          time_zone?: string
         }
         Update: {
           created_at?: string
           created_by?: string | null
           id?: string
           name?: string
+          time_zone?: string
         }
         Relationships: []
       }
@@ -341,6 +344,7 @@ export type Database = {
           id: string | null
           my_role: Database["public"]["Enums"]["workspace_role"] | null
           name: string | null
+          time_zone: string | null
         }
         Relationships: []
       }

@@ -37,6 +37,8 @@ export function SignInForm({ next, linkFailed }: { next: string; linkFailed: boo
     <form
       action={(form) => {
         setStartOver(false);
+        // A newcomer's workspace takes this browser's time zone.
+        form.set("timeZone", Intl.DateTimeFormat().resolvedOptions().timeZone);
         formAction(form);
       }}
       className="flex flex-col gap-3"

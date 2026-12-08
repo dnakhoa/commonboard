@@ -11,11 +11,14 @@ export type WorkspaceSummary = {
   name: string;
   /** The signed-in person's role in this workspace. */
   myRole: WorkspaceRole;
+  /** The IANA time zone every day on the workspace's cards is read in, e.g. "Pacific/Auckland". */
+  timeZone: string;
 };
 
 /**
  * The signed-in person's workspace. On their first sign-in (no workspace yet) one is created
- * with them as admin; after that the same one comes back.
+ * with them as admin, in the time zone their browser gave when they signed up (UTC when it gave
+ * none); after that the same one comes back.
  */
 export async function ensureMyWorkspace(db: Db): Promise<WorkspaceSummary> {
   const { data: id, error } = await db.rpc("ensure_my_workspace");
@@ -29,7 +32,7 @@ export async function ensureMyWorkspace(db: Db): Promise<WorkspaceSummary> {
 export async function listMyWorkspaces(db: Db): Promise<WorkspaceSummary[]> {
   const { data, error } = await db
     .from("my_workspaces")
-    .select("id, name, my_role")
+    .select("id, name, my_role, time_zone")
     .order("created_at")
     .order("id");
   if (error) throw error;
@@ -40,7 +43,7 @@ export async function listMyWorkspaces(db: Db): Promise<WorkspaceSummary[]> {
 export async function getWorkspace(db: Db, id: string): Promise<WorkspaceSummary | null> {
   const { data, error } = await db
     .from("my_workspaces")
-    .select("id, name, my_role")
+    .select("id, name, my_role, time_zone")
     .eq("id", id)
     .maybeSingle();
   if (error) throw error;
@@ -51,9 +54,10 @@ type WorkspaceRow = {
   id: string | null;
   name: string | null;
   my_role: WorkspaceRole | null;
+  time_zone: string | null;
 };
 
 function toSummary(row: WorkspaceRow): WorkspaceSummary {
   // View columns are typed nullable; the view's join makes them always present.
-  return { id: row.id!, name: row.name!, myRole: row.my_role! };
+  return { id: row.id!, name: row.name!, myRole: row.my_role!, timeZone: row.time_zone! };
 }

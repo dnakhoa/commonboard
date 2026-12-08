@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { seedPerson, seedWorkspaceMember, signedOutDb } from "../../test/db/harness";
+import { seedDb, seedPerson, seedWorkspaceMember, signedOutDb } from "../../test/db/harness";
 import { ensureMyWorkspace, getWorkspace, listMyWorkspaces } from "./workspaces";
 
 describe("first sign-in", () => {
@@ -46,6 +46,45 @@ describe("first sign-in", () => {
 
   it("refuses someone who has not signed in", async () => {
     await expect(ensureMyWorkspace(signedOutDb())).rejects.toThrow();
+  });
+});
+
+describe("a workspace's time zone", () => {
+  it("is the one the person's browser gave when they signed up", async () => {
+    const mai = await seedPerson("admin", { timeZone: "Pacific/Auckland" });
+
+    expect(await ensureMyWorkspace(mai.db)).toMatchObject({ timeZone: "Pacific/Auckland" });
+  });
+
+  it("is UTC when the browser gave none, or a name that isn't a time zone", async () => {
+    const none = await seedPerson("admin");
+    const madeUp = await seedPerson("admin", { timeZone: "Mars/Olympus_Mons" });
+
+    expect(await ensureMyWorkspace(none.db)).toMatchObject({ timeZone: "UTC" });
+    expect(await ensureMyWorkspace(madeUp.db)).toMatchObject({ timeZone: "UTC" });
+  });
+
+  it("belongs to the workspace, so members who joined from elsewhere see the same one", async () => {
+    const mai = await seedPerson("admin", { timeZone: "Pacific/Auckland" });
+    const tom = await seedPerson("member", { timeZone: "Europe/London" });
+    const workspace = await ensureMyWorkspace(mai.db);
+    await seedWorkspaceMember(workspace.id, tom, "member");
+
+    expect(await ensureMyWorkspace(tom.db)).toMatchObject({ timeZone: "Pacific/Auckland" });
+  });
+
+  it("is never empty and never a made-up name", async () => {
+    const mai = await seedPerson("admin");
+    const workspace = await ensureMyWorkspace(mai.db);
+
+    for (const timeZone of [null, "", "Mars/Olympus_Mons", "+05:00"]) {
+      const { error } = await seedDb()
+        .from("workspaces")
+        .update({ time_zone: timeZone as string })
+        .eq("id", workspace.id);
+      expect(error?.code, String(timeZone)).toMatch(/^(23502|23514)$/);
+    }
+    expect(await ensureMyWorkspace(mai.db)).toMatchObject({ timeZone: "UTC" });
   });
 });
 
