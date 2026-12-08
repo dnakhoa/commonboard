@@ -9,6 +9,112 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      board_columns: {
+        Row: {
+          board_id: string
+          card_limit: number | null
+          created_at: string
+          id: string
+          name: string
+          position: string
+          type: Database["public"]["Enums"]["column_type"]
+        }
+        Insert: {
+          board_id: string
+          card_limit?: number | null
+          created_at?: string
+          id?: string
+          name: string
+          position: string
+          type: Database["public"]["Enums"]["column_type"]
+        }
+        Update: {
+          board_id?: string
+          card_limit?: number | null
+          created_at?: string
+          id?: string
+          name?: string
+          position?: string
+          type?: Database["public"]["Enums"]["column_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "board_columns_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      board_members: {
+        Row: {
+          board_id: string
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          board_id: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          board_id?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "board_members_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      boards: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          workspace_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          workspace_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "boards_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "my_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "boards_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       workspace_members: {
         Row: {
           created_at: string
@@ -79,9 +185,14 @@ export type Database = {
       }
     }
     Functions: {
+      create_board: {
+        Args: { board_name: string; target_workspace: string }
+        Returns: string
+      }
       ensure_my_workspace: { Args: never; Returns: string }
     }
     Enums: {
+      column_type: "todo" | "doing" | "waiting" | "done" | "set_aside"
       workspace_role: "admin" | "member"
     }
     CompositeTypes: {
@@ -210,6 +321,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      column_type: ["todo", "doing", "waiting", "done", "set_aside"],
       workspace_role: ["admin", "member"],
     },
   },
