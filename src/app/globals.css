@@ -1,30 +1,34 @@
 @import "tailwindcss";
 
-/* Design tokens, from the approved prototype. */
+/* Design tokens, from the approved prototype (personal redesign, 8 Dec 2026). */
 @theme {
-  --font-sans: var(--font-manrope), "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-jakarta), "Helvetica Neue", Arial, sans-serif;
 
-  --color-canvas: #f1f3f5;
-  --color-ink: #11131a;
-  --color-ink-muted: #6b7280;
-  --color-ink-soft: #4b5160;
-  --color-column: #e9ecf1;
-  --color-dash-line: #bcc1c7;
-  --color-line: #d4dae4;
-  --color-field-line: #7a899a;
-  --color-ghost-hover: #e6e9ee;
-  --color-card-line: #e6e6e6;
-  --color-done: #157a5a;
+  --color-canvas: #f7f7f5;
+  --color-surface: #ffffff;
+  --color-ink: #1c1d21;
+  --color-ink-soft: #4b4f57;
+  --color-ink-muted: #6b6f76;
+  --color-ink-faint: #8a8e95;
+  --color-column: #efefec;
+  --color-line: #e4e4e1;
+  --color-line-soft: #f0f0ee;
+  --color-card-line: #e6e6e3;
+  --color-card-line-hover: #d5d7de;
+  --color-field-line: #d5d5d1;
+  --color-ghost-hover: #e9e9e6;
+  --color-soft: #f3f3f1;
+  --color-done: #157a4f;
 
   --color-accent: #4353d9;
   --color-accent-hover: #3442b8;
-  --color-accent-soft: #eef0fd;
+  --color-accent-soft: #edeefb;
   --color-accent-ring: rgb(67 83 217 / 0.35);
   --color-accent-glow: rgb(67 83 217 / 0.15);
 
-  --color-sidebar: #12141c;
-  --color-sidebar-text: #c4c7cc;
-  --color-sidebar-muted: #9ca3af;
+  --color-sidebar: #fbfbfa;
+  --color-sidebar-line: #ecece9;
+  --color-sidebar-hover: #efefec;
 
   --color-danger: #b42318;
   --color-danger-soft: #fdecea;
@@ -42,7 +46,23 @@ textarea {
   font-family: inherit;
 }
 
-:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--color-accent-ring);
+button:not(:disabled),
+[role="button"]:not(:disabled) {
+  cursor: pointer;
+}
+
+/* In the base layer, so a component that shows focus its own way can switch this off. */
+@layer base {
+  :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--color-accent-ring);
+  }
+}
+
+/* Scrollers that keep their scrolling but hide the bar: column tabs on a phone, the board row. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

@@ -5,7 +5,7 @@ export default function BoardError({ retry }: { error: unknown; retry: () => voi
   return (
     <div
       role="alert"
-      className="flex flex-col items-center gap-4 rounded-xl border border-line bg-white px-6 py-14 text-center"
+      className="m-4 flex flex-col items-center gap-4 rounded-2xl border border-line bg-surface px-6 py-14 text-center md:m-8"
     >
       <div className="flex flex-col gap-1">
         <h1 className="text-[17px] font-bold">We couldn&rsquo;t load this board</h1>

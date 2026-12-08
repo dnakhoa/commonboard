@@ -1,0 +1,22 @@
+import type { Metadata } from "next";
+import { createRequestDb } from "@/lib/supabase/server";
+import { listMyBoards } from "@/server/boards";
+import { listMyWork } from "@/server/work";
+import { ensureMyWorkspace } from "@/server/workspaces";
+import { BoardTiles } from "../board-tiles";
+
+export const metadata: Metadata = { title: "Boards · CommonBoard" };
+
+// Every board in the person's workspace, each with how its cards stand.
+export default async function BoardsPage() {
+  const db = await createRequestDb();
+  const workspace = await ensureMyWorkspace(db);
+  const [boards, work] = await Promise.all([listMyBoards(db, workspace.id), listMyWork(db, workspace.id)]);
+
+  return (
+    <div className="flex w-full max-w-[720px] flex-col gap-5 px-4 pt-5 pb-10 md:px-12 md:pt-10">
+      <h1 className="text-[24px] leading-[30px] font-bold tracking-[-0.02em] md:text-[30px] md:leading-9">Boards</h1>
+      <BoardTiles boards={boards} work={work} />
+    </div>
+  );
+}

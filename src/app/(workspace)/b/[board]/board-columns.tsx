@@ -10,6 +10,9 @@ import {
   useRef,
   useState,
 } from "react";
+import { Plus } from "lucide-react";
+import { toast } from "sonner";
+import { CardTile } from "@/components/card-tile";
 import { COLUMN_TYPES, columnTypeNote } from "@/lib/boards/column-types";
 import { cardFace } from "@/lib/cards/card-face";
 import {
@@ -23,7 +26,6 @@ import {
 import type { Column } from "@/server/boards";
 import type { Card } from "@/server/cards";
 import { moveCardAction, undoMoveAction } from "./actions";
-import { CardTile } from "./card-tile";
 import { ColumnCards } from "./column-cards";
 
 /** How long the toast after a move stays up. */
@@ -52,11 +54,6 @@ type Ghost = { card: Card; x: number; y: number; width: number; over: MoveTarget
 
 type Problem = { reason: string; target: MoveTarget };
 
-type Toast =
-  | { kind: "moved"; text: string; cardId: string; moveId: number }
-  | { kind: "undoing"; text: string }
-  | { kind: "refused"; text: string };
-
 type View = { cards: Card[]; moving: string[] };
 
 /**
@@ -66,12 +63,18 @@ type View = { cards: Card[]; moving: string[] };
  * their counts until the server answers. A refused move puts the card back, the board is read
  * again, and the reason shows on the card with Retry. A move to another column that lands shows a
  * toast with Undo for about ten seconds (a reorder within a column shows none); Esc dismisses it.
+ * Each card's ⋯ menu moves it to another column without a drag. On a phone one column shows at a
+ * time, picked from tabs above it.
  */
 export function BoardColumns({
+  name,
+  icon,
   columns,
   cards,
   timeZone,
 }: {
+  name: string;
+  icon: string | null;
   columns: Column[];
   cards: Card[];
   timeZone: string;
@@ -82,15 +85,22 @@ export function BoardColumns({
     moving: [...current.moving, move.cardId],
   }));
   const [problems, setProblems] = useState<Record<string, Problem>>({});
-  const [toast, setToast] = useState<Toast | null>(null);
   const [ghost, setGhost] = useState<Ghost | null>(null);
+  const [addingIn, setAddingIn] = useState<string | null>(null);
+  const [phoneColumnId, setPhoneColumnId] = useState(columns[0]?.id ?? "");
   const press = useRef<Press | null>(null);
+  const toastId = useRef<string | number | null>(null);
+
+  function dismissToast() {
+    if (toastId.current !== null) toast.dismiss(toastId.current);
+    toastId.current = null;
+  }
 
   function move(card: Card, target: MoveTarget) {
     if (!withCardMoved(view.cards, card.id, target)) return;
     const columnName = columns.find((column) => column.id === target.columnId)?.name ?? "";
     setProblems((current) => withoutKey(current, card.id));
-    setToast(null);
+    dismissToast();
     startTransition(async () => {
       showMove({ cardId: card.id, target });
       const { moveId, reason } = await moveCardAction(card.id, target);
@@ -98,24 +108,24 @@ export function BoardColumns({
         if (reason) {
           setProblems((current) => ({ ...current, [card.id]: { reason, target } }));
         } else if (moveId !== null) {
-          setToast({
-            kind: "moved",
-            text: movedText(card.title, columnName),
-            cardId: card.id,
-            moveId,
+          toastId.current = toast(movedText(card.title, columnName), {
+            duration: TOAST_MS,
+            action: { label: "Undo", onClick: () => undo(card.id, moveId) },
+            onDismiss: () => (toastId.current = null),
+            onAutoClose: () => (toastId.current = null),
           });
         }
       });
     });
   }
 
-  function undo() {
-    if (toast?.kind !== "moved") return;
-    const { cardId, moveId } = toast;
-    setToast({ kind: "undoing", text: "Undoing…" });
+  function undo(cardId: string, moveId: number) {
+    const id = toast.loading("Undoing…");
+    toastId.current = id;
     startTransition(async () => {
       const result = await undoMoveAction(cardId, moveId);
-      startTransition(() => setToast(result.reason ? { kind: "refused", text: result.reason } : null));
+      if (result.reason) toast.error(result.reason, { id, duration: TOAST_MS });
+      else dismissToast();
     });
   }
 
@@ -199,8 +209,8 @@ export function BoardColumns({
     if (press.current?.dragging) {
       endPress();
       setGhost(null);
-    } else if (toast) {
-      setToast(null);
+    } else if (toastId.current !== null) {
+      dismissToast();
     }
   });
 
@@ -221,52 +231,106 @@ export function BoardColumns({
     };
   }, []);
 
-  useEffect(() => {
-    if (!toast || toast.kind === "undoing") return;
-    const timer = setTimeout(() => setToast(null), TOAST_MS);
-    return () => clearTimeout(timer);
-  }, [toast]);
-
   const over = ghost?.over ?? null;
   const ghostColumn = ghost && columns.find((column) => column.id === ghost.card.columnId);
+  // "New card" adds to the first column whose cards are still to be done.
+  const firstOpenColumn = columns.find((column) => column.type === "todo") ?? columns[0];
 
   return (
     <>
-      <div className="flex items-stretch gap-[14px] overflow-x-auto pb-3">
+      <header className="flex items-center gap-3 px-4 pt-5 md:px-8 md:pt-7">
+        <h1 className="hidden min-w-0 flex-1 items-center gap-3 text-[26px] leading-8 font-bold tracking-[-0.02em] md:flex">
+          {icon && <span aria-hidden="true">{icon}</span>}
+          <span className="truncate">{name}</span>
+        </h1>
+        <h1 className="sr-only md:hidden">{name}</h1>
+        {firstOpenColumn && (
+          <button
+            type="button"
+            onClick={() => {
+              setAddingIn(firstOpenColumn.id);
+              setPhoneColumnId(firstOpenColumn.id);
+            }}
+            className="ml-auto hidden h-9 flex-none items-center gap-[6px] rounded-[10px] bg-accent px-[14px] text-[14px] font-semibold text-white hover:bg-accent-hover md:flex"
+          >
+            <Plus size={16} strokeWidth={2.4} aria-hidden="true" />
+            New card
+          </button>
+        )}
+      </header>
+
+      {/* Phones: one column at a time, picked here. */}
+      <div
+        role="tablist"
+        aria-label="Columns"
+        className="no-scrollbar sticky top-14 z-20 flex gap-2 overflow-x-auto border-b border-sidebar-line bg-sidebar px-4 py-3 md:hidden"
+      >
         {columns.map((column) => {
-          const { accent } = COLUMN_TYPES[column.type];
+          const selected = column.id === phoneColumnId;
+          const count = cards.filter((card) => card.columnId === column.id).length;
+          return (
+            <button
+              key={column.id}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              onClick={() => setPhoneColumnId(column.id)}
+              className={`flex h-9 flex-none items-center gap-[6px] rounded-full border px-3 text-[14px] font-semibold ${selected ? "border-ink bg-ink text-white" : "border-line bg-surface text-ink"}`}
+            >
+              <span
+                aria-hidden="true"
+                className="size-2 rounded-full"
+                style={{ background: COLUMN_TYPES[column.type].accent }}
+              />
+              {column.name}
+              <span className="opacity-70 tabular-nums">{count}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="no-scrollbar flex items-start gap-3 overflow-x-auto px-4 pt-4 pb-6 md:px-8 md:pt-5">
+        {columns.map((column) => {
+          const { accent, label } = COLUMN_TYPES[column.type];
           const note = columnTypeNote(column);
           // Counts come from the confirmed board, so they hold still while a move is in flight.
           const count = cards.filter((card) => card.columnId === column.id).length;
           const shown = view.cards.filter((card) => card.columnId === column.id);
           const isOver = over?.columnId === column.id;
+          const elsewhere = columns
+            .filter((other) => other.id !== column.id)
+            .map((other) => ({ columnId: other.id, name: other.name, type: other.type }));
 
           return (
             <section
               key={column.id}
               aria-label={column.name}
               data-column-id={column.id}
-              className={`flex min-w-[220px] flex-[1_1_250px] flex-col rounded-xl border border-t-[3px] border-line bg-column ${isOver ? "outline-2 outline-accent" : ""}`}
-              style={{ borderTopColor: accent }}
+              className={`flex min-w-0 flex-col gap-2 md:max-w-[320px] md:min-w-[220px] md:flex-[1_1_220px] ${column.id === phoneColumnId ? "flex-1" : "max-md:hidden"}`}
             >
-              <div className="flex flex-col gap-1 border-b border-line py-3 pr-[10px] pl-[14px]">
-                <div className="flex items-center gap-2">
-                  <span
-                    aria-hidden="true"
-                    className="size-2 flex-none rounded-full"
-                    style={{ background: accent }}
-                  />
-                  <h2 className="text-[13px] leading-5 font-bold">{column.name}</h2>
-                  <span
-                    className="inline-flex h-5 items-center rounded-[10px] bg-white px-2 text-[12px] font-bold text-ink-soft tabular-nums"
-                    aria-label={cardCountLabel(count, column.limit)}
-                  >
-                    {column.limit ? `${count} / ${column.limit}` : count}
-                  </span>
-                </div>
-                {note && <span className="text-[12px] leading-4 text-ink-muted">{note}</span>}
+              <div className="hidden h-8 items-center gap-2 px-[6px] md:flex">
+                <span
+                  aria-hidden="true"
+                  title={note ?? label}
+                  className="size-[10px] flex-none rounded-full"
+                  style={{ background: accent }}
+                />
+                {note && <span className="sr-only">{note}</span>}
+                <h2 className="truncate text-[14px] leading-5 font-bold">{column.name}</h2>
+                <span
+                  className="text-[13px] font-semibold text-ink-faint tabular-nums"
+                  aria-label={cardCountLabel(count, column.limit)}
+                >
+                  {column.limit ? `${count} / ${column.limit}` : count}
+                </span>
               </div>
-              <ColumnCards columnId={column.id} columnName={column.name} empty={shown.length === 0}>
+              <ColumnCards
+                columnId={column.id}
+                columnName={column.name}
+                open={addingIn === column.id}
+                onOpenChange={(open) => setAddingIn(open ? column.id : null)}
+                highlighted={isOver}
+              >
                 {shown.map((card) => {
                   const problem = problems[card.id];
                   return (
@@ -288,6 +352,7 @@ export function BoardColumns({
                         problem={
                           problem && { reason: problem.reason, onRetry: () => move(card, problem.target) }
                         }
+                        moveTo={{ choices: elsewhere, onMove: (columnId) => move(card, { columnId }) }}
                       />
                     </div>
                   );
@@ -309,60 +374,11 @@ export function BoardColumns({
           className="pointer-events-none fixed top-0 left-0 z-50 motion-safe:rotate-2"
           style={{ width: ghost.width, translate: `${ghost.x}px ${ghost.y}px` }}
         >
-          <div className="rounded-[10px] shadow-[0_10px_24px_rgba(4,16,45,0.18)] ring-1 ring-accent">
+          <div className="rounded-xl shadow-[0_10px_24px_rgba(16,24,40,0.18)] ring-1 ring-accent">
             <CardTile title={ghost.card.title} face={cardFace(ghost.card, ghostColumn, timeZone)} />
           </div>
         </div>
       )}
-
-      <div role="status" className="pointer-events-none fixed inset-x-0 bottom-6 z-40 flex justify-center px-4">
-        {toast && (
-          <div className="pointer-events-auto flex max-w-[600px] min-w-0 items-center gap-3 rounded-xl bg-sidebar py-[6px] pr-[6px] pl-4 text-[13px] font-semibold text-white shadow-[0_12px_32px_rgba(0,0,0,0.4)]">
-            {toast.kind === "moved" && (
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#8B95F5"
-                strokeWidth="2.6"
-                aria-hidden="true"
-                className="flex-none"
-              >
-                <path d="M4 12l5 5L20 6" />
-              </svg>
-            )}
-            <span className="min-w-0 truncate">{toast.text}</span>
-            {toast.kind === "moved" && (
-              <button
-                type="button"
-                onClick={undo}
-                className="h-[34px] flex-none rounded-lg bg-white/12 px-3 text-[13px] font-extrabold text-white hover:bg-white/20"
-              >
-                Undo
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setToast(null)}
-              aria-label="Dismiss"
-              className="flex size-[34px] flex-none items-center justify-center rounded-lg text-sidebar-text hover:bg-white/10"
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                aria-hidden="true"
-              >
-                <path d="M6 6l12 12M18 6L6 18" />
-              </svg>
-            </button>
-          </div>
-        )}
-      </div>
     </>
   );
 }

@@ -6,7 +6,8 @@ import { sendSignInLink } from "@/server/sign-in";
 
 export type SignInState =
   | { status: "idle" }
-  | { status: "sent"; email: string }
+  /** `sentAt` tells one sent link from the next. */
+  | { status: "sent"; email: string; sentAt: number }
   | { status: "error"; email: string; reason: string };
 
 export async function requestSignInLink(
@@ -22,7 +23,13 @@ export async function requestSignInLink(
     next,
     timeZone,
   });
-  return result.ok ? { status: "sent", email } : { status: "error", email, reason: result.reason };
+  return result.ok ? { status: "sent", email, sentAt: Date.now() } : { status: "error", email, reason: result.reason };
+}
+
+/** Whether this browser has a session now: the waiting tab asks when the person comes back to it. */
+export async function isSignedInAction(): Promise<boolean> {
+  const { data } = await (await createRequestDb()).auth.getClaims();
+  return Boolean(data?.claims.email);
 }
 
 /** The origin the person opened the app on, so the emailed link returns to the same host. */

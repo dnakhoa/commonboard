@@ -53,7 +53,3 @@ function dayAndMonth(instant: string, timeZone: string): string {
     new Date(instant),
   );
 }
-
-export function emptyColumnText(columnName: string): string {
-  return `Nothing in ${columnName}`;
-}

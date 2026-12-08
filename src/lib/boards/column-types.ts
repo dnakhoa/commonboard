@@ -5,11 +5,11 @@ import type { Database } from "@/lib/supabase/database.types";
 export type ColumnType = Database["public"]["Enums"]["column_type"];
 
 export const COLUMN_TYPES: Record<ColumnType, { label: string; accent: string }> = {
-  todo: { label: "To do", accent: "#64748B" },
+  todo: { label: "To do", accent: "#94A3B8" },
   doing: { label: "Doing", accent: "#4353D9" },
-  waiting: { label: "Waiting", accent: "#7A5CFA" },
-  done: { label: "Done", accent: "#12A06B" },
-  set_aside: { label: "Set aside", accent: "#9CA3AF" },
+  waiting: { label: "Waiting", accent: "#E8A33D" },
+  done: { label: "Done", accent: "#22A06B" },
+  set_aside: { label: "Set aside", accent: "#C4C4C0" },
 };
 
 /** A card's state, which only its column's type decides. */
