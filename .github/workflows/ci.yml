@@ -1,0 +1,53 @@
+name: CI
+
+# Pull requests, and pushes to main only: other branches are checked by the pre-push hook and
+# by their pull request, which keeps Actions minutes down.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, typecheck, unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test
+
+  database:
+    name: Database tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 2.116.0
+      - name: Start local Supabase with this branch's migrations
+        run: supabase start -x studio,mailpit
+      - name: Database types match the migrations
+        run: |
+          npm run db:types
+          git diff --exit-code src/lib/supabase/database.types.ts
+      - run: npm run test:db
