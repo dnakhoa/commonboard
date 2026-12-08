@@ -5,8 +5,9 @@
 Use it as it comes, vibe-code on top of it, or engineer it into something of your own.
 CommonBoard is the baseline that is right to build on.
 
-> **Status: early.** The repo holds the app scaffold and the design research. The board itself
-> is being built; see [Roadmap](#roadmap).
+> **Status: early.** You can sign in with a magic link, make boards, add cards and drag them
+> between columns with undo. The rest of the first release is being built; see
+> [Roadmap](#roadmap).
 
 ---
 
@@ -99,8 +100,9 @@ CommonBoard is meant to be extended. The parts you will touch first:
 | Add a workflow step | a new column with the right column type |
 | Let an AI agent work the board | the CLI / MCP server *(planned)* |
 
-When the database lands, every move and edit will be recorded by the database itself, not by the
-app, so history stays correct whether a change comes from the UI, a script or an agent.
+A card's history is recorded by the database itself, not by the app, so it stays correct whether
+a change comes from the UI, a script or an agent. Today that covers creating and moving cards;
+edits, archiving and restoring join it as they arrive.
 
 ## Tech stack
 
