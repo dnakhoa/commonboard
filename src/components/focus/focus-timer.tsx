@@ -72,20 +72,32 @@ function write(timer: Timer | null) {
 export function FocusProvider({ children }: { children: React.ReactNode }) {
   const raw = useSyncExternalStore(subscribe, readRaw, () => null);
   const timer = parse(raw);
-  const [now, setNow] = useState(() => Date.now());
+  // The clock is read on ticks, never while rendering: 0 until the first tick after a page loads.
+  const [now, setNow] = useState(0);
   const running = Boolean(timer && !timer.finished && timer.endsAt);
 
   useEffect(() => {
     if (!running) return;
-    const tick = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(tick);
+    const read = () => setNow(Date.now());
+    const first = window.setTimeout(read, 0);
+    const tick = window.setInterval(read, 1000);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(tick);
+    };
   }, [running]);
 
-  const leftMs = !timer ? 0 : timer.endsAt ? Math.max(0, timer.endsAt - now) : (timer.leftMs ?? 0);
+  const leftMs = !timer
+    ? 0
+    : timer.endsAt
+      ? now
+        ? Math.min(timer.totalMs, Math.max(0, timer.endsAt - now))
+        : timer.totalMs
+      : (timer.leftMs ?? 0);
 
   // Time's up: chime, and for a focus, write its minutes to the card once.
   useEffect(() => {
-    if (!timer || timer.finished || !timer.endsAt || timer.endsAt > now) return;
+    if (!timer || timer.finished || !timer.endsAt || !now || timer.endsAt > now) return;
     const finished = { ...timer, finished: true, endsAt: null, leftMs: 0, logged: true };
     write(finished);
     chime();
@@ -259,7 +271,7 @@ export function FocusPill() {
   if (timer.finished) {
     const isFocus = timer.kind === "focus";
     return (
-      <div role="status" className={`${pill} flex-wrap items-center gap-2 p-3`}>
+      <div role="status" data-focus-pill className={`${pill} flex-wrap items-center gap-2 p-3`}>
         <span className="flex-[1_1_100%] text-[14px] font-bold">
           {isFocus ? `Focus done · ${FOCUS_MINUTES} min added to the card` : "Break over"}
         </span>
@@ -282,7 +294,7 @@ export function FocusPill() {
   }
 
   return (
-    <div role="timer" aria-label="Focus timer" className={`${pill} h-14 items-center gap-[10px] pr-1 pl-3`}>
+    <div role="timer" aria-label="Focus timer" data-focus-pill className={`${pill} h-14 items-center gap-[10px] pr-1 pl-3`}>
       <Ring size={32} fraction={leftMs / timer.totalMs} stroke="var(--color-accent)" track="rgb(127 127 127 / 0.35)" />
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-[12px] leading-4 opacity-75">{timer.card?.title ?? "Break"}</span>

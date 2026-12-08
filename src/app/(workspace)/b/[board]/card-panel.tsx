@@ -259,7 +259,7 @@ function Title({ title, onSave }: { title: string; onSave: (title: string) => vo
             event.currentTarget.blur();
           }
         }}
-        className="-mx-2 w-[calc(100%+16px)] resize-none rounded-lg border border-transparent bg-transparent px-2 py-1 text-[21px] leading-7 font-bold tracking-[-0.015em] text-ink [field-sizing:content] outline-none hover:border-line focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-ring)]"
+        className="-mx-2 w-[calc(100%+16px)] resize-none rounded-lg border border-transparent bg-transparent px-2 py-1 text-[21px] leading-7 pointer-coarse:py-2 font-bold tracking-[-0.015em] text-ink [field-sizing:content] outline-none hover:border-line focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-ring)]"
       />
     </>
   );
@@ -292,7 +292,7 @@ function DayField({
           type="date"
           value={day ?? ""}
           onChange={(event) => event.target.value && onPick(event.target.value)}
-          className="absolute inset-0 cursor-pointer opacity-0"
+          className="absolute -inset-px cursor-pointer opacity-0"
         />
       </span>
       {day && (

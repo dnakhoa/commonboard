@@ -246,7 +246,7 @@ function ColumnRow({
     <div
       className={`flex flex-col gap-[6px] rounded-xl border bg-surface p-[10px] ${flash ? "border-accent shadow-[0_0_0_3px_var(--color-accent-ring)]" : "border-line"}`}
     >
-      <div className="flex items-center gap-[6px]">
+      <div className="flex items-center gap-[6px] max-md:flex-wrap">
         <div className="flex flex-col gap-[2px] max-md:flex-row">
           <ReorderButton disabled={first} label={`Move ${column.name} left`} onClick={onUp}>
             <ChevronUp size={14} strokeWidth={3} aria-hidden="true" />
@@ -276,7 +276,7 @@ function ColumnRow({
           id={typeId}
           value={column.type}
           onChange={(event) => onRetype(event.target.value as ColumnType)}
-          className={`${FIELD.select} w-[112px] flex-none`}
+          className={`${FIELD.select} w-[112px] flex-none max-md:order-last max-md:w-full`}
         >
           {TYPE_ORDER.map((type) => (
             <option key={type} value={type}>

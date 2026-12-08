@@ -9,11 +9,15 @@ import { Sidebar, SidebarPlaceholder } from "./sidebar";
 export default function WorkspaceLayout({ children }: LayoutProps<"/">) {
   return (
     <FocusProvider>
-      <div className="flex min-h-screen flex-col md:flex-row">
+      {/* On a phone the page ends clear of the tab bar, and of the focus pill above it while
+          one shows, so the last card never sits under them. */}
+      <div className="group/shell flex min-h-screen flex-col md:flex-row">
         <Suspense fallback={<SidebarPlaceholder />}>
           <Sidebar />
         </Suspense>
-        <main className="flex min-w-0 flex-1 flex-col pb-20 md:pb-0">{children}</main>
+        <main className="flex min-w-0 flex-1 flex-col pb-20 max-md:group-has-[[data-focus-pill]]/shell:pb-[calc(11.5rem+env(safe-area-inset-bottom))] md:pb-0">
+          {children}
+        </main>
       </div>
     </FocusProvider>
   );
