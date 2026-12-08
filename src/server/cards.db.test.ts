@@ -1,41 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import {
-  type Person,
-  seedDb,
-  seedPerson,
-  seedWorkspaceMember,
-  signedOutDb,
-} from "../../test/db/harness";
+import { type Person, seedDb, signedOutDb } from "../../test/db/harness";
+import { boardWithTeam, column, refusal } from "../../test/db/team";
 import { type Board, createBoard, getBoard } from "./boards";
 import { createCard, listCardHistory } from "./cards";
-import { ensureMyWorkspace } from "./workspaces";
-
-/** A board made by a workspace member, with the admin, the member and a stranger. */
-async function boardWithTeam() {
-  const admin = await seedPerson("admin");
-  const member = await seedPerson("member");
-  const stranger = await seedPerson("stranger");
-  const workspace = await ensureMyWorkspace(admin.db);
-  await seedWorkspaceMember(workspace.id, member, "member");
-  await ensureMyWorkspace(stranger.db);
-  const created = await createBoard(member.db, workspace.id, "Open day");
-  const board = (await getBoard(member.db, created.code)) as Board;
-  return { admin, member, stranger, workspace, board };
-}
-
-function refusal(promise: Promise<unknown>) {
-  return promise.then(
-    () => undefined,
-    (error: { message: string }) => error.message,
-  );
-}
-
-function column(board: Board, name: string) {
-  const found = board.columns.find((c) => c.name === name);
-  if (!found) throw new Error(`No column called ${name}`);
-  return found;
-}
 
 describe("quick-adding a card", () => {
   it("puts the card at the foot of the column it was typed into", async () => {
@@ -129,11 +97,9 @@ describe("a card's history", () => {
 describe("who can add and see cards", () => {
   async function boardWithCard() {
     const people = await boardWithTeam();
-    const otherMember = await seedPerson("other-member");
-    await seedWorkspaceMember(people.workspace.id, otherMember, "member");
     const todo = column(people.board, "To do");
     const card = await createCard(people.member.db, todo.id, "Book the hall");
-    return { ...people, otherMember, todo, card };
+    return { ...people, todo, card };
   }
 
   it("lets a workspace admin add cards to a board they aren't on", async () => {
