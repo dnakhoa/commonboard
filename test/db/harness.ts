@@ -161,21 +161,37 @@ export function uniqueEmail(label = "person"): string {
  * seconds for the email to arrive; given `not`, waits for a newer email whose link differs.
  */
 export async function latestEmailLink(email: string, { not }: { not?: string } = {}): Promise<string> {
+  return latestEmail(email, "link", (html) => {
+    const href = html.match(/href="([^"]+)"/)?.[1];
+    const link = href?.replaceAll("&amp;", "&");
+    return link && link !== not ? link : null;
+  });
+}
+
+/** The 6-digit code in the newest email sent to `email`, read from the local mail catcher. */
+export async function latestEmailCode(email: string): Promise<string> {
+  return latestEmail(email, "code", (html) => html.match(/>\s*(\d{6})\s*</)?.[1] ?? null);
+}
+
+/** Reads the newest email to `email` with `read`, waiting a few seconds until it finds what it wants. */
+async function latestEmail(email: string, what: string, read: (html: string) => string | null): Promise<string> {
   const { mailUrl } = inject("supabase");
   const query = encodeURIComponent(`to:"${email}"`);
 
+  let arrived = false;
   for (let attempt = 0; attempt < 30; attempt++) {
     const search = await fetch(`${mailUrl}/api/v1/search?query=${query}&limit=1`);
     const { messages } = (await search.json()) as { messages: { ID: string }[] };
     if (messages.length > 0) {
+      arrived = true;
       const message = await fetch(`${mailUrl}/api/v1/message/${messages[0].ID}`);
       const { HTML } = (await message.json()) as { HTML: string };
-      const href = HTML.match(/href="([^"]+)"/)?.[1];
-      if (!href) throw new Error(`The email to ${email} has no link.`);
-      const link = href.replaceAll("&amp;", "&");
-      if (link !== not) return link;
+      const found = read(HTML);
+      if (found) return found;
     }
     await new Promise((resolve) => setTimeout(resolve, 200));
   }
-  throw new Error(`No email reached ${email} in the local mail catcher.`);
+  throw new Error(
+    arrived ? `The email to ${email} has no ${what}.` : `No email reached ${email} in the local mail catcher.`,
+  );
 }
