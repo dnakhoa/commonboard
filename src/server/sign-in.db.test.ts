@@ -165,8 +165,10 @@ describe("signing in with the code from the email", () => {
 
   it("signs a returning person in, with the code pasted with a space in it", async () => {
     const person = await seedPerson();
+    // Seeding signed them in with an emailed token just now; Supabase sends one a second at most.
+    await new Promise((resolve) => setTimeout(resolve, 1100));
     const tab = signedOutDb();
-    await sendSignInLink(tab, person.email, { appOrigin: APP, next: "/" });
+    expect(await sendSignInLink(tab, person.email, { appOrigin: APP, next: "/" })).toEqual({ ok: true });
     const code = await latestEmailCode(person.email);
 
     expect(await signInWithCode(tab, ` ${person.email} `, `${code.slice(0, 3)} ${code.slice(3)}`)).toEqual({
