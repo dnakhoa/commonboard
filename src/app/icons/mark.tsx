@@ -3,6 +3,8 @@ import { ImageResponse } from "next/og";
 // CommonBoard's mark: a board of three columns, white on the accent colour. Drawn as an image, so
 // it can't read the CSS tokens; these are the light theme's values from globals.css
 // (--color-accent, --color-on-accent, --color-canvas, --color-sidebar).
+// src/app/favicon.ico is a static copy of this mark at 16, 32 and 48 px, so it has to be redrawn
+// by hand when the accent or the mark changes.
 export const BRAND = {
   accent: "#3c5163",
   onAccent: "#ffffff",
