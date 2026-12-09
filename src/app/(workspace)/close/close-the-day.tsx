@@ -183,7 +183,11 @@ export function CloseTheDay({
   );
 }
 
-/** One open card: its title and where it comes from, then its three choices as a labelled group. */
+/**
+ * One open card: its title and where it comes from, then its three choices as a labelled group.
+ * Each choice draws 32 px tall, as the artboard does, and takes taps 6 px above and below it, so
+ * the target is 44 px.
+ */
 function OpenRow({ card, choice, onChoose }: { card: OpenPick; choice: CloseChoice; onChoose: (c: CloseChoice) => void }) {
   const titleId = useId();
   return (
@@ -205,7 +209,7 @@ function OpenRow({ card, choice, onChoose }: { card: OpenPick; choice: CloseChoi
         {CHOICES.map((option) => (
           <label
             key={option.value}
-            className="flex h-8 flex-1 cursor-pointer items-center justify-center rounded-[9px] px-3 text-[12px] font-bold whitespace-nowrap text-ink-muted outline-offset-1 has-checked:bg-segment-on has-checked:text-ink has-checked:shadow-segment-on has-focus-visible:outline-2 has-focus-visible:outline-accent md:flex-none"
+            className="relative flex h-8 flex-1 cursor-pointer items-center justify-center rounded-[9px] px-3 text-[12px] font-bold whitespace-nowrap text-ink-muted outline-offset-1 after:absolute after:inset-x-0 after:-inset-y-1.5 has-checked:bg-segment-on has-checked:text-ink has-checked:shadow-segment-on has-focus-visible:outline-2 has-focus-visible:outline-accent md:flex-none"
           >
             <input
               type="radio"
