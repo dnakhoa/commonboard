@@ -3,10 +3,91 @@
 -- go, My Day's room per part and the nudge times each live in one place, and two private
 -- functions are tidied.
 
+-- My Day's room ----------------------------------------------------------------------------------
+
+-- How many picks a part of the day holds: My Day three, This evening two.
+create function private.my_day_room(which_part public.my_day_part)
+returns integer
+language sql
+immutable
+set search_path = ''
+as $$
+  select case which_part when 'day' then 3 else 2 end;
+$$;
+
+revoke all on function private.my_day_room(public.my_day_part) from public;
+
+-- Whether `person`'s `which_part` of `on_day` has no room left. Archived cards take no room.
+create function private.my_day_is_full(person uuid, on_day date, which_part public.my_day_part)
+returns boolean
+language sql
+stable
+set search_path = ''
+as $$
+  select count(*) >= private.my_day_room(which_part)
+  from public.my_day_picks p
+  join public.cards k on k.id = p.card_id
+  where p.user_id = person and p.picked_on = on_day and p.part = which_part and k.archived_at is null;
+$$;
+
+revoke all on function private.my_day_is_full(uuid, date, public.my_day_part) from public;
+
+-- As before, with the room read from my_day_is_full.
+create or replace function public.pick_for_my_day(
+  target_card uuid,
+  pick_part public.my_day_part default 'day',
+  pick_day date default null
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := private.require_sign_in();
+  card_board uuid := private.editable_card_board(target_card);
+  today date := private.board_today(card_board);
+  wanted public.my_day_part := coalesce(pick_part, 'day');
+  target_day date := coalesce(pick_day, today);
+  held public.my_day_part;
+begin
+  if target_day not in (today, today + 1) then
+    raise exception 'My Day can be planned for today or tomorrow.' using errcode = '22023';
+  end if;
+
+  -- One pick at a time per person, so two quick picks can't both take the last place.
+  perform pg_advisory_xact_lock(hashtextextended('my_day:' || me::text, 0));
+
+  select p.part into held
+  from public.my_day_picks p
+  where p.user_id = me and p.picked_on = target_day and p.card_id = target_card;
+  if held = wanted then
+    return;
+  end if;
+
+  if private.my_day_is_full(me, target_day, wanted) then
+    if wanted = 'day' then
+      raise exception 'My Day holds three. Take one off to add another.' using errcode = '22023';
+    end if;
+    raise exception 'Two is plenty. Evenings are for resting.' using errcode = '22023';
+  end if;
+
+  if held is null then
+    insert into public.my_day_picks (user_id, card_id, picked_on, part)
+    values (me, target_card, target_day, wanted);
+  else
+    -- A moved card goes to the end of its new part, as if just picked there.
+    update public.my_day_picks p
+    set part = wanted, created_at = now()
+    where p.user_id = me and p.picked_on = target_day and p.card_id = target_card;
+  end if;
+end;
+$$;
+
 -- Close the day ----------------------------------------------------------------------------------
 
--- As before, except that only today closes: a page left open past midnight is refused and shows
--- the new day.
+-- As before, with two changes: only today closes (a page left open past midnight is refused and
+-- shows the new day), and tomorrow's room is read from my_day_is_full.
 create or replace function public.close_day(
   closing_day date,
   choices jsonb default '[]',
@@ -67,11 +148,7 @@ begin
       ) then
         continue;
       end if;
-      if (
-        select count(*) from public.my_day_picks p
-        join public.cards k on k.id = p.card_id
-        where p.user_id = me and p.picked_on = tomorrow and p.part = 'day' and k.archived_at is null
-      ) >= 3 then
+      if private.my_day_is_full(me, tomorrow, 'day') then
         did_not_fit := chosen.card;
         return next;
         continue;
