@@ -476,7 +476,7 @@ export function CalendarView({
 
       {/* -------- Phones and narrow windows: a week strip and one day -------- */}
       <div className="flex w-full max-w-[640px] flex-col gap-[14px] xl:hidden">
-        <h1 className="hidden text-[26px] leading-8 font-bold tracking-[-0.02em] md:block">Calendar</h1>
+        <h1 className="sr-only text-[26px] leading-8 font-bold tracking-[-0.02em] md:not-sr-only">Calendar</h1>
         <div className="flex items-center gap-1">
           <span className="flex-1 text-[17px] font-bold tracking-[-0.01em]">{monthLabel(phoneDay)}</span>
           <Link href={href({ view: "week", start: addDays(focusMonday, -7) })} aria-label="Previous week" className="flex size-11 items-center justify-center rounded-[10px] text-ink-soft hover:bg-ghost-hover">
