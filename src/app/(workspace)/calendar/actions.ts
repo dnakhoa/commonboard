@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { isDay } from "@/lib/calendar/calendar";
 import { createRequestDb } from "@/lib/supabase/server";
 import { createCard, setCardDue } from "@/server/cards";
+import { isRefusal } from "@/lib/supabase/refusal";
 
 export type DueResult = { reason: string | null };
 
@@ -40,13 +41,4 @@ export async function addDueCardAction(columnId: string, title: string, due: str
   } finally {
     refresh();
   }
-}
-
-function isRefusal(error: unknown): error is { message: string } {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    (error.code === "22023" || error.code === "P0002")
-  );
 }

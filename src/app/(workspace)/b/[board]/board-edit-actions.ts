@@ -9,6 +9,7 @@ import type { ColumnType } from "@/lib/boards/column-types";
 import type { Db } from "@/lib/supabase/db";
 import { createRequestDb } from "@/lib/supabase/server";
 import { addColumn, moveColumn, removeColumn, updateBoard, updateColumn } from "@/server/boards";
+import { isRefusal } from "@/lib/supabase/refusal";
 
 export type EditResult = { reason: string | null };
 
@@ -48,13 +49,4 @@ export async function moveColumnAction(columnId: string, beforeColumnId: string 
 
 export async function removeColumnAction(columnId: string, moveCardsTo: string | null) {
   return run("remove the column", (db) => removeColumn(db, columnId, moveCardsTo ?? undefined));
-}
-
-function isRefusal(error: unknown): error is { message: string } {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    (error.code === "22023" || error.code === "P0002" || error.code === "55000")
-  );
 }

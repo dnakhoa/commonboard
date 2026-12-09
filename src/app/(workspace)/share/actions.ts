@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { boardPath } from "@/lib/boards/board-link";
 import { createRequestDb } from "@/lib/supabase/server";
 import { addCardLink, createCard, setCardNotes } from "@/server/cards";
+import { isRefusal } from "@/lib/supabase/refusal";
 
 export type SharedCard = {
   columnId: string;
@@ -71,13 +72,4 @@ export async function addSharedCardAction(shared: SharedCard): Promise<ShareResu
 
   refresh(); // the sidebar counts the new card
   redirect(cardHref);
-}
-
-function isRefusal(error: unknown): error is { message: string } {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    (error.code === "22023" || error.code === "P0002")
-  );
 }

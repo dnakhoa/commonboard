@@ -15,6 +15,7 @@ import {
   sendToSomeday,
   undoSomedayColumn,
 } from "@/server/someday";
+import { isRefusal } from "@/lib/supabase/refusal";
 
 async function run<T>(what: string, change: (db: Db) => Promise<T>): Promise<{ reason: string | null; value: T | null }> {
   try {
@@ -67,13 +68,4 @@ export async function undoSomedayColumnAction(cardId: string, added: SomedayColu
 export async function bringToTodayAction(cardId: string): Promise<{ reason: string | null }> {
   const { reason } = await run("bring the card to today", (db) => bringToToday(db, cardId));
   return { reason };
-}
-
-function isRefusal(error: unknown): error is { message: string } {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    (error.code === "22023" || error.code === "P0002" || error.code === "55000")
-  );
 }

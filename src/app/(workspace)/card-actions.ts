@@ -26,6 +26,7 @@ import { addCardFile, discardCardFileUpload, removeCardFile, startCardFileUpload
 import { type MyDayPart, pickForMyDay, unpickFromMyDay } from "@/server/my-day";
 import { finishCard } from "@/server/cards";
 import type { Db } from "@/lib/supabase/db";
+import { isRefusal } from "@/lib/supabase/refusal";
 
 export type ActionResult = { reason: string | null };
 
@@ -143,13 +144,4 @@ export async function pickForMyDayAction(cardId: string, part: MyDayPart = "day"
 
 export async function unpickFromMyDayAction(cardId: string) {
   return run("take the card off My Day", (db) => unpickFromMyDay(db, cardId));
-}
-
-function isRefusal(error: unknown): error is { message: string } {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    (error.code === "22023" || error.code === "P0002" || error.code === "55000")
-  );
 }
