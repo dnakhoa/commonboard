@@ -130,6 +130,7 @@ export function CalendarView({
       dueOn: day,
       startOn: null,
       repeats: null,
+      repeatDays: null,
       comesBackOn: null,
       checklist: null,
       board: target.board,
@@ -174,7 +175,11 @@ export function CalendarView({
   /** Where a card sits, for lists that mix boards: "PhD Year 1 · To do", or the board when done. */
   function whereLong(card: WorkCard) {
     const done = card.column.type === "done";
-    return { icon: card.board.icon, label: done ? card.board.name : `${card.board.name} · ${card.column.name}` };
+    return {
+      icon: card.board.icon,
+      label: done ? card.board.name : `${card.board.name} · ${card.column.name}`,
+      colour: card.board.colour,
+    };
   }
 
   // Dragging (a mouse only: touch screens move cards from the ⋯ menu).
@@ -359,7 +364,7 @@ export function CalendarView({
                         face={face(card)}
                         pending={card.id.startsWith("new-")}
                         moving={changing.includes(card.id)}
-                        where={card.column.type === "done" ? undefined : { icon: card.board.icon, label: card.column.name }}
+                        where={card.column.type === "done" ? undefined : { icon: card.board.icon, label: card.column.name, colour: card.board.colour }}
                         dueTo={dueMenu(card)}
                       />
                     </div>

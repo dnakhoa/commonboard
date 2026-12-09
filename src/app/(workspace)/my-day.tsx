@@ -1,19 +1,32 @@
 "use client";
 
-import { X } from "lucide-react";
+import { Moon, Plus, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { createContext, startTransition, use, useOptimistic, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { CardTile, SunIcon } from "@/components/card-tile";
+import { FluentEmoji } from "@/components/fluent-emoji";
 import { boardPath } from "@/lib/boards/board-link";
+import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
 import { cardFace } from "@/lib/cards/card-face";
+import type { PlanPart } from "@/lib/home/evening";
 import type { WorkCard } from "@/server/work";
 import { finishCardAction, pickForMyDayAction, unpickFromMyDayAction } from "./card-actions";
 
-const MY_DAY_SIZE = 3;
-const FULL = "My Day holds three. Take one off to add another.";
+const SIZE: Record<PlanPart, number> = { day: 3, evening: 2 };
+const FULL: Record<PlanPart, string> = {
+  day: "My Day holds three. Take one off to add another.",
+  evening: "Two is plenty. Evenings are for resting.",
+};
 
-type MyDayApi = { picks: string[]; toggle: (card: WorkCard) => void };
+type Picks = Record<PlanPart, string[]>;
+type MyDayApi = {
+  picks: Picks;
+  /** ☀ on a card: into My Day, or off today's plan if it is already in either part. */
+  toggle: (card: WorkCard) => void;
+  /** Across to the other part, or off today's plan with null. */
+  move: (card: WorkCard, part: PlanPart | null) => void;
+};
 const MyDayContext = createContext<MyDayApi | null>(null);
 
 function useMyDay(): MyDayApi {
@@ -22,38 +35,49 @@ function useMyDay(): MyDayApi {
   return api;
 }
 
-/** Today's My Day picks, shared by the My Day section and every card on Home. */
-export function MyDayProvider({ picked, children }: { picked: string[]; children: React.ReactNode }) {
-  const [picks, showPick] = useOptimistic(picked, (current: string[], change: { cardId: string; on: boolean }) =>
-    change.on ? [...current, change.cardId] : current.filter((id) => id !== change.cardId),
-  );
+/** Today's My Day and This evening picks, shared by both sections and every card on Home. */
+export function MyDayProvider({ picked, children }: { picked: Picks; children: React.ReactNode }) {
+  const [picks, showPick] = useOptimistic(picked, (current: Picks, change: { cardId: string; part: PlanPart | null }) => {
+    const next = {
+      day: current.day.filter((id) => id !== change.cardId),
+      evening: current.evening.filter((id) => id !== change.cardId),
+    };
+    if (change.part) next[change.part] = [...next[change.part], change.cardId];
+    return next;
+  });
 
-  function toggle(card: WorkCard) {
-    const on = !picks.includes(card.id);
-    if (on && picks.length >= MY_DAY_SIZE) {
-      toast(FULL);
+  function move(card: WorkCard, part: PlanPart | null) {
+    if (part && picks[part].length >= SIZE[part]) {
+      toast(FULL[part]);
       return;
     }
     startTransition(async () => {
-      showPick({ cardId: card.id, on });
-      const { reason } = await (on ? pickForMyDayAction(card.id) : unpickFromMyDayAction(card.id));
+      showPick({ cardId: card.id, part });
+      const { reason } = await (part ? pickForMyDayAction(card.id, part) : unpickFromMyDayAction(card.id));
       if (reason) toast.error(reason);
     });
   }
 
-  return <MyDayContext value={{ picks, toggle }}>{children}</MyDayContext>;
+  function toggle(card: WorkCard) {
+    move(card, isPicked(picks, card.id) ? null : "day");
+  }
+
+  return <MyDayContext value={{ picks, toggle, move }}>{children}</MyDayContext>;
 }
 
-/**
- * Up to three cards for today, on a warm card at the top of Home. A round check finishes a pick
- * (it moves to its board's Done column); × takes it off. It clears each morning.
- */
-export function MyDaySection({ work, timeZone }: { work: WorkCard[]; timeZone: string }) {
-  const { picks, toggle } = useMyDay();
+function isPicked(picks: Picks, cardId: string) {
+  return picks.day.includes(cardId) || picks.evening.includes(cardId);
+}
+
+/** The picked cards of one part, in the order picked, as far as Home has them. */
+function usePicked(part: PlanPart, work: WorkCard[]) {
+  const { picks } = useMyDay();
+  return picks[part].map((id) => work.find((card) => card.id === id)).filter((card) => card !== undefined);
+}
+
+/** The round tick: finishes a card (it moves to its board's Done column), or reopens it. */
+function useFinish() {
   const [burst, setBurst] = useState<string | null>(null);
-  const cards = picks.map((id) => work.find((card) => card.id === id)).filter((card) => card !== undefined);
-  const full = cards.length >= MY_DAY_SIZE;
-  const note = full ? FULL : cards.length > 0 ? "Up to three for today. It clears each morning." : "";
 
   function check(card: WorkCard) {
     const done = card.column.type !== "done";
@@ -67,84 +91,70 @@ export function MyDaySection({ work, timeZone }: { work: WorkCard[]; timeZone: s
     });
   }
 
+  return { burst, check };
+}
+
+/** Where a card is: the board, and the column unless the card is simply still to do. */
+function whereIs(card: WorkCard) {
+  return card.column.type === "todo" ? card.board.name : `${card.board.name} · ${card.column.name}`;
+}
+
+/**
+ * Up to three cards for today, each in its board's pastel with the board on a chip, the title
+ * large and a round tick that finishes it (it moves to its board's Done column); × takes it off,
+ * the moon moves it to This evening. Side by side on wide screens, a row to swipe through on
+ * phones. It clears each morning.
+ */
+export function MyDaySection({ work, timeZone }: { work: WorkCard[]; timeZone: string }) {
+  const { toggle, move } = useMyDay();
+  const { burst, check } = useFinish();
+  const cards = usePicked("day", work);
+  const full = cards.length >= SIZE.day;
+
   return (
-    <section aria-labelledby="my-day" className="flex flex-col gap-3 rounded-2xl border border-warm-line bg-warm p-4">
+    <section aria-labelledby="my-day" className="flex flex-col gap-[10px] md:gap-[14px]">
       <div className="flex flex-wrap items-center gap-x-[10px] gap-y-1">
-        <span className="text-[#d9822b]">
-          <SunIcon size={22} />
-        </span>
-        <h2 id="my-day" className="m-0 text-[18px] leading-6 font-bold tracking-[-0.01em]">
+        <h2 id="my-day" className="m-0 font-display text-[22px] leading-[26px] font-bold tracking-[-0.025em] md:text-[26px] md:leading-[30px]">
           My Day
         </h2>
-        {note && <span className="text-[13px] font-medium text-ink-muted">{note}</span>}
+        <span className="text-[13px] font-medium text-ink-muted max-md:ml-auto">
+          {full ? (
+            FULL.day
+          ) : (
+            <>
+              <span className="md:hidden">Up to three</span>
+              <span className="max-md:hidden">Up to three. It clears each morning.</span>
+            </>
+          )}
+        </span>
       </div>
-      <div className="grid gap-[10px] md:grid-cols-3">
-        {cards.map((card) => {
-          const done = card.column.type === "done";
-          const face = cardFace(card, card.column, timeZone);
-          return (
-            <article
-              key={card.id}
-              className="relative flex min-h-14 items-start gap-[10px] rounded-xl border border-card-line bg-surface p-3 shadow-[0_1px_2px_rgba(16,24,40,0.04)] md:min-h-[92px]"
-            >
-              <button
-                type="button"
-                onClick={() => check(card)}
-                aria-pressed={done}
-                aria-label={done ? `Not done yet: ${card.title}` : `Done: ${card.title}`}
-                className="group/check -my-[10px] -mr-2 -ml-[10px] flex size-11 flex-none items-center justify-center rounded-xl"
-              >
-                <span
-                  className={`relative flex size-6 items-center justify-center rounded-full border-2 transition-colors duration-150 motion-reduce:transition-none ${done ? "border-done-fill bg-done-fill text-surface" : "border-field-line bg-surface text-transparent group-hover/check:border-done-fill group-hover/check:text-done-fill"} ${burst === card.id ? "done-pop" : ""}`}
-                >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M5 12.5l4.5 4.5L19 7.5" />
-                  </svg>
-                  {burst === card.id && (
-                    <span className="done-burst" aria-hidden="true">
-                      {Array.from({ length: 10 }, (_, i) => (
-                        <i
-                          key={i}
-                          style={
-                            {
-                              "--a": `${i * 36}deg`,
-                              "--c": ["var(--color-done-fill)", "var(--color-accent)", "#e8a33d", "#f472b6"][i % 4],
-                            } as React.CSSProperties
-                          }
-                        />
-                      ))}
-                    </span>
-                  )}
-                </span>
-              </button>
-              <div className="flex min-w-0 flex-1 flex-col gap-[6px] pr-6">
-                <h3 className={`m-0 line-clamp-3 text-[14px] leading-5 font-semibold [overflow-wrap:anywhere] ${done ? "text-ink-soft" : "text-ink"}`}>
-                  {card.title}
-                </h3>
-                <div className="flex flex-wrap gap-x-[10px] gap-y-1 text-[12px] leading-4 font-semibold text-ink-muted">
-                  {face.meta && <span className={face.meta.kind === "finished" ? "text-done" : ""}>{face.meta.label}</span>}
-                  <span>
-                    {card.board.icon && <span aria-hidden="true">{card.board.icon} </span>}
-                    {card.board.name}
-                  </span>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => toggle(card)}
-                aria-label={`Take “${card.title}” off My Day`}
-                className="absolute top-[6px] right-[6px] flex size-7 items-center justify-center rounded-lg text-ink-faint hover:bg-ghost-hover hover:text-ink pointer-coarse:top-[2px] pointer-coarse:right-[2px] pointer-coarse:size-11"
-              >
-                <X size={14} strokeWidth={2.4} aria-hidden="true" />
-              </button>
-            </article>
-          );
-        })}
+      <div className="flex snap-x gap-[10px] overflow-x-auto pb-1 md:grid md:grid-cols-3 md:gap-[14px] md:overflow-visible md:pb-0">
+        {cards.map((card) => (
+          <MyDayCard
+            key={card.id}
+            card={card}
+            timeZone={timeZone}
+            burst={burst === card.id}
+            onCheck={() => check(card)}
+            onEvening={() => move(card, "evening")}
+            onRemove={() => toggle(card)}
+          />
+        ))}
         {cards.length === 0 ? (
-          <Slot wide>Pick up to three things for today from the cards below. It clears each morning.</Slot>
+          <Slot wide>
+            <b className="font-bold text-ink-soft">Nothing for today yet</b>
+            <span>
+              Press <SunIcon size={12} /> on up to three cards below. It clears each morning.
+            </span>
+          </Slot>
         ) : (
-          Array.from({ length: MY_DAY_SIZE - cards.length }, (_, i) => (
-            <Slot key={i}>{i === 0 ? "Add one more from the cards below" : "Room for one more"}</Slot>
+          Array.from({ length: SIZE.day - cards.length }, (_, i) => (
+            <Slot key={i}>
+              <b className="font-bold text-ink-soft">Room for one more</b>
+              <span>
+                Press <SunIcon size={12} /> on any card
+              </span>
+            </Slot>
           ))
         )}
       </div>
@@ -152,15 +162,315 @@ export function MyDaySection({ work, timeZone }: { work: WorkCard[]; timeZone: s
   );
 }
 
+/** One of today's cards: the board's pastel, a chip naming the board, a bold title, a round tick. */
+function MyDayCard({
+  card,
+  timeZone,
+  burst,
+  onCheck,
+  onEvening,
+  onRemove,
+}: {
+  card: WorkCard;
+  timeZone: string;
+  burst: boolean;
+  onCheck: () => void;
+  onEvening: () => void;
+  onRemove: () => void;
+}) {
+  const done = card.column.type === "done";
+  const face = cardFace(card, card.column, timeZone);
+  const colour = BOARD_COLOUR_CLASSES[card.board.colour];
+  const corner = `flex size-7 items-center justify-center rounded-full opacity-70 hover:bg-surface/60 hover:opacity-100 pointer-coarse:size-11 ${colour.ink}`;
+
+  return (
+    <article
+      className={`relative flex min-h-[150px] flex-[0_0_232px] snap-start flex-col rounded-[20px] py-[14px] pr-[14px] pl-4 md:min-h-[172px] md:rounded-[22px] ${colour.fill}`}
+    >
+      <span className={`flex h-6 max-w-[calc(100%-64px)] items-center self-start rounded-full bg-surface/60 px-[9px] text-[11px] font-bold pointer-coarse:max-w-[calc(100%-84px)] ${colour.ink}`}>
+        <span className="truncate">{whereIs(card)}</span>
+      </span>
+      <h3
+        className={`m-0 mt-3 line-clamp-3 text-[16px] leading-[21px] font-bold [overflow-wrap:anywhere] md:text-[17px] md:leading-[23px] ${done ? "text-ink-soft" : "text-ink"}`}
+      >
+        {card.title}
+      </h3>
+      <div className={`mt-auto flex items-center gap-2 pt-3 text-[12px] leading-4 font-semibold ${colour.ink}`}>
+        {face.meta && <span className="min-w-0 truncate">{face.meta.label}</span>}
+        <button
+          type="button"
+          onClick={onCheck}
+          aria-pressed={done}
+          aria-label={done ? `Not done yet: ${card.title}` : `Done: ${card.title}`}
+          className="group/check -m-1 ml-auto flex size-11 flex-none items-center justify-center rounded-full"
+        >
+          <span
+            className={`relative flex size-9 items-center justify-center rounded-full transition-colors duration-150 motion-reduce:transition-none ${done ? "bg-done-fill text-surface" : "bg-surface text-transparent shadow-[inset_0_0_0_2px_var(--color-field-line)] group-hover/check:text-done-fill group-hover/check:shadow-[inset_0_0_0_2px_var(--color-done-fill)]"} ${burst ? "done-pop" : ""}`}
+          >
+            <TickMark size={18} />
+            {burst && <Burst />}
+          </span>
+        </button>
+      </div>
+      <div className="absolute top-[10px] right-[10px] flex pointer-coarse:top-1 pointer-coarse:right-1">
+        {!done && (
+          <button type="button" onClick={onEvening} aria-label={`Move “${card.title}” to This evening`} className={corner}>
+            <Moon size={13} strokeWidth={2.4} aria-hidden="true" />
+          </button>
+        )}
+        <button type="button" onClick={onRemove} aria-label={`Take “${card.title}” off My Day`} className={corner}>
+          <X size={14} strokeWidth={2.4} aria-hidden="true" />
+        </button>
+      </div>
+    </article>
+  );
+}
+
+function TickMark({ size }: { size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
+function Burst() {
+  return (
+    <span className="done-burst" aria-hidden="true">
+      {Array.from({ length: 10 }, (_, i) => (
+        <i
+          key={i}
+          style={
+            {
+              "--a": `${i * 36}deg`,
+              "--c": ["var(--color-done-fill)", "var(--color-accent)", "var(--color-type-waiting)", "var(--color-burst-pink)"][i % 4],
+            } as React.CSSProperties
+          }
+        />
+      ))}
+    </span>
+  );
+}
+
 function Slot({ wide = false, children }: { wide?: boolean; children: React.ReactNode }) {
   return (
     <div
-      className={`flex min-h-14 items-center justify-center rounded-xl border-[1.5px] border-dashed border-warm-line p-3 text-center text-[13px] leading-[18px] font-medium text-ink-muted md:min-h-[92px] ${wide ? "md:col-span-3" : "max-md:hidden"}`}
+      className={`flex min-h-[150px] flex-col items-start justify-end gap-1 rounded-[20px] border-2 border-dashed border-field-line p-4 text-[13px] leading-[18px] text-ink-muted md:min-h-[172px] md:rounded-[22px] ${wide ? "flex-1 md:col-span-3" : "max-md:hidden"}`}
     >
+      <span aria-hidden="true" className="mb-auto flex size-[34px] items-center justify-center rounded-full bg-surface/80 text-ink-soft">
+        <Plus size={16} strokeWidth={2.4} />
+      </span>
       {children}
     </div>
   );
 }
+
+/**
+ * This evening: up to two small things, on the night card. Before five it is a small card below
+ * My Day; from five it leads Home as a big one, its two things side by side. Each has a round
+ * tick, a sun that moves it back to My Day and × to take it off.
+ */
+export function EveningSection({ work, timeZone, big = false }: { work: WorkCard[]; timeZone: string; big?: boolean }) {
+  const { move } = useMyDay();
+  const { burst, check } = useFinish();
+  const cards = usePicked("evening", work);
+  const full = cards.length >= SIZE.evening;
+
+  return (
+    <section
+      aria-labelledby="this-evening"
+      className={`night-card relative overflow-hidden rounded-[22px] p-4 ${big ? "md:rounded-[26px] md:p-[22px]" : "md:rounded-[26px] md:p-5"}`}
+    >
+      <div className="mb-[10px] flex items-center gap-[10px] md:mb-[14px]">
+        <FluentEmoji name="crescent_moon" size={big ? 36 : 32} className="max-md:size-7" />
+        <div className="min-w-0">
+          <h2
+            id="this-evening"
+            className={`m-0 font-display font-bold tracking-[-0.025em] ${big ? "text-[22px] leading-[26px] md:text-[28px] md:leading-8" : "text-[20px] leading-6 md:text-[22px] md:leading-[26px]"}`}
+          >
+            This evening
+          </h2>
+          <p className="m-0 mt-[2px] text-[13px] font-medium text-night-card-hint max-md:hidden">
+            {big ? "Small things, before you rest." : "Up to two small things."}
+          </p>
+        </div>
+      </div>
+      {cards.length > 0 && (
+        <div className={`flex flex-col gap-2 ${big ? "md:grid md:grid-cols-2 md:gap-3" : "md:gap-[10px]"}`}>
+          {cards.map((card) => (
+            <EveningItem
+              key={card.id}
+              card={card}
+              big={big}
+              timeZone={timeZone}
+              burst={burst === card.id}
+              onCheck={() => check(card)}
+              onDay={() => move(card, "day")}
+              onRemove={() => move(card, null)}
+            />
+          ))}
+        </div>
+      )}
+      {cards.length === 0 ? (
+        <EveningSlot>
+          Nothing for tonight yet. Press <Moon size={13} strokeWidth={2.4} aria-hidden="true" className="inline" /> on a My Day card.
+        </EveningSlot>
+      ) : (
+        !full && <EveningSlot>Room for one small thing</EveningSlot>
+      )}
+      {big && full && (
+        <p className="m-0 mt-[10px] flex items-center gap-2 text-[13px] font-semibold text-night-card-note md:mt-[14px]">
+          <Moon size={14} strokeWidth={2.2} aria-hidden="true" className="flex-none" />
+          {FULL.evening}
+        </p>
+      )}
+    </section>
+  );
+}
+
+/** One evening thing: a white ring to tick, the title, where it is, and its two moves. */
+function EveningItem({
+  card,
+  big,
+  timeZone,
+  burst,
+  onCheck,
+  onDay,
+  onRemove,
+}: {
+  card: WorkCard;
+  big: boolean;
+  timeZone: string;
+  burst: boolean;
+  onCheck: () => void;
+  onDay: () => void;
+  onRemove: () => void;
+}) {
+  const done = card.column.type === "done";
+  const face = cardFace(card, card.column, timeZone);
+  const corner =
+    "flex size-7 flex-none items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white pointer-coarse:size-11";
+
+  return (
+    <div
+      className={`relative flex items-center gap-3 rounded-2xl border border-white/12 bg-white/10 py-3 pr-2 pl-[14px] ${big ? "md:min-h-24 md:items-start md:p-4" : ""}`}
+    >
+      <button
+        type="button"
+        onClick={onCheck}
+        aria-pressed={done}
+        aria-label={done ? `Not done yet: ${card.title}` : `Done: ${card.title}`}
+        className="group/check -m-2 flex size-11 flex-none items-center justify-center rounded-full"
+      >
+        <span
+          className={`relative flex size-7 items-center justify-center rounded-full transition-colors duration-150 motion-reduce:transition-none ${done ? "bg-white text-night" : "text-transparent shadow-[inset_0_0_0_2px_rgb(255_255_255/0.45)] group-hover/check:text-white group-hover/check:shadow-[inset_0_0_0_2px_#fff]"} ${burst ? "done-pop" : ""}`}
+        >
+          <TickMark size={14} />
+          {burst && <Burst />}
+        </span>
+      </button>
+      <div className="min-w-0 flex-1">
+        <div
+          className={`text-[15px] leading-5 font-bold [overflow-wrap:anywhere] ${big ? "md:text-[16px] md:leading-[22px]" : ""} ${done ? "text-white/60 line-through" : ""}`}
+        >
+          {card.title}
+        </div>
+        <div className="mt-[2px] truncate text-[12px] text-night-card-hint">
+          <span className="md:hidden">{card.board.name}</span>
+          <span className="max-md:hidden">{whereIs(card)}</span>
+          {face.meta && ` · ${face.meta.label}`}
+        </div>
+      </div>
+      <div className="flex flex-none">
+        {!done && (
+          <button type="button" onClick={onDay} aria-label={`Move “${card.title}” to My Day`} className={corner}>
+            <SunIcon size={14} />
+          </button>
+        )}
+        <button type="button" onClick={onRemove} aria-label={`Take “${card.title}” off This evening`} className={corner}>
+          <X size={14} strokeWidth={2.4} aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function EveningSlot({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="mt-[10px] flex min-h-[50px] items-center gap-[10px] rounded-2xl border-2 border-dashed border-white/20 px-[14px] py-2 text-[13px] leading-[18px] font-semibold text-night-card-hint">
+      <Plus size={16} strokeWidth={2.2} aria-hidden="true" className="flex-none" />
+      <span>{children}</span>
+    </div>
+  );
+}
+
+/**
+ * My Day once the evening has come: a quiet list after This evening, each card with a ring to
+ * tick and a moon to move it to the evening. What is done is struck through.
+ */
+export function FromTodaySection({ work }: { work: WorkCard[] }) {
+  const { move } = useMyDay();
+  const { burst, check } = useFinish();
+  const cards = usePicked("day", work);
+
+  return (
+    <section aria-labelledby="from-today" className="flex flex-col gap-2 md:gap-[14px]">
+      <div className="flex flex-wrap items-center gap-x-[10px] gap-y-1">
+        <FluentEmoji name="sun" size={26} className="max-md:size-[22px]" />
+        <h2 id="from-today" className="m-0 font-display text-[18px] leading-6 font-bold tracking-[-0.025em] md:text-[20px]">
+          From today
+        </h2>
+        <span className="text-[13px] font-medium text-ink-muted max-md:hidden">Close the day sorts what’s left.</span>
+      </div>
+      {cards.length === 0 ? (
+        <p className="m-0 rounded-[20px] bg-surface/75 px-4 py-3 text-[14px] text-ink-muted shadow-[inset_0_0_0_1px_var(--color-line)]">
+          Nothing was picked for today.
+        </p>
+      ) : (
+        <ul className="m-0 flex list-none flex-col rounded-[20px] bg-surface/75 p-1 shadow-[inset_0_0_0_1px_var(--color-line)]">
+          {cards.map((card) => {
+            const done = card.column.type === "done";
+            return (
+              <li
+                key={card.id}
+                className="flex min-h-11 items-center gap-1 border-t border-line py-[2px] pr-1 pl-[2px] text-[14px] font-semibold text-ink-soft first:border-t-0"
+              >
+                <button
+                  type="button"
+                  onClick={() => check(card)}
+                  aria-pressed={done}
+                  aria-label={done ? `Not done yet: ${card.title}` : `Done: ${card.title}`}
+                  className="group/check flex size-11 flex-none items-center justify-center rounded-full"
+                >
+                  <span
+                    className={`relative flex size-[22px] items-center justify-center rounded-full ${done ? "bg-done-fill text-surface" : "text-transparent shadow-[inset_0_0_0_2px_var(--color-field-line)] group-hover/check:text-done-fill"} ${burst === card.id ? "done-pop" : ""}`}
+                  >
+                    <TickMark size={13} />
+                    {burst === card.id && <Burst />}
+                  </span>
+                </button>
+                <span className={`min-w-0 flex-1 [overflow-wrap:anywhere] ${done ? "text-ink-faint line-through" : ""}`}>
+                  {card.title}
+                </span>
+                {!done && (
+                  <button
+                    type="button"
+                    onClick={() => move(card, "evening")}
+                    aria-label={`Move “${card.title}” to This evening`}
+                    className="flex size-11 flex-none items-center justify-center rounded-full text-ink-muted hover:bg-soft hover:text-ink md:size-8"
+                  >
+                    <Moon size={14} strokeWidth={2.2} aria-hidden="true" />
+                  </button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 
 /** A card on Home: the one card design, saying which board it's on, opening there; ☀ picks it. */
 export function HomeCard({ card, timeZone }: { card: WorkCard; timeZone: string }) {
@@ -170,10 +480,10 @@ export function HomeCard({ card, timeZone }: { card: WorkCard; timeZone: string 
     <CardTile
       title={card.title}
       face={cardFace(card, card.column, timeZone)}
-      where={{ icon: card.board.icon, label: `${card.board.name} · ${card.column.name}` }}
+      where={{ icon: card.board.icon, label: `${card.board.name} · ${card.column.name}`, colour: card.board.colour }}
       checklist={card.checklist}
       onOpen={() => router.push(`${boardPath(card.board)}?card=${card.id}`)}
-      sun={{ picked: picks.includes(card.id), full: picks.length >= MY_DAY_SIZE, onToggle: () => toggle(card) }}
+      sun={{ picked: isPicked(picks, card.id), full: picks.day.length >= SIZE.day, onToggle: () => toggle(card) }}
     />
   );
 }

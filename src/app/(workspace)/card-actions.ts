@@ -23,7 +23,7 @@ import {
   setChecklistItemDone,
 } from "@/server/cards";
 import { addCardFile, discardCardFileUpload, removeCardFile, startCardFileUpload } from "@/server/card-files";
-import { pickForMyDay, unpickFromMyDay } from "@/server/my-day";
+import { type MyDayPart, pickForMyDay, unpickFromMyDay } from "@/server/my-day";
 import { finishCard } from "@/server/cards";
 import type { Db } from "@/lib/supabase/db";
 
@@ -63,8 +63,8 @@ export async function setCardStartAction(cardId: string, start: string | null) {
   return run("change the start date", (db) => setCardStart(db, cardId, start));
 }
 
-export async function setCardRepeatAction(cardId: string, rule: CardRepeat | null) {
-  return run("change how the card repeats", (db) => setCardRepeat(db, cardId, rule));
+export async function setCardRepeatAction(cardId: string, rule: CardRepeat | null, days?: number) {
+  return run("change how the card repeats", (db) => setCardRepeat(db, cardId, rule, days));
 }
 
 export async function addChecklistItemAction(cardId: string, text: string) {
@@ -134,8 +134,11 @@ export async function finishCardAction(cardId: string, done: boolean) {
   return run(done ? "mark the card done" : "reopen the card", (db) => finishCard(db, cardId, done));
 }
 
-export async function pickForMyDayAction(cardId: string) {
-  return run("add the card to My Day", (db) => pickForMyDay(db, cardId));
+/** Puts the card in today's My Day, or This evening; a card already in the other one moves. */
+export async function pickForMyDayAction(cardId: string, part: MyDayPart = "day") {
+  return run(part === "day" ? "add the card to My Day" : "add the card to This evening", (db) =>
+    pickForMyDay(db, cardId, { part }),
+  );
 }
 
 export async function unpickFromMyDayAction(cardId: string) {

@@ -1,107 +1,236 @@
 "use client";
 
-import { Plus } from "lucide-react";
-import { useEffect, useRef, useState, useTransition } from "react";
-import { NEW_CARD_EVENT } from "@/lib/new-card-event";
+import { Archive, ChevronDown, Moon, Plus, Sun } from "lucide-react";
+import { type RefObject, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
+import { useWorkspaceTimeZone } from "@/components/sky-shell";
+import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
+import { shortDay, todayIn } from "@/lib/calendar/calendar";
+import { type Capture, parseCapture } from "@/lib/home/capture";
+import { NEW_CARD_EVENT } from "@/lib/new-card-event";
+import type { SomedayPicture } from "@/server/someday";
 import type { AddTarget } from "@/server/work";
-import { quickAddCardAction } from "./b/[board]/actions";
+import { captureCardAction } from "./capture-actions";
+import { undoSomedayColumnAction } from "./someday-actions";
+import { SomedayQuestion } from "./someday-question";
+
+/** How long the toast after adding a Someday column stays up, with its Undo. */
+const UNDO_MS = 10_000;
 
 /**
- * Home's one-line add: type a card, pick which board it lands on (each board's first to-do
- * column), press Enter. The field stays focused so several can go in one after another.
+ * Home's capture: type a card, pick which board it lands on (each board's first to-do column),
+ * press Enter. A few words plan the card ("tonight", "fri", "someday"); chips under the field
+ * say what they will do. The field stays focused so several can go in one after another.
+ * The phone's + shows the same form in a sheet: there it has its own `id`, leaves the N
+ * shortcut to the page, and calls `onAdded` once a card is in.
  */
-export function HomeQuickAdd({ targets }: { targets: AddTarget[] }) {
+export function HomeQuickAdd({
+  targets,
+  id = "home-add",
+  shortcut = true,
+  field: givenField,
+  onAdded,
+}: {
+  targets: AddTarget[];
+  /** The field's id; the board picker and the error take theirs from it. */
+  id?: string;
+  /** Whether the N shortcut focuses this field. */
+  shortcut?: boolean;
+  /** A ref to the field, for whoever opens the form to focus it. */
+  field?: RefObject<HTMLInputElement | null>;
+  onAdded?: () => void;
+}) {
   const [columnId, setColumnId] = useState(targets[0]?.columnId ?? "");
-  const [title, setTitle] = useState("");
+  const [text, setText] = useState("");
   const [reason, setReason] = useState<string | null>(null);
+  /** A someday card whose board has no set-aside column, waiting on the Someday question. */
+  const [asking, setAsking] = useState<{ ask: SomedayPicture; columnId: string; capture: Capture } | null>(null);
+  const timeZone = useWorkspaceTimeZone();
 
   // The N shortcut starts a card here.
   useEffect(() => {
-    const focus = () => document.getElementById("home-add")?.focus();
+    if (!shortcut) return;
+    const focus = () => document.getElementById(id)?.focus();
     window.addEventListener(NEW_CARD_EVENT, focus);
     return () => window.removeEventListener(NEW_CARD_EVENT, focus);
-  }, []);
+  }, [id, shortcut]);
   const [pending, startTransition] = useTransition();
-  const field = useRef<HTMLInputElement>(null);
+  const ownField = useRef<HTMLInputElement>(null);
+  const field = givenField ?? ownField;
   const target = targets.find((each) => each.columnId === columnId) ?? targets[0];
 
   if (!target) return null;
 
-  function add(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const typed = title.trim();
-    if (!typed || pending) return;
+  const capture = parseCapture(text, todayIn(new Date(), timeZone));
+
+  function send(into: string, plan: Capture, addSomedayColumn = false) {
     startTransition(async () => {
-      const result = await quickAddCardAction(target.columnId, typed);
-      setReason(result.reason);
-      if (result.reason) return;
-      setTitle("");
-      toast(`Added to ${target.board.name} · ${target.columnName}`);
+      const { reason, captured } = await captureCardAction(into, plan, addSomedayColumn);
+      setReason(reason);
+      if (!captured) {
+        setAsking(null);
+        return;
+      }
+      if (captured.ask) {
+        setAsking({ ask: captured.ask, columnId: into, capture: plan });
+        return;
+      }
+      setAsking(null);
+      setText("");
+      const { added, cardId } = captured;
+      if (added) {
+        toast(`Added a Someday column to ${target.board.name}`, {
+          duration: UNDO_MS,
+          action: {
+            label: "Undo",
+            onClick: async () => {
+              const undone = await undoSomedayColumnAction(cardId, added);
+              if (undone.reason) toast.error(undone.reason);
+            },
+          },
+        });
+      } else {
+        toast([`Added to ${captured.where}.`, ...captured.notes].join(" "));
+      }
       field.current?.focus();
+      onAdded?.();
     });
   }
 
-  const label = (each: AddTarget) => `${each.board.icon ? `${each.board.icon} ` : ""}${each.board.name} · ${each.columnName}`;
+  function add(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!text.trim() || pending) return;
+    send(target.columnId, capture);
+  }
+
+  const label = (each: AddTarget) => `${each.board.name} · ${each.columnName}`;
+  const colours = BOARD_COLOUR_CLASSES[target.board.colour];
+  const typed = text.trim() !== "";
 
   return (
-    <div className="flex flex-col gap-[6px]">
+    <div className="flex flex-col gap-[10px]">
       <form
         onSubmit={add}
-        className="flex flex-wrap items-center gap-2 rounded-[14px] border border-line bg-surface py-[6px] pr-[6px] pl-[14px] shadow-[0_1px_2px_rgba(16,24,40,0.04)] focus-within:border-accent focus-within:shadow-[0_0_0_3px_var(--color-accent-glow)]"
+        className="flex min-h-[54px] flex-wrap items-center gap-x-3 gap-y-2 rounded-[17px] bg-surface/90 py-[6px] pr-[7px] pl-4 shadow-[0_1px_2px_rgba(60,40,20,0.05),inset_0_0_0_1px_var(--color-line)] focus-within:shadow-[inset_0_0_0_1px_var(--color-accent),0_0_0_3px_var(--color-accent-glow)] md:min-h-[60px] md:rounded-[18px] md:pr-[9px] md:pl-[18px]"
       >
-        <Plus aria-hidden="true" className="size-[18px] text-ink-faint" strokeWidth={2} />
-        <label htmlFor="home-add" className="sr-only">
+        <label htmlFor={id} className="sr-only">
           Add a card
         </label>
         <input
           ref={field}
-          id="home-add"
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          placeholder="Add something to do…"
+          id={id}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          placeholder="Add something…"
           autoComplete="off"
           maxLength={500}
           aria-invalid={reason ? true : undefined}
-          aria-describedby={reason ? "home-add-error" : undefined}
-          className="h-10 min-w-0 flex-[1_1_180px] bg-transparent text-[15px] outline-none placeholder:text-ink-faint focus-visible:shadow-none"
+          aria-describedby={reason ? `${id}-error` : undefined}
+          className="h-10 min-w-0 flex-[1_1_160px] bg-transparent text-[16px] font-medium outline-none placeholder:text-ink-faint focus-visible:shadow-none md:text-[17px]"
         />
-        {targets.length === 1 ? (
-          <span className="inline-flex h-8 items-center rounded-lg bg-soft px-[10px] text-[13px] font-semibold whitespace-nowrap text-ink-soft">
-            {label(target)}
+        <div className="relative">
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute top-1/2 left-2 flex size-7 -translate-y-1/2 items-center justify-center rounded-[9px] text-[13px] ${target.board.icon ? colours.fill : colours.mark}`}
+          >
+            {target.board.icon}
           </span>
-        ) : (
-          <>
-            <label htmlFor="home-add-to" className="sr-only">
-              Add to
-            </label>
-            <select
-              id="home-add-to"
-              value={target.columnId}
-              onChange={(event) => setColumnId(event.target.value)}
-              className="h-8 max-w-[220px] cursor-pointer truncate rounded-lg bg-soft px-[10px] text-[13px] font-semibold text-ink-soft hover:bg-ghost-hover"
-            >
-              {targets.map((each) => (
-                <option key={each.columnId} value={each.columnId}>
-                  {label(each)}
-                </option>
-              ))}
-            </select>
-          </>
-        )}
+          {targets.length === 1 ? (
+            <span className="flex h-[42px] max-w-[220px] items-center truncate rounded-[13px] bg-panel-field pr-3 pl-11 text-[13px] font-bold text-ink-soft">
+              {label(target)}
+            </span>
+          ) : (
+            <>
+              <label htmlFor={`${id}-to`} className="sr-only">
+                Add to
+              </label>
+              <select
+                id={`${id}-to`}
+                value={target.columnId}
+                onChange={(event) => setColumnId(event.target.value)}
+                className="h-[42px] max-w-[220px] cursor-pointer appearance-none truncate rounded-[13px] bg-panel-field pr-8 pl-11 text-[13px] font-bold text-ink-soft hover:bg-ghost-hover"
+              >
+                {targets.map((each) => (
+                  <option key={each.columnId} value={each.columnId}>
+                    {label(each)}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                size={14}
+                strokeWidth={2.2}
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink-muted"
+              />
+            </>
+          )}
+        </div>
         <button
           type="submit"
           disabled={pending}
-          className="h-10 rounded-[10px] bg-accent px-4 text-[14px] font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-70"
+          className="flex h-11 items-center gap-[6px] rounded-[13px] bg-ink px-[18px] text-[14px] font-bold text-canvas disabled:opacity-70 max-md:h-10 max-md:px-[14px]"
         >
+          <Plus size={16} strokeWidth={2.4} aria-hidden="true" />
           {pending ? "Adding…" : "Add"}
         </button>
       </form>
+      <div className="flex min-h-[26px] flex-wrap items-center gap-2 pl-[18px] text-[13px] text-ink-muted">
+        {typed && (
+          <>
+            <span>
+              Lands in {capture.someday ? target.board.name : label(target)}
+            </span>
+            {capture.title && (
+              <span className="inline-flex h-[26px] max-w-full items-center truncate rounded-full bg-surface px-[10px] text-[12px] font-bold text-ink">
+                “{capture.title}”
+              </span>
+            )}
+          </>
+        )}
+        {/* What the words will do, read out as they appear. */}
+        <span aria-live="polite" className="inline-flex flex-wrap items-center gap-2">
+          {typed && <PlanChips capture={capture} />}
+        </span>
+      </div>
       {reason && (
-        <p id="home-add-error" role="alert" className="px-1 text-[13px] font-semibold text-danger">
+        <p id={`${id}-error`} role="alert" className="px-1 text-[13px] font-semibold text-danger">
           {reason}
         </p>
       )}
+      <SomedayQuestion
+        ask={asking?.ask ?? null}
+        pending={pending}
+        onAdd={() => asking && send(asking.columnId, asking.capture, true)}
+        onKeep={() => asking && send(asking.columnId, { ...asking.capture, someday: false })}
+      />
     </div>
+  );
+}
+
+/** The chips for what a capture's words plan: its due day, My Day or This evening, Someday. */
+function PlanChips({ capture }: { capture: Capture }) {
+  const chip = "inline-flex h-[26px] items-center gap-[6px] rounded-full px-[10px] text-[12px] font-bold whitespace-nowrap";
+  return (
+    <>
+      {capture.due && <span className={`${chip} bg-accent-soft text-accent-hover`}>Due {shortDay(capture.due)}</span>}
+      {capture.pickFor === "day" && (
+        <span className={`${chip} bg-sun-soft text-sun-ink`}>
+          <Sun size={12} strokeWidth={2.4} aria-hidden="true" />
+          My Day
+        </span>
+      )}
+      {capture.pickFor === "evening" && (
+        <span className={`${chip} bg-evening-soft text-evening-ink`}>
+          <Moon size={12} strokeWidth={2.4} aria-hidden="true" />
+          Evening
+        </span>
+      )}
+      {capture.someday && (
+        <span className={`${chip} bg-someday-soft text-someday-ink`}>
+          <Archive size={12} strokeWidth={2.4} aria-hidden="true" />
+          Someday
+        </span>
+      )}
+    </>
   );
 }

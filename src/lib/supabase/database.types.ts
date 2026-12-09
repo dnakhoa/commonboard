@@ -76,6 +76,7 @@ export type Database = {
       boards: {
         Row: {
           code: string
+          colour: Database["public"]["Enums"]["board_colour"]
           created_at: string
           created_by: string | null
           icon: string | null
@@ -86,6 +87,7 @@ export type Database = {
         }
         Insert: {
           code: string
+          colour: Database["public"]["Enums"]["board_colour"]
           created_at?: string
           created_by?: string | null
           icon?: string | null
@@ -96,6 +98,7 @@ export type Database = {
         }
         Update: {
           code?: string
+          colour?: Database["public"]["Enums"]["board_colour"]
           created_at?: string
           created_by?: string | null
           icon?: string | null
@@ -357,6 +360,7 @@ export type Database = {
           id: string
           number: number
           position: string
+          repeat_days: number | null
           repeats: Database["public"]["Enums"]["card_repeat"] | null
           start_on: string | null
           title: string
@@ -380,6 +384,7 @@ export type Database = {
           id?: string
           number: number
           position: string
+          repeat_days?: number | null
           repeats?: Database["public"]["Enums"]["card_repeat"] | null
           start_on?: string | null
           title: string
@@ -403,6 +408,7 @@ export type Database = {
           id?: string
           number?: number
           position?: string
+          repeat_days?: number | null
           repeats?: Database["public"]["Enums"]["card_repeat"] | null
           start_on?: string | null
           title?: string
@@ -433,22 +439,49 @@ export type Database = {
           },
         ]
       }
+      day_closings: {
+        Row: {
+          closed_at: string
+          closed_on: string
+          feeling: Database["public"]["Enums"]["day_feeling"] | null
+          line: string
+          user_id: string
+        }
+        Insert: {
+          closed_at?: string
+          closed_on: string
+          feeling?: Database["public"]["Enums"]["day_feeling"] | null
+          line?: string
+          user_id: string
+        }
+        Update: {
+          closed_at?: string
+          closed_on?: string
+          feeling?: Database["public"]["Enums"]["day_feeling"] | null
+          line?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       my_day_picks: {
         Row: {
           card_id: string
           created_at: string
+          part: Database["public"]["Enums"]["my_day_part"]
           picked_on: string
           user_id: string
         }
         Insert: {
           card_id: string
           created_at?: string
+          part?: Database["public"]["Enums"]["my_day_part"]
           picked_on: string
           user_id: string
         }
         Update: {
           card_id?: string
           created_at?: string
+          part?: Database["public"]["Enums"]["my_day_part"]
           picked_on?: string
           user_id?: string
         }
@@ -461,6 +494,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      person_settings: {
+        Row: {
+          nudge_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          nudge_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          nudge_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       workspace_members: {
         Row: {
@@ -557,9 +608,27 @@ export type Database = {
         }
         Returns: string
       }
+      add_someday_column: {
+        Args: { target_card: string }
+        Returns: {
+          move_id: number
+          someday_column: string
+        }[]
+      }
       bring_back_repeating_cards: {
         Args: { target_board?: string; target_workspace: string }
         Returns: number
+      }
+      close_day: {
+        Args: {
+          choices?: Json
+          closing_day: string
+          closing_feeling?: Database["public"]["Enums"]["day_feeling"]
+          closing_line?: string
+        }
+        Returns: {
+          did_not_fit: string
+        }[]
       }
       create_board: {
         Args: {
@@ -591,7 +660,21 @@ export type Database = {
         Args: { before_column?: string; target_column: string }
         Returns: undefined
       }
-      pick_for_my_day: { Args: { target_card: string }; Returns: undefined }
+      my_done_cards: {
+        Args: { target_day: string; target_workspace: string }
+        Returns: {
+          id: string
+          title: string
+        }[]
+      }
+      pick_for_my_day: {
+        Args: {
+          pick_day?: string
+          pick_part?: Database["public"]["Enums"]["my_day_part"]
+          target_card: string
+        }
+        Returns: undefined
+      }
       remove_card_file: { Args: { target_file: string }; Returns: string }
       remove_card_link: { Args: { target_link: string }; Returns: undefined }
       remove_checklist_item: {
@@ -606,6 +689,14 @@ export type Database = {
         Args: { card_title: string; target_card: string }
         Returns: undefined
       }
+      reopen_day: { Args: { closing_day: string }; Returns: undefined }
+      send_to_someday: {
+        Args: { target_card: string }
+        Returns: {
+          move_id: number
+          someday_column: string
+        }[]
+      }
       set_card_due: {
         Args: { due: string; target_card: string }
         Returns: undefined
@@ -616,6 +707,7 @@ export type Database = {
       }
       set_card_repeat: {
         Args: {
+          days?: number
           rule: Database["public"]["Enums"]["card_repeat"]
           target_card: string
         }
@@ -629,13 +721,40 @@ export type Database = {
         Args: { is_done: boolean; target_item: string }
         Returns: undefined
       }
+      set_nudge_time: { Args: { nudge: string }; Returns: undefined }
+      someday_cards: {
+        Args: { how_many?: number; target_workspace: string }
+        Returns: {
+          arrived_at: string
+          board_code: string
+          board_colour: Database["public"]["Enums"]["board_colour"]
+          board_icon: string
+          board_name: string
+          id: string
+          title: string
+          total: number
+        }[]
+      }
       undo_last_move: {
         Args: { expected_move?: number; target_card: string }
         Returns: undefined
       }
+      undo_someday_column: {
+        Args: {
+          expected_move: number
+          target_card: string
+          target_column: string
+        }
+        Returns: undefined
+      }
       unpick_from_my_day: { Args: { target_card: string }; Returns: undefined }
       update_board: {
-        Args: { board_icon?: string; board_name: string; target_board: string }
+        Args: {
+          board_colour?: string
+          board_icon?: string
+          board_name: string
+          target_board: string
+        }
         Returns: undefined
       }
       update_column: {
@@ -648,6 +767,7 @@ export type Database = {
       }
     }
     Enums: {
+      board_colour: "lavender" | "mint" | "peach" | "lime" | "sky" | "rose"
       card_event:
         | "created"
         | "moved"
@@ -656,8 +776,10 @@ export type Database = {
         | "archived"
         | "restored"
         | "focused"
-      card_repeat: "daily" | "weekdays" | "weekly"
+      card_repeat: "daily" | "weekdays" | "weekly" | "after"
       column_type: "todo" | "doing" | "waiting" | "done" | "set_aside"
+      day_feeling: "calm" | "good" | "tired" | "meh" | "stressed"
+      my_day_part: "day" | "evening"
       workspace_role: "admin" | "member"
     }
     CompositeTypes: {
@@ -786,6 +908,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      board_colour: ["lavender", "mint", "peach", "lime", "sky", "rose"],
       card_event: [
         "created",
         "moved",
@@ -795,8 +918,10 @@ export const Constants = {
         "restored",
         "focused",
       ],
-      card_repeat: ["daily", "weekdays", "weekly"],
+      card_repeat: ["daily", "weekdays", "weekly", "after"],
       column_type: ["todo", "doing", "waiting", "done", "set_aside"],
+      day_feeling: ["calm", "good", "tired", "meh", "stressed"],
+      my_day_part: ["day", "evening"],
       workspace_role: ["admin", "member"],
     },
   },

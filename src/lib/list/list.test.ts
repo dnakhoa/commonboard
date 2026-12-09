@@ -115,6 +115,11 @@ describe("when a card is due", () => {
     expect(dueLabel(undated, today)).toBeNull();
     expect(dueLabel({ ...undated, repeats: "weekdays" }, today)).toEqual({ text: "Every weekday", late: false });
     expect(repeatLabel("daily")).toBe("Repeats every day");
+    expect(dueLabel({ ...undated, repeats: "after", repeatDays: 5 }, today)).toEqual({
+      text: "5 days after done",
+      late: false,
+    });
+    expect(repeatLabel("after", 7)).toBe("Repeats a week after done");
   });
 });
 

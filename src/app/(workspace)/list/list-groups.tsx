@@ -110,7 +110,7 @@ function WideRow({ card, today }: { card: WorkCard; today: string }) {
         )}
       </span>
       <span className={`${CELL} text-ink-soft`}>
-        <BoardIcon icon={card.board.icon} size={14} />
+        <BoardIcon icon={card.board.icon} colour={card.board.colour} size={14} />
         <span className="truncate">{card.board.name}</span>
       </span>
       <span className={`${CELL} text-ink-soft`}>
@@ -192,7 +192,7 @@ function rowLabel(card: WorkCard, today: string): string {
     `${card.board.name} · ${card.column.name}`,
     card.dueOn !== null && due && (due.late ? due.text : `due ${due.text}`),
     checklist && `checklist ${checklist}`,
-    card.repeats && repeatLabel(card.repeats).toLowerCase(),
+    card.repeats && repeatLabel(card.repeats, card.repeatDays).toLowerCase(),
   ]
     .filter(Boolean)
     .join(", ");

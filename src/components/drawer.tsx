@@ -43,16 +43,7 @@ export function Drawer({
           className="fixed inset-0 z-40 flex flex-col bg-surface outline-none transition-transform duration-200 ease-out data-[ending-style]:translate-x-full data-[starting-style]:translate-x-full motion-reduce:transition-none md:left-auto md:w-[min(var(--drawer-width),100vw)] md:border-l md:border-line md:shadow-[-16px_0_40px_rgba(16,24,40,0.12)]"
           {...dropZone.handlers}
         >
-          {drop && dropZone.over && (
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 bg-accent-soft/90">
-              <div className="absolute inset-3 rounded-[14px] border-2 border-dashed border-accent" />
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-accent-ink">
-                <Upload size={28} strokeWidth={2} />
-                <span className="text-[15px] leading-[22px] font-bold">{drop.label}</span>
-                <span className="text-[12px] leading-4 text-ink-soft">{drop.hint}</span>
-              </div>
-            </div>
-          )}
+          {drop && dropZone.over && <DropOverlay drop={drop} />}
           <div className="flex h-14 flex-none items-center gap-2 border-b border-line-soft pr-2 pl-4 md:h-16 md:pr-4 md:pl-6">
             {head ?? (
               <Dialog.Title className="m-0 min-w-0 flex-1 truncate text-[17px] font-bold tracking-[-0.01em]">
@@ -73,12 +64,26 @@ export function Drawer({
   );
 }
 
+/** What covers a drawer or panel while files are dragged over it; it follows the corners it sits in. */
+export function DropOverlay({ drop }: { drop: DrawerDrop }) {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] bg-accent-soft/90">
+      <div className="absolute inset-3 rounded-[14px] border-2 border-dashed border-accent" />
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-accent-ink">
+        <Upload size={28} strokeWidth={2} />
+        <span className="text-[15px] leading-[22px] font-bold">{drop.label}</span>
+        <span className="text-[12px] leading-4 text-ink-soft">{drop.hint}</span>
+      </div>
+    </div>
+  );
+}
+
 /**
- * Whether files are being dragged over the drawer, and the handlers that take them. Enters and
- * leaves are counted, since crossing each child fires both. Drags of anything but files (text,
- * a card) are left alone.
+ * Whether files are being dragged over a drawer or panel, and the handlers that take them. Enters
+ * and leaves are counted, since crossing each child fires both. Drags of anything but files
+ * (text, a card) are left alone.
  */
-function useDropZone(drop: DrawerDrop | undefined) {
+export function useDropZone(drop: DrawerDrop | undefined) {
   const [over, setOver] = useState(false);
   const depth = useRef(0);
   if (!drop) return { over: false, handlers: {} };

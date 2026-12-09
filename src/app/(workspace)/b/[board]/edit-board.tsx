@@ -4,6 +4,7 @@ import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
 import { startTransition, useState } from "react";
 import { toast } from "sonner";
 import { Drawer, FIELD } from "@/components/drawer";
+import { BOARD_COLOUR_CLASSES, BOARD_COLOURS, type BoardColour } from "@/lib/boards/colours";
 import { COLUMN_TYPE_HELP, COLUMN_TYPES, type ColumnType } from "@/lib/boards/column-types";
 import { BOARD_ICON_NAMES, BOARD_ICONS } from "@/lib/boards/templates";
 import type { Column } from "@/server/boards";
@@ -19,7 +20,7 @@ import {
 const TYPE_ORDER: ColumnType[] = ["todo", "doing", "waiting", "done", "set_aside"];
 
 /**
- * Edit board: its name, its icon, and its columns (add, rename, retype, reorder, remove). Every
+ * Edit board: its name, its icon, its colour, and its columns (add, rename, retype, reorder, remove). Every
  * change saves as it is made. Removing a column that holds cards first asks where they go;
  * removing an empty one happens at once, with Undo.
  */
@@ -32,7 +33,7 @@ export function EditBoard({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  board: { id: string; name: string; icon: string | null };
+  board: { id: string; name: string; icon: string | null; colour: BoardColour };
   columns: Column[];
   /** How many cards each column holds, by column id. */
   cardCounts: Record<string, number>;
@@ -79,6 +80,11 @@ export function EditBoard({
   return (
     <Drawer open={open} onOpenChange={onOpenChange} label="Edit board" width={440}>
       <BoardName key={board.name} board={board} onSave={(name) => save(() => updateBoardAction(board.id, name, board.icon))} />
+
+      <BoardColourChoice
+        colour={board.colour}
+        onPick={(colour) => save(() => updateBoardAction(board.id, board.name, board.icon, colour))}
+      />
 
       <div className="flex flex-col gap-2">
         <span className={FIELD.label} id="board-icon-label">
@@ -173,6 +179,39 @@ function BoardName({ board, onSave }: { board: { name: string }; onSave: (name: 
         onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
       />
     </div>
+  );
+}
+
+/** Six pastel swatches as one radio group: arrow keys move between them, and each saves at once. */
+function BoardColourChoice({ colour, onPick }: { colour: BoardColour; onPick: (colour: BoardColour) => void }) {
+  return (
+    <fieldset className="m-0 min-w-0 border-0 p-0">
+      <legend className={`${FIELD.label} mb-2 p-0`}>Colour</legend>
+      <div className="flex flex-wrap gap-[6px]">
+        {BOARD_COLOURS.map((choice) => {
+          const { label, fill, mark } = BOARD_COLOUR_CLASSES[choice];
+          return (
+            <label key={choice} className="group/swatch relative flex size-11 cursor-pointer items-center justify-center rounded-full md:size-10">
+              <input
+                type="radio"
+                name="board-colour"
+                value={choice}
+                checked={colour === choice}
+                onChange={() => onPick(choice)}
+                aria-label={label}
+                className="peer absolute inset-0 m-0 cursor-pointer appearance-none rounded-full"
+              />
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none flex size-9 items-center justify-center rounded-full border border-line ${fill} peer-checked:shadow-[0_0_0_2px_var(--color-surface),0_0_0_4px_var(--color-ink)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-accent md:size-8`}
+              >
+                <span className={`size-3 rounded-full ${mark}`} />
+              </span>
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
   );
 }
 

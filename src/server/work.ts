@@ -2,6 +2,7 @@
 // open, each with its board and column. Home reads it to say what the person is doing, and
 // search reads it to find a card. Row-level security decides which boards come back.
 
+import type { BoardColour } from "@/lib/boards/colours";
 import type { ColumnType } from "@/lib/boards/column-types";
 import type { Db } from "@/lib/supabase/db";
 import { bringBackRepeatingCards, type CardRepeat } from "./cards";
@@ -16,11 +17,13 @@ export type WorkCard = {
   /** The day work on the card starts, or null. */
   startOn: string | null;
   repeats: CardRepeat | null;
+  /** For a card that repeats "after" it's done: how many days after. */
+  repeatDays: number | null;
   /** The day a done repeating card comes back, or null. */
   comesBackOn: string | null;
   /** The card's checklist, counted; null when it has none. */
   checklist: { done: number; total: number } | null;
-  board: { id: string; code: string; name: string; icon: string | null };
+  board: { id: string; code: string; name: string; icon: string | null; colour: BoardColour };
   column: { id: string; name: string; type: ColumnType };
 };
 
@@ -35,7 +38,7 @@ export async function listMyWork(db: Db, workspaceId: string): Promise<WorkCard[
   const { data, error } = await db
     .from("cards")
     .select(
-      "id, title, finished_at, due_on, start_on, repeats, comes_back_on, position, card_checklist_items(done), board_columns!cards_column_id_board_id_fkey!inner(id, name, type, position), boards!inner(id, code, name, icon, created_at, workspace_id)",
+      "id, title, finished_at, due_on, start_on, repeats, repeat_days, comes_back_on, position, card_checklist_items(done), board_columns!cards_column_id_board_id_fkey!inner(id, name, type, position), boards!inner(id, code, name, icon, colour, created_at, workspace_id)",
     )
     .eq("boards.workspace_id", workspaceId)
     .is("archived_at", null);
@@ -57,6 +60,7 @@ export async function listMyWork(db: Db, workspaceId: string): Promise<WorkCard[
       dueOn: row.due_on,
       startOn: row.start_on,
       repeats: row.repeats,
+      repeatDays: row.repeat_days,
       comesBackOn: row.comes_back_on,
       checklist:
         row.card_checklist_items.length === 0
@@ -65,7 +69,13 @@ export async function listMyWork(db: Db, workspaceId: string): Promise<WorkCard[
               done: row.card_checklist_items.filter((item) => item.done).length,
               total: row.card_checklist_items.length,
             },
-      board: { id: row.boards.id, code: row.boards.code, name: row.boards.name, icon: row.boards.icon },
+      board: {
+        id: row.boards.id,
+        code: row.boards.code,
+        name: row.boards.name,
+        icon: row.boards.icon,
+        colour: row.boards.colour,
+      },
       column: { id: row.board_columns.id, name: row.board_columns.name, type: row.board_columns.type },
     }));
 }
@@ -78,7 +88,7 @@ function compare(a: string, b: string): number {
 export type AddTarget = {
   columnId: string;
   columnName: string;
-  board: { id: string; code: string; name: string; icon: string | null };
+  board: { id: string; code: string; name: string; icon: string | null; colour: BoardColour };
 };
 
 /**
@@ -88,7 +98,7 @@ export type AddTarget = {
 export async function listAddTargets(db: Db, workspaceId: string): Promise<AddTarget[]> {
   const { data, error } = await db
     .from("board_columns")
-    .select("id, name, type, position, boards!inner(id, code, name, icon, created_at, workspace_id)")
+    .select("id, name, type, position, boards!inner(id, code, name, icon, colour, created_at, workspace_id)")
     .eq("boards.workspace_id", workspaceId);
   if (error) throw error;
 
@@ -101,7 +111,7 @@ export async function listAddTargets(db: Db, workspaceId: string): Promise<AddTa
   const byBoard = Map.groupBy(ordered, (column) => column.boards.id);
   return [...byBoard.values()].map((columns) => {
     const column = columns.find((each) => each.type === "todo") ?? columns[0];
-    const { id, code, name, icon } = column.boards;
-    return { columnId: column.id, columnName: column.name, board: { id, code, name, icon } };
+    const { id, code, name, icon, colour } = column.boards;
+    return { columnId: column.id, columnName: column.name, board: { id, code, name, icon, colour } };
   });
 }

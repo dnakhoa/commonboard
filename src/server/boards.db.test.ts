@@ -93,6 +93,20 @@ describe("creating a board", () => {
     expect(await getBoard(mai.db, reading.code)).toMatchObject({ icon: "📚" });
   });
 
+  it("gives each new board the next colour, in order, by how many boards the workspace has", async () => {
+    const { admin, member, workspace } = await team();
+    const names = ["One", "Two", "Three", "Four", "Five", "Six", "Seven"];
+
+    const colours = [];
+    for (const [i, name] of names.entries()) {
+      // Alternate makers: the count is the workspace's, not what the maker can see.
+      const maker = i % 2 === 0 ? member : admin;
+      colours.push((await createBoard(maker.db, workspace.id, name)).colour);
+    }
+
+    expect(colours).toEqual(["lavender", "mint", "peach", "lime", "sky", "rose", "lavender"]);
+  });
+
   it("refuses an overlong icon", async () => {
     const mai = await seedPerson("admin");
     const workspace = await ensureMyWorkspace(mai.db);

@@ -3,6 +3,7 @@
 import { Menu } from "@base-ui/react/menu";
 import { MoreHorizontal } from "lucide-react";
 import { MENU_ITEM, MENU_LABEL, MENU_POPUP } from "@/components/ui/styles";
+import { BOARD_COLOUR_CLASSES, type BoardColour } from "@/lib/boards/colours";
 import { COLUMN_TYPES, type ColumnType } from "@/lib/boards/column-types";
 import type { CardFace } from "@/lib/cards/card-face";
 import type { RepeatDot } from "@/lib/cards/repeats";
@@ -15,7 +16,7 @@ export type DueChoice = { label: string; hint: string; day: string | null };
 /** A repeating card's line: "Every day", or "Back tomorrow" once it's done, and its last two weeks. */
 export type RepeatLine = { label: string; dots: RepeatDot[] | null };
 
-const BURST_COLOURS = ["var(--color-done-fill)", "var(--color-accent)", "var(--color-type-waiting)", "#f472b6"];
+const BURST_COLOURS = ["var(--color-done-fill)", "var(--color-accent)", "var(--color-type-waiting)", "var(--color-burst-pink)"];
 
 /**
  * The one card design, used wherever a card appears. Given `moveTo`, a ⋯ button opens a menu
@@ -23,7 +24,8 @@ const BURST_COLOURS = ["var(--color-done-fill)", "var(--color-accent)", "var(--c
  * menu gives the card another due day; given `myDay` and `onFocus`, it adds the card to My Day
  * and starts a focus on it. The button shows on hover, on keyboard focus, and always on touch
  * screens. Given `onOpen`, the title opens the card. `compact` is for narrow columns, such as a
- * calendar's days.
+ * calendar's days. `variant="board"` is the board's v2 tile: a white tile that lifts off its
+ * lane, a bolder title, its details as pills, a ring when picked, and faded once it is done.
  */
 export function CardTile({
   title,
@@ -31,6 +33,7 @@ export function CardTile({
   pending = false,
   moving = false,
   compact = false,
+  variant,
   selected = false,
   focusing = false,
   burst = false,
@@ -53,6 +56,8 @@ export function CardTile({
   /** Shown faded until the server confirms the card's move. */
   moving?: boolean;
   compact?: boolean;
+  /** "board": the v2 tile the board's columns show. */
+  variant?: "board";
   /** Picked with the keyboard. */
   selected?: boolean;
   /** The focus timer is running on this card. */
@@ -61,8 +66,11 @@ export function CardTile({
   burst?: boolean;
   /** Why the card's last move was refused, with a way to try it again. */
   problem?: { reason: string; onRetry: () => void };
-  /** The board and column it sits in, for views that show cards from many boards. */
-  where?: { icon: string | null; label: string };
+  /**
+   * The board and column it sits in, for views that show cards from many boards. Given the
+   * board's colour, it shows as a chip in the board's pastel.
+   */
+  where?: { icon: string | null; label: string; colour?: BoardColour };
   /** The card's checklist, counted. */
   checklist?: { done: number; total: number } | null;
   repeat?: RepeatLine | null;
@@ -84,11 +92,18 @@ export function CardTile({
   const hasCorner = hasMenu || Boolean(sun);
   const showDoneMark = done && !onCheck;
   const showDoneLabel = done && !(repeat && onCheck);
+  const board = variant === "board";
+  // On the board each detail is a pill; elsewhere they share one quiet line.
+  const pill = board ? "h-[26px] rounded-full px-[10px] font-bold whitespace-nowrap" : "";
 
   return (
     <article
       aria-busy={pending || moving || undefined}
-      className={`group relative flex flex-col rounded-xl border bg-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-[border-color,box-shadow] duration-150 hover:border-card-line-hover hover:shadow-[0_4px_14px_rgba(16,24,40,0.08)] motion-reduce:transition-none ${compact ? "gap-[6px] px-3 py-[10px]" : "gap-2 px-[14px] py-3"} ${problem ? "border-danger" : selected ? "border-accent shadow-[0_0_0_3px_var(--color-accent-ring)]" : focusing ? "border-accent" : "border-card-line"} ${pending || moving ? "opacity-60" : ""}`}
+      className={`group relative flex flex-col bg-surface transition-[border-color,box-shadow,opacity] duration-150 motion-reduce:transition-none ${
+        board
+          ? `rounded-tile gap-[10px] p-[14px] ${problem ? "shadow-[0_0_0_2px_var(--color-danger)]" : selected ? "shadow-tile-picked" : focusing ? "shadow-[0_0_0_2px_var(--color-accent),var(--shadow-tile)]" : "shadow-tile hover:shadow-tile-hover"} ${pending || moving ? "opacity-60" : done ? "opacity-[0.78]" : ""}`
+          : `rounded-xl border shadow-[0_1px_2px_rgba(16,24,40,0.04)] hover:border-card-line-hover hover:shadow-[0_4px_14px_rgba(16,24,40,0.08)] ${compact ? "gap-[6px] px-3 py-[10px]" : "gap-2 px-[14px] py-3"} ${problem ? "border-danger" : selected ? "border-accent shadow-[0_0_0_3px_var(--color-accent-ring)]" : focusing ? "border-accent" : "border-card-line"} ${pending || moving ? "opacity-60" : ""}`
+      }`}
     >
       <div className="flex items-start gap-2">
         {onCheck && (
@@ -131,14 +146,14 @@ export function CardTile({
           </svg>
         )}
         <h3
-          className={`min-w-0 flex-1 font-semibold tracking-[-0.005em] [overflow-wrap:anywhere] ${compact ? "line-clamp-4 text-[13px] leading-[18px]" : "line-clamp-6 text-[14px] leading-5"} ${hasCorner ? "pointer-coarse:pr-9" : ""} ${sun ? "pr-7" : ""} ${face.muted ? "text-ink-soft" : "text-ink"}`}
+          className={`min-w-0 flex-1 tracking-[-0.005em] [overflow-wrap:anywhere] ${board ? "line-clamp-6 text-[15px] leading-[21px] font-bold" : compact ? "line-clamp-4 text-[13px] leading-[18px] font-semibold" : "line-clamp-6 text-[14px] leading-5 font-semibold"} ${hasCorner ? "pointer-coarse:pr-9" : ""} ${sun ? "pr-7" : ""} ${face.muted ? "text-ink-soft" : "text-ink"}`}
         >
           {onOpen ? (
             <button
               type="button"
               data-card-open
               onClick={onOpen}
-              className="text-left outline-none after:absolute after:inset-0 after:rounded-xl after:content-[''] focus-visible:shadow-none focus-visible:after:shadow-[0_0_0_3px_var(--color-accent-ring)]"
+              className={`text-left outline-none after:absolute after:inset-0 after:content-[''] focus-visible:shadow-none focus-visible:after:shadow-[0_0_0_3px_var(--color-accent-ring)] ${board ? "after:rounded-tile" : "after:rounded-xl"}`}
             >
               {title}
             </button>
@@ -149,22 +164,30 @@ export function CardTile({
       </div>
 
       {(showDoneLabel || metaLine || where || focusing || checklist || repeat) && (
-        <div className="flex flex-wrap items-center gap-x-[10px] gap-y-1 text-[12px] leading-4 font-semibold text-ink-muted">
+        <div
+          className={`flex flex-wrap items-center text-[12px] leading-4 font-semibold text-ink-muted ${board ? "gap-[6px]" : "gap-x-[10px] gap-y-1"}`}
+        >
           {focusing && (
-            <span className="inline-flex items-center gap-1 text-accent-ink">
+            <span className={`inline-flex items-center gap-1 text-accent-ink ${pill} ${board ? "bg-accent-soft" : ""}`}>
               <TimerIcon />
               Focusing
             </span>
           )}
-          {showDoneLabel && <span className="text-done tabular-nums">{face.meta!.label}</span>}
+          {showDoneLabel && (
+            <span className={`text-done tabular-nums ${pill} ${board ? "inline-flex items-center bg-bar-done" : ""}`}>
+              {face.meta!.label}
+            </span>
+          )}
           {metaLine && (
-            <span className={`tabular-nums ${face.meta?.kind === "overdue" ? "text-danger" : ""}`}>
+            <span
+              className={`tabular-nums ${face.meta?.kind === "overdue" ? "text-danger" : ""} ${pill} ${board ? `inline-flex items-center ${face.meta?.kind === "overdue" ? "bg-danger-soft" : "bg-soft text-ink-soft"}` : ""}`}
+            >
               {face.meta?.kind === "due" && <span className="sr-only">Due </span>}
               {metaLine}
             </span>
           )}
           {checklist && (
-            <span className="inline-flex items-center gap-1 tabular-nums">
+            <span className={`inline-flex items-center gap-1 tabular-nums ${pill} ${board ? "bg-soft text-ink-soft" : ""}`}>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <rect x="4" y="4" width="16" height="16" rx="4" />
                 <path d="M8.5 12l2.5 2.5 4.5-5" />
@@ -174,7 +197,7 @@ export function CardTile({
             </span>
           )}
           {repeat && (
-            <span className="inline-flex items-center gap-1">
+            <span className={`inline-flex items-center gap-1 ${pill} ${board ? "bg-soft text-ink-soft" : ""}`}>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M17 2l3 3-3 3" />
                 <path d="M4 11V9a4 4 0 014-4h12M7 22l-3-3 3-3" />
@@ -184,7 +207,9 @@ export function CardTile({
             </span>
           )}
           {where && (
-            <span className="inline-flex min-w-0 items-center gap-1">
+            <span
+              className={`inline-flex min-w-0 items-center gap-1 ${where.colour ? `h-6 rounded-full px-2 ${BOARD_COLOUR_CLASSES[where.colour].fill} ${BOARD_COLOUR_CLASSES[where.colour].ink}` : ""}`}
+            >
               {where.icon && <span aria-hidden="true">{where.icon}</span>}
               <span className="truncate">{where.label}</span>
             </span>
@@ -217,7 +242,7 @@ export function CardTile({
           aria-disabled={sun.full && !sun.picked}
           aria-label={sun.picked ? `Take “${title}” off My Day` : sun.full ? "My Day holds three" : `Add “${title}” to My Day`}
           title={sun.picked ? "On My Day" : sun.full ? "My Day holds three" : "Add to My Day"}
-          className={`absolute top-[6px] right-[6px] z-10 flex size-7 items-center justify-center rounded-lg border border-line-soft bg-surface transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none pointer-coarse:top-1 pointer-coarse:right-1 pointer-coarse:size-11 pointer-coarse:opacity-100 ${sun.picked ? "text-[#d9822b] opacity-100" : sun.full ? "cursor-not-allowed text-ink-faint opacity-0" : "text-ink-muted opacity-0 hover:bg-soft"}`}
+          className={`absolute top-[6px] right-[6px] z-10 flex size-7 items-center justify-center rounded-lg border border-line-soft bg-surface transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none pointer-coarse:top-1 pointer-coarse:right-1 pointer-coarse:size-11 pointer-coarse:opacity-100 ${sun.picked ? "text-sun opacity-100" : sun.full ? "cursor-not-allowed text-ink-faint opacity-0" : "text-ink-muted opacity-0 hover:bg-soft"}`}
         >
           <SunIcon />
         </button>
