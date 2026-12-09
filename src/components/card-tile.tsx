@@ -97,7 +97,7 @@ export function CardTile({
   // is a button there, which a heading's clamp sees as one box and never cuts.
   const clamp = compact && !board ? "line-clamp-4" : "line-clamp-6";
   // On the board each detail is a pill; elsewhere they share one quiet line.
-  const pill = board ? "h-[26px] rounded-full px-[10px] font-bold whitespace-nowrap" : "";
+  const pill = board ? "h-[26px] rounded-full px-[10px] font-medium whitespace-nowrap" : "";
 
   return (
     <article
@@ -149,7 +149,7 @@ export function CardTile({
           </svg>
         )}
         <h3
-          className={`min-w-0 flex-1 tracking-[-0.005em] [overflow-wrap:anywhere] ${board ? "text-[15px] leading-[21px] font-bold" : compact ? "text-[13px] leading-[18px] font-semibold" : "text-[14px] leading-5 font-semibold"} ${hasCorner ? "pointer-coarse:pr-9" : ""} ${sun ? "pr-7" : ""} ${face.muted ? "text-ink-soft" : "text-ink"}`}
+          className={`min-w-0 flex-1 tracking-[-0.005em] [overflow-wrap:anywhere] ${board ? "text-[15px] leading-[21px] font-medium" : compact ? "text-[13px] leading-[18px] font-medium" : "text-[14px] leading-5 font-medium"} ${hasCorner ? "pointer-coarse:pr-9" : ""} ${sun ? "pr-7" : ""} ${face.muted ? "text-ink-soft" : "text-ink"}`}
         >
           {onOpen ? (
             <button
@@ -168,7 +168,7 @@ export function CardTile({
 
       {(showDoneLabel || metaLine || where || focusing || checklist || repeat) && (
         <div
-          className={`flex flex-wrap items-center text-[12px] leading-4 font-semibold text-ink-muted ${board ? "gap-[6px]" : "gap-x-[10px] gap-y-1"}`}
+          className={`flex flex-wrap items-center text-[12px] leading-4 font-medium text-ink-muted ${board ? "gap-[6px]" : "gap-x-[10px] gap-y-1"}`}
         >
           {focusing && (
             <span className={`inline-flex items-center gap-1 text-accent-ink ${pill} ${board ? "bg-accent-soft" : ""}`}>
@@ -224,13 +224,13 @@ export function CardTile({
 
       {problem && (
         <div className="relative z-10 flex items-center gap-2 border-t border-line pt-2">
-          <p role="alert" className="min-w-0 flex-1 text-[12px] leading-4 font-semibold text-danger">
+          <p role="alert" className="min-w-0 flex-1 text-[12px] leading-4 font-medium text-danger">
             {problem.reason}
           </p>
           <button
             type="button"
             onClick={problem.onRetry}
-            className="flex h-8 flex-none items-center rounded-lg border border-line px-3 text-[12px] font-bold text-ink hover:bg-ghost-hover"
+            className="flex h-8 flex-none items-center rounded-lg border border-line px-3 text-[12px] font-semibold text-ink hover:bg-ghost-hover"
           >
             Retry
           </button>
@@ -353,7 +353,7 @@ export function RepeatDots({ dots, gap = 4 }: { dots: RepeatDot[]; gap?: number 
 
 function Key({ children }: { children: React.ReactNode }) {
   return (
-    <kbd className="rounded-md border border-line px-[5px] font-sans text-[11px] leading-[18px] font-semibold text-ink-faint max-md:hidden">
+    <kbd className="rounded-md border border-line px-[5px] font-sans text-[11px] leading-[18px] font-medium text-ink-faint max-md:hidden">
       {children}
     </kbd>
   );

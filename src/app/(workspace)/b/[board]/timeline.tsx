@@ -51,7 +51,7 @@ export function Timeline({
   return (
     <div className="flex flex-col gap-3 px-4 pt-4 pb-6 md:px-8 md:pt-5">
       <div className="flex items-center gap-[10px]">
-        <span className="flex-1 text-[15px] font-semibold text-ink-muted">
+        <span className="flex-1 text-[15px] font-medium text-ink-muted">
           {shortDay(start).slice(4)} – {shortDay(last).slice(4)} {last.slice(0, 4)}
         </span>
         <button type="button" aria-label="Earlier" onClick={() => onFrom(addDays(start, -7))} className={NAV_BUTTON}>
@@ -68,7 +68,7 @@ export function Timeline({
       <div className="overflow-x-auto rounded-[14px] border border-line bg-surface">
         <div className="min-w-[720px] lg:min-w-[1000px]" role="table" aria-label="Timeline">
           <div role="row" className="grid grid-cols-[160px_1fr] border-b border-line lg:grid-cols-[300px_1fr]">
-            <div role="columnheader" className="flex h-12 items-center border-r border-line px-4 text-[12px] font-bold text-ink-faint">
+            <div role="columnheader" className="flex h-12 items-center border-r border-line px-4 text-[12px] font-semibold text-ink-faint">
               Card
             </div>
             <div className="grid" style={grid}>
@@ -79,7 +79,7 @@ export function Timeline({
                     key={day}
                     role="columnheader"
                     aria-label={shortDay(day)}
-                    className={`flex h-12 flex-col items-center justify-center gap-px text-[11px] font-semibold text-ink-faint ${weekday === 0 || weekday === 6 ? "bg-soft" : ""}`}
+                    className={`flex h-12 flex-col items-center justify-center gap-px text-[11px] font-medium text-ink-faint ${weekday === 0 || weekday === 6 ? "bg-soft" : ""}`}
                   >
                     <span aria-hidden="true">{WEEKDAY_LETTERS[weekday]}</span>
                     <b
@@ -96,7 +96,7 @@ export function Timeline({
 
           {groups.map(({ column, rows }) => (
             <div key={column.id} role="rowgroup">
-              <div className="flex h-9 items-center gap-2 border-b border-line-soft bg-soft px-4 text-[12px] font-bold text-ink-muted">
+              <div className="flex h-9 items-center gap-2 border-b border-line-soft bg-soft px-4 text-[12px] font-semibold text-ink-muted">
                 <span aria-hidden="true" className="size-2 rounded-full" style={{ background: COLUMN_TYPES[column.type].accent }} />
                 {column.name}
               </div>
@@ -110,7 +110,7 @@ export function Timeline({
                       <button
                         type="button"
                         onClick={() => onOpen(card.id)}
-                        className={`truncate text-left text-[13px] font-semibold hover:underline ${column.type === "done" ? "text-ink-muted" : "text-ink"}`}
+                        className={`truncate text-left text-[13px] font-medium hover:underline ${column.type === "done" ? "text-ink-muted" : "text-ink"}`}
                       >
                         {card.title}
                       </button>
@@ -126,7 +126,7 @@ export function Timeline({
                         <div
                           title={tip}
                           aria-hidden="true"
-                          className="absolute top-[9px] flex h-[26px] items-center overflow-hidden rounded-lg border px-[10px] text-[12px] font-bold whitespace-nowrap"
+                          className="absolute top-[9px] flex h-[26px] items-center overflow-hidden rounded-lg border px-[10px] text-[12px] font-semibold whitespace-nowrap"
                           style={{
                             left: `${(100 * mark.from) / TIMELINE_DAYS}%`,
                             width: `calc(${(100 * (mark.to - mark.from)) / TIMELINE_DAYS}% - 4px)`,
@@ -165,8 +165,8 @@ export function Timeline({
           ))}
 
           <div className="flex min-h-9 flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2 text-[12px]">
-            <span className="font-semibold text-ink-muted">No dates yet:</span>
-            <span className="min-w-0 flex-1 font-medium text-ink-soft">
+            <span className="font-medium text-ink-muted">No dates yet:</span>
+            <span className="min-w-0 flex-1 font-normal text-ink-soft">
               {undated.length === 0
                 ? "none"
                 : undated.map((card, i) => (
@@ -178,7 +178,7 @@ export function Timeline({
                     </span>
                   ))}
             </span>
-            <span className="font-medium text-ink-faint">Give a card a start and due date to see it here</span>
+            <span className="font-normal text-ink-faint">Give a card a start and due date to see it here</span>
           </div>
         </div>
       </div>
@@ -187,7 +187,7 @@ export function Timeline({
 }
 
 const NAV_BUTTON =
-  "flex h-11 w-11 items-center justify-center rounded-[10px] border border-line bg-surface text-[13px] font-semibold text-ink hover:bg-soft md:h-9 md:w-9";
+  "flex h-11 w-11 items-center justify-center rounded-[10px] border border-line bg-surface text-[13px] font-medium text-ink hover:bg-soft md:h-9 md:w-9";
 
 function clip(text: string, length: number): string {
   return text.length > length ? `${text.slice(0, length - 1)}…` : text;

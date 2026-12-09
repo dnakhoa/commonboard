@@ -23,7 +23,7 @@ export type NavBoard = { name: string; href: string; icon: string | null; colour
 
 // A sidebar row, standing on the sky: its colours follow the sky (see the on-sky tokens).
 const ROW =
-  "flex h-11 items-center gap-[10px] rounded-xl px-[10px] pointer-fine:h-10 text-[14px] font-semibold text-on-sky-soft hover:bg-sky-row-hover aria-[current=page]:bg-sky-row-current aria-[current=page]:text-on-sky aria-[current=page]:shadow-sky-row-current";
+  "flex h-11 items-center gap-[10px] rounded-xl px-[10px] pointer-fine:h-10 text-[14px] font-medium text-on-sky-soft hover:bg-sky-row-hover aria-[current=page]:bg-sky-row-current aria-[current=page]:text-on-sky aria-[current=page]:shadow-sky-row-current";
 
 /**
  * Finding your way around. On a wide screen a sidebar on the sky (search, Home, Calendar, List,
@@ -50,7 +50,7 @@ export function WorkspaceNav({ boards, person, targets }: { boards: NavBoard[]; 
       >
         <Link href="/" className="flex items-center gap-[10px] rounded-lg px-2 py-[2px]">
           <LogoMark />
-          <span className="font-display text-[16px] font-extrabold tracking-[-0.02em] text-on-sky">CommonBoard</span>
+          <span className="font-display text-[16px] font-semibold tracking-[-0.02em] text-on-sky">CommonBoard</span>
         </Link>
 
         <button
@@ -60,7 +60,7 @@ export function WorkspaceNav({ boards, person, targets }: { boards: NavBoard[]; 
         >
           <Search size={16} strokeWidth={2} aria-hidden="true" />
           <span className="flex-1">Search</span>
-          <kbd className="rounded-md bg-sky-field px-[6px] font-sans text-[11px] leading-5 font-bold">⌘K</kbd>
+          <kbd className="rounded-md bg-sky-field px-[6px] font-sans text-[11px] leading-5 font-semibold">⌘K</kbd>
         </button>
 
         <div className="flex flex-col gap-[2px]">
@@ -79,7 +79,7 @@ export function WorkspaceNav({ boards, person, targets }: { boards: NavBoard[]; 
         </div>
 
         <div className="flex min-h-0 flex-col gap-[2px] overflow-y-auto">
-          <span className="px-[10px] pb-[6px] text-[12px] font-bold text-on-sky-faint">Boards</span>
+          <span className="px-[10px] pb-[6px] text-[12px] font-semibold text-on-sky-faint">Boards</span>
           {boards.length === 0 && <p className="px-[10px] py-1 text-[13px] text-on-sky-faint">No boards yet</p>}
           {boards.map((board) => (
             <Link
@@ -91,7 +91,7 @@ export function WorkspaceNav({ boards, person, targets }: { boards: NavBoard[]; 
               <BoardIcon icon={board.icon} colour={board.colour} />
               <span className="min-w-0 flex-1 truncate">{board.name}</span>
               {board.open > 0 && (
-                <span className="text-[12px] font-bold text-on-sky-faint tabular-nums" aria-label={`${board.open} open`}>
+                <span className="text-[12px] font-semibold text-on-sky-faint tabular-nums" aria-label={`${board.open} open`}>
                   {board.open}
                 </span>
               )}
@@ -100,7 +100,7 @@ export function WorkspaceNav({ boards, person, targets }: { boards: NavBoard[]; 
           <Link
             href="/boards/new"
             aria-current={pathname === "/boards/new" ? "page" : undefined}
-            className={`${ROW} font-medium`}
+            className={`${ROW} font-normal`}
           >
             <Plus size={18} aria-hidden="true" />
             New board
@@ -120,7 +120,7 @@ export function WorkspaceNav({ boards, person, targets }: { boards: NavBoard[]; 
         ) : (
           <LogoMark size={24} />
         )}
-        <span className="ml-1 min-w-0 flex-1 truncate font-display text-[18px] font-bold tracking-[-0.02em]">{phoneTitle}</span>
+        <span className="ml-1 min-w-0 flex-1 truncate font-display text-[18px] font-semibold tracking-[-0.02em]">{phoneTitle}</span>
         <button
           type="button"
           onClick={() => setSearching(true)}
@@ -177,7 +177,7 @@ function TabLink({
     <Link
       href={href}
       aria-current={current ? "page" : undefined}
-      className="flex flex-col items-center justify-center gap-[3px] text-[11px] font-bold text-ink-faint aria-[current=page]:text-ink"
+      className="flex flex-col items-center justify-center gap-[3px] text-[11px] font-semibold text-ink-faint aria-[current=page]:text-ink"
     >
       {children}
       {label}
@@ -193,7 +193,7 @@ function QuickAddTab({ targets }: { targets: AddTarget[] }) {
   const [open, setOpen] = useState(false);
   const field = useRef<HTMLInputElement>(null);
   const plus = (
-    <span className="flex size-[52px] items-center justify-center rounded-full bg-ink text-canvas shadow-tab-plus">
+    <span className="flex size-[52px] items-center justify-center rounded-full bg-accent text-on-accent shadow-tab-plus">
       <Plus size={24} strokeWidth={2.4} aria-hidden="true" />
     </span>
   );
@@ -222,7 +222,7 @@ function Avatar({ person, className }: { person: Person; className: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`flex flex-none items-center justify-center rounded-full bg-sky-avatar font-bold text-sky-avatar-ink ${className}`}
+      className={`flex flex-none items-center justify-center rounded-full bg-sky-avatar font-semibold text-sky-avatar-ink ${className}`}
     >
       {person.initial}
     </span>
@@ -255,7 +255,7 @@ function AccountMenu({ person }: { person: Person }) {
     <Menu.Root>
       <Menu.Trigger className="flex h-11 w-full items-center gap-[10px] rounded-xl px-[10px] text-left text-on-sky-soft hover:bg-sky-row-hover data-[popup-open]:bg-sky-row-hover">
         <Avatar person={person} className="size-7 text-[12px]" />
-        <span className="min-w-0 flex-1 truncate text-[13px] font-semibold" title={person.email}>
+        <span className="min-w-0 flex-1 truncate text-[13px] font-medium" title={person.email}>
           {person.name ?? person.email}
         </span>
         <MoreHorizontal size={16} className="text-on-sky-faint" aria-hidden="true" />
@@ -264,7 +264,7 @@ function AccountMenu({ person }: { person: Person }) {
         <Menu.Positioner side="top" align="start" sideOffset={8} className="z-50 outline-none">
           <Menu.Popup className={`${MENU_POPUP} w-[224px]`}>
             <div className="mb-1 border-b border-line-soft px-[10px] pt-2 pb-[10px]">
-              <div className="truncate text-[13px] font-semibold">{person.name ?? "You"}</div>
+              <div className="truncate text-[13px] font-medium">{person.name ?? "You"}</div>
               <div className="truncate text-[12px] text-ink-muted">{person.email}</div>
             </div>
             <Menu.LinkItem render={<Link href="/you" />} className={MENU_ITEM}>

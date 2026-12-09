@@ -4,10 +4,10 @@ import { ImageResponse } from "next/og";
 // it can't read the CSS tokens; these are the light theme's values from globals.css
 // (--color-accent, --color-on-accent, --color-canvas, --color-sidebar).
 export const BRAND = {
-  accent: "#4353d9",
+  accent: "#3c5163",
   onAccent: "#ffffff",
-  canvas: "#f7f7f5",
-  sidebar: "#fbfbfa",
+  canvas: "#f5f6f8",
+  sidebar: "#f9fafb",
 } as const;
 
 /**

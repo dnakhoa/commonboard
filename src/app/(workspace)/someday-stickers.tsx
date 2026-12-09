@@ -7,11 +7,8 @@ import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
 import type { SomedayCard } from "@/server/someday";
 import { bringToTodayAction } from "./someday-actions";
 
-/** Each sticker's tilt, in order: written out whole so Tailwind generates them. */
-const TILTS = ["-rotate-[2.5deg]", "rotate-[1.5deg]", "-rotate-1", "rotate-2", "-rotate-[1.5deg]", "rotate-1"];
-
 /**
- * The Someday cards as tilted stickers: the board's colour as a dot, the title (cut short with an
+ * The Someday cards as stickers in a row: the board's colour as a dot, the title (cut short with an
  * ellipsis) and a sun. The sun puts the card in today's My Day and moves it to its board's first
  * to-do column; the sticker leaves at once and comes back if My Day is full.
  */
@@ -31,11 +28,11 @@ export function SomedayStickers({ cards }: { cards: SomedayCard[] }) {
     <ul className="m-0 flex list-none flex-wrap gap-x-2 gap-y-[10px] px-[2px] py-1">
       {cards
         .filter((card) => !gone.includes(card.id))
-        .map((card, i) => (
+        .map((card) => (
           <li
             key={card.id}
             title={`${card.title} · ${card.board.name}`}
-            className={`inline-flex h-[42px] max-w-full min-w-0 items-center gap-2 rounded-full bg-surface pr-[6px] pl-[14px] text-[13px] font-bold whitespace-nowrap shadow-sticker motion-safe:transition-[rotate] motion-safe:duration-200 motion-safe:hover:rotate-0 ${TILTS[i % TILTS.length]}`}
+            className="inline-flex h-[42px] max-w-full min-w-0 items-center gap-2 rounded-full bg-surface pr-[6px] pl-[14px] text-[13px] font-medium whitespace-nowrap shadow-sticker"
           >
             <span aria-hidden="true" className={`size-2 flex-none rounded-[3px] ${BOARD_COLOUR_CLASSES[card.board.colour].mark}`} />
             <span className="min-w-0 truncate">

@@ -15,7 +15,7 @@ export default async function BoardsPage() {
 
   return (
     <div className="flex w-full max-w-[720px] flex-col gap-5 px-4 pt-5 pb-10 md:px-12 md:pt-10">
-      <h1 className="text-[24px] leading-[30px] font-bold tracking-[-0.02em] md:text-[30px] md:leading-9">Boards</h1>
+      <h1 className="text-[24px] leading-[30px] font-semibold tracking-[-0.02em] md:text-[28px] md:leading-[34px]">Boards</h1>
       <BoardTiles boards={boards} work={work} />
     </div>
   );

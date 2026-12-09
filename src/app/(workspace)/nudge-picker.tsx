@@ -10,15 +10,15 @@ const LOOKS = {
   // At the foot of Close the day, beside the teacup button. The phone's foot has no room for it.
   foot: {
     wrap: "flex items-center gap-[10px] max-md:hidden",
-    label: "text-[13px] font-semibold text-ink-muted",
-    select: "h-11 rounded-xl bg-nudge-select pr-8 pl-3 text-[13px] font-bold",
+    label: "text-[13px] font-medium text-ink-muted",
+    select: "h-11 rounded-xl bg-nudge-select pr-8 pl-3 text-[13px] font-semibold",
     chevron: "right-[10px]",
   },
   // A setting on the You page, laid out like Appearance.
   row: {
     wrap: "flex flex-col gap-2",
-    label: "text-[13px] font-semibold",
-    select: "h-11 w-full rounded-[10px] border border-field-line bg-surface pr-10 pl-3 text-[14px] font-semibold",
+    label: "text-[13px] font-medium",
+    select: "h-11 w-full rounded-[10px] border border-field-line bg-surface pr-10 pl-3 text-[14px] font-medium",
     chevron: "right-[14px]",
   },
 } as const;

@@ -478,11 +478,11 @@ export function BoardColumns({
       <header className="flex items-center gap-3 px-4 pt-4 md:gap-[14px] md:px-8 md:pt-7">
         <span
           aria-hidden="true"
-          className={`hidden size-14 flex-none items-center justify-center rounded-[18px] text-[30px] leading-none md:flex ${BOARD_COLOUR_CLASSES[colour].fill}`}
+          className={`hidden size-14 flex-none items-center justify-center rounded-2xl text-[30px] leading-none md:flex ${BOARD_COLOUR_CLASSES[colour].fill}`}
         >
           {icon ?? <span className={`size-5 rounded-[6px] ${BOARD_COLOUR_CLASSES[colour].mark}`} />}
         </span>
-        <h1 className="hidden min-w-0 flex-1 truncate font-display text-[34px] leading-[38px] font-bold tracking-[-0.025em] md:block">
+        <h1 className="hidden min-w-0 flex-1 truncate font-display text-[28px] leading-[34px] font-semibold tracking-[-0.02em] md:block">
           {name}
         </h1>
         <h1 className="sr-only md:hidden">{name}</h1>
@@ -499,7 +499,7 @@ export function BoardColumns({
               onClick={() =>
                 setQuery({ view: each === "board" ? null : each, from: null })
               }
-              className={`flex h-11 items-center gap-[6px] rounded-[10px] px-3 text-[13px] font-bold md:pointer-fine:h-[34px] ${mode === each ? "bg-surface text-ink shadow-segment-on" : "text-ink-muted hover:text-ink"}`}
+              className={`flex h-11 items-center gap-[6px] rounded-[10px] px-3 text-[13px] font-semibold md:pointer-fine:h-[34px] ${mode === each ? "bg-surface text-ink shadow-segment-on" : "text-ink-muted hover:text-ink"}`}
             >
               {each === "board" ? (
                 <LayoutGrid size={15} strokeWidth={2} aria-hidden="true" />
@@ -513,7 +513,7 @@ export function BoardColumns({
         <button
           type="button"
           onClick={() => setEditOpen(true)}
-          className="ml-auto flex h-11 flex-none items-center gap-2 rounded-[13px] bg-surface/70 px-3 text-[13px] font-bold text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-surface md:ml-0 md:pointer-fine:h-10"
+          className="ml-auto flex h-11 flex-none items-center gap-2 rounded-[13px] bg-surface/70 px-3 text-[13px] font-semibold text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-surface md:ml-0 md:pointer-fine:h-10"
         >
           <Settings2 size={16} aria-hidden="true" />
           Edit board
@@ -525,7 +525,7 @@ export function BoardColumns({
               setAddingIn(firstOpenColumn.id);
               setPhoneColumnId(firstOpenColumn.id);
             }}
-            className="hidden h-11 flex-none items-center gap-[6px] rounded-[13px] bg-accent px-[14px] text-[14px] font-bold text-on-accent hover:bg-accent-hover md:flex md:pointer-fine:h-10"
+            className="hidden h-11 flex-none items-center gap-[6px] rounded-[13px] bg-accent px-[14px] text-[14px] font-semibold text-on-accent hover:bg-accent-hover md:flex md:pointer-fine:h-10"
           >
             <Plus size={16} strokeWidth={2.4} aria-hidden="true" />
             New card
@@ -563,7 +563,7 @@ export function BoardColumns({
                     role="tab"
                     aria-selected={selected}
                     onClick={() => setPhoneColumnId(column.id)}
-                    className={`flex h-11 flex-[1_0_auto] items-center justify-center gap-1 rounded-[10px] px-3 text-[13px] font-bold whitespace-nowrap ${selected ? "bg-surface text-ink shadow-segment-on" : "text-ink-muted"}`}
+                    className={`flex h-11 flex-[1_0_auto] items-center justify-center gap-1 rounded-[10px] px-3 text-[13px] font-semibold whitespace-nowrap ${selected ? "bg-surface text-ink shadow-segment-on" : "text-ink-muted"}`}
                   >
                     {column.name}
                     <span aria-hidden="true">·</span>
@@ -613,11 +613,11 @@ export function BoardColumns({
                       />
                     )}
                     {note && <span className="sr-only">{note}</span>}
-                    <h2 className="truncate font-sans text-[15px] leading-5 font-bold">
+                    <h2 className="truncate font-sans text-[15px] leading-5 font-semibold">
                       {column.name}
                     </h2>
                     <span
-                      className="text-[12px] font-bold text-ink-faint tabular-nums"
+                      className="text-[12px] font-semibold text-ink-faint tabular-nums"
                       aria-label={cardCountLabel(count, column.limit)}
                     >
                       {column.limit ? `${count} / ${column.limit}` : count}

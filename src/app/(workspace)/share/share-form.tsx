@@ -76,7 +76,7 @@ export function ShareForm({
           type="submit"
           form={FORM_ID}
           disabled={pending || added}
-          className="h-11 rounded-[10px] px-3 text-[15px] font-extrabold text-accent-ink hover:bg-ghost-hover disabled:opacity-50"
+          className="h-11 rounded-[10px] px-3 text-[15px] font-semibold text-accent-ink hover:bg-ghost-hover disabled:opacity-50"
         >
           {pending ? "Adding…" : "Add"}
         </button>
@@ -85,11 +85,11 @@ export function ShareForm({
       <form id={FORM_ID} onSubmit={add} className="flex min-w-0 flex-col gap-5">
         {result.reason && (
           <div role="alert" className="flex flex-col gap-2 rounded-[10px] bg-danger-soft p-3">
-            <p className="text-[13px] leading-[18px] font-semibold text-danger">{result.reason}</p>
+            <p className="text-[13px] leading-[18px] font-medium text-danger">{result.reason}</p>
             {result.cardHref && (
               <Link
                 href={result.cardHref}
-                className="flex h-11 items-center self-start rounded-[10px] px-3 text-[14px] font-semibold text-accent-ink hover:bg-ghost-hover"
+                className="flex h-11 items-center self-start rounded-[10px] px-3 text-[14px] font-medium text-accent-ink hover:bg-ghost-hover"
               >
                 Open the card
               </Link>
@@ -104,7 +104,7 @@ export function ShareForm({
               title={linkTitle || readableAddress(link)}
               address={linkTitle ? readableAddress(link) : siteOf(link)}
             />
-            {doi?.found && <span className="text-[12px] font-semibold text-done">✓ Title filled in from the DOI</span>}
+            {doi?.found && <span className="text-[12px] font-medium text-done">✓ Title filled in from the DOI</span>}
             {doi && !doi.found && (
               <span className="text-[12px] leading-4 text-ink-muted">
                 Couldn&apos;t find this DOI&apos;s details, so the title is what was shared.
@@ -114,7 +114,7 @@ export function ShareForm({
         )}
 
         <div className="flex flex-col gap-2">
-          <label htmlFor="share-title" className="text-[13px] font-bold text-ink">
+          <label htmlFor="share-title" className="text-[13px] font-semibold text-ink">
             Card title
           </label>
           <textarea
@@ -122,13 +122,13 @@ export function ShareForm({
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             maxLength={MAX_TITLE}
-            className="min-h-[100px] w-full resize-y rounded-[10px] border border-line bg-surface px-3 py-[10px] text-[16px] leading-[22px] font-semibold text-ink"
+            className="min-h-[100px] w-full resize-y rounded-[10px] border border-line bg-surface px-3 py-[10px] text-[16px] leading-[22px] font-medium text-ink"
           />
         </div>
 
         <div className="flex flex-col">
           <div className="flex min-h-12 items-center gap-3 border-b border-line-soft">
-            <label htmlFor="share-board" className="w-[84px] flex-none text-[14px] font-semibold text-ink-muted">
+            <label htmlFor="share-board" className="w-[84px] flex-none text-[14px] font-medium text-ink-muted">
               Board
             </label>
             <div className="flex min-w-0 flex-1 justify-end">
@@ -136,7 +136,7 @@ export function ShareForm({
                 id="share-board"
                 value={board.id}
                 onChange={(event) => pickBoard(event.target.value)}
-                className="h-11 max-w-full min-w-0 truncate rounded-[10px] bg-transparent px-1 text-right text-[15px] font-semibold text-ink hover:bg-ghost-hover"
+                className="h-11 max-w-full min-w-0 truncate rounded-[10px] bg-transparent px-1 text-right text-[15px] font-medium text-ink hover:bg-ghost-hover"
               >
                 {boards.map((each) => (
                   <option key={each.id} value={each.id}>
@@ -147,7 +147,7 @@ export function ShareForm({
             </div>
           </div>
           <div className="flex min-h-12 items-center gap-3 border-b border-line-soft">
-            <label htmlFor="share-column" className="w-[84px] flex-none text-[14px] font-semibold text-ink-muted">
+            <label htmlFor="share-column" className="w-[84px] flex-none text-[14px] font-medium text-ink-muted">
               Column
             </label>
             <div className="flex min-w-0 flex-1 justify-end">
@@ -155,7 +155,7 @@ export function ShareForm({
                 id="share-column"
                 value={columnId}
                 onChange={(event) => setColumnId(event.target.value)}
-                className="h-11 max-w-full min-w-0 truncate rounded-[10px] bg-transparent px-1 text-right text-[15px] font-semibold text-ink hover:bg-ghost-hover"
+                className="h-11 max-w-full min-w-0 truncate rounded-[10px] bg-transparent px-1 text-right text-[15px] font-medium text-ink hover:bg-ghost-hover"
               >
                 {board.columns.map((column) => (
                   <option key={column.id} value={column.id}>
@@ -168,7 +168,7 @@ export function ShareForm({
         </div>
 
         <div className="flex flex-col gap-2">
-          <label htmlFor="share-note" className="text-[13px] font-bold text-ink">
+          <label htmlFor="share-note" className="text-[13px] font-semibold text-ink">
             Note
           </label>
           <textarea

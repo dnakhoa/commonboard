@@ -74,7 +74,7 @@ export function Shortcuts({ onSearch }: { onSearch: () => void }) {
         <Dialog.Backdrop className="fixed inset-0 z-50 bg-scrim" />
         <Dialog.Popup className="fixed top-3 left-1/2 z-50 max-h-[calc(100dvh-24px)] w-[calc(100%-24px)] max-w-[620px] -translate-x-1/2 overflow-y-auto rounded-2xl border border-line bg-surface shadow-[0_12px_32px_rgba(16,24,40,0.16)] outline-none md:top-[120px]">
           <div className="flex h-16 items-center gap-2 border-b border-line-soft pr-4 pl-6">
-            <Dialog.Title className="m-0 flex-1 text-[17px] font-bold tracking-[-0.01em]">Keyboard shortcuts</Dialog.Title>
+            <Dialog.Title className="m-0 flex-1 text-[17px] font-semibold tracking-[-0.01em]">Keyboard shortcuts</Dialog.Title>
             <Dialog.Close aria-label="Close" className="flex size-9 items-center justify-center rounded-[10px] text-ink-muted hover:bg-ghost-hover hover:text-ink">
               <X size={18} strokeWidth={2.2} aria-hidden="true" />
             </Dialog.Close>
@@ -92,7 +92,7 @@ export function Shortcuts({ onSearch }: { onSearch: () => void }) {
 function Group({ title, rows }: { title: string; rows: [string, string[]][] }) {
   return (
     <section>
-      <h3 className="m-0 pt-[14px] pb-[6px] text-[12px] font-bold tracking-[0.02em] text-ink-faint uppercase">{title}</h3>
+      <h3 className="m-0 pt-[14px] pb-[6px] text-[12px] font-semibold tracking-[0.02em] text-ink-faint uppercase">{title}</h3>
       <dl className="m-0">
         {rows.map(([label, keys]) => (
           <div key={label} className="flex min-h-[34px] items-center gap-3 text-[14px]">
@@ -101,7 +101,7 @@ function Group({ title, rows }: { title: string; rows: [string, string[]][] }) {
               {keys.map((key) => (
                 <kbd
                   key={key}
-                  className="flex h-[26px] min-w-[26px] items-center justify-center rounded-md border border-b-2 border-line px-[7px] font-sans text-[12px] font-bold text-ink-soft"
+                  className="flex h-[26px] min-w-[26px] items-center justify-center rounded-md border border-b-2 border-line px-[7px] font-sans text-[12px] font-semibold text-ink-soft"
                 >
                   {key}
                 </kbd>

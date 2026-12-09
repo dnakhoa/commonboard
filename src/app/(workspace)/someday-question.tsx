@@ -149,7 +149,7 @@ export function SomedayQuestion({
     <Dialog.Root open={ask !== null} onOpenChange={(open) => !open && !pending && onKeep()}>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-40 bg-ask-scrim backdrop-blur-[3px] transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 motion-reduce:transition-none" />
-        <Dialog.Popup className="fixed inset-x-0 bottom-0 z-50 max-h-[90dvh] overflow-y-auto rounded-t-window bg-surface px-[18px] pt-[10px] pb-[calc(34px+env(safe-area-inset-bottom))] text-ink shadow-ask outline-none transition-[opacity,translate] duration-200 ease-out data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 max-md:data-[ending-style]:translate-y-full max-md:data-[starting-style]:translate-y-full motion-reduce:transition-none md:inset-auto md:top-1/2 md:left-1/2 md:w-[520px] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-[30px] md:p-6">
+        <Dialog.Popup className="fixed inset-x-0 bottom-0 z-50 max-h-[90dvh] overflow-y-auto rounded-t-window bg-surface px-[18px] pt-[10px] pb-[calc(34px+env(safe-area-inset-bottom))] text-ink shadow-ask outline-none transition-[opacity,translate] duration-200 ease-out data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 max-md:data-[ending-style]:translate-y-full max-md:data-[starting-style]:translate-y-full motion-reduce:transition-none md:inset-auto md:top-1/2 md:left-1/2 md:w-[520px] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-window md:p-6">
           <Dialog.Close
             aria-label="Keep it where it is"
             disabled={pending}
@@ -181,8 +181,8 @@ function Question({
 
   return (
     <>
-      <div className="relative overflow-hidden rounded-[20px] bg-linear-160 from-mini-from to-mini-to p-4">
-        <div className="mb-3 flex items-center gap-2 text-[13px] font-bold text-ink-soft">
+      <div className="relative overflow-hidden rounded-2xl bg-linear-160 from-mini-from to-mini-to p-4">
+        <div className="mb-3 flex items-center gap-2 text-[13px] font-semibold text-ink-soft">
           <span
             aria-hidden="true"
             className={`flex size-6 flex-none items-center justify-center rounded-[8px] text-[12px] ${ask.board.icon ? colours.fill : colours.mark}`}
@@ -194,7 +194,7 @@ function Question({
         <div role="img" aria-label={picture} className="flex gap-[5px] md:gap-2">
           {columns.map((column, i) => (
             <div key={`${column.name}-${i}`} className="min-h-[92px] min-w-0 flex-1 rounded-[14px] bg-mini-column p-1.5 md:p-2">
-              <div className="mb-2 flex items-center gap-[5px] overflow-hidden text-[11px] font-bold whitespace-nowrap text-ink-muted">
+              <div className="mb-2 flex items-center gap-[5px] overflow-hidden text-[11px] font-semibold whitespace-nowrap text-ink-muted">
                 <span className="size-[7px] flex-none rounded-full" style={{ background: COLUMN_TYPES[column.type].accent }} />
                 {column.name}
               </div>
@@ -203,18 +203,18 @@ function Question({
             </div>
           ))}
           <div className="relative min-h-[92px] min-w-0 flex-[1.75] rounded-[14px] bg-mini-new p-1.5 shadow-[0_0_0_2px_var(--color-mini-new-ring),var(--shadow-mini-new)] md:p-2">
-            <div className="mb-2 flex items-center gap-[5px] overflow-hidden text-[11px] font-bold whitespace-nowrap text-mini-new-ink">
+            <div className="mb-2 flex items-center gap-[5px] overflow-hidden text-[11px] font-semibold whitespace-nowrap text-mini-new-ink">
               <FluentEmoji name="card_file_box" size={14} />
               Someday
             </div>
-            <div className="truncate rounded-[9px] bg-mini-new-card px-2 py-[7px] text-[11px] font-bold text-mini-new-ink">
+            <div className="truncate rounded-[9px] bg-mini-new-card px-2 py-[7px] text-[11px] font-semibold text-mini-new-ink">
               {ask.card.title}
             </div>
           </div>
         </div>
       </div>
 
-      <Dialog.Title className="mt-5 mb-2 font-display text-[26px] leading-[30px] font-bold tracking-[-0.025em]">
+      <Dialog.Title className="mt-5 mb-2 font-display text-[24px] leading-[30px] font-semibold tracking-[-0.02em]">
         Give {ask.board.name} a Someday column?
       </Dialog.Title>
       <Dialog.Description className="m-0 text-[14px] leading-[21px] text-ink-muted">
@@ -227,7 +227,7 @@ function Question({
           type="button"
           onClick={onKeep}
           disabled={pending}
-          className="h-[50px] min-w-0 flex-1 truncate rounded-2xl bg-ask-keep px-3 text-[14px] font-bold text-ink focus-visible:shadow-[0_0_0_3px_var(--color-accent-ring)] focus-visible:outline-none disabled:opacity-60"
+          className="h-[50px] min-w-0 flex-1 truncate rounded-2xl bg-ask-keep px-3 text-[14px] font-semibold text-ink focus-visible:shadow-[0_0_0_3px_var(--color-accent-ring)] focus-visible:outline-none disabled:opacity-60"
         >
           {ask.columnName ? `Keep it in ${ask.columnName}` : "Keep it"}
         </button>
@@ -235,7 +235,7 @@ function Question({
           type="button"
           onClick={onAdd}
           disabled={pending}
-          className="flex h-[50px] min-w-0 flex-[1.3] items-center justify-center gap-2 rounded-2xl bg-linear-135 from-ask-yes-from to-ask-yes-to px-3 text-[14px] font-bold text-ask-yes-ink shadow-ask-yes focus-visible:shadow-[0_0_0_3px_var(--color-accent-ring)] focus-visible:outline-none disabled:opacity-60"
+          className="flex h-[50px] min-w-0 flex-[1.3] items-center justify-center gap-2 rounded-2xl bg-linear-135 from-ask-yes-from to-ask-yes-to px-3 text-[14px] font-semibold text-ask-yes-ink shadow-ask-yes focus-visible:shadow-[0_0_0_3px_var(--color-accent-ring)] focus-visible:outline-none disabled:opacity-60"
         >
           <FluentEmoji name="card_file_box" size={22} />
           <span className="truncate">{pending ? "Adding…" : "Add a Someday column"}</span>

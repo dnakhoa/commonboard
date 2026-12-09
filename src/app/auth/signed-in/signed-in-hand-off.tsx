@@ -54,7 +54,7 @@ export function SignedInHandOff({ next }: { next: string }) {
         <path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       <div className="flex flex-col gap-2">
-        <h1 className="text-[26px] leading-8 font-bold tracking-[-0.02em]">You&rsquo;re signed in</h1>
+        <h1 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">You&rsquo;re signed in</h1>
         <p className="text-[15px] leading-6 text-ink-soft">
           {closeRefused
             ? "Your browser keeps this tab open, so close it from its tab. Your other CommonBoard tab is signed in."
@@ -66,7 +66,7 @@ export function SignedInHandOff({ next }: { next: string }) {
           <button
             type="button"
             onClick={close}
-            className="h-11 rounded-[10px] bg-accent px-[18px] text-[15px] font-semibold text-on-accent hover:bg-accent-hover"
+            className="h-11 rounded-[10px] bg-accent px-[18px] text-[15px] font-medium text-on-accent hover:bg-accent-hover"
           >
             Close this tab
           </button>
@@ -74,7 +74,7 @@ export function SignedInHandOff({ next }: { next: string }) {
         <button
           type="button"
           onClick={() => router.replace(next)}
-          className="h-11 rounded-[10px] border border-field-line bg-surface px-4 text-[15px] font-semibold hover:bg-soft"
+          className="h-11 rounded-[10px] border border-field-line bg-surface px-4 text-[15px] font-medium hover:bg-soft"
         >
           Continue here instead
         </button>

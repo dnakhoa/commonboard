@@ -146,7 +146,7 @@ export function EditBoard({
         <button
           type="button"
           onClick={addColumn}
-          className="flex h-12 items-center justify-center gap-2 rounded-tile text-[14px] font-bold text-ink-muted shadow-[inset_0_0_0_2px_var(--color-line)] hover:bg-panel-field hover:text-ink"
+          className="flex h-12 items-center justify-center gap-2 rounded-tile text-[14px] font-semibold text-ink-muted shadow-[inset_0_0_0_2px_var(--color-line)] hover:bg-panel-field hover:text-ink"
         >
           <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
           Add a column
@@ -283,7 +283,7 @@ function ColumnRow({
 
   return (
     <div
-      className={`flex flex-col gap-[6px] rounded-[18px] bg-panel-field p-[10px] ${flash ? "shadow-[inset_0_0_0_2px_var(--color-accent),0_0_0_3px_var(--color-accent-ring)]" : ""}`}
+      className={`flex flex-col gap-[6px] rounded-xl bg-panel-field p-[10px] ${flash ? "shadow-[inset_0_0_0_2px_var(--color-accent),0_0_0_3px_var(--color-accent-ring)]" : ""}`}
     >
       <div className="flex items-center gap-[6px] max-md:flex-wrap">
         <div className="flex flex-col gap-[2px] max-md:flex-row pointer-coarse:flex-row">
@@ -306,7 +306,7 @@ function ColumnRow({
           onChange={(event) => setDraft(event.target.value)}
           onBlur={commit}
           onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
-          className="h-11 min-w-0 flex-1 rounded-[12px] border border-transparent bg-transparent px-2 text-[16px] font-bold text-ink outline-none hover:bg-surface/60 focus:border-accent focus:bg-surface focus:shadow-[0_0_0_3px_var(--color-accent-ring)] md:text-[14px] md:pointer-fine:h-9"
+          className="h-11 min-w-0 flex-1 rounded-[12px] border border-transparent bg-transparent px-2 text-[16px] font-semibold text-ink outline-none hover:bg-surface/60 focus:border-accent focus:bg-surface focus:shadow-[0_0_0_3px_var(--color-accent-ring)] md:text-[14px] md:pointer-fine:h-9"
         />
         <label className="sr-only" htmlFor={typeId}>
           Type of {column.name}
@@ -353,7 +353,7 @@ function ColumnRow({
             <button
               type="button"
               onClick={() => onConfirm(moveTo)}
-              className="h-11 rounded-[12px] bg-danger px-3 text-[13px] font-bold text-surface md:pointer-fine:h-9"
+              className="h-11 rounded-[12px] bg-danger px-3 text-[13px] font-semibold text-surface md:pointer-fine:h-9"
             >
               Move and remove
             </button>

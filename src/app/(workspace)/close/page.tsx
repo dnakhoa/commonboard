@@ -56,11 +56,11 @@ async function CloseTheDayView() {
         <header className="flex items-end gap-3 px-5 pt-2 pb-[18px] md:items-center md:gap-4 md:p-0">
           <FluentEmoji name="crescent_moon" size={64} className="max-md:size-12" />
           <div className="min-w-0">
-            <p className="m-0 text-[13px] leading-[18px] font-bold text-on-sky-soft">
+            <p className="m-0 text-[13px] leading-[18px] font-semibold text-on-sky-soft">
               <span className="max-md:hidden">{stamp.long}</span>
               <span className="md:hidden">{stamp.short}</span>
             </p>
-            <h1 className="m-0 mt-[2px] font-display text-[30px] leading-[34px] font-bold tracking-[-0.025em] text-on-sky md:text-[46px] md:leading-[48px]">
+            <h1 className="m-0 mt-[2px] font-display text-[30px] leading-[34px] font-semibold tracking-[-0.02em] text-on-sky md:text-[40px] md:leading-[44px]">
               Closing the day
             </h1>
           </div>

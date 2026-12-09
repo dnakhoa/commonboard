@@ -12,7 +12,7 @@ const LINK_FAILED = "That sign-in link has expired or was already used. Send you
 const RESEND_AFTER = 60;
 const CODE_LENGTH = 6;
 
-const H1 = "text-[26px] leading-8 font-bold tracking-[-0.02em]";
+const H1 = "text-[28px] leading-[34px] font-semibold tracking-[-0.02em]";
 
 export function SignInForm({ next, linkFailed }: { next: string; linkFailed: boolean }) {
   const [state, formAction, pending] = useActionState<SignInState, FormData>(requestSignInLink, {
@@ -51,7 +51,7 @@ export function SignInForm({ next, linkFailed }: { next: string; linkFailed: boo
       </div>
       <input type="hidden" name="next" value={next} />
       <div className="flex flex-col gap-[6px]">
-        <label htmlFor="email" className="text-[13px] font-semibold">
+        <label htmlFor="email" className="text-[13px] font-medium">
           Email
         </label>
         <input
@@ -69,14 +69,14 @@ export function SignInForm({ next, linkFailed }: { next: string; linkFailed: boo
         />
       </div>
       {error && (
-        <p id="sign-in-error" role="alert" className="rounded-[10px] bg-danger-soft px-3 py-2 text-[13px] font-semibold text-danger">
+        <p id="sign-in-error" role="alert" className="rounded-[10px] bg-danger-soft px-3 py-2 text-[13px] font-medium text-danger">
           {error}
         </p>
       )}
       <button
         type="submit"
         disabled={pending}
-        className="flex h-[46px] items-center justify-center rounded-[10px] bg-accent px-4 text-[15px] font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-70"
+        className="flex h-[46px] items-center justify-center rounded-[10px] bg-accent px-4 text-[15px] font-medium text-on-accent hover:bg-accent-hover disabled:opacity-70"
       >
         {pending ? "Sending…" : "Email me a sign-in link"}
       </button>
@@ -155,7 +155,7 @@ function WaitForLink({
         </p>
       </div>
       <CodeField email={email} onSignedIn={finish} />
-      <div className="flex flex-wrap items-center gap-4 text-[14px] font-semibold">
+      <div className="flex flex-wrap items-center gap-4 text-[14px] font-medium">
         <button type="button" onClick={onStartOver} className="text-accent hover:text-accent-hover">
           Use a different email
         </button>
@@ -249,7 +249,7 @@ function CodeField({ email, onSignedIn }: { email: string; onSignedIn: () => voi
             return (
               <div
                 key={index}
-                className={`flex h-16 min-w-0 flex-1 items-center justify-center rounded-xl border-[1.5px] bg-surface font-display text-[28px] font-bold text-ink tabular-nums transition-[border-color,background-color,box-shadow] duration-150 motion-reduce:transition-none ${look}`}
+                className={`flex h-16 min-w-0 flex-1 items-center justify-center rounded-xl border-[1.5px] bg-surface font-display text-[28px] font-semibold text-ink tabular-nums transition-[border-color,background-color,box-shadow] duration-150 motion-reduce:transition-none ${look}`}
               >
                 {digit}
                 {isActive && !digit && <span className="code-caret h-7 w-0.5 rounded-[1px] bg-accent" />}
@@ -279,13 +279,13 @@ function CodeField({ email, onSignedIn }: { email: string; onSignedIn: () => voi
       <button
         type="submit"
         disabled={checking || signedIn}
-        className="flex h-[46px] items-center justify-center gap-2 rounded-[10px] bg-accent px-4 text-[15px] font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-70"
+        className="flex h-[46px] items-center justify-center gap-2 rounded-[10px] bg-accent px-4 text-[15px] font-medium text-on-accent hover:bg-accent-hover disabled:opacity-70"
       >
         {signedIn && <Check className="size-[18px]" strokeWidth={2.4} aria-hidden="true" />}
         {checking ? "Checking…" : signedIn ? "Signed in" : "Sign in"}
       </button>
       {error && (
-        <p id="code-error" role="alert" className="rounded-[10px] bg-danger-soft px-3 py-2 text-[13px] font-semibold text-danger">
+        <p id="code-error" role="alert" className="rounded-[10px] bg-danger-soft px-3 py-2 text-[13px] font-medium text-danger">
           {error}
         </p>
       )}

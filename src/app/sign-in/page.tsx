@@ -12,7 +12,7 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
       <div className="flex w-full max-w-[400px] flex-col gap-6">
         <div className="flex items-center gap-[10px]">
           <LogoMark />
-          <span className="text-[15px] font-extrabold tracking-[-0.01em]">CommonBoard</span>
+          <span className="text-[15px] font-semibold tracking-[-0.01em]">CommonBoard</span>
         </div>
         <Suspense>
           <SignInFormFromLink searchParams={searchParams} />

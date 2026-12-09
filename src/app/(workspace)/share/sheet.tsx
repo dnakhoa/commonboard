@@ -17,11 +17,11 @@ export function ShareSheet({ add, children, busy = false }: { add: ReactNode; ch
         <div className="flex h-14 flex-none items-center gap-1 border-b border-line-soft px-[6px]">
           <Link
             href="/"
-            className="flex h-11 w-20 flex-none items-center rounded-[10px] px-3 text-[15px] font-semibold text-accent-ink hover:bg-ghost-hover"
+            className="flex h-11 w-20 flex-none items-center rounded-[10px] px-3 text-[15px] font-medium text-accent-ink hover:bg-ghost-hover"
           >
             Cancel
           </Link>
-          <h1 id="share-heading" className="min-w-0 flex-1 truncate text-center text-[16px] font-bold">
+          <h1 id="share-heading" className="min-w-0 flex-1 truncate text-center text-[16px] font-semibold">
             Add to CommonBoard
           </h1>
           <div className="flex w-20 flex-none justify-end">{add}</div>
@@ -38,7 +38,7 @@ export function AddButtonPlaceholder() {
     <button
       type="button"
       disabled
-      className="h-11 rounded-[10px] px-3 text-[15px] font-extrabold text-accent-ink opacity-50"
+      className="h-11 rounded-[10px] px-3 text-[15px] font-semibold text-accent-ink opacity-50"
     >
       Add
     </button>
@@ -51,12 +51,12 @@ export function LinkPreview({ badge, title, address }: { badge: string; title: s
     <div className="flex min-w-0 items-center gap-[10px] rounded-[10px] border border-line bg-surface p-3">
       <span
         aria-hidden="true"
-        className="flex size-7 flex-none items-center justify-center rounded-lg bg-soft text-[11px] font-extrabold text-ink-muted"
+        className="flex size-7 flex-none items-center justify-center rounded-lg bg-soft text-[11px] font-semibold text-ink-muted"
       >
         {badge}
       </span>
       <div className="min-w-0 flex-1">
-        <div className="text-[13px] leading-[18px] font-semibold [overflow-wrap:anywhere] text-ink">{title}</div>
+        <div className="text-[13px] leading-[18px] font-medium [overflow-wrap:anywhere] text-ink">{title}</div>
         <div className="truncate text-[12px] leading-4 text-ink-muted">{address}</div>
       </div>
     </div>

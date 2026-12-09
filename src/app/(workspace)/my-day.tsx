@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { createContext, startTransition, use, useOptimistic, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { CardTile, SunIcon } from "@/components/card-tile";
-import { FluentEmoji } from "@/components/fluent-emoji";
 import { boardPath } from "@/lib/boards/board-link";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
 import { cardFace } from "@/lib/cards/card-face";
@@ -117,10 +116,10 @@ export function MyDaySection({ work, timeZone }: { work: WorkCard[]; timeZone: s
   return (
     <section aria-labelledby="my-day" className="flex flex-col gap-[10px] md:gap-[14px]">
       <div className="flex flex-wrap items-center gap-x-[10px] gap-y-1">
-        <h2 id="my-day" className="m-0 font-display text-[22px] leading-[26px] font-bold tracking-[-0.025em] md:text-[26px] md:leading-[30px]">
+        <h2 id="my-day" className="m-0 font-display text-[20px] leading-[26px] font-semibold tracking-[-0.02em]">
           My Day
         </h2>
-        <span className="text-[13px] font-medium text-ink-muted max-md:ml-auto">
+        <span className="text-[13px] font-normal text-ink-muted max-md:ml-auto">
           {full ? (
             FULL.day
           ) : (
@@ -145,17 +144,17 @@ export function MyDaySection({ work, timeZone }: { work: WorkCard[]; timeZone: s
         ))}
         {cards.length === 0 ? (
           <Slot wide>
-            <b className="font-bold text-ink-soft">Nothing for today yet</b>
+            <b className="font-medium text-ink-soft">Nothing for today yet</b>
             <span>
-              Press <SunIcon size={12} /> on up to three cards below. It clears each morning.
+              Press <span className="inline-block align-[-2px]"><SunIcon size={12} /></span> on up to three cards below. It clears each morning.
             </span>
           </Slot>
         ) : (
           Array.from({ length: SIZE.day - cards.length }, (_, i) => (
             <Slot key={i}>
-              <b className="font-bold text-ink-soft">Room for one more</b>
+              <b className="font-medium text-ink-soft">Room for one more</b>
               <span>
-                Press <SunIcon size={12} /> on any card
+                Press <span className="inline-block align-[-2px]"><SunIcon size={12} /></span> on any card
               </span>
             </Slot>
           ))
@@ -188,17 +187,17 @@ function MyDayCard({
 
   return (
     <article
-      className={`relative flex min-h-[150px] flex-[0_0_232px] snap-start flex-col rounded-[20px] py-[14px] pr-[14px] pl-4 md:min-h-[172px] md:rounded-[22px] ${colour.fill}`}
+      className={`relative flex min-h-[150px] flex-[0_0_232px] snap-start flex-col rounded-2xl py-[14px] pr-[14px] pl-4 md:min-h-[172px] ${colour.fill}`}
     >
-      <span className={`flex h-6 max-w-[calc(100%-64px)] items-center self-start rounded-full bg-surface/60 px-[9px] text-[11px] font-bold pointer-coarse:max-w-[calc(100%-84px)] ${colour.ink}`}>
+      <span className={`flex h-6 max-w-[calc(100%-64px)] items-center self-start rounded-full bg-surface/60 px-[9px] text-[11px] font-medium pointer-coarse:max-w-[calc(100%-84px)] ${colour.ink}`}>
         <span className="truncate">{whereIs(card)}</span>
       </span>
       <h3
-        className={`m-0 mt-3 line-clamp-3 text-[16px] leading-[21px] font-bold [overflow-wrap:anywhere] md:text-[17px] md:leading-[23px] ${done ? "text-ink-soft" : "text-ink"}`}
+        className={`m-0 mt-3 line-clamp-3 text-[16px] leading-[22px] font-semibold [overflow-wrap:anywhere] ${done ? "text-ink-soft" : "text-ink"}`}
       >
         {card.title}
       </h3>
-      <div className={`mt-auto flex items-center gap-2 pt-3 text-[12px] leading-4 font-semibold ${colour.ink}`}>
+      <div className={`mt-auto flex items-center gap-2 pt-3 text-[12px] leading-4 font-medium ${colour.ink}`}>
         {face.meta && <span className="min-w-0 truncate">{face.meta.label}</span>}
         <button
           type="button"
@@ -258,7 +257,7 @@ function Burst() {
 function Slot({ wide = false, children }: { wide?: boolean; children: React.ReactNode }) {
   return (
     <div
-      className={`flex min-h-[150px] flex-col items-start justify-end gap-1 rounded-[20px] border-2 border-dashed border-field-line p-4 text-[13px] leading-[18px] text-ink-muted md:min-h-[172px] md:rounded-[22px] ${wide ? "flex-1 md:col-span-3" : "max-md:hidden"}`}
+      className={`flex min-h-[150px] flex-col items-start justify-end gap-1 rounded-2xl border border-dashed border-field-line p-4 text-[13px] leading-[18px] text-ink-muted md:min-h-[172px] ${wide ? "flex-1 md:col-span-3" : "max-md:hidden"}`}
     >
       <span aria-hidden="true" className="mb-auto flex size-[34px] items-center justify-center rounded-full bg-surface/80 text-ink-soft">
         <Plus size={16} strokeWidth={2.4} />
@@ -282,18 +281,17 @@ export function EveningSection({ work, timeZone, big = false }: { work: WorkCard
   return (
     <section
       aria-labelledby="this-evening"
-      className={`night-card relative overflow-hidden rounded-[22px] p-4 ${big ? "md:rounded-[26px] md:p-[22px]" : "md:rounded-[26px] md:p-5"}`}
+      className={`night-card relative overflow-hidden rounded-2xl p-4 ${big ? "md:p-[22px]" : "md:p-5"}`}
     >
       <div className="mb-[10px] flex items-center gap-[10px] md:mb-[14px]">
-        <FluentEmoji name="crescent_moon" size={big ? 36 : 32} className="max-md:size-7" />
         <div className="min-w-0">
           <h2
             id="this-evening"
-            className={`m-0 font-display font-bold tracking-[-0.025em] ${big ? "text-[22px] leading-[26px] md:text-[28px] md:leading-8" : "text-[20px] leading-6 md:text-[22px] md:leading-[26px]"}`}
+            className="m-0 font-display text-[20px] leading-[26px] font-semibold tracking-[-0.02em]"
           >
             This evening
           </h2>
-          <p className="m-0 mt-[2px] text-[13px] font-medium text-night-card-hint max-md:hidden">
+          <p className="m-0 mt-[2px] text-[13px] font-normal text-night-card-hint max-md:hidden">
             {big ? "Small things, before you rest." : "Up to two small things."}
           </p>
         </div>
@@ -322,7 +320,7 @@ export function EveningSection({ work, timeZone, big = false }: { work: WorkCard
         !full && <EveningSlot>Room for one small thing</EveningSlot>
       )}
       {big && full && (
-        <p className="m-0 mt-[10px] flex items-center gap-2 text-[13px] font-semibold text-night-card-note md:mt-[14px]">
+        <p className="m-0 mt-[10px] flex items-center gap-2 text-[13px] font-medium text-night-card-note md:mt-[14px]">
           <Moon size={14} strokeWidth={2.2} aria-hidden="true" className="flex-none" />
           {FULL.evening}
         </p>
@@ -374,7 +372,7 @@ function EveningItem({
       </button>
       <div className="min-w-0 flex-1">
         <div
-          className={`text-[15px] leading-5 font-bold [overflow-wrap:anywhere] ${big ? "md:text-[16px] md:leading-[22px]" : ""} ${done ? "text-night-card-faded line-through" : ""}`}
+          className={`text-[15px] leading-5 font-semibold [overflow-wrap:anywhere] ${big ? "md:text-[16px] md:leading-[22px]" : ""} ${done ? "text-night-card-faded line-through" : ""}`}
         >
           {card.title}
         </div>
@@ -400,10 +398,7 @@ function EveningItem({
 
 function EveningSlot({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mt-[10px] flex min-h-[50px] items-center gap-[10px] rounded-2xl border-2 border-dashed border-night-card-dash px-[14px] py-2 text-[13px] leading-[18px] font-semibold text-night-card-hint">
-      <Plus size={16} strokeWidth={2.2} aria-hidden="true" className="flex-none" />
-      <span>{children}</span>
-    </div>
+    <p className="m-0 mt-[10px] text-[13px] leading-[18px] text-night-card-hint">{children}</p>
   );
 }
 
@@ -419,24 +414,21 @@ export function FromTodaySection({ work }: { work: WorkCard[] }) {
   return (
     <section aria-labelledby="from-today" className="flex flex-col gap-2 md:gap-[14px]">
       <div className="flex flex-wrap items-center gap-x-[10px] gap-y-1">
-        <FluentEmoji name="sun" size={26} className="max-md:size-[22px]" />
-        <h2 id="from-today" className="m-0 font-display text-[18px] leading-6 font-bold tracking-[-0.025em] md:text-[20px]">
+        <h2 id="from-today" className="m-0 font-display text-[20px] leading-[26px] font-semibold tracking-[-0.02em]">
           From today
         </h2>
-        <span className="text-[13px] font-medium text-ink-muted max-md:hidden">Close the day sorts what’s left.</span>
+        <span className="text-[13px] font-normal text-ink-muted max-md:hidden">Close the day sorts what’s left.</span>
       </div>
       {cards.length === 0 ? (
-        <p className="m-0 rounded-[20px] bg-surface/75 px-4 py-3 text-[14px] text-ink-muted shadow-[inset_0_0_0_1px_var(--color-line)]">
-          Nothing was picked for today.
-        </p>
+        <p className="m-0 text-[14px] text-ink-muted">Nothing was picked for today.</p>
       ) : (
-        <ul className="m-0 flex list-none flex-col rounded-[20px] bg-surface/75 p-1 shadow-[inset_0_0_0_1px_var(--color-line)]">
+        <ul className="m-0 flex list-none flex-col rounded-2xl bg-surface/75 p-1 shadow-[inset_0_0_0_1px_var(--color-line)]">
           {cards.map((card) => {
             const done = card.column.type === "done";
             return (
               <li
                 key={card.id}
-                className="flex min-h-11 items-center gap-1 border-t border-line py-[2px] pr-1 pl-[2px] text-[14px] font-semibold text-ink-soft first:border-t-0"
+                className="flex min-h-11 items-center gap-1 border-t border-line py-[2px] pr-1 pl-[2px] text-[14px] font-medium text-ink-soft first:border-t-0"
               >
                 <button
                   type="button"
@@ -531,7 +523,7 @@ export function WeekLookBack({
     <section aria-labelledby="your-week" className="flex flex-col gap-[14px] rounded-2xl bg-accent-soft px-5 py-[18px]">
       <div className="flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1">
-          <h2 id="your-week" className="m-0 text-[18px] leading-6 font-bold">
+          <h2 id="your-week" className="m-0 text-[20px] leading-[26px] font-semibold tracking-[-0.02em]">
             Your week
           </h2>
           <p className="mt-[2px] mb-0 text-[14px] text-ink-soft">What you finished, Monday to today.</p>
@@ -539,7 +531,7 @@ export function WeekLookBack({
         <button
           type="button"
           onClick={close}
-          className="flex h-11 items-center rounded-[10px] border border-line bg-surface px-3 text-[13px] font-semibold text-ink hover:bg-soft md:h-9"
+          className="flex h-11 items-center rounded-[10px] border border-line bg-surface px-3 text-[13px] font-medium text-ink hover:bg-soft md:h-9"
         >
           Close until next Friday
         </button>
@@ -550,16 +542,16 @@ export function WeekLookBack({
         <div>
           {days.map((day) => (
             <div key={day.day} className="grid gap-x-3 gap-y-1 border-t border-accent/15 py-2 md:grid-cols-[120px_1fr]">
-              <span className="pt-[2px] text-[13px] font-bold text-accent-ink">{day.name}</span>
+              <span className="pt-[2px] text-[13px] font-semibold text-accent-ink">{day.name}</span>
               <ul className="m-0 flex list-none flex-col gap-[6px] p-0">
                 {day.cards.map((card) => (
-                  <li key={card.id} className="flex items-start gap-2 text-[14px] leading-5 font-semibold">
+                  <li key={card.id} className="flex items-start gap-2 text-[14px] leading-5 font-medium">
                     <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" className="mt-[2px] flex-none">
                       <circle cx="12" cy="12" r="10" className="fill-done-fill" />
                       <path d="M7.5 12.5l3 3 6-6.5" fill="none" className="stroke-surface" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                     <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                      {card.title} <span className="font-medium whitespace-nowrap text-ink-muted">{card.board.name}</span>
+                      {card.title} <span className="font-normal whitespace-nowrap text-ink-muted">{card.board.name}</span>
                     </span>
                   </li>
                 ))}

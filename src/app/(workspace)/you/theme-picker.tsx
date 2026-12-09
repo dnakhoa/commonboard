@@ -7,7 +7,7 @@ export function ThemePicker() {
   const [theme, setTheme] = useTheme();
   return (
     <div className="flex flex-col gap-2">
-      <span id="appearance-label" className="text-[13px] font-semibold">
+      <span id="appearance-label" className="text-[13px] font-medium">
         Appearance
       </span>
       <div role="radiogroup" aria-labelledby="appearance-label" className="grid grid-cols-3 gap-2">
@@ -18,7 +18,7 @@ export function ThemePicker() {
             role="radio"
             aria-checked={theme === value}
             onClick={() => setTheme(value)}
-            className="h-11 rounded-[10px] border border-line bg-surface text-[14px] font-semibold text-ink hover:bg-soft aria-checked:border-transparent aria-checked:bg-accent-soft aria-checked:text-accent-ink"
+            className="h-11 rounded-[10px] border border-line bg-surface text-[14px] font-medium text-ink hover:bg-soft aria-checked:border-transparent aria-checked:bg-accent-soft aria-checked:text-accent-ink"
           >
             {label}
           </button>

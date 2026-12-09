@@ -37,7 +37,7 @@ export function ListControls({
 
   return (
     <div className="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center lg:gap-[10px]">
-      <span aria-hidden="true" className="hidden text-[13px] font-semibold text-ink-muted lg:inline">
+      <span aria-hidden="true" className="hidden text-[13px] font-medium text-ink-muted lg:inline">
         Group by
       </span>
       <div role="group" aria-label="Group by" className="flex gap-[2px] rounded-[10px] bg-column p-[3px]">
@@ -49,7 +49,7 @@ export function ListControls({
               type="button"
               aria-pressed={pressed}
               onClick={() => show({ group: value })}
-              className={`h-11 flex-1 rounded-lg px-3 text-[13px] font-semibold whitespace-nowrap lg:h-[30px] lg:flex-none ${pressed ? "bg-surface text-ink shadow-[0_1px_2px_rgba(16,24,40,0.08)]" : "text-ink-muted hover:text-ink"}`}
+              className={`h-11 flex-1 rounded-lg px-3 text-[13px] font-medium whitespace-nowrap lg:h-[30px] lg:flex-none ${pressed ? "bg-surface text-ink shadow-[0_1px_2px_rgba(16,24,40,0.08)]" : "text-ink-muted hover:text-ink"}`}
             >
               {label}
             </button>
@@ -66,7 +66,7 @@ export function ListControls({
               id="list-board"
               value={shown.board ?? ""}
               onChange={(event) => show({ board: event.target.value || null })}
-              className="h-11 min-w-0 flex-1 rounded-[10px] border border-field-line bg-surface px-2 text-[15px] font-semibold text-ink lg:ml-2 lg:h-9 lg:flex-none lg:text-[13px]"
+              className="h-11 min-w-0 flex-1 rounded-[10px] border border-field-line bg-surface px-2 text-[15px] font-medium text-ink lg:ml-2 lg:h-9 lg:flex-none lg:text-[13px]"
             >
               <option value="">All boards</option>
               {boards.map((board) => (
@@ -83,7 +83,7 @@ export function ListControls({
           role="switch"
           aria-checked={shown.finished}
           onClick={() => show({ finished: !shown.finished })}
-          className="flex h-11 flex-none items-center gap-2 rounded-[10px] px-[10px] text-[14px] font-semibold text-ink-soft hover:bg-ghost-hover lg:h-9 lg:text-[13px]"
+          className="flex h-11 flex-none items-center gap-2 rounded-[10px] px-[10px] text-[14px] font-medium text-ink-soft hover:bg-ghost-hover lg:h-9 lg:text-[13px]"
         >
           <span
             aria-hidden="true"

@@ -248,7 +248,7 @@ export function CalendarView({
         className={`border-0 bg-transparent p-[2px] outline-none focus-visible:shadow-none ${big ? "text-[16px] leading-[22px]" : "text-[13px] leading-[18px]"}`}
       />
       {addReason ? (
-        <span role="alert" className="text-[12px] leading-4 font-semibold text-danger">
+        <span role="alert" className="text-[12px] leading-4 font-medium text-danger">
           {addReason}
         </span>
       ) : (
@@ -268,7 +268,7 @@ export function CalendarView({
         type="button"
         onClick={() => startAdding(day)}
         aria-label={big ? undefined : `Add a card due ${longDay(day)}`}
-        className={`flex items-center gap-[6px] rounded-lg px-2 text-left font-medium text-ink-muted hover:bg-ghost-hover hover:text-ink ${big ? "h-11 text-[14px]" : "h-8 text-[13px]"}`}
+        className={`flex items-center gap-[6px] rounded-lg px-2 text-left font-normal text-ink-muted hover:bg-ghost-hover hover:text-ink ${big ? "h-11 text-[14px]" : "h-8 text-[13px]"}`}
       >
         <Plus size={big ? 16 : 14} aria-hidden="true" />
         {label}
@@ -296,7 +296,7 @@ export function CalendarView({
       {/* -------- Wide screens: header, week or month, No date -------- */}
       <div className="hidden flex-wrap items-end gap-4 xl:flex">
         <div className="flex min-w-[260px] flex-1 flex-col gap-[2px]">
-          <h1 className="text-[26px] leading-8 font-bold tracking-[-0.02em]">Calendar</h1>
+          <h1 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">Calendar</h1>
           <span className="text-[15px] text-ink-muted">
             {query.view === "month" ? monthLabel(query.start) : weekLabel(query.start)}
           </span>
@@ -313,7 +313,7 @@ export function CalendarView({
                 key={view}
                 href={href({ view, start: view === "month" ? firstOfMonth(query.start) : focusMonday })}
                 aria-current={query.view === view ? "page" : undefined}
-                className={`flex h-[30px] items-center rounded-lg px-3 text-[13px] font-semibold capitalize ${query.view === view ? "bg-surface text-ink shadow-[0_1px_2px_rgba(16,24,40,0.08)]" : "text-ink-muted hover:text-ink"}`}
+                className={`flex h-[30px] items-center rounded-lg px-3 text-[13px] font-medium capitalize ${query.view === view ? "bg-surface text-ink shadow-[0_1px_2px_rgba(16,24,40,0.08)]" : "text-ink-muted hover:text-ink"}`}
               >
                 {view}
               </Link>
@@ -325,7 +325,7 @@ export function CalendarView({
             </Link>
             <Link
               href={href({ start: query.view === "month" ? firstOfMonth(today) : mondayOf(today) })}
-              className="flex h-9 items-center rounded-[10px] border border-line bg-surface px-[14px] text-[13px] font-semibold hover:bg-ghost-hover"
+              className="flex h-9 items-center rounded-[10px] border border-line bg-surface px-[14px] text-[13px] font-medium hover:bg-ghost-hover"
             >
               Today
             </Link>
@@ -343,11 +343,11 @@ export function CalendarView({
             return (
               <section key={day} aria-label={`${longDay(day)}${isToday ? ", today" : ""}`} className="flex min-w-0 flex-col gap-2">
                 <div className="flex h-8 items-center gap-2 px-1">
-                  <span className={`text-[13px] font-semibold ${isToday ? "text-accent" : "text-ink-muted"}`}>
+                  <span className={`text-[13px] font-medium ${isToday ? "text-accent" : "text-ink-muted"}`}>
                     {isToday ? "Today" : weekdayOf(day)}
                   </span>
                   <span
-                    className={`flex h-[26px] min-w-[26px] items-center justify-center rounded-full px-1 text-[14px] font-bold tabular-nums ${isToday ? "bg-accent text-on-accent" : "text-ink"}`}
+                    className={`flex h-[26px] min-w-[26px] items-center justify-center rounded-full px-1 text-[14px] font-semibold tabular-nums ${isToday ? "bg-accent text-on-accent" : "text-ink"}`}
                   >
                     {dayNumber(day)}
                   </span>
@@ -382,7 +382,7 @@ export function CalendarView({
         <div className="hidden flex-col gap-[6px] xl:flex">
           <div className="grid grid-cols-[repeat(7,minmax(0,1fr))] gap-[6px]">
             {WEEKDAY_HEADS.map((head) => (
-              <span key={head} className="px-2 text-[12px] font-semibold text-ink-faint">
+              <span key={head} className="px-2 text-[12px] font-medium text-ink-faint">
                 {head}
               </span>
             ))}
@@ -402,7 +402,7 @@ export function CalendarView({
                   className={`flex min-h-[100px] min-w-0 flex-col gap-[2px] rounded-xl border border-sidebar-line p-[6px] ${lit(day) ? "bg-accent-soft shadow-[inset_0_0_0_2px_var(--color-accent)]" : inMonth ? "bg-surface" : "bg-soft"}`}
                 >
                   <span
-                    className={`flex h-[22px] min-w-[22px] items-center justify-center self-start rounded-full px-1 text-[12px] font-bold tabular-nums ${isToday ? "bg-accent text-on-accent" : inMonth ? "text-ink" : "text-ink-faint"}`}
+                    className={`flex h-[22px] min-w-[22px] items-center justify-center self-start rounded-full px-1 text-[12px] font-semibold tabular-nums ${isToday ? "bg-accent text-on-accent" : inMonth ? "text-ink" : "text-ink-faint"}`}
                   >
                     {dayNumber(day)}
                   </span>
@@ -423,7 +423,7 @@ export function CalendarView({
                           style={{ background: COLUMN_TYPES[card.column.type].accent }}
                         />
                         <span
-                          className={`min-w-0 flex-1 truncate text-[12px] font-semibold ${done ? "text-ink-muted line-through" : late ? "text-danger" : "text-ink"}`}
+                          className={`min-w-0 flex-1 truncate text-[12px] font-medium ${done ? "text-ink-muted line-through" : late ? "text-danger" : "text-ink"}`}
                         >
                           {card.title}
                         </span>
@@ -431,7 +431,7 @@ export function CalendarView({
                     );
                   })}
                   {list.length > MONTH_ROWS && (
-                    <Link href={week} className="flex h-5 items-center rounded-md px-1 text-[12px] font-semibold text-accent hover:bg-soft">
+                    <Link href={week} className="flex h-5 items-center rounded-md px-1 text-[12px] font-medium text-accent hover:bg-soft">
                       +{list.length - MONTH_ROWS} more
                     </Link>
                   )}
@@ -448,8 +448,8 @@ export function CalendarView({
         className={`hidden flex-col gap-[10px] rounded-2xl border border-dashed p-[14px] xl:flex ${lit(NO_DATE) ? "border-accent bg-accent-soft" : "border-field-line"}`}
       >
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-[15px] font-bold">No date</h2>
-          <span className="text-[13px] font-semibold text-ink-faint tabular-nums">{undated.length}</span>
+          <h2 className="text-[15px] font-semibold">No date</h2>
+          <span className="text-[13px] font-medium text-ink-faint tabular-nums">{undated.length}</span>
           <span className="text-[13px] text-ink-muted">
             Drag a card onto a day to give it one, or drop one here to take its date off.
           </span>
@@ -476,16 +476,16 @@ export function CalendarView({
 
       {/* -------- Phones and narrow windows: a week strip and one day -------- */}
       <div className="flex w-full max-w-[640px] flex-col gap-[14px] xl:hidden">
-        <h1 className="sr-only text-[26px] leading-8 font-bold tracking-[-0.02em] md:not-sr-only">Calendar</h1>
+        <h1 className="sr-only text-[28px] leading-[34px] font-semibold tracking-[-0.02em] md:not-sr-only">Calendar</h1>
         <div className="flex items-center gap-1">
-          <span className="flex-1 text-[17px] font-bold tracking-[-0.01em]">{monthLabel(phoneDay)}</span>
+          <span className="flex-1 text-[17px] font-semibold tracking-[-0.01em]">{monthLabel(phoneDay)}</span>
           <Link href={href({ view: "week", start: addDays(focusMonday, -7) })} aria-label="Previous week" className="flex size-11 items-center justify-center rounded-[10px] text-ink-soft hover:bg-ghost-hover">
             <ChevronLeft size={18} strokeWidth={2.2} aria-hidden="true" />
           </Link>
           <Link
             href={href({ view: "week", start: mondayOf(today) })}
             onClick={() => setPickedDay(today)}
-            className="flex h-11 items-center rounded-[10px] border border-line bg-surface px-[14px] text-[13px] font-semibold"
+            className="flex h-11 items-center rounded-[10px] border border-line bg-surface px-[14px] text-[13px] font-medium"
           >
             Today
           </Link>
@@ -511,8 +511,8 @@ export function CalendarView({
                 aria-label={`${longDay(day)}${isToday ? ", today" : ""}, ${count === 0 ? "nothing due" : `${count} ${count === 1 ? "card" : "cards"}`}`}
                 className={`flex h-16 flex-col items-center justify-center gap-[2px] rounded-[14px] ${picked ? "bg-ink text-canvas" : isToday ? "bg-accent-soft text-accent-hover" : "text-ink"}`}
               >
-                <span className="text-[11px] font-semibold opacity-80">{weekdayOf(day)}</span>
-                <span className="text-[17px] font-bold tabular-nums">{dayNumber(day)}</span>
+                <span className="text-[11px] font-medium opacity-80">{weekdayOf(day)}</span>
+                <span className="text-[17px] font-semibold tabular-nums">{dayNumber(day)}</span>
                 <span
                   aria-hidden="true"
                   className={`size-[5px] rounded-full ${count === 0 ? "bg-transparent" : picked ? "bg-surface" : "bg-accent"}`}
@@ -523,9 +523,9 @@ export function CalendarView({
         </div>
 
         <div className="flex items-center gap-2">
-          <h2 className="text-[15px] font-bold">{longDay(phoneDay)}</h2>
+          <h2 className="text-[15px] font-semibold">{longDay(phoneDay)}</h2>
           {phoneDay === today && (
-            <span className="inline-flex h-[22px] items-center rounded-full bg-accent-soft px-2 text-[12px] font-bold text-accent-hover">
+            <span className="inline-flex h-[22px] items-center rounded-full bg-accent-soft px-2 text-[12px] font-semibold text-accent-hover">
               Today
             </span>
           )}
@@ -553,8 +553,8 @@ export function CalendarView({
 
         <section aria-label="Cards with no date" className="flex flex-col gap-2 border-t border-sidebar-line pt-[14px]">
           <div className="flex items-center gap-2">
-            <h2 className="text-[15px] font-bold">No date</h2>
-            <span className="text-[13px] font-semibold text-ink-faint tabular-nums">{undated.length}</span>
+            <h2 className="text-[15px] font-semibold">No date</h2>
+            <span className="text-[13px] font-medium text-ink-faint tabular-nums">{undated.length}</span>
           </div>
           {undated.length === 0 && <p className="text-[14px] text-ink-muted">Every open card has a day.</p>}
           {undated.map((card) => (
@@ -593,7 +593,7 @@ function BoardFilter({
         id="calendar-board"
         value={value ?? ""}
         onChange={(event) => onChange(event.target.value || null)}
-        className="h-9 rounded-[10px] border border-line bg-surface px-[10px] text-[13px] font-semibold text-ink-soft"
+        className="h-9 rounded-[10px] border border-line bg-surface px-[10px] text-[13px] font-medium text-ink-soft"
       >
         <option value="">All boards</option>
         {boards.map((board) => (
