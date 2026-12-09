@@ -14,9 +14,9 @@ import { askForAccessUrl } from "@/lib/auth/invite-only";
 // The setting is read when the page is built, so changing it takes a new deployment.
 
 export const metadata: Metadata = {
-  title: "CommonBoard · A task board for every team",
+  title: "CommonBoard · A task board you can fork",
   description:
-    "A task board plain enough for anyone to pick up on day one, built properly underneath. Open source: fork it and make it yours.",
+    "A simple task board: name your own columns, plan your day, and close it when you’re done. MIT licensed, so fork it.",
 };
 
 const REPO = "https://github.com/dnakhoa/commonboard";
@@ -29,24 +29,24 @@ const H2 = "m-0 font-display text-[clamp(30px,3.6vw,44px)] leading-[1.08] font-e
 const KICKER = "text-[13px] font-bold tracking-[0.06em] text-accent uppercase";
 
 const FOUR_WAYS = [
-  ["A spreadsheet", "Everyone can open it, nobody knows which row is current, and history is whatever someone remembered to type."],
-  ["A vibe-coded app", "Quick to make, but built on guesses about how tracking work should behave, so it breaks the first time a real team uses it."],
-  ["A tool for software teams", "Powerful, full of sprints, tickets and jargon, and hard going for the rest of the company."],
-  ["A friendly all-rounder", "Pleasant to use, until you need it to work the way your team does and it won’t bend."],
+  ["A spreadsheet", "Easy to start. A month later nobody knows which row is current."],
+  ["A quick vibe-coded app", "Fast to make, and it falls over the first week people really use it."],
+  ["A tool for software teams", "Sprints, ticket types and pages of settings. Fine for engineers, tiring for everyone else."],
+  ["A friendly all-rounder", "Nice to use until you want it to work your way."],
 ] as const;
 
 const FEATURES = [
   ["Your own columns", "To do, doing, waiting, done, set aside: name them your way."],
   ["My Day", "Pick three things. Put one off to this evening or someday."],
   ["Close the day", "Move what’s left in one go, and stop on time."],
-  ["Calendar, List, Timeline", "The same cards, seen the way you need."],
+  ["Calendar, List, Timeline", "Other ways to look at the same cards."],
 ] as const;
 
 const RULES = [
-  ["The column is the status.", "A card is open, done or set aside because of the column it is in. No second field can disagree."],
-  ["No figure describes a person.", "No leaderboards, no per-person velocity, no workload bars. A tool for the work, not for watching the workers."],
-  ["Inform, never enforce.", "Limits and late dates warn; nothing stops you doing what you decided."],
-  ["Every view is a link.", "Filters, grouping and the open card live in the address bar, so you can share exactly what you see."],
+  ["The column is the status.", "A card is done because it sits in a done column. There is no separate status field to get out of sync."],
+  ["It doesn’t rank people.", "There are no leaderboards, no per-person velocity and no workload bars."],
+  ["Warnings don’t block you.", "Limits and late dates show a warning. You can still do what you decided."],
+  ["You can link to any view.", "The filters and the open card are in the address bar, so you can send someone exactly what you see."],
 ] as const;
 
 const STACK = ["Next.js", "TypeScript", "Supabase", "Postgres + row-level security", "Tailwind CSS"];
@@ -104,11 +104,11 @@ export default function WelcomePage() {
           🌤️
         </span>
         <h1 className="m-0 max-w-[900px] font-display text-[clamp(38px,6.2vw,76px)] leading-[1.02] font-extrabold tracking-[-0.02em]">
-          A task board for every team, not just engineers.
+          A task board anyone can pick up.
         </h1>
         <p className="m-0 max-w-[620px] text-[clamp(16px,1.6vw,19px)] leading-[1.55] text-ink-soft">
-          Plain enough for anyone to pick up on day one. Built properly underneath, so whatever you build on top stands on
-          solid ground.
+          Jira is a pain, so I made my own. Name your own columns, pick three things for today, and close the day when
+          you’re done.
         </p>
         <div className="flex flex-wrap justify-center gap-3 pt-1">
           <MainAction askUrl={askUrl} />
@@ -116,13 +116,13 @@ export default function WelcomePage() {
         </div>
         {askUrl ? (
           <p className="m-0 flex flex-wrap items-center justify-center gap-x-[6px] text-[13px] text-ink-muted">
-            <span>Invite-only while it’s early.</span>
+            <span>Invite-only for now.</span>
             <Link href="/sign-in" className={TEXT_LINK}>
               Already invited? Sign in
             </Link>
           </p>
         ) : (
-          <p className="m-0 text-[13px] text-ink-muted">Sign in with your email. Nothing to remember.</p>
+          <p className="m-0 text-[13px] text-ink-muted">Sign in with your email. No password.</p>
         )}
       </header>
 
@@ -149,7 +149,7 @@ export default function WelcomePage() {
       <section id="why" className={`${SECTION} flex flex-col gap-7 pt-28`}>
         <div className="flex max-w-[640px] flex-col gap-3">
           <span className={KICKER}>Why I made it</span>
-          <h2 className={H2}>Most teams still track work in one of four ways.</h2>
+          <h2 className={H2}>I tried the usual four first.</h2>
         </div>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
           {FOUR_WAYS.map(([title, text]) => (
@@ -160,18 +160,18 @@ export default function WelcomePage() {
           ))}
         </div>
         <p className="m-0 max-w-[760px] text-[clamp(18px,2vw,22px)] leading-normal font-semibold">
-          CommonBoard sits in the gap: easy on day one, and designed properly where it counts, in how cards move and what
-          the board shows and refuses to show.
+          So I made a simple board, and took care over the boring parts: how a card moves, what counts as done, and what
+          the board never shows.
         </p>
       </section>
 
       <section className={`${SECTION} pt-28`}>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] items-center gap-10">
           <div className="flex flex-col gap-[22px]">
-            <h2 className={H2}>Calm by design.</h2>
+            <h2 className={H2}>What’s in it.</h2>
             <p className="m-0 text-[16px] leading-relaxed text-ink-soft">
-              Your own columns, each with a type, so the board knows what “done” means. A day you plan in the morning and
-              close in the evening.
+              Columns you name yourself, each with a type, so the board knows what “done” means. A Home page for planning
+              today.
             </p>
             <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-[18px]">
               {FEATURES.map(([title, text]) => (
@@ -195,7 +195,7 @@ export default function WelcomePage() {
       </section>
 
       <section className={`${SECTION} flex flex-col gap-3 pt-28`}>
-        <h2 className={`${H2} pb-2`}>A few rules it never breaks.</h2>
+        <h2 className={`${H2} pb-2`}>A few rules it sticks to.</h2>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-x-8">
           {RULES.map(([title, text], i) => (
             <div key={title} className="flex flex-col gap-2 border-t border-ink/10 py-[22px]">
@@ -210,10 +210,10 @@ export default function WelcomePage() {
       <section id="fork" className={`${SECTION} pt-28`}>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] items-center gap-9 rounded-window bg-ink p-[clamp(28px,5vw,56px)] text-canvas">
           <div className="flex flex-col gap-4">
-            <h2 className={H2}>Fork it. Make it yours.</h2>
+            <h2 className={H2}>Fork it.</h2>
             <p className="m-0 text-[16px] leading-relaxed opacity-75">
-              Open source under the MIT licence. A clean, documented Postgres schema and a typed Next.js app you can extend
-              without fighting it, whether you write the code or prompt it.
+              MIT licensed. It’s a typed Next.js app on Supabase and Postgres, and the whole thing runs on your laptop with
+              three commands.
             </p>
             <div className="flex flex-wrap gap-2 text-[13px] font-semibold">
               {STACK.map((item) => (
@@ -247,8 +247,8 @@ export default function WelcomePage() {
               PhD student in AI at Auckland University of Technology · Senior AI/ML engineer · Auckland, New Zealand
             </p>
             <p className="m-0 max-w-[620px] text-[16px] leading-relaxed text-ink-soft">
-              I build AI products end to end, usually on my own, and CommonBoard is the board I plan my own days on. I
-              build it in the open: fork it, change it, or tell me what your team would want from it.
+              I build AI products, mostly on my own. CommonBoard is the board I plan my days on. If you fork it or want
+              something from it, message me.
             </p>
             <div className="flex flex-wrap gap-x-[22px] text-[15px]">
               <a href={LINKEDIN} className={TEXT_LINK}>
@@ -267,10 +267,10 @@ export default function WelcomePage() {
 
       <section className={`${SECTION} flex flex-col items-center gap-[18px] pt-[120px] pb-10 text-center`}>
         <h2 className="m-0 max-w-[720px] font-display text-[clamp(32px,4.2vw,52px)] leading-[1.05] font-extrabold tracking-[-0.02em]">
-          Start with a board that already behaves.
+          Try it, or take the code.
         </h2>
         <p className="m-0 text-[16px] text-ink-soft">
-          {askUrl ? "Invite-only while it’s early. The code is open today." : "Sign in with your email. Nothing to remember."}
+          {askUrl ? "The site is invite-only for now. The code is open." : "Sign in with your email. No password."}
         </p>
         <MainAction askUrl={askUrl} />
       </section>
