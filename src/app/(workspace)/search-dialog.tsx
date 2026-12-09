@@ -65,7 +65,7 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
                 placeholder="Search cards and boards…"
                 className="h-[52px] min-w-0 flex-1 border-0 bg-transparent text-[16px] outline-none placeholder:text-ink-faint focus-visible:shadow-none"
               />
-              <kbd className="hidden rounded-md border border-line px-[5px] font-sans text-[11px] leading-[18px] font-semibold text-ink-faint md:block">
+              <kbd className="hidden rounded-md border border-line px-[5px] font-sans text-[11px] leading-[18px] font-medium text-ink-faint md:block">
                 Esc
               </kbd>
             </div>
@@ -93,7 +93,7 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
                       style={{ background: entry.columnType ? COLUMN_TYPES[entry.columnType].accent : undefined }}
                     />
                   )}
-                  <span className="min-w-0 flex-1 truncate text-[14px] font-medium">{entry.label}</span>
+                  <span className="min-w-0 flex-1 truncate text-[14px] font-normal">{entry.label}</span>
                   <span className="flex-none text-[12px] text-ink-faint">{entry.where}</span>
                 </Command.Item>
               ))}

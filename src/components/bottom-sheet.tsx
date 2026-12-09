@@ -33,7 +33,7 @@ export function BottomSheet({
           <Dialog.Close aria-label="Close" className="mx-auto -mt-[6px] flex h-11 w-20 flex-none items-center justify-center">
             <span aria-hidden="true" className="h-[5px] w-10 rounded-full bg-field-line" />
           </Dialog.Close>
-          <Dialog.Title className="m-0 mb-3 text-[22px] leading-[26px] font-bold tracking-[-0.025em]">{title}</Dialog.Title>
+          <Dialog.Title className="m-0 mb-3 text-[22px] leading-[26px] font-semibold tracking-[-0.02em]">{title}</Dialog.Title>
           <div className="min-h-0 overflow-y-auto">{children}</div>
         </Dialog.Popup>
       </Dialog.Portal>

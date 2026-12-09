@@ -24,7 +24,7 @@ import { SomedayShelf } from "./someday-shelf";
 const PAGE = "flex w-full flex-col px-4 pt-5 pb-10 md:px-12 md:pt-10";
 // The first-run question's heading. The greeting on the sky is Home's one h1, so this is an h2.
 const FIRST_RUN_HEADING =
-  "text-[24px] leading-[30px] font-bold tracking-[-0.02em] md:text-[30px] md:leading-9";
+  "text-[24px] leading-[30px] font-semibold tracking-[-0.02em] md:text-[30px] md:leading-9";
 
 // Home: what the person picked for today and for this evening, what they're doing, waiting on,
 // and could start next, across all their boards; on Fridays, a look back at their week. The
@@ -118,7 +118,7 @@ async function Today() {
           <aside className="hidden min-w-0 flex-[1_1_260px] flex-col gap-[10px] md:flex">
             {planOrder(now, timeZone)[0] === "evening" && <SomedayShelf hint={false} />}
             <OnThisDay day={day} timeZone={timeZone} />
-            <h2 className="text-[15px] font-bold">Your boards</h2>
+            <h2 className="text-[15px] font-semibold">Your boards</h2>
             <BoardTiles boards={boards} work={work} />
           </aside>
         </div>
@@ -201,7 +201,7 @@ function Section({
           className="size-2 rounded-full"
           style={{ background: COLUMN_TYPES[type].accent }}
         />
-        <h2 className="text-[15px] font-bold">{title}</h2>
+        <h2 className="text-[15px] font-semibold">{title}</h2>
         {hint && <span className="text-[13px] text-ink-faint">{hint}</span>}
       </div>
       {children.length === 0 ? (

@@ -17,7 +17,7 @@ import { BoardIcon } from "../workspace-nav";
 /** The table's columns: the card, then its board, column and due day. Wider on wide screens. */
 const GRID =
   "grid grid-cols-[minmax(0,1fr)_132px_108px_130px] items-center gap-3 px-4 xl:grid-cols-[minmax(0,1fr)_200px_170px_150px] xl:gap-4";
-const CELL = "flex min-w-0 items-center gap-[6px] overflow-hidden text-[13px] font-medium whitespace-nowrap";
+const CELL = "flex min-w-0 items-center gap-[6px] overflow-hidden text-[13px] font-normal whitespace-nowrap";
 
 /**
  * The listed cards. On a wide screen, one table: a head row, then each group's heading and its
@@ -28,7 +28,7 @@ export function ListGroups({ groups, today }: { groups: ListGroup<WorkCard>[]; t
   return (
     <>
       <div className="hidden overflow-hidden rounded-[14px] border border-line bg-surface lg:block [&>section:last-child>ul>li:last-child]:border-b-0">
-        <div aria-hidden="true" className={`${GRID} h-9 border-b border-line bg-soft text-[12px] font-bold text-ink-faint`}>
+        <div aria-hidden="true" className={`${GRID} h-9 border-b border-line bg-soft text-[12px] font-semibold text-ink-faint`}>
           <span>Card</span>
           <span>Board</span>
           <span>Column</span>
@@ -36,7 +36,7 @@ export function ListGroups({ groups, today }: { groups: ListGroup<WorkCard>[]; t
         </div>
         {groups.map((group) => (
           <section key={group.key}>
-            <h2 className="flex h-10 items-center gap-2 border-b border-line-soft bg-surface px-4 text-[13px] font-bold">
+            <h2 className="flex h-10 items-center gap-2 border-b border-line-soft bg-surface px-4 text-[13px] font-semibold">
               <GroupHeading group={group} />
             </h2>
             <ul>
@@ -53,7 +53,7 @@ export function ListGroups({ groups, today }: { groups: ListGroup<WorkCard>[]; t
       <div className="flex flex-col gap-3 lg:hidden">
         {groups.map((group) => (
           <section key={group.key} className="overflow-hidden rounded-[14px] border border-line">
-            <h2 className="flex h-10 items-center gap-2 border-b border-line-soft bg-soft px-[14px] text-[13px] font-bold">
+            <h2 className="flex h-10 items-center gap-2 border-b border-line-soft bg-soft px-[14px] text-[13px] font-semibold">
               <GroupHeading group={group} />
             </h2>
             <ul>
@@ -80,7 +80,7 @@ function GroupHeading({ group }: { group: ListGroup<WorkCard> }) {
         {group.board?.icon ? `${group.board.icon} ` : ""}
         {group.label}
       </span>
-      <span className="flex-none font-semibold text-ink-faint tabular-nums">
+      <span className="flex-none font-medium text-ink-faint tabular-nums">
         {count}
         <span className="sr-only"> {count === 1 ? "card" : "cards"}</span>
       </span>
@@ -98,12 +98,12 @@ function WideRow({ card, today }: { card: WorkCard; today: string }) {
       aria-label={rowLabel(card, today)}
       className={`${GRID} min-h-11 text-[14px] hover:bg-soft focus-visible:shadow-[inset_0_0_0_3px_var(--color-accent-ring)]`}
     >
-      <span className="flex min-w-0 items-center gap-2 font-semibold whitespace-nowrap">
+      <span className="flex min-w-0 items-center gap-2 font-medium whitespace-nowrap">
         {card.column.type === "done" && <DoneMark />}
         <span className={`min-w-0 truncate ${muted ? "text-ink-muted" : "text-ink"}`}>{card.title}</span>
         {card.repeats && <Repeat size={13} strokeWidth={2.2} aria-hidden="true" className="flex-none text-ink-faint" />}
         {checklist && (
-          <span className="ml-auto flex flex-none items-center gap-1 pl-2 text-[12px] font-semibold text-ink-faint tabular-nums">
+          <span className="ml-auto flex flex-none items-center gap-1 pl-2 text-[12px] font-medium text-ink-faint tabular-nums">
             <ListChecks size={13} strokeWidth={2.2} aria-hidden="true" />
             {checklist}
           </span>
@@ -133,14 +133,14 @@ function PhoneRow({ card, today }: { card: WorkCard; today: string }) {
       className="flex min-h-11 flex-col gap-1 bg-surface px-[14px] py-3 hover:bg-soft focus-visible:shadow-[inset_0_0_0_3px_var(--color-accent-ring)]"
     >
       <span
-        className={`text-[15px] leading-[21px] font-semibold [overflow-wrap:anywhere] ${muted ? "text-ink-muted" : "text-ink"}`}
+        className={`text-[15px] leading-[21px] font-medium [overflow-wrap:anywhere] ${muted ? "text-ink-muted" : "text-ink"}`}
       >
         {card.title}
         {card.repeats && (
           <Repeat size={13} strokeWidth={2.2} aria-hidden="true" className="ml-[6px] inline-block align-[-1px] text-ink-faint" />
         )}
       </span>
-      <span className="flex flex-wrap items-center gap-x-2 gap-y-[2px] text-[13px] leading-[18px] font-medium text-ink-muted">
+      <span className="flex flex-wrap items-center gap-x-2 gap-y-[2px] text-[13px] leading-[18px] font-normal text-ink-muted">
         <span className="inline-flex min-w-0 items-center gap-[5px]">
           <TypeDot type={card.column.type} />
           <span className="[overflow-wrap:anywhere]">
@@ -165,11 +165,11 @@ export function ListEmpty({ query, boardName, hidden }: { query: ListQuery; boar
   const { text, offerFinished } = emptyListText(boardName, hidden);
   return (
     <div className="flex flex-col items-center gap-3 rounded-[14px] border border-line bg-surface px-6 py-12 text-center">
-      <p className="max-w-[440px] text-[15px] leading-[22px] font-semibold text-ink-soft">{text}</p>
+      <p className="max-w-[440px] text-[15px] leading-[22px] font-medium text-ink-soft">{text}</p>
       {offerFinished && (
         <Link
           href={listHref({ ...query, finished: true })}
-          className="flex h-11 items-center rounded-[10px] border border-line bg-surface px-4 text-[13px] font-semibold text-ink hover:bg-ghost-hover lg:h-9"
+          className="flex h-11 items-center rounded-[10px] border border-line bg-surface px-4 text-[13px] font-medium text-ink hover:bg-ghost-hover lg:h-9"
         >
           Show finished cards
         </Link>

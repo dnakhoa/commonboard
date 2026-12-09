@@ -18,7 +18,7 @@ export function OpenTheDayAgain({ day }: { day: string }) {
           if (reason) toast.error(reason);
         })
       }
-      className="mt-[22px] h-11 rounded-[14px] border border-on-sky/30 bg-transparent px-[18px] text-[13px] font-bold text-on-sky outline-offset-2 hover:bg-sky-row-hover focus-visible:outline-2 focus-visible:outline-on-sky disabled:opacity-60"
+      className="mt-[22px] h-11 rounded-[14px] border border-on-sky/30 bg-transparent px-[18px] text-[13px] font-semibold text-on-sky outline-offset-2 hover:bg-sky-row-hover focus-visible:outline-2 focus-visible:outline-on-sky disabled:opacity-60"
     >
       Open the day again
     </button>

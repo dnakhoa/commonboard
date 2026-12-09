@@ -13,7 +13,7 @@ export function NameForm({ defaultName, submitLabel }: { defaultName: string; su
 
   return (
     <form action={formAction} className="flex flex-col gap-[6px]">
-      <label htmlFor="your-name" className="text-[13px] font-semibold">
+      <label htmlFor="your-name" className="text-[13px] font-medium">
         What should we call you?
       </label>
       <div className="flex flex-wrap gap-2">
@@ -31,18 +31,18 @@ export function NameForm({ defaultName, submitLabel }: { defaultName: string; su
         <button
           type="submit"
           disabled={pending}
-          className="h-11 rounded-[10px] bg-accent px-4 text-[14px] font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-70"
+          className="h-11 rounded-[10px] bg-accent px-4 text-[14px] font-medium text-on-accent hover:bg-accent-hover disabled:opacity-70"
         >
           {pending ? "Saving…" : submitLabel}
         </button>
       </div>
       {state.reason && (
-        <p id="your-name-error" role="alert" className="text-[13px] font-semibold text-danger">
+        <p id="your-name-error" role="alert" className="text-[13px] font-medium text-danger">
           {state.reason}
         </p>
       )}
       {state.saved && !pending && (
-        <p role="status" className="text-[13px] font-semibold text-done">
+        <p role="status" className="text-[13px] font-medium text-done">
           Saved. Hello, {state.name}.
         </p>
       )}

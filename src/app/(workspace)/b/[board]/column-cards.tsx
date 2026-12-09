@@ -96,10 +96,10 @@ export function ColumnCards({
             aria-invalid={reason ? true : undefined}
             aria-describedby={reason ? `${inputId}-reason` : `${inputId}-hint`}
             placeholder="What needs doing?"
-            className="-my-[6px] h-11 border-0 bg-transparent text-[16px] font-bold text-ink outline-none placeholder:text-ink-faint focus-visible:shadow-none md:text-[15px]"
+            className="-my-[6px] h-11 border-0 bg-transparent text-[16px] font-semibold text-ink outline-none placeholder:text-ink-faint focus-visible:shadow-none md:text-[15px]"
           />
           {reason && (
-            <p id={`${inputId}-reason`} role="alert" className="text-[12px] leading-4 font-semibold text-danger">
+            <p id={`${inputId}-reason`} role="alert" className="text-[12px] leading-4 font-medium text-danger">
               {reason}
             </p>
           )}
@@ -111,7 +111,7 @@ export function ColumnCards({
               type="button"
               onPointerDown={(event) => event.preventDefault()}
               onClick={add}
-              className="flex h-10 items-center rounded-lg bg-accent px-4 text-[14px] font-semibold text-on-accent"
+              className="flex h-10 items-center rounded-lg bg-accent px-4 text-[14px] font-medium text-on-accent"
             >
               Add
             </button>
@@ -119,7 +119,7 @@ export function ColumnCards({
               type="button"
               onPointerDown={(event) => event.preventDefault()}
               onClick={close}
-              className="flex h-10 items-center rounded-lg px-4 text-[14px] font-semibold text-ink-soft hover:bg-ghost-hover"
+              className="flex h-10 items-center rounded-lg px-4 text-[14px] font-medium text-ink-soft hover:bg-ghost-hover"
             >
               Close
             </button>
@@ -129,7 +129,7 @@ export function ColumnCards({
         <button
           type="button"
           onClick={() => onOpenChange(true)}
-          className="flex h-12 items-center gap-2 rounded-tile px-[14px] text-left text-[14px] font-bold text-ink-muted shadow-[inset_0_0_0_2px_var(--color-line)] hover:bg-surface/60 hover:text-ink"
+          className="flex h-12 items-center gap-2 rounded-tile px-[14px] text-left text-[14px] font-semibold text-ink-muted shadow-[inset_0_0_0_2px_var(--color-line)] hover:bg-surface/60 hover:text-ink"
         >
           <Plus size={16} aria-hidden="true" />
           Add a card

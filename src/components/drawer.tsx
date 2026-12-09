@@ -65,7 +65,7 @@ export function Drawer({
           <span aria-hidden="true" className={PANEL.grab} />
           <div className={PANEL.head}>
             {head ?? (
-              <Dialog.Title className="m-0 min-w-0 flex-1 truncate font-display text-[22px] leading-7 font-bold tracking-[-0.02em] lg:text-[24px] lg:leading-[30px]">
+              <Dialog.Title className="m-0 min-w-0 flex-1 truncate font-display text-[22px] leading-7 font-semibold tracking-[-0.02em] lg:text-[24px] lg:leading-[30px]">
                 {label}
               </Dialog.Title>
             )}
@@ -85,7 +85,7 @@ export function DropOverlay({ drop }: { drop: DrawerDrop }) {
       <div className="absolute inset-3 rounded-[14px] border-2 border-dashed border-accent" />
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-accent-ink">
         <Upload size={28} strokeWidth={2} />
-        <span className="text-[15px] leading-[22px] font-bold">{drop.label}</span>
+        <span className="text-[15px] leading-[22px] font-semibold">{drop.label}</span>
         <span className="text-[12px] leading-4 text-ink-soft">{drop.hint}</span>
       </div>
     </div>
@@ -135,13 +135,13 @@ export function useDropZone(drop: DrawerDrop | undefined) {
 
 /** Class names shared by the panels' fields (the v2 look: small-caps labels on warm fills). */
 export const FIELD = {
-  label: "text-[12px] leading-4 font-bold tracking-[0.02em] text-ink-muted uppercase",
+  label: "text-[12px] leading-4 font-semibold tracking-[0.02em] text-ink-muted uppercase",
   hint: "text-[12px] leading-4 text-ink-muted",
   /** A text field on the panel's warm fill. */
   input:
-    "h-12 w-full min-w-0 rounded-[14px] border border-transparent bg-panel-field px-[14px] text-[16px] font-medium text-ink outline-none placeholder:text-ink-faint focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-ring)] lg:text-[14px]",
+    "h-12 w-full min-w-0 rounded-[14px] border border-transparent bg-panel-field px-[14px] text-[16px] font-normal text-ink outline-none placeholder:text-ink-faint focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-ring)] lg:text-[14px]",
   ghost:
-    "inline-flex h-11 items-center gap-2 rounded-[10px] px-[10px] text-[13px] font-semibold text-ink-muted hover:bg-ghost-hover hover:text-ink md:h-9",
+    "inline-flex h-11 items-center gap-2 rounded-[10px] px-[10px] text-[13px] font-medium text-ink-muted hover:bg-ghost-hover hover:text-ink md:h-9",
   iconButton:
     "flex size-11 flex-none items-center justify-center rounded-[10px] text-ink-muted hover:bg-ghost-hover hover:text-ink md:size-9",
 };
@@ -156,7 +156,7 @@ export function RowSelect({ className = "", children, ...select }: ComponentProp
     <span className={`relative inline-flex ${className}`}>
       <select
         {...select}
-        className="h-11 w-full min-w-0 appearance-none truncate rounded-[12px] bg-surface pr-7 pl-[10px] text-[16px] font-bold text-ink shadow-[inset_0_0_0_1px_var(--color-line)] md:pointer-fine:h-9 md:text-[13px]"
+        className="h-11 w-full min-w-0 appearance-none truncate rounded-[12px] bg-surface pr-7 pl-[10px] text-[16px] font-semibold text-ink shadow-[inset_0_0_0_1px_var(--color-line)] md:pointer-fine:h-9 md:text-[13px]"
       >
         {children}
       </select>

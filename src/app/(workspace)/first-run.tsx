@@ -19,7 +19,7 @@ export function FirstRun({ defaultName }: { defaultName: string }) {
   return (
     <form action={formAction} className="flex flex-col gap-7">
       <div className="flex max-w-[360px] flex-col gap-[6px]">
-        <label htmlFor="your-name" className="text-[13px] font-semibold">
+        <label htmlFor="your-name" className="text-[13px] font-medium">
           What should we call you?
         </label>
         <input
@@ -34,7 +34,7 @@ export function FirstRun({ defaultName }: { defaultName: string }) {
           className="h-11 rounded-[10px] border border-field-line bg-surface px-3 text-[15px] placeholder:text-ink-faint"
         />
         {state.reason && (
-          <p id="your-name-error" role="alert" className="text-[13px] font-semibold text-danger">
+          <p id="your-name-error" role="alert" className="text-[13px] font-medium text-danger">
             {state.reason}
           </p>
         )}
@@ -51,7 +51,7 @@ export function FirstRun({ defaultName }: { defaultName: string }) {
             onClick={() => setPicked(template.id)}
             className="flex flex-col gap-[10px] rounded-2xl border border-line bg-surface p-4 text-left transition-[border-color,box-shadow] duration-150 hover:border-accent hover:shadow-[0_4px_14px_rgba(67,83,217,0.12)] disabled:cursor-default disabled:hover:border-line disabled:hover:shadow-none motion-reduce:transition-none"
           >
-            <span className="flex items-center gap-[10px] text-[16px] font-bold">
+            <span className="flex items-center gap-[10px] text-[16px] font-semibold">
               <span aria-hidden="true" className="text-[20px]">
                 {template.icon}
               </span>

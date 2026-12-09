@@ -8,7 +8,7 @@ export function TemplateColumns({ columns }: { columns: BoardTemplate["columns"]
       {columns.map((column) => (
         <span
           key={column.name}
-          className="inline-flex h-6 items-center gap-[6px] rounded-full bg-soft px-2 text-[12px] font-semibold text-ink-soft"
+          className="inline-flex h-6 items-center gap-[6px] rounded-full bg-soft px-2 text-[12px] font-medium text-ink-soft"
         >
           <span aria-hidden="true" className="size-[6px] rounded-full" style={{ background: COLUMN_TYPES[column.type].accent }} />
           {column.name}

@@ -12,7 +12,7 @@ export function ShareSkeleton({ lookingUp = false }: { lookingUp?: boolean }) {
           <div className="flex min-w-0 items-center gap-[10px] rounded-[10px] border border-line bg-surface p-3">
             <span
               aria-hidden="true"
-              className="flex size-7 flex-none items-center justify-center rounded-lg bg-soft text-[11px] font-extrabold text-ink-muted"
+              className="flex size-7 flex-none items-center justify-center rounded-lg bg-soft text-[11px] font-semibold text-ink-muted"
             >
               DOI
             </span>

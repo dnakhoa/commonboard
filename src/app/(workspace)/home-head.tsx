@@ -24,8 +24,8 @@ export async function HomeHead() {
     <div className="flex items-end gap-3 px-5 pt-2 pb-[18px] max-xl:flex-wrap md:items-center md:gap-4 md:pt-4 md:pr-[22px] md:pb-5 md:pl-[14px]">
       <FluentEmoji name={evening ? "crescent_moon" : "sun"} size={72} className="max-md:size-[52px]" />
       <div className="min-w-0">
-        <p className="m-0 text-[13px] leading-[18px] font-bold text-on-sky-soft">{hello.day}</p>
-        <h1 className="m-0 mt-[2px] font-display text-[34px] leading-9 font-bold tracking-[-0.025em] [overflow-wrap:anywhere] text-on-sky md:text-[52px] md:leading-[54px]">
+        <p className="m-0 text-[13px] leading-[18px] font-medium text-on-sky-soft">{hello.day}</p>
+        <h1 className="m-0 mt-[2px] font-display text-[30px] leading-[34px] font-semibold tracking-[-0.02em] [overflow-wrap:anywhere] text-on-sky md:text-[40px] md:leading-[44px]">
           {hello.hello}
         </h1>
       </div>
@@ -33,7 +33,7 @@ export async function HomeHead() {
         {evening && (
           <Link
             href="/close"
-            className="ml-auto flex h-11 flex-none items-center gap-2 self-center rounded-[13px] bg-sky-button pr-4 pl-[10px] text-[13px] font-bold text-night outline-offset-2 focus-visible:outline-2 focus-visible:outline-on-sky"
+            className="ml-auto flex h-11 flex-none items-center gap-2 self-center rounded-[10px] border border-sky-field-line bg-sky-row-current pr-4 pl-[10px] text-[13px] font-semibold text-on-sky outline-offset-2 focus-visible:outline-2 focus-visible:outline-on-sky"
           >
             <FluentEmoji name="teacup_without_handle" size={22} />
             Close the day

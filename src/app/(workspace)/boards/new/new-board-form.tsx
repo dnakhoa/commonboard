@@ -33,7 +33,7 @@ export function NewBoardForm({ compact = false }: { compact?: boolean }) {
   return (
     <form action={formAction} className="flex flex-col gap-6">
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-[15px] font-bold">What is it for?</legend>
+        <legend className="mb-3 text-[15px] font-semibold">What is it for?</legend>
         <div className={`grid gap-3 ${compact ? "" : "md:grid-cols-2"}`}>
           {BOARD_TEMPLATES.map((template) => {
             const selected = template.id === templateId;
@@ -50,7 +50,7 @@ export function NewBoardForm({ compact = false }: { compact?: boolean }) {
                   onChange={() => pick(template.id)}
                   className="sr-only"
                 />
-                <span className="flex items-center gap-[10px] text-[16px] font-bold">
+                <span className="flex items-center gap-[10px] text-[16px] font-semibold">
                   <span aria-hidden="true" className="text-[20px]">
                     {template.icon}
                   </span>
@@ -65,7 +65,7 @@ export function NewBoardForm({ compact = false }: { compact?: boolean }) {
       </fieldset>
 
       <div className="flex flex-col gap-[6px]">
-        <label htmlFor="board-name" className="text-[13px] font-semibold">
+        <label htmlFor="board-name" className="text-[13px] font-medium">
           Name
         </label>
         <input
@@ -84,14 +84,14 @@ export function NewBoardForm({ compact = false }: { compact?: boolean }) {
           className="h-11 max-w-[420px] rounded-[10px] border border-field-line bg-surface px-3 text-[15px]"
         />
         {state.reason && (
-          <p id="board-name-error" role="alert" className="text-[13px] font-semibold text-danger">
+          <p id="board-name-error" role="alert" className="text-[13px] font-medium text-danger">
             {state.reason}
           </p>
         )}
       </div>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-[13px] font-semibold">Icon</legend>
+        <legend className="mb-2 text-[13px] font-medium">Icon</legend>
         <div className="flex flex-wrap gap-[6px]">
           {BOARD_ICONS.map((choice) => (
             <label
@@ -119,7 +119,7 @@ export function NewBoardForm({ compact = false }: { compact?: boolean }) {
       <button
         type="submit"
         disabled={pending}
-        className="flex h-11 items-center justify-center self-start rounded-[10px] bg-accent px-5 text-[15px] font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-70"
+        className="flex h-11 items-center justify-center self-start rounded-[10px] bg-accent px-5 text-[15px] font-medium text-on-accent hover:bg-accent-hover disabled:opacity-70"
       >
         {pending ? "Making your board…" : "Create board"}
       </button>

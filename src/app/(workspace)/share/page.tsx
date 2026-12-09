@@ -49,7 +49,7 @@ async function ShareWithBoards({ shared }: { shared: Shared }) {
         </p>
         <Link
           href="/boards/new"
-          className="flex h-11 items-center justify-center rounded-[10px] bg-accent px-4 text-[15px] font-semibold text-on-accent hover:bg-accent-hover"
+          className="flex h-11 items-center justify-center rounded-[10px] bg-accent px-4 text-[15px] font-medium text-on-accent hover:bg-accent-hover"
         >
           Make a board
         </Link>

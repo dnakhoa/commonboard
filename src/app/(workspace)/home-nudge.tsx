@@ -56,10 +56,10 @@ export function HomeNudge({ nudgeAt, children }: { nudgeAt: NudgeAt; children?: 
   }
 
   return (
-    <div className="flex items-center gap-[14px] rounded-[20px] border border-nudge-line bg-nudge py-[10px] pr-[10px] pl-4 text-on-sky backdrop-blur-[10px] max-xl:basis-full max-md:-mx-[6px] xl:ml-auto">
+    <div className="flex items-center gap-[14px] rounded-2xl border border-nudge-line bg-nudge py-[10px] pr-[10px] pl-4 text-on-sky backdrop-blur-[10px] max-xl:basis-full max-md:-mx-[6px] xl:ml-auto">
       <FluentEmoji name="teacup_without_handle" size={34} className="max-md:size-[30px]" />
       <div className="min-w-0 max-xl:flex-1">
-        <p className="m-0 text-[15px] leading-5 font-bold">{title}</p>
+        <p className="m-0 text-[15px] leading-5 font-semibold">{title}</p>
         <p className="m-0 text-[13px] leading-[18px] text-nudge-note">
           <span className="max-md:hidden">Your time to close the day.</span>
           <span className="md:hidden">Time to close the day.</span>
@@ -68,14 +68,14 @@ export function HomeNudge({ nudgeAt, children }: { nudgeAt: NudgeAt; children?: 
       <button
         type="button"
         onClick={notTonight}
-        className="h-11 flex-none rounded-[13px] px-[14px] text-[13px] font-bold text-nudge-no outline-offset-2 hover:bg-sky-row-hover focus-visible:outline-2 focus-visible:outline-on-sky max-md:px-2"
+        className="h-11 flex-none rounded-[13px] px-[14px] text-[13px] font-semibold text-nudge-no outline-offset-2 hover:bg-sky-row-hover focus-visible:outline-2 focus-visible:outline-on-sky max-md:px-2"
       >
         Not tonight
       </button>
       <Link
         href="/close"
         aria-label="Close the day"
-        className="flex h-11 flex-none items-center rounded-[13px] bg-sky-button px-4 text-[13px] font-bold text-night outline-offset-2 focus-visible:outline-2 focus-visible:outline-on-sky max-md:px-3"
+        className="flex h-11 flex-none items-center rounded-[13px] bg-sky-button px-4 text-[13px] font-semibold text-night outline-offset-2 focus-visible:outline-2 focus-visible:outline-on-sky max-md:px-3"
       >
         <span className="max-md:hidden">Close the day</span>
         <span className="md:hidden">Close</span>

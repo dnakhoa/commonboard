@@ -27,7 +27,7 @@ export async function DayClosed({ closing }: { closing: DayClosing }) {
     <div data-on-sky className="flex w-full flex-col px-5 pt-1 pb-10 md:px-9 md:pt-10">
       <div className="mx-auto flex w-full max-w-[620px] flex-col items-center text-center">
         <FluentEmoji name="teacup_without_handle" size={110} className="max-md:size-20" />
-        <h1 className="mt-[18px] mb-[10px] font-display text-[44px] leading-[46px] font-bold tracking-[-0.025em] text-on-sky md:text-[60px] md:leading-[62px]">
+        <h1 className="mt-[18px] mb-[10px] font-display text-[30px] leading-[34px] font-semibold tracking-[-0.02em] text-on-sky md:text-[40px] md:leading-[44px]">
           Day closed
         </h1>
         <p className="m-0 text-[15px] leading-[23px] text-on-sky-soft md:text-[17px] md:leading-[26px]">
@@ -37,20 +37,20 @@ export async function DayClosed({ closing }: { closing: DayClosing }) {
         {kept.length > 0 && (
           <section
             aria-labelledby="waiting-for-tomorrow"
-            className="mt-6 w-full rounded-[28px] border border-sky-field-line bg-sky-field px-[22px] py-5 text-left backdrop-blur-[14px] md:mt-[30px]"
+            className="mt-6 w-full rounded-window border border-sky-field-line bg-sky-field px-[22px] py-5 text-left backdrop-blur-[14px] md:mt-[30px]"
           >
             <h2
               id="waiting-for-tomorrow"
-              className="m-0 mb-3 font-sans text-[12px] leading-4 font-extrabold tracking-[0.08em] text-on-sky-faint uppercase"
+              className="m-0 mb-3 font-sans text-[12px] leading-4 font-semibold tracking-[0.08em] text-on-sky-faint uppercase"
             >
               Waiting for tomorrow<span className="max-md:hidden"> morning</span>
             </h2>
             <ul className="m-0 list-none p-0">
               {kept.map((card) => (
-                <li key={card.id} className="flex items-center gap-3 py-2 text-[15px] leading-5 font-semibold text-on-sky">
+                <li key={card.id} className="flex items-center gap-3 py-2 text-[15px] leading-5 font-medium text-on-sky">
                   <span aria-hidden="true" className="size-[22px] flex-none rounded-full border-2 border-on-sky/45" />
                   <span className="min-w-0 [overflow-wrap:anywhere]">{card.title}</span>
-                  <span className="ml-auto flex-none text-[12px] font-medium text-on-sky-faint max-md:sr-only">
+                  <span className="ml-auto flex-none text-[12px] font-normal text-on-sky-faint max-md:sr-only">
                     {card.board.name}
                   </span>
                 </li>
@@ -60,12 +60,12 @@ export async function DayClosed({ closing }: { closing: DayClosing }) {
         )}
 
         {(face || closing.line) && (
-          <div className="mt-[14px] flex w-full items-center gap-[14px] rounded-[22px] bg-surface px-[18px] py-[14px] text-left text-ink">
+          <div className="mt-[14px] flex w-full items-center gap-[14px] rounded-2xl bg-surface px-[18px] py-[14px] text-left text-ink">
             {face && <FluentEmoji name={face.face} size={44} className="max-md:size-[38px]" />}
             <div className="min-w-0">
-              {face && <p className="m-0 text-[12px] leading-4 font-bold text-ink-muted">{feltLine(face.value)}</p>}
+              {face && <p className="m-0 text-[12px] leading-4 font-semibold text-ink-muted">{feltLine(face.value)}</p>}
               {closing.line && (
-                <q className="text-[14px] leading-[22px] font-semibold [overflow-wrap:anywhere] text-ink-soft md:text-[15px]">
+                <q className="text-[14px] leading-[22px] font-medium [overflow-wrap:anywhere] text-ink-soft md:text-[15px]">
                   {closing.line}
                 </q>
               )}

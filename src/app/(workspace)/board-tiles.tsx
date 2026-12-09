@@ -23,13 +23,13 @@ export function BoardTiles({ boards, work }: { boards: BoardSummary[]; work: Wor
           <Link
             key={board.id}
             href={boardPath(board)}
-            className="flex items-center gap-3 rounded-[18px] p-[10px] transition-colors duration-150 hover:bg-ghost-hover motion-reduce:transition-none"
+            className="flex items-center gap-3 rounded-xl p-[10px] transition-colors duration-150 hover:bg-ghost-hover motion-reduce:transition-none"
           >
             <span aria-hidden="true" className={`flex size-11 flex-none items-center justify-center rounded-[14px] text-[20px] leading-none ${colour.fill}`}>
               {board.icon ?? <span className={`size-4 rounded-[5px] ${colour.mark}`} />}
             </span>
             <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-[14px] leading-5 font-bold text-ink">{board.name}</span>
+              <span className="truncate text-[14px] leading-5 font-semibold text-ink">{board.name}</span>
               <span className="mt-px text-[12px] leading-4 text-ink-muted">{progress.summary}</span>
               <span aria-hidden="true" className="mt-[7px] flex h-[5px] w-full gap-[3px]">
                 {progress.segments.length === 0 ? (
@@ -50,7 +50,7 @@ export function BoardTiles({ boards, work }: { boards: BoardSummary[]; work: Wor
       })}
       <Link
         href="/boards/new"
-        className="flex items-center gap-3 rounded-[18px] p-[10px] text-[14px] font-bold text-ink-muted hover:bg-ghost-hover hover:text-ink"
+        className="flex items-center gap-3 rounded-xl p-[10px] text-[14px] font-semibold text-ink-muted hover:bg-ghost-hover hover:text-ink"
       >
         <span aria-hidden="true" className="flex size-11 flex-none items-center justify-center rounded-[14px] border-2 border-dashed border-field-line">
           <Plus size={18} strokeWidth={2.2} />

@@ -111,7 +111,7 @@ export function HomeQuickAdd({
     <div className="flex flex-col gap-[10px]">
       <form
         onSubmit={add}
-        className="flex min-h-[54px] flex-wrap items-center gap-x-3 gap-y-2 rounded-[17px] bg-surface/90 py-[6px] pr-[7px] pl-4 shadow-capture focus-within:shadow-[inset_0_0_0_1px_var(--color-accent),0_0_0_3px_var(--color-accent-glow)] md:min-h-[60px] md:rounded-[18px] md:pr-[9px] md:pl-[18px]"
+        className="flex min-h-[54px] flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-surface/90 py-[6px] pr-[7px] pl-4 shadow-capture focus-within:shadow-[inset_0_0_0_1px_var(--color-accent),0_0_0_3px_var(--color-accent-glow)] md:min-h-[60px] md:pr-[9px] md:pl-[18px]"
       >
         <label htmlFor={id} className="sr-only">
           Add a card
@@ -126,7 +126,7 @@ export function HomeQuickAdd({
           maxLength={500}
           aria-invalid={reason ? true : undefined}
           aria-describedby={reason ? `${id}-error` : undefined}
-          className="h-11 min-w-0 flex-[1_1_160px] bg-transparent text-[16px] font-medium outline-none placeholder:text-ink-faint focus-visible:shadow-none md:text-[17px]"
+          className="h-11 min-w-0 flex-[1_1_160px] bg-transparent text-[16px] font-normal outline-none placeholder:text-ink-faint focus-visible:shadow-none md:text-[17px]"
         />
         <div className="relative">
           <span
@@ -136,7 +136,7 @@ export function HomeQuickAdd({
             {target.board.icon}
           </span>
           {targets.length === 1 ? (
-            <span className="flex h-11 max-w-[220px] items-center truncate rounded-[13px] bg-panel-field pr-3 pl-11 text-[13px] font-bold text-ink-soft">
+            <span className="flex h-11 max-w-[220px] items-center truncate rounded-[13px] bg-panel-field pr-3 pl-11 text-[13px] font-semibold text-ink-soft">
               {label(target)}
             </span>
           ) : (
@@ -148,7 +148,7 @@ export function HomeQuickAdd({
                 id={`${id}-to`}
                 value={target.columnId}
                 onChange={(event) => setColumnId(event.target.value)}
-                className="h-11 max-w-[220px] cursor-pointer appearance-none truncate rounded-[13px] bg-panel-field pr-8 pl-11 text-[13px] font-bold text-ink-soft hover:bg-ghost-hover"
+                className="h-11 max-w-[220px] cursor-pointer appearance-none truncate rounded-[13px] bg-panel-field pr-8 pl-11 text-[13px] font-semibold text-ink-soft hover:bg-ghost-hover"
               >
                 {targets.map((each) => (
                   <option key={each.columnId} value={each.columnId}>
@@ -168,7 +168,7 @@ export function HomeQuickAdd({
         <button
           type="submit"
           disabled={pending}
-          className="flex h-11 items-center gap-[6px] rounded-[13px] bg-ink px-[18px] text-[14px] font-bold text-canvas disabled:opacity-70 max-md:px-[14px]"
+          className="flex h-11 items-center gap-[6px] rounded-[10px] bg-accent px-[18px] text-[14px] font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-70 max-md:px-[14px]"
         >
           <Plus size={16} strokeWidth={2.4} aria-hidden="true" />
           {pending ? "Adding…" : "Add"}
@@ -181,7 +181,7 @@ export function HomeQuickAdd({
               Lands in {capture.someday ? target.board.name : label(target)}
             </span>
             {capture.title && (
-              <span className="inline-flex h-[26px] max-w-full items-center truncate rounded-full bg-surface px-[10px] text-[12px] font-bold text-ink">
+              <span className="inline-flex h-[26px] max-w-full items-center truncate rounded-full bg-surface px-[10px] text-[12px] font-semibold text-ink">
                 “{capture.title}”
               </span>
             )}
@@ -193,7 +193,7 @@ export function HomeQuickAdd({
         </span>
       </div>
       {reason && (
-        <p id={`${id}-error`} role="alert" className="px-1 text-[13px] font-semibold text-danger">
+        <p id={`${id}-error`} role="alert" className="px-1 text-[13px] font-medium text-danger">
           {reason}
         </p>
       )}
@@ -209,7 +209,7 @@ export function HomeQuickAdd({
 
 /** The chips for what a capture's words plan: its due day, My Day or This evening, Someday. */
 function PlanChips({ capture }: { capture: Capture }) {
-  const chip = "inline-flex h-[26px] items-center gap-[6px] rounded-full px-[10px] text-[12px] font-bold whitespace-nowrap";
+  const chip = "inline-flex h-[26px] items-center gap-[6px] rounded-full px-[10px] text-[12px] font-semibold whitespace-nowrap";
   return (
     <>
       {capture.due && <span className={`${chip} bg-accent-soft text-accent-hover`}>Due {shortDay(capture.due)}</span>}

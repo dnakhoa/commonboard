@@ -190,7 +190,7 @@ function Ring({ size, fraction, stroke, track }: { size: number; fraction: numbe
 }
 
 const SMALL_BUTTON =
-  "flex h-8 flex-1 items-center justify-center rounded-[10px] border border-line bg-surface px-[10px] text-[12px] font-semibold text-ink hover:bg-soft";
+  "flex h-8 flex-1 items-center justify-center rounded-[10px] border border-line bg-surface px-[10px] text-[12px] font-medium text-ink hover:bg-soft";
 
 /** The timer in the sidebar's foot, on a desktop. */
 export function FocusWidget() {
@@ -208,8 +208,8 @@ export function FocusWidget() {
             <path d="M7.5 12.5l3 3 6-6.5" fill="none" className="stroke-on-accent" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           <div className="min-w-0 flex-1">
-            <div className="text-[14px] font-bold">{isFocus ? "Focus done" : "Break over"}</div>
-            <div className="text-[12px] leading-4 font-semibold text-ink-muted">
+            <div className="text-[14px] font-semibold">{isFocus ? "Focus done" : "Break over"}</div>
+            <div className="text-[12px] leading-4 font-medium text-ink-muted">
               {isFocus ? `${FOCUS_MINUTES} min added to the card` : "Ready for another?"}
             </div>
           </div>
@@ -219,7 +219,7 @@ export function FocusWidget() {
             </svg>
           </button>
         </div>
-        {timer.card && <div className="line-clamp-2 text-[13px] leading-[18px] font-semibold">{timer.card.title}</div>}
+        {timer.card && <div className="line-clamp-2 text-[13px] leading-[18px] font-medium">{timer.card.title}</div>}
         <div className="flex gap-[6px]">
           {timer.card && (
             <button type="button" className={SMALL_BUTTON} onClick={again}>
@@ -241,13 +241,13 @@ export function FocusWidget() {
       <div className="flex items-center gap-[10px]">
         <Ring size={40} fraction={leftMs / timer.totalMs} stroke="var(--color-accent)" track="var(--color-column)" />
         <div className="min-w-0 flex-1">
-          <div className="text-[12px] leading-4 font-semibold text-ink-muted">{label}</div>
-          <div role="timer" aria-live="off" className="text-[20px] leading-6 font-bold tracking-[-0.01em] tabular-nums">
+          <div className="text-[12px] leading-4 font-medium text-ink-muted">{label}</div>
+          <div role="timer" aria-live="off" className="text-[20px] leading-6 font-semibold tracking-[-0.01em] tabular-nums">
             {clock(leftMs)}
           </div>
         </div>
       </div>
-      {timer.card && <div className="line-clamp-2 text-[13px] leading-[18px] font-semibold">{timer.card.title}</div>}
+      {timer.card && <div className="line-clamp-2 text-[13px] leading-[18px] font-medium">{timer.card.title}</div>}
       <div className="flex gap-[6px]">
         <button type="button" className={SMALL_BUTTON} onClick={timer.endsAt ? pause : resume}>
           {timer.endsAt ? "Pause" : "Resume"}
@@ -266,13 +266,13 @@ export function FocusPill() {
   if (!timer) return null;
   const pill =
     "fixed inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] z-30 flex rounded-2xl bg-ink text-canvas shadow-[0_12px_32px_rgba(16,24,40,0.24)] md:hidden";
-  const pillButton = "flex h-11 flex-1 items-center justify-center rounded-xl bg-canvas/20 text-[15px] font-bold";
+  const pillButton = "flex h-11 flex-1 items-center justify-center rounded-xl bg-canvas/20 text-[15px] font-semibold";
 
   if (timer.finished) {
     const isFocus = timer.kind === "focus";
     return (
       <div role="status" data-focus-pill className={`${pill} flex-wrap items-center gap-2 p-3`}>
-        <span className="flex-[1_1_100%] text-[14px] font-bold">
+        <span className="flex-[1_1_100%] text-[14px] font-semibold">
           {isFocus ? `Focus done · ${FOCUS_MINUTES} min added to the card` : "Break over"}
         </span>
         {timer.card && (
@@ -298,7 +298,7 @@ export function FocusPill() {
       <Ring size={32} fraction={leftMs / timer.totalMs} stroke="var(--color-accent)" track="rgb(127 127 127 / 0.35)" />
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-[12px] leading-4 opacity-75">{timer.card?.title ?? "Break"}</span>
-        <span className="text-[18px] leading-[22px] font-bold tabular-nums">{clock(leftMs)}</span>
+        <span className="text-[18px] leading-[22px] font-semibold tabular-nums">{clock(leftMs)}</span>
       </div>
       <button
         type="button"

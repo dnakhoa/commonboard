@@ -89,7 +89,7 @@ export function CardPanel({
           {dropZone.over && <DropOverlay drop={fileDrop} />}
           <span aria-hidden="true" className={PANEL.grab} />
           <div className={PANEL.head}>
-            <span className="flex min-w-0 flex-1 items-center gap-2 text-[12px] font-bold text-ink-muted lg:text-[13px]">
+            <span className="flex min-w-0 flex-1 items-center gap-2 text-[12px] font-semibold text-ink-muted lg:text-[13px]">
               {board.icon ? (
                 <span aria-hidden="true" className="flex-none text-[18px] leading-none">
                   {board.icon}
@@ -262,7 +262,7 @@ function PanelBody({
           type="button"
           aria-pressed={myDay.picked}
           onClick={myDay.onToggle}
-          className={`inline-flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-bold whitespace-nowrap lg:pointer-fine:h-10 ${myDay.picked ? "bg-sun-soft text-sun-ink" : "bg-panel-field text-ink hover:bg-ghost-hover"}`}
+          className={`inline-flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold whitespace-nowrap lg:pointer-fine:h-10 ${myDay.picked ? "bg-sun-soft text-sun-ink" : "bg-panel-field text-ink hover:bg-ghost-hover"}`}
         >
           <SunIcon />
           {myDay.picked ? "On My Day" : "Add to My Day"}
@@ -270,7 +270,7 @@ function PanelBody({
         <button
           type="button"
           onClick={onFocus}
-          className="inline-flex h-11 items-center gap-2 rounded-full bg-panel-field px-4 text-[13px] font-bold whitespace-nowrap text-ink hover:bg-ghost-hover lg:pointer-fine:h-10"
+          className="inline-flex h-11 items-center gap-2 rounded-full bg-panel-field px-4 text-[13px] font-semibold whitespace-nowrap text-ink hover:bg-ghost-hover lg:pointer-fine:h-10"
         >
           <TimerIcon size={15} />
           Start a 25-min focus
@@ -295,7 +295,7 @@ function PanelBody({
             <h3 className={`m-0 ${FIELD.label}`}>History</h3>
             <ol className="m-0 flex list-none flex-col p-0">
               {details.history.toReversed().map((entry, i) => (
-                <li key={i} className="flex items-start gap-[10px] py-[6px] text-[13px] leading-[18px] font-medium text-ink-soft">
+                <li key={i} className="flex items-start gap-[10px] py-[6px] text-[13px] leading-[18px] font-normal text-ink-soft">
                   <span aria-hidden="true" className="flex h-[18px] w-[22px] flex-none items-center justify-center">
                     <span className="size-[7px] rounded-full bg-field-line" />
                   </span>
@@ -371,8 +371,8 @@ function AfterDone({
     "flex size-11 items-center justify-center text-ink-soft disabled:text-ink-faint enabled:hover:text-ink";
   return (
     <>
-      <div className="mt-[2px] rounded-[20px] bg-linear-160 from-after-from to-after-to p-4">
-        <div className="flex flex-wrap items-center gap-[10px] text-[14px] font-bold text-ink lg:gap-3 lg:text-[15px]">
+      <div className="mt-[2px] rounded-2xl bg-linear-160 from-after-from to-after-to p-4">
+        <div className="flex flex-wrap items-center gap-[10px] text-[14px] font-semibold text-ink lg:gap-3 lg:text-[15px]">
           Comes back
           <span className="inline-flex h-11 items-center rounded-[14px] bg-surface shadow-[inset_0_0_0_1px_var(--color-line)]">
             <button
@@ -384,7 +384,7 @@ function AfterDone({
             >
               <Minus size={18} strokeWidth={2.4} aria-hidden="true" />
             </button>
-            <output aria-live="polite" className="min-w-10 text-center font-display text-[20px] font-extrabold">
+            <output aria-live="polite" className="min-w-10 text-center font-display text-[20px] font-semibold">
               {shown}
             </output>
             <button
@@ -406,15 +406,15 @@ function AfterDone({
               type="button"
               aria-pressed={shown === quick.days}
               onClick={() => pick(quick.days, false)}
-              className={`relative flex h-8 items-center rounded-full px-3 text-[12px] font-bold before:absolute before:inset-x-0 before:-inset-y-[6px] ${shown === quick.days ? "bg-ink text-surface" : "bg-surface/75 text-ink-soft hover:text-ink"}`}
+              className={`relative flex h-8 items-center rounded-full px-3 text-[12px] font-semibold before:absolute before:inset-x-0 before:-inset-y-[6px] ${shown === quick.days ? "bg-ink text-surface" : "bg-surface/75 text-ink-soft hover:text-ink"}`}
             >
               {quick.label}
             </button>
           ))}
         </div>
-        <p className="mt-3 text-[13px] font-medium text-after-hint">Miss a week and it just waits. It never piles up.</p>
+        <p className="mt-3 text-[13px] font-normal text-after-hint">Miss a week and it just waits. It never piles up.</p>
       </div>
-      <div className="mt-1 flex items-center gap-3 rounded-[18px] bg-next px-4 py-[14px] text-[14px] font-semibold text-next-ink lg:mt-[10px]">
+      <div className="mt-1 flex items-center gap-3 rounded-xl bg-next px-4 py-[14px] text-[14px] font-medium text-next-ink lg:mt-[10px]">
         <FluentEmoji name="seedling" size={26} className="lg:size-[30px]" />
         {next.ready ? (
           <p>
@@ -431,7 +431,7 @@ function AfterDone({
           <span className={FIELD.label}>Last done</span>
           <ul className="flex flex-col gap-2">
             {lastDone.map((day) => (
-              <li key={day} className="flex items-center gap-[10px] text-[14px] font-semibold text-ink-soft">
+              <li key={day} className="flex items-center gap-[10px] text-[14px] font-medium text-ink-soft">
                 <span className="flex size-[22px] flex-none items-center justify-center rounded-full bg-done-fill text-surface">
                   <Check size={12} strokeWidth={3} aria-hidden="true" />
                 </span>
@@ -467,7 +467,7 @@ function SelectBox({
         id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-12 w-full appearance-none truncate rounded-[14px] bg-panel-field pr-10 pl-11 text-[16px] font-bold text-ink outline-none lg:text-[15px]"
+        className="h-12 w-full appearance-none truncate rounded-[14px] bg-panel-field pr-10 pl-11 text-[16px] font-semibold text-ink outline-none lg:text-[15px]"
       >
         {children}
       </select>
@@ -506,7 +506,7 @@ function Title({ title, onSave }: { title: string; onSave: (title: string) => vo
             event.currentTarget.blur();
           }
         }}
-        className="-mx-2 w-[calc(100%+16px)] resize-none rounded-[14px] border border-transparent bg-transparent px-2 py-1 font-display text-[26px] leading-[30px] font-bold tracking-[-0.025em] text-ink [field-sizing:content] outline-none pointer-coarse:py-2 hover:border-line focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-ring)] lg:text-[30px] lg:leading-[34px]"
+        className="-mx-2 w-[calc(100%+16px)] resize-none rounded-[14px] border border-transparent bg-transparent px-2 py-1 font-display text-[24px] leading-[30px] font-semibold tracking-[-0.02em] text-ink [field-sizing:content] outline-none pointer-coarse:py-2 hover:border-line focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-ring)] lg:text-[30px] lg:leading-[34px]"
       />
     </>
   );
@@ -527,12 +527,12 @@ function DayField({
   onPick: (day: string | null) => void;
 }) {
   return (
-    <div className="relative flex h-12 min-w-0 items-center gap-2 rounded-[14px] bg-panel-field pl-3 text-[14px] font-bold text-ink sm:gap-[10px] sm:pl-[14px] sm:text-[15px] has-[input:focus-visible]:shadow-[0_0_0_3px_var(--color-accent-ring)]">
+    <div className="relative flex h-12 min-w-0 items-center gap-2 rounded-[14px] bg-panel-field pl-3 text-[14px] font-semibold text-ink sm:gap-[10px] sm:pl-[14px] sm:text-[15px] has-[input:focus-visible]:shadow-[0_0_0_3px_var(--color-accent-ring)]">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" className="flex-none text-ink-soft">
         <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
         <path d="M3.5 10h17M8 3v4M16 3v4" />
       </svg>
-      <span className={`min-w-0 flex-1 truncate ${day ? "" : "font-semibold text-ink-muted"}`}>{day ? shortDay(day) : empty}</span>
+      <span className={`min-w-0 flex-1 truncate ${day ? "" : "font-medium text-ink-muted"}`}>{day ? shortDay(day) : empty}</span>
       <input
         id={id}
         type="date"
@@ -563,7 +563,7 @@ function Notes({ notes, onSave }: { notes: string; onSave: (notes: string) => vo
         maxLength={20000}
         onChange={(event) => setDraft(event.target.value)}
         onBlur={() => draft !== notes && onSave(draft)}
-        className="min-h-[96px] w-full resize-y rounded-[14px] border border-transparent bg-panel-field px-[14px] py-3 text-[16px] leading-[22px] font-medium text-ink outline-none placeholder:text-ink-faint focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-ring)] lg:text-[14px]"
+        className="min-h-[96px] w-full resize-y rounded-[14px] border border-transparent bg-panel-field px-[14px] py-3 text-[16px] leading-[22px] font-normal text-ink outline-none placeholder:text-ink-faint focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-ring)] lg:text-[14px]"
       />
     </section>
   );
@@ -607,7 +607,7 @@ function Checklist({
       )}
       <ul className="m-0 flex list-none flex-col p-0">
         {items.map((item) => (
-          <li key={item.id} className="group/item flex min-h-11 items-center gap-[10px] text-[14px] font-semibold md:min-h-9">
+          <li key={item.id} className="group/item flex min-h-11 items-center gap-[10px] text-[14px] font-medium md:min-h-9">
             <button
               type="button"
               role="checkbox"
@@ -656,7 +656,7 @@ function Checklist({
           className={FIELD.input}
         />
       ) : (
-        <button type="button" onClick={() => setAdding(true)} className={`${FIELD.ghost} self-start px-0 font-bold`}>
+        <button type="button" onClick={() => setAdding(true)} className={`${FIELD.ghost} self-start px-0 font-semibold`}>
           <Plus size={16} aria-hidden="true" />
           Add an item
         </button>
@@ -702,11 +702,11 @@ function Links({
         const host = hostOf(link.url);
         return (
           <div key={link.id} className="flex items-center gap-[10px] rounded-[14px] bg-panel-field py-2 pr-1 pl-[10px]">
-            <span aria-hidden="true" className="flex size-8 flex-none items-center justify-center rounded-[10px] bg-surface text-[11px] font-extrabold text-ink-muted uppercase">
+            <span aria-hidden="true" className="flex size-8 flex-none items-center justify-center rounded-[10px] bg-surface text-[11px] font-semibold text-ink-muted uppercase">
               {host === "doi.org" ? "DOI" : host.slice(0, 2)}
             </span>
             <a href={link.url} target="_blank" rel="noreferrer" className="min-w-0 flex-1 hover:underline">
-              <span className="block truncate text-[13px] leading-[18px] font-semibold text-ink">{link.title || link.url}</span>
+              <span className="block truncate text-[13px] leading-[18px] font-medium text-ink">{link.title || link.url}</span>
               <span className="block truncate text-[12px] leading-4 text-ink-muted">{host}</span>
             </a>
             <button type="button" aria-label={`Remove ${link.title || host}`} onClick={() => save(() => removeCardLinkAction(link.id))} className={FIELD.iconButton}>
@@ -717,7 +717,7 @@ function Links({
       })}
       {looking && <span className={FIELD.hint}>Looking it up…</span>}
       {problem && (
-        <span role="alert" className="text-[12px] leading-4 font-semibold text-danger">
+        <span role="alert" className="text-[12px] leading-4 font-medium text-danger">
           {problem}
         </span>
       )}
@@ -740,7 +740,7 @@ function Links({
         />
         <button
           type="submit"
-          className="inline-flex h-12 flex-none items-center rounded-[14px] bg-surface px-4 text-[14px] font-bold text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-soft"
+          className="inline-flex h-12 flex-none items-center rounded-[14px] bg-surface px-4 text-[14px] font-semibold text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-soft"
         >
           Add
         </button>
@@ -924,7 +924,7 @@ function Files({
           <button
             type="button"
             onClick={undo}
-            className="h-11 flex-none rounded-[10px] px-[10px] text-[13px] font-semibold text-accent-ink hover:bg-ghost-hover md:pointer-fine:h-9"
+            className="h-11 flex-none rounded-[10px] px-[10px] text-[13px] font-medium text-accent-ink hover:bg-ghost-hover md:pointer-fine:h-9"
           >
             Undo
           </button>
@@ -932,7 +932,7 @@ function Files({
       )}
 
       {problem && (
-        <span role="alert" className="text-[12px] leading-4 font-semibold text-danger">
+        <span role="alert" className="text-[12px] leading-4 font-medium text-danger">
           {problem}
         </span>
       )}
@@ -980,13 +980,13 @@ function FileRow({
   const badge = fileBadge(name);
   const text = (
     <>
-      <span className="block truncate text-[13px] leading-[18px] font-semibold text-ink">{name}</span>
+      <span className="block truncate text-[13px] leading-[18px] font-medium text-ink">{name}</span>
       <span className="block truncate text-[12px] leading-4 text-ink-muted">{detail}</span>
     </>
   );
   return (
     <div className="relative flex items-center gap-[10px] overflow-hidden rounded-[10px] border border-line bg-surface py-2 pr-1 pl-[10px]">
-      <span aria-hidden="true" className="flex size-7 flex-none items-center justify-center rounded-lg bg-soft text-[11px] font-extrabold text-ink-muted uppercase">
+      <span aria-hidden="true" className="flex size-7 flex-none items-center justify-center rounded-lg bg-soft text-[11px] font-semibold text-ink-muted uppercase">
         {badge || <FileIcon size={14} />}
       </span>
       {href ? (

@@ -4,7 +4,7 @@ export default function BoardLoading() {
   return (
     <div role="status" aria-label="Loading the board" className="flex flex-col gap-6 px-4 pt-4 md:px-8 md:pt-7">
       <div className="flex items-center gap-[14px]">
-        <span className="hidden size-14 rounded-[18px] bg-lane md:block" />
+        <span className="hidden size-14 rounded-2xl bg-lane md:block" />
         <span className="h-9 w-56 rounded-xl bg-lane" />
       </div>
       <div className="flex gap-4">

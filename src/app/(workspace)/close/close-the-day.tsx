@@ -19,8 +19,8 @@ const CHOICES: { value: CloseChoice; label: string }[] = [
   { value: "let_go", label: "Let it go" },
 ];
 
-const BLOCK = "mt-[14px] rounded-[22px] bg-close-block px-5 py-[18px] shadow-[inset_0_0_0_1px_var(--color-line)]";
-const BLOCK_TITLE = "m-0 mb-3 font-display text-[18px] leading-[22px] font-bold tracking-[-0.02em]";
+const BLOCK = "mt-[14px] rounded-2xl bg-close-block px-5 py-[18px] shadow-[inset_0_0_0_1px_var(--color-line)]";
+const BLOCK_TITLE = "m-0 mb-3 font-display text-[18px] leading-[22px] font-semibold tracking-[-0.02em]";
 
 /**
  * Close the day's sheet: what was finished today, each card still open with Tomorrow, Someday or
@@ -80,7 +80,7 @@ export function CloseTheDay({
   return (
     <form
       onSubmit={close}
-      className="mt-0 rounded-t-[30px] border border-b-0 border-close-sheet-line bg-close-sheet px-[14px] pt-1 backdrop-blur-[26px] md:mt-[22px] md:rounded-[30px] md:border-0 md:px-[22px] md:pt-2 md:pb-[22px] md:shadow-close-sheet"
+      className="mt-0 rounded-t-window border border-b-0 border-close-sheet-line bg-close-sheet px-[14px] pt-1 backdrop-blur-[26px] md:mt-[22px] md:rounded-window md:border-0 md:px-[22px] md:pt-2 md:pb-[22px] md:shadow-close-sheet"
     >
       <section aria-labelledby="done-today" className={BLOCK}>
         <h2 id="done-today" className={BLOCK_TITLE}>
@@ -93,7 +93,7 @@ export function CloseTheDay({
             {done.map((card) => (
               <li
                 key={card.id}
-                className="inline-flex h-[30px] max-w-full items-center gap-[6px] rounded-full bg-done-chip pr-[10px] pl-[5px] text-[12px] font-bold text-done-chip-ink md:flex md:h-auto md:gap-[10px] md:rounded-none md:bg-transparent md:p-0 md:text-[14px] md:font-semibold md:text-ink-soft"
+                className="inline-flex h-[30px] max-w-full items-center gap-[6px] rounded-full bg-done-chip pr-[10px] pl-[5px] text-[12px] font-semibold text-done-chip-ink md:flex md:h-auto md:gap-[10px] md:rounded-none md:bg-transparent md:p-0 md:text-[14px] md:font-medium md:text-ink-soft"
               >
                 <Check />
                 <span className="min-w-0 truncate">{card.title}</span>
@@ -131,7 +131,7 @@ export function CloseTheDay({
           {FEELINGS.map((f) => (
             <label
               key={f.value}
-              className="flex flex-1 cursor-pointer flex-col items-center gap-[6px] rounded-[18px] border-2 border-transparent bg-panel-field pt-3 pb-[10px] text-[12px] font-bold text-ink-muted outline-offset-2 transition-transform has-checked:-translate-y-[3px] has-checked:border-mini-new-ring has-checked:bg-surface has-checked:text-mini-new-ink has-checked:shadow-feeling-on has-focus-visible:outline-2 has-focus-visible:outline-accent motion-reduce:transition-none"
+              className="flex flex-1 cursor-pointer flex-col items-center gap-[6px] rounded-xl border-2 border-transparent bg-panel-field pt-3 pb-[10px] text-[12px] font-semibold text-ink-muted outline-offset-2 transition-transform has-checked:-translate-y-[3px] has-checked:border-mini-new-ring has-checked:bg-surface has-checked:text-mini-new-ink has-checked:shadow-feeling-on has-focus-visible:outline-2 has-focus-visible:outline-accent motion-reduce:transition-none"
             >
               <input
                 type="radio"
@@ -158,7 +158,7 @@ export function CloseTheDay({
             className="min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-faint"
           />
           {count && (
-            <span id="line-count" className="flex-none text-[12px] font-semibold text-ink-muted tabular-nums">
+            <span id="line-count" className="flex-none text-[12px] font-medium text-ink-muted tabular-nums">
               {count}
             </span>
           )}
@@ -172,7 +172,7 @@ export function CloseTheDay({
         <button
           type="submit"
           disabled={closing}
-          className="flex h-[50px] items-center gap-[10px] rounded-2xl bg-linear-135 from-ask-yes-from to-ask-yes-to pr-[22px] pl-[14px] text-[15px] font-bold text-ask-yes-ink shadow-ask-yes outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-70 max-md:w-full max-md:justify-center md:ml-auto"
+          className="flex h-[50px] items-center gap-[10px] rounded-2xl bg-linear-135 from-ask-yes-from to-ask-yes-to pr-[22px] pl-[14px] text-[15px] font-semibold text-ask-yes-ink shadow-ask-yes outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-70 max-md:w-full max-md:justify-center md:ml-auto"
         >
           <FluentEmoji name="teacup_without_handle" size={28} className="max-md:size-[26px]" />
           Close the day
@@ -193,7 +193,7 @@ function OpenRow({ card, choice, onChoose }: { card: OpenPick; choice: CloseChoi
   return (
     <li className="flex flex-wrap items-center gap-3 py-[10px] not-first:shadow-[0_-1px_0_var(--color-line)] md:flex-nowrap">
       <div className="min-w-0">
-        <p id={titleId} className="m-0 text-[15px] leading-5 font-bold [overflow-wrap:anywhere]">
+        <p id={titleId} className="m-0 text-[15px] leading-5 font-semibold [overflow-wrap:anywhere]">
           {card.title}
         </p>
         <p className="m-0 mt-[2px] flex items-center gap-[6px] text-[12px] leading-4 text-ink-muted">
@@ -209,7 +209,7 @@ function OpenRow({ card, choice, onChoose }: { card: OpenPick; choice: CloseChoi
         {CHOICES.map((option) => (
           <label
             key={option.value}
-            className="relative flex h-8 flex-1 cursor-pointer items-center justify-center rounded-[9px] px-3 text-[12px] font-bold whitespace-nowrap text-ink-muted outline-offset-1 after:absolute after:inset-x-0 after:-inset-y-1.5 has-checked:bg-segment-on has-checked:text-ink has-checked:shadow-segment-on has-focus-visible:outline-2 has-focus-visible:outline-accent md:flex-none"
+            className="relative flex h-8 flex-1 cursor-pointer items-center justify-center rounded-[9px] px-3 text-[12px] font-semibold whitespace-nowrap text-ink-muted outline-offset-1 after:absolute after:inset-x-0 after:-inset-y-1.5 has-checked:bg-segment-on has-checked:text-ink has-checked:shadow-segment-on has-focus-visible:outline-2 has-focus-visible:outline-accent md:flex-none"
           >
             <input
               type="radio"
