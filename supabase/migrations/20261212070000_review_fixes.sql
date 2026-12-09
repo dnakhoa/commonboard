@@ -257,3 +257,25 @@ $$;
 
 revoke all on function public.bring_to_today(uuid) from public, anon;
 grant execute on function public.bring_to_today(uuid) to authenticated;
+
+-- The nudge times --------------------------------------------------------------------------------
+
+-- The four times are listed once, in the column's check; set_nudge_time turns its refusal into
+-- words for the person.
+create or replace function public.set_nudge_time(nudge time)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := private.require_sign_in();
+begin
+  insert into public.person_settings (user_id, nudge_at)
+  values (me, nudge)
+  on conflict (user_id) do update set nudge_at = excluded.nudge_at, updated_at = now();
+exception
+  when check_violation then
+    raise exception 'Pick 8:30, 9:00, 9:30 or 10:00 pm, or no nudge.' using errcode = '22023';
+end;
+$$;
