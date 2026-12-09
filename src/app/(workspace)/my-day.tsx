@@ -457,7 +457,7 @@ export function FromTodaySection({ work }: { work: WorkCard[] }) {
                     type="button"
                     onClick={() => move(card, "evening")}
                     aria-label={`Move “${card.title}” to This evening`}
-                    className="flex size-11 flex-none items-center justify-center rounded-full text-ink-muted hover:bg-soft hover:text-ink md:size-8"
+                    className="flex size-11 flex-none items-center justify-center rounded-full text-ink-muted hover:bg-soft hover:text-ink md:pointer-fine:size-8"
                   >
                     <Moon size={14} strokeWidth={2.2} aria-hidden="true" />
                   </button>

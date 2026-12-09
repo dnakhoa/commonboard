@@ -96,7 +96,7 @@ export function ColumnCards({
             aria-invalid={reason ? true : undefined}
             aria-describedby={reason ? `${inputId}-reason` : `${inputId}-hint`}
             placeholder="What needs doing?"
-            className="h-8 border-0 bg-transparent text-[16px] font-bold text-ink outline-none placeholder:text-ink-faint focus-visible:shadow-none md:text-[15px]"
+            className="-my-[6px] h-11 border-0 bg-transparent text-[16px] font-bold text-ink outline-none placeholder:text-ink-faint focus-visible:shadow-none md:text-[15px]"
           />
           {reason && (
             <p id={`${inputId}-reason`} role="alert" className="text-[12px] leading-4 font-semibold text-danger">

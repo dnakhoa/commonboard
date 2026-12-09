@@ -33,7 +33,7 @@ export async function HomeHead() {
         {evening && (
           <Link
             href="/close"
-            className="ml-auto flex h-10 flex-none items-center gap-2 self-center rounded-[13px] bg-white pr-4 pl-[10px] text-[13px] font-bold text-night outline-offset-2 focus-visible:outline-2 focus-visible:outline-on-sky"
+            className="ml-auto flex h-11 flex-none items-center gap-2 self-center rounded-[13px] bg-white pr-4 pl-[10px] text-[13px] font-bold text-night outline-offset-2 focus-visible:outline-2 focus-visible:outline-on-sky"
           >
             <FluentEmoji name="teacup_without_handle" size={22} />
             Close the day

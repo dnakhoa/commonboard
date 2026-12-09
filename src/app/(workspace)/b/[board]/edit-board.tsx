@@ -191,7 +191,7 @@ function BoardColourChoice({ colour, onPick }: { colour: BoardColour; onPick: (c
         {BOARD_COLOURS.map((choice) => {
           const { label, fill, mark } = BOARD_COLOUR_CLASSES[choice];
           return (
-            <label key={choice} className="group/swatch relative flex size-11 cursor-pointer items-center justify-center rounded-full md:size-10">
+            <label key={choice} className="group/swatch relative flex size-11 cursor-pointer items-center justify-center rounded-full md:pointer-fine:size-10">
               <input
                 type="radio"
                 name="board-colour"

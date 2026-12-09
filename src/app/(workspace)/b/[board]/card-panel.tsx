@@ -277,7 +277,7 @@ function PanelBody({
           type="button"
           aria-pressed={myDay.picked}
           onClick={myDay.onToggle}
-          className={`inline-flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-bold whitespace-nowrap lg:h-10 ${myDay.picked ? "bg-sun-soft text-sun-ink" : "bg-panel-field text-ink hover:bg-ghost-hover"}`}
+          className={`inline-flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-bold whitespace-nowrap lg:pointer-fine:h-10 ${myDay.picked ? "bg-sun-soft text-sun-ink" : "bg-panel-field text-ink hover:bg-ghost-hover"}`}
         >
           <SunIcon />
           {myDay.picked ? "On My Day" : "Add to My Day"}
@@ -285,7 +285,7 @@ function PanelBody({
         <button
           type="button"
           onClick={onFocus}
-          className="inline-flex h-11 items-center gap-2 rounded-full bg-panel-field px-4 text-[13px] font-bold whitespace-nowrap text-ink hover:bg-ghost-hover lg:h-10"
+          className="inline-flex h-11 items-center gap-2 rounded-full bg-panel-field px-4 text-[13px] font-bold whitespace-nowrap text-ink hover:bg-ghost-hover lg:pointer-fine:h-10"
         >
           <TimerIcon size={15} />
           Start a 25-min focus
@@ -939,7 +939,7 @@ function Files({
           <button
             type="button"
             onClick={undo}
-            className="h-11 flex-none rounded-[10px] px-[10px] text-[13px] font-semibold text-accent-ink hover:bg-ghost-hover md:h-9"
+            className="h-11 flex-none rounded-[10px] px-[10px] text-[13px] font-semibold text-accent-ink hover:bg-ghost-hover md:pointer-fine:h-9"
           >
             Undo
           </button>
