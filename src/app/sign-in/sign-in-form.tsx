@@ -148,8 +148,9 @@ function WaitForLink({
       <div className="flex flex-col gap-2">
         <h1 className={H1}>Check your email</h1>
         <p className="text-[15px] leading-6 text-ink-soft">
-          We sent a link to <strong className="text-ink">{email}</strong>. Click it and{" "}
-          <strong className="text-ink">this tab signs you in by itself</strong>, so keep it open.
+          We sent a link to <strong className="text-ink">{email}</strong>. Open it in{" "}
+          <strong className="text-ink">this browser</strong> and this tab signs you in by itself. If it opens in
+          another browser, you’re signed in there instead.
         </p>
       </div>
       <div className="flex h-10 items-center gap-[10px] rounded-[10px] border border-line bg-surface px-[14px] text-[14px] text-ink-soft">
