@@ -14,6 +14,8 @@ import type { WorkCard } from "@/server/work";
 import { finishCardAction, pickForMyDayAction, unpickFromMyDayAction } from "./card-actions";
 
 const SIZE: Record<PlanPart, number> = { day: 3, evening: 2 };
+// The line a full part shows under its heading. A refusal to pick into a full part is the
+// server's own message, never these.
 const FULL: Record<PlanPart, string> = {
   day: "My Day holds three. Take one off to add another.",
   evening: "Two is plenty. Evenings are for resting.",
@@ -47,14 +49,15 @@ export function MyDayProvider({ picked, children }: { picked: Picks; children: R
   });
 
   function move(card: WorkCard, part: PlanPart | null) {
-    if (part && picks[part].length >= SIZE[part]) {
-      toast(FULL[part]);
-      return;
-    }
+    // A full part isn't shown as picked meanwhile. The server refuses it and says why, so the
+    // words live in one place; that refusal is a quiet note rather than an error.
+    const full = part !== null && picks[part].length >= SIZE[part];
     startTransition(async () => {
-      showPick({ cardId: card.id, part });
+      if (!full) showPick({ cardId: card.id, part });
       const { reason } = await (part ? pickForMyDayAction(card.id, part) : unpickFromMyDayAction(card.id));
-      if (reason) toast.error(reason);
+      if (!reason) return;
+      if (full) toast(reason);
+      else toast.error(reason);
     });
   }
 
