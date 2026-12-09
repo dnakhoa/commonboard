@@ -1,8 +1,8 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
-import { Upload, X } from "lucide-react";
-import { type DragEvent, type ReactNode, useRef, useState } from "react";
+import { ChevronDown, Upload, X } from "lucide-react";
+import { type ComponentProps, type DragEvent, type ReactNode, useRef, useState } from "react";
 
 /** Files dragged onto a drawer: what it says while they are over it, and what takes them. */
 export type DrawerDrop = { label: string; hint: string; onFiles: (files: File[]) => void };
@@ -140,11 +140,32 @@ export const FIELD = {
   /** A text field on the panel's warm fill. */
   input:
     "h-12 w-full min-w-0 rounded-[14px] border border-transparent bg-panel-field px-[14px] text-[16px] font-medium text-ink outline-none placeholder:text-ink-faint focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-ring)] lg:text-[14px]",
-  /** A small select inside a row (a column's type, where its cards go). */
-  select:
-    "h-11 rounded-[12px] bg-surface px-2 text-[16px] font-bold text-ink shadow-[inset_0_0_0_1px_var(--color-line)] md:pointer-fine:h-9 md:text-[13px]",
   ghost:
     "inline-flex h-11 items-center gap-2 rounded-[10px] px-[10px] text-[13px] font-semibold text-ink-muted hover:bg-ghost-hover hover:text-ink md:h-9",
   iconButton:
     "flex size-11 flex-none items-center justify-center rounded-[10px] text-ink-muted hover:bg-ghost-hover hover:text-ink md:size-9",
 };
+
+/**
+ * A small select inside a row (a column's type, where its cards go). It draws its own chevron,
+ * with room kept for it: the browser's own arrow sits on top of the rounded edge. `className`
+ * sizes and places it.
+ */
+export function RowSelect({ className = "", children, ...select }: ComponentProps<"select">) {
+  return (
+    <span className={`relative inline-flex ${className}`}>
+      <select
+        {...select}
+        className="h-11 w-full min-w-0 appearance-none truncate rounded-[12px] bg-surface pr-7 pl-[10px] text-[16px] font-bold text-ink shadow-[inset_0_0_0_1px_var(--color-line)] md:pointer-fine:h-9 md:text-[13px]"
+      >
+        {children}
+      </select>
+      <ChevronDown
+        size={14}
+        strokeWidth={2.4}
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 right-[9px] -translate-y-1/2 text-ink-muted"
+      />
+    </span>
+  );
+}

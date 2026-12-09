@@ -46,7 +46,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             classNames: {
               toast:
                 "flex w-full items-center gap-3 rounded-xl bg-ink py-[6px] pr-[6px] pl-4 font-sans text-[14px] text-canvas shadow-[0_12px_32px_rgba(16,24,40,0.24)]",
-              title: "min-w-0 flex-1 truncate font-semibold",
+              // The title sits in a wrapper, and the wrapper is what the toast lays out: it has
+              // to be the one that shrinks, or a long title runs out of the toast.
+              content: "min-w-0 flex-1",
+              title: "truncate font-semibold",
               actionButton:
                 "h-9 flex-none rounded-lg bg-canvas/15 px-3 text-[13px] font-bold text-canvas hover:bg-canvas/25",
               cancelButton: "h-9 flex-none rounded-lg px-3 text-[13px] font-semibold text-canvas/70",
