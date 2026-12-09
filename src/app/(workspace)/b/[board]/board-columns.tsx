@@ -244,12 +244,13 @@ export function BoardColumns({
 
   function startPress(event: ReactPointerEvent<HTMLElement>, card: Card) {
     if (event.button !== 0 || !event.isPrimary) return;
-    if (
-      (event.target as HTMLElement).closest(
-        "button, a, input, textarea, select",
-      )
-    )
-      return;
+    // A press on one of the card's controls (its check, its menu) is theirs. The button that
+    // opens the card is not one of them: it covers the whole tile, so a press on it is a press
+    // on the card, and only a click that follows no drag opens it.
+    const control = (event.target as HTMLElement).closest(
+      "button, a, input, textarea, select",
+    );
+    if (control && !control.matches("[data-card-open]")) return;
     const box = event.currentTarget.getBoundingClientRect();
     const held: Press = {
       card,
@@ -323,6 +324,7 @@ export function BoardColumns({
     endPress();
     if (!held?.dragging) return;
     setGhost(null);
+    swallowClick();
     const target =
       event.type === "pointerup"
         ? dropTargetAt(event.clientX, event.clientY, held.card.id)
@@ -426,6 +428,8 @@ export function BoardColumns({
     if (press.current?.dragging) {
       endPress();
       setGhost(null);
+      // The pointer is still down: when it lets go, that isn't a click on a card either.
+      window.addEventListener("pointerup", swallowClick, { once: true });
     } else if (toastId.current !== null) {
       dismissToast();
     }
@@ -787,6 +791,24 @@ function dropTargetAt(
     columnId: column.dataset.columnId,
     beforeCardId: cardAbove(slots, y),
   };
+}
+
+/**
+ * Drops the click a pointer makes as it lets go after a drag. Without this, a card dropped back
+ * where the pointer first pressed it would open, as its open button covers the whole tile. The
+ * click comes right after the pointer lifts, or not at all (a finger that moved makes none), so
+ * this stops listening a moment later and the next real click gets through.
+ */
+function swallowClick() {
+  const swallow = (event: MouseEvent) => {
+    event.stopPropagation();
+    event.preventDefault();
+  };
+  window.addEventListener("click", swallow, { capture: true, once: true });
+  window.setTimeout(
+    () => window.removeEventListener("click", swallow, { capture: true }),
+    50,
+  );
 }
 
 function withoutKey<T>(

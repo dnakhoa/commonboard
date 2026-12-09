@@ -3,7 +3,7 @@
 import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
 import { startTransition, useState } from "react";
 import { toast } from "sonner";
-import { Drawer, FIELD } from "@/components/drawer";
+import { Drawer, FIELD, RowSelect } from "@/components/drawer";
 import { BOARD_COLOUR_CLASSES, BOARD_COLOURS, type BoardColour } from "@/lib/boards/colours";
 import { COLUMN_TYPE_HELP, COLUMN_TYPES, type ColumnType } from "@/lib/boards/column-types";
 import { BOARD_ICON_NAMES, BOARD_ICONS } from "@/lib/boards/templates";
@@ -311,23 +311,23 @@ function ColumnRow({
         <label className="sr-only" htmlFor={typeId}>
           Type of {column.name}
         </label>
-        <select
+        <RowSelect
           id={typeId}
           value={column.type}
           onChange={(event) => onRetype(event.target.value as ColumnType)}
-          className={`${FIELD.select} w-[112px] flex-none max-md:order-last max-md:w-full`}
+          className="w-[112px] flex-none max-md:order-last max-md:w-full"
         >
           {TYPE_ORDER.map((type) => (
             <option key={type} value={type}>
               {COLUMN_TYPES[type].label}
             </option>
           ))}
-        </select>
+        </RowSelect>
         <button type="button" aria-label={`Remove ${column.name}`} onClick={onRemove} className={FIELD.iconButton}>
           <Trash2 size={16} aria-hidden="true" />
         </button>
       </div>
-      <span className={`${FIELD.hint} md:pointer-fine:pl-[62px]`}>{COLUMN_TYPE_HELP[column.type]}</span>
+      <span className={`${FIELD.hint} md:pointer-fine:pl-[59px]`}>{COLUMN_TYPE_HELP[column.type]}</span>
       {confirming && (
         <div className="flex flex-col gap-[10px] rounded-[14px] bg-danger-soft p-3">
           <p className="m-0 text-[13px] leading-[18px] text-ink">
@@ -338,18 +338,18 @@ function ColumnRow({
             <label className="sr-only" htmlFor={`move-to-${column.id}`}>
               Move the cards to
             </label>
-            <select
+            <RowSelect
               id={`move-to-${column.id}`}
               value={moveTo}
               onChange={(event) => setMoveTo(event.target.value)}
-              className={`${FIELD.select} min-w-0 flex-1`}
+              className="min-w-0 flex-1"
             >
               {others.map((other) => (
                 <option key={other.id} value={other.id}>
                   {other.name}
                 </option>
               ))}
-            </select>
+            </RowSelect>
             <button
               type="button"
               onClick={() => onConfirm(moveTo)}
