@@ -99,6 +99,35 @@ describe("signing in with a link sent by email", () => {
   });
 });
 
+describe("signing in on an invite-only site", () => {
+  it("tells an email with no account that the site is invite-only, and makes no account", async () => {
+    const email = uniqueEmail("stranger");
+
+    const sent = await sendSignInLink(signedOutDb(), email, { appOrigin: APP, next: "/", inviteOnly: true });
+
+    expect(sent).toEqual({
+      ok: false,
+      reason: "CommonBoard is invite-only for now, and this email isn’t on the list yet.",
+    });
+    // Still no account: the same email is turned away again rather than sent a link.
+    const again = await sendSignInLink(signedOutDb(), email, { appOrigin: APP, next: "/", inviteOnly: true });
+    expect(again.ok).toBe(false);
+  });
+
+  it("emails a link to someone who already has an account", async () => {
+    const person = await seedPerson();
+    // Seeding signed them in with an emailed token just now; Supabase sends one a second at most.
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    const tab = signedOutDb();
+
+    const sent = await sendSignInLink(tab, person.email, { appOrigin: APP, next: "/", inviteOnly: true });
+    const confirmed = await confirmSignIn(signedOutDb(), new URL(await latestEmailLink(person.email)).searchParams);
+
+    expect(sent).toEqual({ ok: true });
+    expect(confirmed).toBe(true);
+  });
+});
+
 describe("who gets a session", () => {
   const PASSWORD = "correct-horse-battery-staple";
 

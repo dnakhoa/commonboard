@@ -1,5 +1,7 @@
 // Sign-in service: an email with a link and a 6-digit code, no password. New and returning people
-// sign in the same way; a person is created the first time their email signs in.
+// sign in the same way; a person is created the first time their email signs in. On an
+// invite-only site (lib/auth/invite-only) nobody is created here: only people who already have
+// an account are sent the email.
 
 import { safeNextPath } from "@/lib/auth/next-path";
 import type { Db } from "@/lib/supabase/db";
@@ -8,16 +10,24 @@ export type SendResult = { ok: true } | { ok: false; reason: string };
 
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const NOT_INVITED = "CommonBoard is invite-only for now, and this email isn’t on the list yet.";
+
 /**
  * Emails a sign-in link. The link opens `appOrigin`/auth/confirm, which signs the person in and
  * then takes them to `next` (a path inside the app). `timeZone` is the browser's IANA time zone:
  * kept for a newcomer (Supabase ignores it for someone who already has an account), it becomes
- * the zone of the workspace their first sign-in creates.
+ * the zone of the workspace their first sign-in creates. With `inviteOnly`, an email that has no
+ * account is told the site is invite-only and no email is sent.
  */
 export async function sendSignInLink(
   db: Db,
   email: string,
-  { appOrigin, next, timeZone }: { appOrigin: string; next?: string | null; timeZone?: string | null },
+  {
+    appOrigin,
+    next,
+    timeZone,
+    inviteOnly = false,
+  }: { appOrigin: string; next?: string | null; timeZone?: string | null; inviteOnly?: boolean },
 ): Promise<SendResult> {
   const address = email.trim();
   if (!EMAIL_SHAPE.test(address)) return { ok: false, reason: "Enter a valid email address." };
@@ -28,7 +38,7 @@ export async function sendSignInLink(
   const { error } = await db.auth.signInWithOtp({
     email: address,
     options: {
-      shouldCreateUser: true,
+      shouldCreateUser: !inviteOnly,
       emailRedirectTo: confirm.toString(),
       data: timeZone ? { time_zone: timeZone } : undefined,
     },
@@ -39,6 +49,11 @@ export async function sendSignInLink(
     case "email_address_invalid":
     case "validation_failed":
       return { ok: false, reason: "Enter a valid email address." };
+    // No account and none may be made: this form was told not to (`otp_disabled`), or the
+    // Supabase project has new sign-ups switched off (`signup_disabled`).
+    case "otp_disabled":
+    case "signup_disabled":
+      return { ok: false, reason: NOT_INVITED };
     case "over_email_send_rate_limit":
     case "over_request_rate_limit":
       return { ok: false, reason: "Too many sign-in emails just now. Wait a minute and try again." };

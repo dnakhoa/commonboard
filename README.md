@@ -138,6 +138,21 @@ supabase db reset            # re-apply the migrations after changing them
 npm run db:types             # regenerate the database types after changing the schema
 ```
 
+### Invite-only sites
+
+A site is open by default: anyone signs in with their email, and the first sign-in makes their
+account. To run one where you choose who gets in:
+
+1. In the Supabase project, switch off new sign-ups (Authentication, "Allow new users to sign
+   up"). This is the lock: the app's publishable key is public, so the app alone can't be it.
+2. Set `ASK_FOR_ACCESS_URL` to where people should ask you (an `https://` or `mailto:` address)
+   and deploy again. The landing page then offers "Ask for access" in place of "Get started",
+   and the sign-in form tells an email with no account that the site is invite-only.
+3. To let someone in, add their email as a user in the Supabase project. They then sign in like
+   everyone else, with the emailed link or code.
+
+People who already have an account keep signing in as before.
+
 ## Contributing
 
 The project is private while the first release takes shape. Issues and ideas are welcome from

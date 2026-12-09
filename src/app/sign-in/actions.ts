@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { askForAccessUrl } from "@/lib/auth/invite-only";
 import { createRequestDb } from "@/lib/supabase/server";
 import { type SendResult, sendSignInLink, signInWithCode } from "@/server/sign-in";
 
@@ -22,6 +23,7 @@ export async function requestSignInLink(
     appOrigin: await requestOrigin(),
     next,
     timeZone,
+    inviteOnly: askForAccessUrl() !== null,
   });
   return result.ok ? { status: "sent", email, sentAt: Date.now() } : { status: "error", email, reason: result.reason };
 }
