@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { FocusProvider } from "@/components/focus/focus-timer";
 import { SkyShell } from "@/components/sky-shell";
 import { skyFor } from "@/lib/theme/sky";
+import { HeadOnHome } from "./head-on-home";
 import { Sidebar, SidebarPlaceholder } from "./sidebar";
 import { readSignedIn } from "./signed-in";
 
@@ -34,7 +35,7 @@ async function WorkspaceShell({ head, children }: { head: React.ReactNode; child
         <Sidebar />
       </Suspense>
       <main className="flex min-w-0 flex-1 flex-col md:py-[14px] md:pr-[14px]">
-        {head}
+        <HeadOnHome>{head}</HeadOnHome>
         {/* On a phone the page ends clear of the tab bar, and of the focus pill above it while
             one shows, so the last card never sits under them. Each page sets its own padding. */}
         <div className="glass-window flex min-w-0 flex-1 flex-col rounded-t-window border-x-0 border-b-0 pb-20 max-md:group-has-[[data-focus-pill]]/shell:pb-[calc(11.5rem+env(safe-area-inset-bottom))] md:rounded-window md:border md:pb-0">
