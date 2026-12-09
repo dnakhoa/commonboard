@@ -155,8 +155,8 @@ People who already have an account keep signing in as before.
 
 ## Contributing
 
-The project is private while the first release takes shape. Issues and ideas are welcome from
-anyone with access.
+CommonBoard is early and built in the open. Issues and ideas are welcome, and so are forks that
+take it somewhere of your own.
 
 ## License
 
