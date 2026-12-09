@@ -198,7 +198,7 @@ function Question({
           type="button"
           onClick={onAdd}
           disabled={pending}
-          className="flex h-[50px] min-w-0 flex-[1.3] items-center justify-center gap-2 rounded-2xl bg-linear-135 from-ask-yes-from to-ask-yes-to px-3 text-[14px] font-bold text-white shadow-ask-yes focus-visible:shadow-[0_0_0_3px_var(--color-accent-ring)] focus-visible:outline-none disabled:opacity-60"
+          className="flex h-[50px] min-w-0 flex-[1.3] items-center justify-center gap-2 rounded-2xl bg-linear-135 from-ask-yes-from to-ask-yes-to px-3 text-[14px] font-bold text-ask-yes-ink shadow-ask-yes focus-visible:shadow-[0_0_0_3px_var(--color-accent-ring)] focus-visible:outline-none disabled:opacity-60"
         >
           <FluentEmoji name="card_file_box" size={22} />
           <span className="truncate">{pending ? "Adding…" : "Add a Someday column"}</span>

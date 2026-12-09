@@ -169,7 +169,7 @@ export function CloseTheDay({
         <button
           type="submit"
           disabled={closing}
-          className="flex h-[50px] items-center gap-[10px] rounded-2xl bg-linear-135 from-ask-yes-from to-ask-yes-to pr-[22px] pl-[14px] text-[15px] font-bold text-white shadow-ask-yes outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-70 max-md:w-full max-md:justify-center md:ml-auto"
+          className="flex h-[50px] items-center gap-[10px] rounded-2xl bg-linear-135 from-ask-yes-from to-ask-yes-to pr-[22px] pl-[14px] text-[15px] font-bold text-ask-yes-ink shadow-ask-yes outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-70 max-md:w-full max-md:justify-center md:ml-auto"
         >
           <FluentEmoji name="teacup_without_handle" size={28} className="max-md:size-[26px]" />
           Close the day
@@ -222,7 +222,7 @@ function OpenRow({ card, choice, onChoose }: { card: OpenPick; choice: CloseChoi
 
 function Check() {
   return (
-    <span aria-hidden="true" className="flex size-5 flex-none items-center justify-center rounded-full bg-done-fill text-white md:size-[22px]">
+    <span aria-hidden="true" className="flex size-5 flex-none items-center justify-center rounded-full bg-done-fill text-surface md:size-[22px]">
       <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
         <path d="M5 12.5l4.5 4.5L19 7.5" />
       </svg>

@@ -111,7 +111,7 @@ export function HomeQuickAdd({
     <div className="flex flex-col gap-[10px]">
       <form
         onSubmit={add}
-        className="flex min-h-[54px] flex-wrap items-center gap-x-3 gap-y-2 rounded-[17px] bg-surface/90 py-[6px] pr-[7px] pl-4 shadow-[0_1px_2px_rgba(60,40,20,0.05),inset_0_0_0_1px_var(--color-line)] focus-within:shadow-[inset_0_0_0_1px_var(--color-accent),0_0_0_3px_var(--color-accent-glow)] md:min-h-[60px] md:rounded-[18px] md:pr-[9px] md:pl-[18px]"
+        className="flex min-h-[54px] flex-wrap items-center gap-x-3 gap-y-2 rounded-[17px] bg-surface/90 py-[6px] pr-[7px] pl-4 shadow-capture focus-within:shadow-[inset_0_0_0_1px_var(--color-accent),0_0_0_3px_var(--color-accent-glow)] md:min-h-[60px] md:rounded-[18px] md:pr-[9px] md:pl-[18px]"
       >
         <label htmlFor={id} className="sr-only">
           Add a card

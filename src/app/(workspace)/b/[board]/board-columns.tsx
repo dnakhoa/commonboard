@@ -495,7 +495,7 @@ export function BoardColumns({
               onClick={() =>
                 setQuery({ view: each === "board" ? null : each, from: null })
               }
-              className={`flex h-11 items-center gap-[6px] rounded-[10px] px-3 text-[13px] font-bold md:pointer-fine:h-[34px] ${mode === each ? "bg-surface text-ink shadow-[0_1px_3px_rgb(23_24_28/0.1)]" : "text-ink-muted hover:text-ink"}`}
+              className={`flex h-11 items-center gap-[6px] rounded-[10px] px-3 text-[13px] font-bold md:pointer-fine:h-[34px] ${mode === each ? "bg-surface text-ink shadow-segment-on" : "text-ink-muted hover:text-ink"}`}
             >
               {each === "board" ? (
                 <LayoutGrid size={15} strokeWidth={2} aria-hidden="true" />
@@ -559,7 +559,7 @@ export function BoardColumns({
                     role="tab"
                     aria-selected={selected}
                     onClick={() => setPhoneColumnId(column.id)}
-                    className={`flex h-11 flex-[1_0_auto] items-center justify-center gap-1 rounded-[10px] px-3 text-[13px] font-bold whitespace-nowrap ${selected ? "bg-surface text-ink shadow-[0_1px_3px_rgb(23_24_28/0.1)]" : "text-ink-muted"}`}
+                    className={`flex h-11 flex-[1_0_auto] items-center justify-center gap-1 rounded-[10px] px-3 text-[13px] font-bold whitespace-nowrap ${selected ? "bg-surface text-ink shadow-segment-on" : "text-ink-muted"}`}
                   >
                     {column.name}
                     <span aria-hidden="true">·</span>

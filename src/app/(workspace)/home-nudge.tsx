@@ -75,7 +75,7 @@ export function HomeNudge({ nudgeAt, children }: { nudgeAt: NudgeAt; children?: 
       <Link
         href="/close"
         aria-label="Close the day"
-        className="flex h-11 flex-none items-center rounded-[13px] bg-white px-4 text-[13px] font-bold text-night outline-offset-2 focus-visible:outline-2 focus-visible:outline-on-sky max-md:px-3"
+        className="flex h-11 flex-none items-center rounded-[13px] bg-sky-button px-4 text-[13px] font-bold text-night outline-offset-2 focus-visible:outline-2 focus-visible:outline-on-sky max-md:px-3"
       >
         <span className="max-md:hidden">Close the day</span>
         <span className="md:hidden">Close</span>

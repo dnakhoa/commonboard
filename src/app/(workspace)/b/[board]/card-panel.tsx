@@ -447,7 +447,7 @@ function AfterDone({
           <ul className="flex flex-col gap-2">
             {lastDone.map((day) => (
               <li key={day} className="flex items-center gap-[10px] text-[14px] font-semibold text-ink-soft">
-                <span className="flex size-[22px] flex-none items-center justify-center rounded-full bg-done-fill text-white">
+                <span className="flex size-[22px] flex-none items-center justify-center rounded-full bg-done-fill text-surface">
                   <Check size={12} strokeWidth={3} aria-hidden="true" />
                 </span>
                 {shortDay(day)}
