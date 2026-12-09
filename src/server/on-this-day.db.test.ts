@@ -16,7 +16,7 @@ function local(day: string, time: string): Date {
 
 describe("On this day", () => {
   it("lists the cards finished on this date a year ago, each once and the latest first", async () => {
-    const { member, stranger, workspace, board } = await boardWithTeam();
+    const { member, stranger, board } = await boardWithTeam();
     const days = yearAgoDays(todayIn(new Date(), TIME_ZONE));
     const yearAgo = days[0];
     const dayBefore = local(addDays(yearAgo, -1), "23:30");
@@ -45,7 +45,7 @@ describe("On this day", () => {
     await move(earlyMorning.id, done, dayAfter);
     await move(started.id, doing, local(yearAgo, "11:00"));
 
-    const found = await listOnThisDay(member.db, workspace.id, days, TIME_ZONE);
+    const found = await listOnThisDay(member.db, days, TIME_ZONE);
     expect(found.total).toBe(2);
     expect(found.cards).toEqual([
       { id: flights.id, title: "Book flights", boardName: "Open day", finishedOn: yearAgo },
@@ -53,11 +53,11 @@ describe("On this day", () => {
     ]);
 
     // Someone who can't open the board sees nothing of it.
-    expect(await listOnThisDay(stranger.db, workspace.id, days, TIME_ZONE)).toEqual({ cards: [], total: 0 });
+    expect(await listOnThisDay(stranger.db, days, TIME_ZONE)).toEqual({ cards: [], total: 0 });
   });
 
   it("counts only the cards the person moved into done themselves", async () => {
-    const { member, otherMember, workspace, board } = await boardWithTeam();
+    const { member, otherMember, board } = await boardWithTeam();
     const joined = await seedDb().from("board_members").insert({ board_id: board.id, user_id: otherMember.id });
     expect(joined.error).toBeNull();
     const days = yearAgoDays(todayIn(new Date(), TIME_ZONE));
@@ -70,16 +70,16 @@ describe("On this day", () => {
     await moveCard(otherMember.db, theirs.id, { columnId: done });
     backdateLatestHistory(theirs.id, local(days[0], "11:00"));
 
-    expect((await listOnThisDay(member.db, workspace.id, days, TIME_ZONE)).cards.map((c) => c.title)).toEqual([
+    expect((await listOnThisDay(member.db, days, TIME_ZONE)).cards.map((c) => c.title)).toEqual([
       "Book flights",
     ]);
-    expect((await listOnThisDay(otherMember.db, workspace.id, days, TIME_ZONE)).cards.map((c) => c.title)).toEqual([
+    expect((await listOnThisDay(otherMember.db, days, TIME_ZONE)).cards.map((c) => c.title)).toEqual([
       "Paint the fence",
     ]);
   });
 
   it("leaves archived cards out", async () => {
-    const { member, workspace, board } = await boardWithTeam();
+    const { member, board } = await boardWithTeam();
     const days = yearAgoDays(todayIn(new Date(), TIME_ZONE));
     const [kept, archived] = await Promise.all(
       ["Book flights", "Old errand"].map((t) => createCard(member.db, column(board, "To do").id, t)),
@@ -91,7 +91,7 @@ describe("On this day", () => {
     const { error } = await seedDb().from("cards").update({ archived_at: new Date().toISOString() }).eq("id", archived.id);
     expect(error).toBeNull();
 
-    expect(await listOnThisDay(member.db, workspace.id, days, TIME_ZONE)).toEqual({
+    expect(await listOnThisDay(member.db, days, TIME_ZONE)).toEqual({
       cards: [{ id: kept.id, title: "Book flights", boardName: "Open day", finishedOn: days[0] }],
       total: 1,
     });

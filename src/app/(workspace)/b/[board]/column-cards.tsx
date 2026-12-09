@@ -24,12 +24,15 @@ export function ColumnCards({
   columnName,
   open,
   onOpenChange,
+  readOnly = false,
   children,
 }: {
   columnId: string;
   columnName: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Someone who can only view the board gets no Add a card row. */
+  readOnly?: boolean;
   children: ReactNode;
 }) {
   const [draft, setDraft] = useState("");
@@ -125,7 +128,7 @@ export function ColumnCards({
             </button>
           </div>
         </div>
-      ) : (
+      ) : readOnly ? null : (
         <button
           type="button"
           onClick={() => onOpenChange(true)}

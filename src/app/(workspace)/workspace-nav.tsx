@@ -9,6 +9,7 @@ import { BottomSheet } from "@/components/bottom-sheet";
 import { FocusPill, FocusWidget } from "@/components/focus/focus-timer";
 import { LogoMark } from "@/components/logo-mark";
 import { MENU_ITEM, MENU_LABEL, MENU_POPUP } from "@/components/ui/styles";
+import { Face } from "@/components/face";
 import { BOARD_COLOUR_CLASSES, type BoardColour } from "@/lib/boards/colours";
 import type { Person } from "@/lib/people/person";
 import type { ThemeChoice } from "@/lib/theme/theme";
@@ -19,7 +20,15 @@ import { HomeQuickAdd } from "./home-quick-add";
 import { SearchDialog } from "./search-dialog";
 import { Shortcuts } from "./shortcuts";
 
-export type NavBoard = { name: string; href: string; icon: string | null; colour: BoardColour; open: number };
+export type NavBoard = {
+  name: string;
+  href: string;
+  icon: string | null;
+  colour: BoardColour;
+  open: number;
+  /** The other people on the board, when it's shared. */
+  others: { id: string; label: string }[];
+};
 
 // A sidebar row, standing on the sky: its colours follow the sky (see the on-sky tokens).
 const ROW =
@@ -90,6 +99,15 @@ export function WorkspaceNav({ boards, person, targets }: { boards: NavBoard[]; 
             >
               <BoardIcon icon={board.icon} colour={board.colour} />
               <span className="min-w-0 flex-1 truncate">{board.name}</span>
+              {board.others.length > 0 && (
+                <span className="flex flex-none items-center pl-1" aria-label={`Shared with ${board.others.map((one) => one.label).join(", ")}`}>
+                  {board.others.slice(0, 2).map((one) => (
+                    <span key={one.id} className="-ml-1">
+                      <Face id={one.id} label={one.label} size={18} />
+                    </span>
+                  ))}
+                </span>
+              )}
               {board.open > 0 && (
                 <span className="text-[12px] font-semibold text-on-sky-faint tabular-nums" aria-label={`${board.open} open`}>
                   {board.open}

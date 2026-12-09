@@ -17,8 +17,8 @@ export function OnThisDay({ day, timeZone }: { day: string; timeZone: string }) 
 }
 
 async function YearAgo({ day, timeZone }: { day: string; timeZone: string }) {
-  const { db, workspace } = await readSignedIn();
-  const { cards, total } = await listOnThisDay(db, workspace.id, yearAgoDays(day), timeZone);
+  const { db } = await readSignedIn();
+  const { cards, total } = await listOnThisDay(db, yearAgoDays(day), timeZone);
   if (total === 0) return null;
   const [latest] = cards;
 
