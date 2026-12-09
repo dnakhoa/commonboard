@@ -152,3 +152,31 @@ $$;
 
 revoke all on function public.remove_empty_someday_column(uuid, uuid) from public, anon;
 grant execute on function public.remove_empty_someday_column(uuid, uuid) to authenticated;
+
+-- The sun on a Someday sticker ------------------------------------------------------------------
+
+-- Puts `target_card` in today's My Day and moves it to the foot of its board's first to-do column
+-- (its leftmost column when it has none), both or neither: a full My Day refuses before anything
+-- changes.
+create function public.bring_to_today(target_card uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  card_board uuid := private.editable_card_board(target_card);
+  there uuid;
+begin
+  perform public.pick_for_my_day(target_card);
+  select c.id into there
+  from public.board_columns c
+  where c.board_id = card_board
+  order by (c.type = 'todo') desc, c.position, c.id
+  limit 1;
+  perform public.move_card(target_card, there);
+end;
+$$;
+
+revoke all on function public.bring_to_today(uuid) from public, anon;
+grant execute on function public.bring_to_today(uuid) to authenticated;

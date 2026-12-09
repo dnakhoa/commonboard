@@ -4,8 +4,6 @@
 import type { BoardColour } from "@/lib/boards/colours";
 import type { ColumnType } from "@/lib/boards/column-types";
 import type { Db } from "@/lib/supabase/db";
-import { finishCard } from "./cards";
-import { pickForMyDay } from "./my-day";
 
 /** Where a card sent to Someday went, or that its board needs a Someday column first. */
 export type SomedaySend =
@@ -107,13 +105,13 @@ export async function listSomeday(db: Db, workspaceId: string): Promise<{ cards:
 }
 
 /**
- * The sun on a Someday sticker: puts the card in today's My Day, then moves it to its board's
- * first to-do column (its leftmost column when it has none). A full My Day refuses (22023,
- * written for people) before anything moves; a card out of reach is refused too (P0002).
+ * The sun on a Someday sticker: puts the card in today's My Day and moves it to its board's first
+ * to-do column (its leftmost column when it has none), both or neither. A full My Day refuses
+ * (22023, written for people) and nothing changes; a card out of reach is refused too (P0002).
  */
 export async function bringToToday(db: Db, cardId: string): Promise<void> {
-  await pickForMyDay(db, cardId);
-  await finishCard(db, cardId, false);
+  const { error } = await db.rpc("bring_to_today", { target_card: cardId });
+  if (error) throw error;
 }
 
 /**

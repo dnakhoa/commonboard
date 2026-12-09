@@ -626,6 +626,7 @@ export type Database = {
         Args: { target_board?: string; target_workspace: string }
         Returns: number
       }
+      bring_to_today: { Args: { target_card: string }; Returns: undefined }
       close_day: {
         Args: {
           choices?: Json

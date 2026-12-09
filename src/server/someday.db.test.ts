@@ -150,6 +150,28 @@ describe("The sun on a Someday sticker", () => {
     expect(await refusal(bringToToday(member.db, card.id))).toBe("My Day holds three. Take one off to add another.");
     expect(await titlesIn(member.db, board, "Not doing")).toEqual([card.title]);
   });
+
+  it("changes nothing at all when the pick is refused: it picks and moves in one go", async () => {
+    const { member, board } = await boardWithTeam();
+    const today = todayIn(new Date(), board.timeZone);
+    const todo = column(board, "To do").id;
+    const picked: string[] = [];
+    for (const title of ["A", "B", "C"]) {
+      const made = await createCard(member.db, todo, title);
+      await pickForMyDay(member.db, made.id);
+      picked.push(made.id);
+    }
+    const card = await createCard(member.db, column(board, "Not doing").id, "Learn the cello");
+    const before = (await getBoard(member.db, board.code)) as Board;
+
+    expect(await refusal(bringToToday(member.db, card.id))).toBe("My Day holds three. Take one off to add another.");
+
+    const after = (await getBoard(member.db, board.code)) as Board;
+    expect(after.cards.map((c) => [c.id, c.columnId])).toEqual(
+      before.cards.map((c) => [c.id, c.columnId]),
+    );
+    expect(await listMyDay(member.db, today)).toEqual(picked);
+  });
 });
 
 describe("Someday and strangers", () => {
