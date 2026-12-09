@@ -21,7 +21,7 @@ export async function HomeHead() {
   const evening = planOrder(now, workspace.timeZone)[0] === "evening";
 
   return (
-    <div className="flex items-end gap-3 px-5 pt-2 max-md:flex-wrap pb-[18px] md:items-center md:gap-4 md:pt-4 md:pr-[22px] md:pb-5 md:pl-[14px]">
+    <div className="flex items-end gap-3 px-5 pt-2 pb-[18px] max-xl:flex-wrap md:items-center md:gap-4 md:pt-4 md:pr-[22px] md:pb-5 md:pl-[14px]">
       <FluentEmoji name={evening ? "crescent_moon" : "sun"} size={72} className="max-md:size-[52px]" />
       <div className="min-w-0">
         <p className="m-0 text-[13px] leading-[18px] font-bold text-on-sky-soft">{hello.day}</p>

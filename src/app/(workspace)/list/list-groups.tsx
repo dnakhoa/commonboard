@@ -16,7 +16,7 @@ import { BoardIcon } from "../workspace-nav";
 
 /** The table's columns: the card, then its board, column and due day. Wider on wide screens. */
 const GRID =
-  "grid grid-cols-[minmax(0,1fr)_140px_120px_110px] items-center gap-3 px-4 xl:grid-cols-[minmax(0,1fr)_200px_170px_150px] xl:gap-4";
+  "grid grid-cols-[minmax(0,1fr)_132px_108px_130px] items-center gap-3 px-4 xl:grid-cols-[minmax(0,1fr)_200px_170px_150px] xl:gap-4";
 const CELL = "flex min-w-0 items-center gap-[6px] overflow-hidden text-[13px] font-medium whitespace-nowrap";
 
 /**

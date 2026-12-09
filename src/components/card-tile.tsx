@@ -93,6 +93,9 @@ export function CardTile({
   const showDoneMark = done && !onCheck;
   const showDoneLabel = done && !(repeat && onCheck);
   const board = variant === "board";
+  // A long title stops after a few lines. The clamp sits on the text, not the heading: the title
+  // is a button there, which a heading's clamp sees as one box and never cuts.
+  const clamp = compact && !board ? "line-clamp-4" : "line-clamp-6";
   // On the board each detail is a pill; elsewhere they share one quiet line.
   const pill = board ? "h-[26px] rounded-full px-[10px] font-bold whitespace-nowrap" : "";
 
@@ -146,19 +149,19 @@ export function CardTile({
           </svg>
         )}
         <h3
-          className={`min-w-0 flex-1 tracking-[-0.005em] [overflow-wrap:anywhere] ${board ? "line-clamp-6 text-[15px] leading-[21px] font-bold" : compact ? "line-clamp-4 text-[13px] leading-[18px] font-semibold" : "line-clamp-6 text-[14px] leading-5 font-semibold"} ${hasCorner ? "pointer-coarse:pr-9" : ""} ${sun ? "pr-7" : ""} ${face.muted ? "text-ink-soft" : "text-ink"}`}
+          className={`min-w-0 flex-1 tracking-[-0.005em] [overflow-wrap:anywhere] ${board ? "text-[15px] leading-[21px] font-bold" : compact ? "text-[13px] leading-[18px] font-semibold" : "text-[14px] leading-5 font-semibold"} ${hasCorner ? "pointer-coarse:pr-9" : ""} ${sun ? "pr-7" : ""} ${face.muted ? "text-ink-soft" : "text-ink"}`}
         >
           {onOpen ? (
             <button
               type="button"
               data-card-open
               onClick={onOpen}
-              className={`text-left outline-none after:absolute after:inset-0 after:content-[''] focus-visible:shadow-none focus-visible:after:shadow-[0_0_0_3px_var(--color-accent-ring)] ${board ? "after:rounded-tile" : "after:rounded-xl"}`}
+              className={`block w-full text-left outline-none after:absolute after:inset-0 after:content-[''] focus-visible:shadow-none focus-visible:after:shadow-[0_0_0_3px_var(--color-accent-ring)] ${board ? "after:rounded-tile" : "after:rounded-xl"}`}
             >
-              {title}
+              <span className={clamp}>{title}</span>
             </button>
           ) : (
-            title
+            <span className={clamp}>{title}</span>
           )}
         </h3>
       </div>

@@ -57,7 +57,7 @@ export function Timeline({
         <button type="button" aria-label="Earlier" onClick={() => onFrom(addDays(start, -7))} className={NAV_BUTTON}>
           <ChevronLeft size={16} strokeWidth={2.2} aria-hidden="true" />
         </button>
-        <button type="button" onClick={() => onFrom(null)} className={`${NAV_BUTTON} w-auto px-3`}>
+        <button type="button" onClick={() => onFrom(null)} className={`${NAV_BUTTON} w-auto px-3 md:w-auto`}>
           Today
         </button>
         <button type="button" aria-label="Later" onClick={() => onFrom(addDays(start, 7))} className={NAV_BUTTON}>
@@ -66,7 +66,7 @@ export function Timeline({
       </div>
 
       <div className="overflow-x-auto rounded-[14px] border border-line bg-surface">
-        <div className="min-w-[720px]" role="table" aria-label="Timeline">
+        <div className="min-w-[720px] lg:min-w-[1000px]" role="table" aria-label="Timeline">
           <div role="row" className="grid grid-cols-[160px_1fr] border-b border-line lg:grid-cols-[300px_1fr]">
             <div role="columnheader" className="flex h-12 items-center border-r border-line px-4 text-[12px] font-bold text-ink-faint">
               Card
