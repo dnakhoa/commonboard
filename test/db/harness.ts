@@ -49,6 +49,17 @@ export function backdateLatestHistory(cardId: string, at: Date): void {
   );
 }
 
+/** Runs `sql` as the database owner with psql and returns its rows, one string per row, `|` between fields. */
+export function psqlRows(sql: string): string[] {
+  const { dbUrl } = inject("supabase");
+  const out = execFileSync("psql", [dbUrl, "--quiet", "--no-psqlrc", "--tuples-only", "--no-align", "-v", "ON_ERROR_STOP=1"], {
+    input: sql,
+    encoding: "utf8",
+    stdio: ["pipe", "pipe", "pipe"],
+  });
+  return out.split("\n").filter((line) => line !== "");
+}
+
 /** A client with no session: someone who has not signed in. */
 export function signedOutDb(): Db {
   const { url, publishableKey } = inject("supabase");

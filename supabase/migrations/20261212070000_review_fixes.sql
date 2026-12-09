@@ -279,3 +279,21 @@ exception
     raise exception 'Pick 8:30, 9:00, 9:30 or 10:00 pm, or no nudge.' using errcode = '22023';
 end;
 $$;
+
+-- Private functions ------------------------------------------------------------------------------
+
+-- It only reads, and only security definer functions call it, so it needs no rights of its own.
+alter function private.someday_column(uuid) security invoker;
+
+-- Like every other private function, callable by no one by default.
+revoke all on function private.next_repeat(public.card_repeat, date, integer) from public;
+
+-- The rest that still had the default grant: only functions and triggers call them.
+revoke all on function
+  private.position_after(text),
+  private.position_before(text),
+  private.position_between(text, text),
+  private.stamp_card_finished_time(),
+  private.write_card_history(),
+  private.plan_card_return()
+from public;
