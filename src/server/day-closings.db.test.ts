@@ -6,6 +6,7 @@ import { createBoard, getBoard, type Board } from "./boards";
 import { createCard, moveCard } from "./cards";
 import { closeDay, listDoneToday, readDayClosing, reopenDay } from "./day-closings";
 import { listMyDayByPart, pickForMyDay } from "./my-day";
+import { addEmptySomedayColumn, removeEmptySomedayColumn } from "./someday";
 
 describe("Closing the day", () => {
   it("keeps cards for tomorrow, lets cards go, and records how the day felt", async () => {
@@ -134,10 +135,85 @@ describe("Closing the day", () => {
     await close(today);
     expect(await refusal(close(today))).toBe("This day is already closed.");
     expect(await refusal(close(addDays(today, 1)))).toBe("Only today can be closed.");
+    expect(await refusal(close(addDays(today, -1)))).toBe("Only today can be closed.");
     expect(await refusal(close(addDays(today, -2)))).toBe("Only today can be closed.");
     expect(
       await refusal(closeDay(member.db, { day: addDays(today, -1), choices: [], feeling: null, line: "x".repeat(81) })),
     ).toBe("Keep the line to 80 characters.");
+  });
+});
+
+describe("Someday while closing, on a board with no Someday column", () => {
+  it("adds only the empty column on choosing, and moves the card when the day closes", async () => {
+    const { member, board: beside } = await boardWithTeam();
+    const board = await boardWithoutSomeday(member, beside);
+    const today = todayIn(new Date(), board.timeZone);
+    const card = await createCard(member.db, column(board, "To do").id, "Learn the cello");
+    await pickForMyDay(member.db, card.id);
+
+    const someday = await addEmptySomedayColumn(member.db, card.id);
+
+    const now = (await getBoard(member.db, board.code)) as Board;
+    expect(now.columns.map((c) => [c.name, c.type])).toEqual([
+      ["To do", "todo"],
+      ["Done", "done"],
+      ["Someday", "set_aside"],
+    ]);
+    expect(someday).toEqual({ columnId: column(now, "Someday").id, added: true });
+    expect(await columnOf(member.db, board, card.id)).toBe("To do");
+
+    await closeDay(member.db, { day: today, choices: [{ card: card.id, choice: "someday" }], feeling: null, line: "" });
+
+    expect(await columnOf(member.db, board, card.id)).toBe("Someday");
+    expect(await listMyDayByPart(member.db, today)).toEqual({ day: [], evening: [] });
+  });
+
+  it("is undone by removing the empty column, the card never having moved", async () => {
+    const { member, board: beside } = await boardWithTeam();
+    const board = await boardWithoutSomeday(member, beside);
+    const card = await createCard(member.db, column(board, "To do").id, "Learn the cello");
+    await pickForMyDay(member.db, card.id);
+
+    const someday = await addEmptySomedayColumn(member.db, card.id);
+    await removeEmptySomedayColumn(member.db, card.id, someday.columnId);
+
+    const now = (await getBoard(member.db, board.code)) as Board;
+    expect(now.columns.map((c) => c.name)).toEqual(["To do", "Done"]);
+    expect(await columnOf(member.db, board, card.id)).toBe("To do");
+  });
+
+  it("leaves the card exactly where it was when the choice turns to Let it go", async () => {
+    const { member, board: beside } = await boardWithTeam();
+    const board = await boardWithoutSomeday(member, beside);
+    const today = todayIn(new Date(), board.timeZone);
+    const todo = column(board, "To do").id;
+    const before = await createCard(member.db, todo, "Pay rent");
+    const card = await createCard(member.db, todo, "Learn the cello");
+    const after = await createCard(member.db, todo, "Call mum");
+    await pickForMyDay(member.db, card.id);
+
+    await addEmptySomedayColumn(member.db, card.id);
+    await closeDay(member.db, { day: today, choices: [{ card: card.id, choice: "let_go" }], feeling: null, line: "" });
+
+    const now = (await getBoard(member.db, board.code)) as Board;
+    expect(now.cards.filter((c) => c.columnId === todo).map((c) => c.title)).toEqual([
+      before.title,
+      card.title,
+      after.title,
+    ]);
+    expect(now.cards.filter((c) => c.columnId === column(now, "Someday").id)).toEqual([]);
+  });
+
+  it("adds no second column when the board has one by then, and says so", async () => {
+    const { member, board } = await boardWithTeam();
+    const card = await createCard(member.db, column(board, "To do").id, "Learn the cello");
+
+    const someday = await addEmptySomedayColumn(member.db, card.id);
+
+    expect(someday).toEqual({ columnId: column(board, "Not doing").id, added: false });
+    const now = (await getBoard(member.db, board.code)) as Board;
+    expect(now.columns.map((c) => c.name)).toEqual(board.columns.map((c) => c.name));
+    expect(await columnOf(member.db, board, card.id)).toBe("To do");
   });
 });
 

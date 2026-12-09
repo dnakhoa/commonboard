@@ -4,6 +4,7 @@ import { SkyShell } from "@/components/sky-shell";
 import { skyFor } from "@/lib/theme/sky";
 import { HeadOnHome } from "./head-on-home";
 import { Sidebar, SidebarPlaceholder } from "./sidebar";
+import { ShellLoading } from "./shell-loading";
 import { readSignedIn } from "./signed-in";
 
 // The app shell (the v2 look): a sky that follows the time of day behind everything, the
@@ -15,8 +16,8 @@ export default function WorkspaceLayout({ children, head }: LayoutProps<"/">) {
   return (
     <FocusProvider>
       {/* The sky depends on the workspace's clock, so the shell waits for it rather than paint
-          a sky that might be wrong. */}
-      <Suspense fallback={<div className="min-h-screen" />}>
+          a sky that might be wrong. Meanwhile its outline shows, with no sky. */}
+      <Suspense fallback={<ShellLoading />}>
         <WorkspaceShell head={head}>{children}</WorkspaceShell>
       </Suspense>
     </FocusProvider>

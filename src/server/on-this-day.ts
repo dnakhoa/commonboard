@@ -1,6 +1,6 @@
-// On this day: the cards someone finished on this date a year ago, for Home's postcard. A finish
-// is a move into a done column in card history; row-level security keeps it to boards the person
-// can open.
+// On this day: the cards a person finished on this date a year ago, for Home's postcard. A finish
+// is their own move into a done column in card history; row-level security keeps it to boards
+// they can open. Archived cards are left out.
 
 import { addDays } from "@/lib/calendar/calendar";
 import type { Db } from "@/lib/supabase/db";
@@ -14,8 +14,9 @@ export type OnThisDayCard = {
 };
 
 /**
- * The cards in the workspace that moved into a done column on one of `days`, in `timeZone`, each
- * once and the latest finish first, with how many there are. `days` comes from `yearAgoDays`.
+ * The cards in the workspace the signed-in person moved into a done column on one of `days`, in
+ * `timeZone`, each once and the latest finish first, with how many there are. Archived cards are
+ * left out. `days` comes from `yearAgoDays`.
  */
 export async function listOnThisDay(
   db: Db,
@@ -29,7 +30,10 @@ export async function listOnThisDay(
     .eq("type", "done")
     .eq("boards.workspace_id", workspaceId);
   if (doneColumns.error) throw doneColumns.error;
-  if (days.length === 0 || doneColumns.data.length === 0) return { cards: [], total: 0 };
+  const { data: signedIn, error: claimsError } = await db.auth.getClaims();
+  if (claimsError) throw claimsError;
+  const me = signedIn?.claims.sub;
+  if (!me || days.length === 0 || doneColumns.data.length === 0) return { cards: [], total: 0 };
   const boardNames = new Map(doneColumns.data.map((column) => [column.id, column.boards.name]));
 
   // Every time zone is within a day of UTC, so this UTC window holds each of the local days.
@@ -37,6 +41,8 @@ export async function listOnThisDay(
   const { data, error } = await db
     .from("card_history")
     .select("card_id, to_column_id, happened_at, cards!inner(title)")
+    .eq("actor_id", me)
+    .is("cards.archived_at", null)
     .in("to_column_id", [...boardNames.keys()])
     .in("event", ["created", "moved"])
     .gte("happened_at", `${addDays(sorted[0], -1)}T00:00:00Z`)

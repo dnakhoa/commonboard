@@ -5,6 +5,7 @@ import { isDay } from "@/lib/calendar/calendar";
 import type { Capture } from "@/lib/home/capture";
 import { createRequestDb } from "@/lib/supabase/server";
 import { type Captured, captureCard } from "@/server/capture";
+import { isRefusal } from "@/lib/supabase/refusal";
 
 export type CaptureResult = { reason: string | null; captured: Captured | null };
 
@@ -34,13 +35,4 @@ export async function captureCardAction(
     console.error("Capture failed", error);
     return { reason: "Couldn't add the card. Try again.", captured: null };
   }
-}
-
-function isRefusal(error: unknown): error is { message: string } {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    (error.code === "22023" || error.code === "P0002")
-  );
 }

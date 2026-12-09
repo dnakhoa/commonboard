@@ -3,10 +3,10 @@
 // from everyone else on their boards. Days are "YYYY-MM-DD" on the workspace's clock.
 
 import type { Db } from "@/lib/supabase/db";
-import type { Database } from "@/lib/supabase/database.types";
+import type { Feeling } from "@/lib/home/close-day";
 
 /** How the day felt, as stored. */
-export type Feeling = Database["public"]["Enums"]["day_feeling"];
+export type { Feeling };
 
 /** What happens to one open card when the day closes. */
 export type CloseChoice = "tomorrow" | "someday" | "let_go";

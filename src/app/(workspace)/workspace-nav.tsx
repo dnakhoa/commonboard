@@ -23,7 +23,7 @@ export type NavBoard = { name: string; href: string; icon: string | null; colour
 
 // A sidebar row, standing on the sky: its colours follow the sky (see the on-sky tokens).
 const ROW =
-  "flex h-10 items-center gap-[10px] rounded-xl px-[10px] text-[14px] font-semibold text-on-sky-soft hover:bg-sky-row-hover aria-[current=page]:bg-sky-row-current aria-[current=page]:text-on-sky aria-[current=page]:shadow-sky-row-current";
+  "flex h-11 items-center gap-[10px] rounded-xl px-[10px] pointer-fine:h-10 text-[14px] font-semibold text-on-sky-soft hover:bg-sky-row-hover aria-[current=page]:bg-sky-row-current aria-[current=page]:text-on-sky aria-[current=page]:shadow-sky-row-current";
 
 /**
  * Finding your way around. On a wide screen a sidebar on the sky (search, Home, Calendar, List,
@@ -56,7 +56,7 @@ export function WorkspaceNav({ boards, person, targets }: { boards: NavBoard[]; 
         <button
           type="button"
           onClick={() => setSearching(true)}
-          className="flex h-10 items-center gap-2 rounded-[14px] border border-sky-field-line bg-sky-field px-3 text-left text-[13px] text-on-sky-faint"
+          className="flex h-11 items-center gap-2 rounded-[14px] border border-sky-field-line pointer-fine:h-10 bg-sky-field px-3 text-left text-[13px] text-on-sky-faint"
         >
           <Search size={16} strokeWidth={2} aria-hidden="true" />
           <span className="flex-1">Search</span>

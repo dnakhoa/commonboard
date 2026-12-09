@@ -5,18 +5,22 @@ import type { BoardColour } from "@/lib/boards/colours";
 import type { ColumnType } from "@/lib/boards/column-types";
 import { shortDay } from "@/lib/calendar/calendar";
 import type { FluentEmojiName } from "@/lib/fluent-emoji";
+import { Constants, type Database } from "@/lib/supabase/database.types";
 
 /** How the day felt, as the database keeps it. */
-export type Feeling = "calm" | "good" | "tired" | "meh" | "stressed";
+export type Feeling = Database["public"]["Enums"]["day_feeling"];
 
-/** The five feelings, in the order they are offered, each with its word and its face. */
-export const FEELINGS: readonly { value: Feeling; word: string; face: FluentEmojiName }[] = [
-  { value: "calm", word: "Calm", face: "relieved_face" },
-  { value: "good", word: "Good", face: "slightly_smiling_face" },
-  { value: "tired", word: "Tired", face: "sleeping_face" },
-  { value: "meh", word: "Meh", face: "neutral_face" },
-  { value: "stressed", word: "Stressed", face: "persevering_face" },
-];
+const FEELING_LOOKS: Record<Feeling, { word: string; face: FluentEmojiName }> = {
+  calm: { word: "Calm", face: "relieved_face" },
+  good: { word: "Good", face: "slightly_smiling_face" },
+  tired: { word: "Tired", face: "sleeping_face" },
+  meh: { word: "Meh", face: "neutral_face" },
+  stressed: { word: "Stressed", face: "persevering_face" },
+};
+
+/** The five feelings, in the database's order (the order they are offered), each with its word and its face. */
+export const FEELINGS: readonly { value: Feeling; word: string; face: FluentEmojiName }[] =
+  Constants.public.Enums.day_feeling.map((value) => ({ value, ...FEELING_LOOKS[value] }));
 
 /** "Today felt calm". */
 export function feltLine(feeling: Feeling): string {

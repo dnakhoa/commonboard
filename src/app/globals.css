@@ -99,6 +99,9 @@
   --color-sky-avatar-ink: #ffffff;
   /* The phone's top bar: a tint of the sky, blurred, so cards scroll under it softly. */
   --color-sky-band: rgb(252 227 204 / 0.72);
+  /* A white button standing on the sky (Close the day, the nudge's Close), and the stars. */
+  --color-sky-button: #ffffff;
+  --color-star: #ffffff;
   --shadow-sky-row-current: 0 1px 2px rgb(60 40 20 / 0.06), 0 4px 14px rgb(60 40 20 / 0.06);
 
   /* The frosted window the pages sit in. */
@@ -137,6 +140,8 @@
   --color-after-hint: #8a5a3c;
   --color-next: #eaf6ef;
   --color-next-ink: #1d5a3b;
+  /* Home's capture field: a faint lift and a hairline edge. */
+  --shadow-capture: 0 1px 2px rgb(60 40 20 / 0.05), inset 0 0 0 1px var(--color-line);
   /* A chip for something on today: the sun's warm cream. */
   --color-sun-soft: #fff3dc;
   --color-sun-ink: #9a5b00;
@@ -159,6 +164,15 @@
   --color-night-card-hint: #c9c2f2;
   /* The quiet line under a full This evening. */
   --color-night-card-note: #d9d3fa;
+  /* What sits on the night card: its white ink, softer and faded inks, a frosted row with its
+     edge, a tick's ring, and the dashed empty slot. */
+  --color-night-card-ink: #ffffff;
+  --color-night-card-soft: rgb(255 255 255 / 0.7);
+  --color-night-card-faded: rgb(255 255 255 / 0.6);
+  --color-night-card-row: rgb(255 255 255 / 0.1);
+  --color-night-card-row-line: rgb(255 255 255 / 0.12);
+  --color-night-card-ring: rgb(255 255 255 / 0.45);
+  --color-night-card-dash: rgb(255 255 255 / 0.2);
 
   /* The six board colours, in the order new boards take them. Each has a pastel fill, the ink
      that reads on it, and a strong mark (a dot, a sticker's edge). */
@@ -204,6 +218,7 @@
   --color-ask-yes-from: #5b4ba8;
   --color-ask-yes-to: #3e3590;
   --shadow-ask-yes: 0 10px 24px rgb(62 53 144 / 0.3);
+  --color-ask-yes-ink: #ffffff;
   /* Close the day: the sheet on the sky, its blocks, the choice segments, the feelings and the
      done chips. The teacup button reuses the ask-yes gradient. */
   --color-close-sheet: rgb(255 255 255 / 0.86);
@@ -305,6 +320,7 @@ html.dark {
   --color-postcard-kicker: #e8956b;
   --color-postcard-lines: rgb(255 255 255 / 0.14);
   --shadow-postcard: 0 1px 2px rgb(0 0 0 / 0.2), 0 12px 30px rgb(0 0 0 / 0.3);
+  --shadow-capture: 0 1px 2px rgb(0 0 0 / 0.2), inset 0 0 0 1px var(--color-line);
 
   --color-board-lavender: #2e2a52;
   --color-board-lavender-ink: #d6d1ff;
@@ -419,14 +435,14 @@ html.dark [data-sky] {
     inset: 0;
     opacity: 0.8;
     background-image:
-      radial-gradient(1.3px 1.3px at 8% 12%, #fff 50%, transparent 51%),
-      radial-gradient(1px 1px at 22% 30%, #fff 50%, transparent 51%),
-      radial-gradient(1.5px 1.5px at 40% 8%, #fff 50%, transparent 51%),
-      radial-gradient(1px 1px at 58% 22%, #fff 50%, transparent 51%),
-      radial-gradient(1.4px 1.4px at 76% 10%, #fff 50%, transparent 51%),
-      radial-gradient(1px 1px at 90% 26%, #fff 50%, transparent 51%),
-      radial-gradient(1.2px 1.2px at 15% 44%, #fff 50%, transparent 51%),
-      radial-gradient(1px 1px at 96% 48%, #fff 50%, transparent 51%);
+      radial-gradient(1.3px 1.3px at 8% 12%, var(--color-star) 50%, transparent 51%),
+      radial-gradient(1px 1px at 22% 30%, var(--color-star) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 40% 8%, var(--color-star) 50%, transparent 51%),
+      radial-gradient(1px 1px at 58% 22%, var(--color-star) 50%, transparent 51%),
+      radial-gradient(1.4px 1.4px at 76% 10%, var(--color-star) 50%, transparent 51%),
+      radial-gradient(1px 1px at 90% 26%, var(--color-star) 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 15% 44%, var(--color-star) 50%, transparent 51%),
+      radial-gradient(1px 1px at 96% 48%, var(--color-star) 50%, transparent 51%);
   }
 
   /* The frosted window. Solid when the browser can't blur, or the person asks for less
@@ -462,7 +478,7 @@ html.dark [data-sky] {
 
   /* The night card's face: deep indigo with a lilac glow in the top corner. */
   .night-card {
-    color: #ffffff;
+    color: var(--color-night-card-ink);
     background:
       radial-gradient(420px 220px at 100% 0%, var(--color-night-card-glow), transparent 70%),
       linear-gradient(160deg, var(--color-night-card-from) 0%, var(--color-night-card-to) 100%);

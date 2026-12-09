@@ -22,7 +22,8 @@ import { PageLoading } from "./page-loading";
 import { SomedayShelf } from "./someday-shelf";
 
 const PAGE = "flex w-full flex-col px-4 pt-5 pb-10 md:px-12 md:pt-10";
-const H1 =
+// The first-run question's heading. The greeting on the sky is Home's one h1, so this is an h2.
+const FIRST_RUN_HEADING =
   "text-[24px] leading-[30px] font-bold tracking-[-0.02em] md:text-[30px] md:leading-9";
 
 // Home: what the person picked for today and for this evening, what they're doing, waiting on,
@@ -47,7 +48,7 @@ async function Today() {
     return (
       <div className={`${PAGE} max-w-[880px] gap-7`}>
         <div className="flex flex-col gap-2">
-          <h1 className={H1}>What do you want to keep track of?</h1>
+          <h2 className={FIRST_RUN_HEADING}>What do you want to keep track of?</h2>
           <p className="text-[15px] leading-6 text-ink-muted">
             Pick a starting point. You can rename the columns, add your own and
             change everything later.

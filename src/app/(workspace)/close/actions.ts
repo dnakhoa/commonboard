@@ -6,6 +6,7 @@
 import { refresh } from "next/cache";
 import { createRequestDb } from "@/lib/supabase/server";
 import { type CloseChoice, closeDay, type Feeling, reopenDay } from "@/server/day-closings";
+import { isRefusal } from "@/lib/supabase/refusal";
 
 /**
  * Applies every choice and records the closing, all at once. `didNotFit` holds the ids of the
@@ -40,13 +41,4 @@ export async function reopenDayAction(day: string): Promise<{ reason: string | n
   } finally {
     refresh();
   }
-}
-
-function isRefusal(error: unknown): error is { message: string } {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    (error.code === "22023" || error.code === "P0002")
-  );
 }

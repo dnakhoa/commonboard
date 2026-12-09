@@ -52,6 +52,26 @@ describe("parseCapture", () => {
     expect(parseCapture("bins sunday", TODAY).due).toBe("2026-12-13");
   });
 
+  it("reads a short weekday as a day only when every word after it plans too", () => {
+    expect(parseCapture("call mum fri evening", TODAY)).toEqual({
+      title: "Call mum",
+      pickFor: "evening",
+      due: "2026-12-11",
+      someday: false,
+    });
+    expect(parseCapture("sun cream", TODAY)).toEqual({ title: "Sun cream", pickFor: null, due: null, someday: false });
+    expect(parseCapture("buy sun cream fri", TODAY)).toMatchObject({ title: "Buy sun cream", due: "2026-12-11" });
+    expect(parseCapture("sat nav update", TODAY)).toMatchObject({ title: "Sat nav update", due: null });
+    expect(parseCapture("wed. invite to Sam", TODAY)).toMatchObject({ title: "Wed. invite to Sam", due: null });
+    expect(parseCapture("tue thurs report", TODAY)).toMatchObject({ title: "Tue thurs report", due: null });
+    expect(parseCapture("report tue, someday", TODAY)).toMatchObject({ title: "Report", due: "2026-12-15", someday: true });
+  });
+
+  it("reads a full weekday name as a day wherever it stands", () => {
+    expect(parseCapture("friday call mum", TODAY)).toMatchObject({ title: "Call mum", due: "2026-12-11" });
+    expect(parseCapture("sunday roast prep", TODAY)).toMatchObject({ title: "Roast prep", due: "2026-12-13" });
+  });
+
   it("never reads a weekday as today: today's own name means a week on", () => {
     expect(parseCapture("bins wed", TODAY).due).toBe("2026-12-16");
     expect(parseCapture("bins wednesday", TODAY).due).toBe("2026-12-16");
@@ -84,6 +104,7 @@ describe("parseCapture", () => {
     expect(parseCapture("todays news", TODAY)).toMatchObject({ title: "Todays news", pickFor: null });
     expect(parseCapture("plan someday-trip", TODAY)).toMatchObject({ title: "Plan someday-trip", someday: false });
     expect(parseCapture("Monday.com invoices", TODAY)).toMatchObject({ title: "Monday.com invoices", due: null });
+    expect(parseCapture("read about constructor tostring", TODAY).title).toBe("Read about constructor tostring");
   });
 
   it("keeps the title's own punctuation", () => {

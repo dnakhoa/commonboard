@@ -5,7 +5,15 @@ import { type Board, createBoard, getBoard } from "./boards";
 import { todayIn } from "@/lib/calendar/calendar";
 import { createCard } from "./cards";
 import { listMyDay, pickForMyDay } from "./my-day";
-import { addSomedayColumn, bringToToday, listSomeday, sendToSomeday, undoSomedayColumn } from "./someday";
+import {
+  addEmptySomedayColumn,
+  addSomedayColumn,
+  bringToToday,
+  listSomeday,
+  removeEmptySomedayColumn,
+  sendToSomeday,
+  undoSomedayColumn,
+} from "./someday";
 
 /** The titles in `name`, top to bottom, read again as `db` sees the board. */
 async function titlesIn(db: Parameters<typeof getBoard>[0], board: Board, name: string) {
@@ -142,6 +150,28 @@ describe("The sun on a Someday sticker", () => {
     expect(await refusal(bringToToday(member.db, card.id))).toBe("My Day holds three. Take one off to add another.");
     expect(await titlesIn(member.db, board, "Not doing")).toEqual([card.title]);
   });
+
+  it("changes nothing at all when the pick is refused: it picks and moves in one go", async () => {
+    const { member, board } = await boardWithTeam();
+    const today = todayIn(new Date(), board.timeZone);
+    const todo = column(board, "To do").id;
+    const picked: string[] = [];
+    for (const title of ["A", "B", "C"]) {
+      const made = await createCard(member.db, todo, title);
+      await pickForMyDay(member.db, made.id);
+      picked.push(made.id);
+    }
+    const card = await createCard(member.db, column(board, "Not doing").id, "Learn the cello");
+    const before = (await getBoard(member.db, board.code)) as Board;
+
+    expect(await refusal(bringToToday(member.db, card.id))).toBe("My Day holds three. Take one off to add another.");
+
+    const after = (await getBoard(member.db, board.code)) as Board;
+    expect(after.cards.map((c) => [c.id, c.columnId])).toEqual(
+      before.cards.map((c) => [c.id, c.columnId]),
+    );
+    expect(await listMyDay(member.db, today)).toEqual(picked);
+  });
 });
 
 describe("Someday and strangers", () => {
@@ -155,6 +185,8 @@ describe("Someday and strangers", () => {
       expect(await refusal(addSomedayColumn(outsider.db, card.id))).toBe("That card doesn't exist.");
       expect(await refusal(undoSomedayColumn(outsider.db, card.id, added))).toBe("That card doesn't exist.");
       expect(await refusal(bringToToday(outsider.db, card.id))).toBe("That card doesn't exist.");
+      expect(await refusal(addEmptySomedayColumn(outsider.db, card.id))).toBe("That card doesn't exist.");
+      expect(await refusal(removeEmptySomedayColumn(outsider.db, card.id, added.columnId))).toBe("That card doesn't exist.");
     }
     expect(await titlesIn(member.db, board, "Not doing")).toEqual([card.title]);
   });

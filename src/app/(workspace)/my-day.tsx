@@ -14,6 +14,8 @@ import type { WorkCard } from "@/server/work";
 import { finishCardAction, pickForMyDayAction, unpickFromMyDayAction } from "./card-actions";
 
 const SIZE: Record<PlanPart, number> = { day: 3, evening: 2 };
+// The line a full part shows under its heading. A refusal to pick into a full part is the
+// server's own message, never these.
 const FULL: Record<PlanPart, string> = {
   day: "My Day holds three. Take one off to add another.",
   evening: "Two is plenty. Evenings are for resting.",
@@ -47,14 +49,15 @@ export function MyDayProvider({ picked, children }: { picked: Picks; children: R
   });
 
   function move(card: WorkCard, part: PlanPart | null) {
-    if (part && picks[part].length >= SIZE[part]) {
-      toast(FULL[part]);
-      return;
-    }
+    // A full part isn't shown as picked meanwhile. The server refuses it and says why, so the
+    // words live in one place; that refusal is a quiet note rather than an error.
+    const full = part !== null && picks[part].length >= SIZE[part];
     startTransition(async () => {
-      showPick({ cardId: card.id, part });
+      if (!full) showPick({ cardId: card.id, part });
       const { reason } = await (part ? pickForMyDayAction(card.id, part) : unpickFromMyDayAction(card.id));
-      if (reason) toast.error(reason);
+      if (!reason) return;
+      if (full) toast(reason);
+      else toast.error(reason);
     });
   }
 
@@ -349,11 +352,11 @@ function EveningItem({
   const done = card.column.type === "done";
   const face = cardFace(card, card.column, timeZone);
   const corner =
-    "flex size-7 flex-none items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white pointer-coarse:size-11";
+    "flex size-7 flex-none items-center justify-center rounded-full text-night-card-soft hover:bg-night-card-row hover:text-night-card-ink pointer-coarse:size-11";
 
   return (
     <div
-      className={`relative flex items-center gap-3 rounded-2xl border border-white/12 bg-white/10 py-3 pr-2 pl-[14px] ${big ? "md:min-h-24 md:items-start md:p-4" : ""}`}
+      className={`relative flex items-center gap-3 rounded-2xl border border-night-card-row-line bg-night-card-row py-3 pr-2 pl-[14px] ${big ? "md:min-h-24 md:items-start md:p-4" : ""}`}
     >
       <button
         type="button"
@@ -363,7 +366,7 @@ function EveningItem({
         className="group/check -m-2 flex size-11 flex-none items-center justify-center rounded-full"
       >
         <span
-          className={`relative flex size-7 items-center justify-center rounded-full transition-colors duration-150 motion-reduce:transition-none ${done ? "bg-white text-night" : "text-transparent shadow-[inset_0_0_0_2px_rgb(255_255_255/0.45)] group-hover/check:text-white group-hover/check:shadow-[inset_0_0_0_2px_#fff]"} ${burst ? "done-pop" : ""}`}
+          className={`relative flex size-7 items-center justify-center rounded-full transition-colors duration-150 motion-reduce:transition-none ${done ? "bg-night-card-ink text-night" : "text-transparent shadow-[inset_0_0_0_2px_var(--color-night-card-ring)] group-hover/check:text-night-card-ink group-hover/check:shadow-[inset_0_0_0_2px_var(--color-night-card-ink)]"} ${burst ? "done-pop" : ""}`}
         >
           <TickMark size={14} />
           {burst && <Burst />}
@@ -371,7 +374,7 @@ function EveningItem({
       </button>
       <div className="min-w-0 flex-1">
         <div
-          className={`text-[15px] leading-5 font-bold [overflow-wrap:anywhere] ${big ? "md:text-[16px] md:leading-[22px]" : ""} ${done ? "text-white/60 line-through" : ""}`}
+          className={`text-[15px] leading-5 font-bold [overflow-wrap:anywhere] ${big ? "md:text-[16px] md:leading-[22px]" : ""} ${done ? "text-night-card-faded line-through" : ""}`}
         >
           {card.title}
         </div>
@@ -397,7 +400,7 @@ function EveningItem({
 
 function EveningSlot({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mt-[10px] flex min-h-[50px] items-center gap-[10px] rounded-2xl border-2 border-dashed border-white/20 px-[14px] py-2 text-[13px] leading-[18px] font-semibold text-night-card-hint">
+    <div className="mt-[10px] flex min-h-[50px] items-center gap-[10px] rounded-2xl border-2 border-dashed border-night-card-dash px-[14px] py-2 text-[13px] leading-[18px] font-semibold text-night-card-hint">
       <Plus size={16} strokeWidth={2.2} aria-hidden="true" className="flex-none" />
       <span>{children}</span>
     </div>
@@ -457,7 +460,7 @@ export function FromTodaySection({ work }: { work: WorkCard[] }) {
                     type="button"
                     onClick={() => move(card, "evening")}
                     aria-label={`Move “${card.title}” to This evening`}
-                    className="flex size-11 flex-none items-center justify-center rounded-full text-ink-muted hover:bg-soft hover:text-ink md:size-8"
+                    className="flex size-11 flex-none items-center justify-center rounded-full text-ink-muted hover:bg-soft hover:text-ink md:pointer-fine:size-8"
                   >
                     <Moon size={14} strokeWidth={2.2} aria-hidden="true" />
                   </button>

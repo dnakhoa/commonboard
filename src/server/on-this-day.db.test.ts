@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addDays, todayIn } from "@/lib/calendar/calendar";
 import { yearAgoDays } from "@/lib/home/on-this-day";
-import { backdateLatestHistory } from "../../test/db/harness";
+import { backdateLatestHistory, seedDb } from "../../test/db/harness";
 import { boardWithTeam, column } from "../../test/db/team";
 import { createCard, moveCard } from "./cards";
 import { listOnThisDay } from "./on-this-day";
@@ -54,5 +54,46 @@ describe("On this day", () => {
 
     // Someone who can't open the board sees nothing of it.
     expect(await listOnThisDay(stranger.db, workspace.id, days, TIME_ZONE)).toEqual({ cards: [], total: 0 });
+  });
+
+  it("counts only the cards the person moved into done themselves", async () => {
+    const { member, otherMember, workspace, board } = await boardWithTeam();
+    const joined = await seedDb().from("board_members").insert({ board_id: board.id, user_id: otherMember.id });
+    expect(joined.error).toBeNull();
+    const days = yearAgoDays(todayIn(new Date(), TIME_ZONE));
+    const done = column(board, "Done").id;
+    const [mine, theirs] = await Promise.all(
+      ["Book flights", "Paint the fence"].map((t) => createCard(member.db, column(board, "To do").id, t)),
+    );
+    await moveCard(member.db, mine.id, { columnId: done });
+    backdateLatestHistory(mine.id, local(days[0], "10:00"));
+    await moveCard(otherMember.db, theirs.id, { columnId: done });
+    backdateLatestHistory(theirs.id, local(days[0], "11:00"));
+
+    expect((await listOnThisDay(member.db, workspace.id, days, TIME_ZONE)).cards.map((c) => c.title)).toEqual([
+      "Book flights",
+    ]);
+    expect((await listOnThisDay(otherMember.db, workspace.id, days, TIME_ZONE)).cards.map((c) => c.title)).toEqual([
+      "Paint the fence",
+    ]);
+  });
+
+  it("leaves archived cards out", async () => {
+    const { member, workspace, board } = await boardWithTeam();
+    const days = yearAgoDays(todayIn(new Date(), TIME_ZONE));
+    const [kept, archived] = await Promise.all(
+      ["Book flights", "Old errand"].map((t) => createCard(member.db, column(board, "To do").id, t)),
+    );
+    for (const card of [kept, archived]) {
+      await moveCard(member.db, card.id, { columnId: column(board, "Done").id });
+      backdateLatestHistory(card.id, local(days[0], "10:00"));
+    }
+    const { error } = await seedDb().from("cards").update({ archived_at: new Date().toISOString() }).eq("id", archived.id);
+    expect(error).toBeNull();
+
+    expect(await listOnThisDay(member.db, workspace.id, days, TIME_ZONE)).toEqual({
+      cards: [{ id: kept.id, title: "Book flights", boardName: "Open day", finishedOn: days[0] }],
+      total: 1,
+    });
   });
 });

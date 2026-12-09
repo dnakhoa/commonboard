@@ -25,8 +25,10 @@ const BLOCK_TITLE = "m-0 mb-3 font-display text-[18px] leading-[22px] font-bold 
 /**
  * Close the day's sheet: what was finished today, each card still open with Tomorrow, Someday or
  * Let it go (Tomorrow to start), how today felt and one line, then the teacup button that applies
- * it all at once. Someday on a board with no set-aside column asks first; "Keep it" turns the
- * choice back to Tomorrow. `nudge` is the foot's slot for the nudge time.
+ * it all at once. Choosing moves nothing: cards move only when the day closes. Someday on a board
+ * with no set-aside column asks first: "Add a Someday column" adds the empty column, and "Keep it"
+ * or the toast's Undo turn the choice back to Tomorrow. `nudge` is the foot's slot for the nudge
+ * time.
  */
 export function CloseTheDay({
   day,
@@ -54,7 +56,8 @@ export function CloseTheDay({
   async function chooseSomeday(card: OpenPick) {
     choose(card.id, "someday");
     const ask = await somedayAskAction(card.id);
-    if (ask) askAboutSomeday(ask, { onKept: () => choose(card.id, "tomorrow") });
+    const backToTomorrow = () => choose(card.id, "tomorrow");
+    if (ask) askAboutSomeday(ask, { onKept: backToTomorrow, onUndone: backToTomorrow });
   }
 
   function close(event: React.FormEvent) {
@@ -169,7 +172,7 @@ export function CloseTheDay({
         <button
           type="submit"
           disabled={closing}
-          className="flex h-[50px] items-center gap-[10px] rounded-2xl bg-linear-135 from-ask-yes-from to-ask-yes-to pr-[22px] pl-[14px] text-[15px] font-bold text-white shadow-ask-yes outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-70 max-md:w-full max-md:justify-center md:ml-auto"
+          className="flex h-[50px] items-center gap-[10px] rounded-2xl bg-linear-135 from-ask-yes-from to-ask-yes-to pr-[22px] pl-[14px] text-[15px] font-bold text-ask-yes-ink shadow-ask-yes outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-70 max-md:w-full max-md:justify-center md:ml-auto"
         >
           <FluentEmoji name="teacup_without_handle" size={28} className="max-md:size-[26px]" />
           Close the day
@@ -180,7 +183,11 @@ export function CloseTheDay({
   );
 }
 
-/** One open card: its title and where it comes from, then its three choices as a labelled group. */
+/**
+ * One open card: its title and where it comes from, then its three choices as a labelled group.
+ * Each choice draws 32 px tall, as the artboard does, and takes taps 6 px above and below it, so
+ * the target is 44 px.
+ */
 function OpenRow({ card, choice, onChoose }: { card: OpenPick; choice: CloseChoice; onChoose: (c: CloseChoice) => void }) {
   const titleId = useId();
   return (
@@ -202,7 +209,7 @@ function OpenRow({ card, choice, onChoose }: { card: OpenPick; choice: CloseChoi
         {CHOICES.map((option) => (
           <label
             key={option.value}
-            className="flex h-8 flex-1 cursor-pointer items-center justify-center rounded-[9px] px-3 text-[12px] font-bold whitespace-nowrap text-ink-muted outline-offset-1 has-checked:bg-segment-on has-checked:text-ink has-checked:shadow-segment-on has-focus-visible:outline-2 has-focus-visible:outline-accent md:flex-none"
+            className="relative flex h-8 flex-1 cursor-pointer items-center justify-center rounded-[9px] px-3 text-[12px] font-bold whitespace-nowrap text-ink-muted outline-offset-1 after:absolute after:inset-x-0 after:-inset-y-1.5 has-checked:bg-segment-on has-checked:text-ink has-checked:shadow-segment-on has-focus-visible:outline-2 has-focus-visible:outline-accent md:flex-none"
           >
             <input
               type="radio"
@@ -222,7 +229,7 @@ function OpenRow({ card, choice, onChoose }: { card: OpenPick; choice: CloseChoi
 
 function Check() {
   return (
-    <span aria-hidden="true" className="flex size-5 flex-none items-center justify-center rounded-full bg-done-fill text-white md:size-[22px]">
+    <span aria-hidden="true" className="flex size-5 flex-none items-center justify-center rounded-full bg-done-fill text-surface md:size-[22px]">
       <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
         <path d="M5 12.5l4.5 4.5L19 7.5" />
       </svg>

@@ -7,7 +7,13 @@ import { FluentEmoji } from "@/components/fluent-emoji";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
 import { COLUMN_TYPES } from "@/lib/boards/column-types";
 import type { SomedayAsk, SomedayPicture } from "@/server/someday";
-import { addSomedayColumnAction, sendToSomedayAction, undoSomedayColumnAction } from "./someday-actions";
+import {
+  addEmptySomedayColumnAction,
+  addSomedayColumnAction,
+  removeEmptySomedayColumnAction,
+  sendToSomedayAction,
+  undoSomedayColumnAction,
+} from "./someday-actions";
 
 /** How long the toast after adding a Someday column stays up, with its Undo. */
 const TOAST_MS = 10_000;
@@ -16,21 +22,24 @@ const MINI_COLUMNS = 4;
 
 /** What the caller hears back once a card has gone to Someday, or the person kept it. */
 export type SomedayHandlers = {
-  /** The card is in its board's Someday column now. */
+  /** The card is in its board's Someday column now (`askAboutSomeday`: the column is there for it). */
   onSent?: () => void;
   /** The person chose "Keep it" (or closed the question): nothing moved. */
   onKept?: () => void;
+  /** The person pressed Undo on the toast after adding the column: it is gone again. */
+  onUndone?: () => void;
 };
 
 /**
  * Sending cards to Someday from anywhere. `sendToSomeday(cardId)` moves the card to its board's
  * first set-aside column; when the board has none it opens the Someday question instead, which
- * adds a Someday column (with Undo) or keeps the card where it is. `askAboutSomeday(ask)` opens
- * the question for a card already known to need it (from `somedayAskAction`). Render `question`
- * once, anywhere in the caller's tree.
+ * adds a Someday column and moves the card there (with Undo), or keeps the card where it is.
+ * `askAboutSomeday(ask)` opens the question for a card that will be sent later (Close the day,
+ * from `somedayAskAction`): there "Add a Someday column" adds the empty column only, and its Undo
+ * removes it. Render `question` once, anywhere in the caller's tree.
  */
 export function useSendToSomeday() {
-  const [asking, setAsking] = useState<{ ask: SomedayAsk; handlers: SomedayHandlers } | null>(null);
+  const [asking, setAsking] = useState<{ ask: SomedayAsk; handlers: SomedayHandlers; later: boolean } | null>(null);
   const [pending, setPending] = useState(false);
 
   async function sendToSomeday(cardId: string, handlers: SomedayHandlers = {}) {
@@ -40,7 +49,7 @@ export function useSendToSomeday() {
     if (reason) {
       toast.error(reason);
     } else if (ask) {
-      setAsking({ ask, handlers });
+      setAsking({ ask, handlers, later: false });
     } else {
       toast("Sent to Someday");
       handlers.onSent?.();
@@ -48,11 +57,12 @@ export function useSendToSomeday() {
   }
 
   function askAboutSomeday(ask: SomedayAsk, handlers: SomedayHandlers = {}) {
-    setAsking({ ask, handlers });
+    setAsking({ ask, handlers, later: true });
   }
 
   async function add() {
     if (!asking) return;
+    if (asking.later) return addEmpty();
     const { ask, handlers } = asking;
     setPending(true);
     const { reason, added } = await addSomedayColumnAction(ask.card.id);
@@ -70,6 +80,33 @@ export function useSendToSomeday() {
         onClick: async () => {
           const undone = await undoSomedayColumnAction(ask.card.id, added);
           if (undone.reason) toast.error(undone.reason);
+        },
+      },
+    });
+  }
+
+  /** "Add a Someday column" for a card sent later: the empty column now, the card when it is sent. */
+  async function addEmpty() {
+    if (!asking) return;
+    const { ask, handlers } = asking;
+    setPending(true);
+    const { reason, made } = await addEmptySomedayColumnAction(ask.card.id);
+    setPending(false);
+    if (reason || !made) {
+      toast.error(reason ?? "Couldn't add a Someday column. Try again.");
+      return;
+    }
+    setAsking(null);
+    handlers.onSent?.();
+    if (!made.added) return; // The board had one by now: nothing to undo.
+    toast(`Added a Someday column to ${ask.board.name}`, {
+      duration: TOAST_MS,
+      action: {
+        label: "Undo",
+        onClick: async () => {
+          const undone = await removeEmptySomedayColumnAction(ask.card.id, made.columnId);
+          if (undone.reason) toast.error(undone.reason);
+          else handlers.onUndone?.();
         },
       },
     });
@@ -198,7 +235,7 @@ function Question({
           type="button"
           onClick={onAdd}
           disabled={pending}
-          className="flex h-[50px] min-w-0 flex-[1.3] items-center justify-center gap-2 rounded-2xl bg-linear-135 from-ask-yes-from to-ask-yes-to px-3 text-[14px] font-bold text-white shadow-ask-yes focus-visible:shadow-[0_0_0_3px_var(--color-accent-ring)] focus-visible:outline-none disabled:opacity-60"
+          className="flex h-[50px] min-w-0 flex-[1.3] items-center justify-center gap-2 rounded-2xl bg-linear-135 from-ask-yes-from to-ask-yes-to px-3 text-[14px] font-bold text-ask-yes-ink shadow-ask-yes focus-visible:shadow-[0_0_0_3px_var(--color-accent-ring)] focus-visible:outline-none disabled:opacity-60"
         >
           <FluentEmoji name="card_file_box" size={22} />
           <span className="truncate">{pending ? "Adding…" : "Add a Someday column"}</span>

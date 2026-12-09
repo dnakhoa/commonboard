@@ -7,14 +7,18 @@ import { refresh } from "next/cache";
 import type { Db } from "@/lib/supabase/db";
 import { createRequestDb } from "@/lib/supabase/server";
 import {
+  addEmptySomedayColumn,
   addSomedayColumn,
   bringToToday,
   readSomedayAsk,
+  removeEmptySomedayColumn,
   type SomedayAsk,
   type SomedayColumnAdded,
+  type SomedayColumnMade,
   sendToSomeday,
   undoSomedayColumn,
 } from "@/server/someday";
+import { isRefusal } from "@/lib/supabase/refusal";
 
 async function run<T>(what: string, change: (db: Db) => Promise<T>): Promise<{ reason: string | null; value: T | null }> {
   try {
@@ -63,17 +67,25 @@ export async function undoSomedayColumnAction(cardId: string, added: SomedayColu
   return { reason };
 }
 
+/**
+ * Close the day's "Add a Someday column": adds the empty column at the board's right end and
+ * moves nothing, since the card moves only when the day closes. `made` is for Undo.
+ */
+export async function addEmptySomedayColumnAction(
+  cardId: string,
+): Promise<{ reason: string | null; made: SomedayColumnMade | null }> {
+  const { reason, value } = await run("add a Someday column", (db) => addEmptySomedayColumn(db, cardId));
+  return { reason, made: value };
+}
+
+/** Undo for Close the day's "Add a Someday column": the column goes while it is still empty. */
+export async function removeEmptySomedayColumnAction(cardId: string, columnId: string): Promise<{ reason: string | null }> {
+  const { reason } = await run("undo that", (db) => removeEmptySomedayColumn(db, cardId, columnId));
+  return { reason };
+}
+
 /** The sun on a Someday sticker: into today's My Day and the board's first to-do column. */
 export async function bringToTodayAction(cardId: string): Promise<{ reason: string | null }> {
   const { reason } = await run("bring the card to today", (db) => bringToToday(db, cardId));
   return { reason };
-}
-
-function isRefusal(error: unknown): error is { message: string } {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    (error.code === "22023" || error.code === "P0002" || error.code === "55000")
-  );
 }

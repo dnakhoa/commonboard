@@ -4,8 +4,6 @@
 import type { BoardColour } from "@/lib/boards/colours";
 import type { ColumnType } from "@/lib/boards/column-types";
 import type { Db } from "@/lib/supabase/db";
-import { finishCard } from "./cards";
-import { pickForMyDay } from "./my-day";
 
 /** Where a card sent to Someday went, or that its board needs a Someday column first. */
 export type SomedaySend =
@@ -54,6 +52,31 @@ export async function undoSomedayColumn(db: Db, cardId: string, added: SomedayCo
   if (error) throw error;
 }
 
+/** The board's Someday column after `addEmptySomedayColumn`, and whether it was added just now. */
+export type SomedayColumnMade = { columnId: string; added: boolean };
+
+/**
+ * Gives the card's board an empty set-aside column named Someday at its right end, moving
+ * nothing: Close the day moves the card only when the day closes. A board that has a set-aside
+ * column by now keeps it (`added` false). Throws the same refusals as `addSomedayColumn`.
+ */
+export async function addEmptySomedayColumn(db: Db, cardId: string): Promise<SomedayColumnMade> {
+  const { data, error } = await db.rpc("add_empty_someday_column", { target_card: cardId });
+  if (error) throw error;
+  const [row] = data;
+  return { columnId: row.someday_column, added: row.added };
+}
+
+/**
+ * Undoes `addEmptySomedayColumn`: removes the Someday column from the card's board while it is
+ * still empty. Throws a card out of reach (P0002), or a refusal written for people (55000) once
+ * a card is in it.
+ */
+export async function removeEmptySomedayColumn(db: Db, cardId: string, columnId: string): Promise<void> {
+  const { error } = await db.rpc("remove_empty_someday_column", { target_card: cardId, target_column: columnId });
+  if (error) throw error;
+}
+
 /** How many Someday cards Home shows. */
 export const SOMEDAY_SHELF_SIZE = 6;
 
@@ -82,13 +105,13 @@ export async function listSomeday(db: Db, workspaceId: string): Promise<{ cards:
 }
 
 /**
- * The sun on a Someday sticker: puts the card in today's My Day, then moves it to its board's
- * first to-do column (its leftmost column when it has none). A full My Day refuses (22023,
- * written for people) before anything moves; a card out of reach is refused too (P0002).
+ * The sun on a Someday sticker: puts the card in today's My Day and moves it to its board's first
+ * to-do column (its leftmost column when it has none), both or neither. A full My Day refuses
+ * (22023, written for people) and nothing changes; a card out of reach is refused too (P0002).
  */
 export async function bringToToday(db: Db, cardId: string): Promise<void> {
-  await pickForMyDay(db, cardId);
-  await finishCard(db, cardId, false);
+  const { error } = await db.rpc("bring_to_today", { target_card: cardId });
+  if (error) throw error;
 }
 
 /**

@@ -7,6 +7,7 @@ import { BOARD_TEMPLATES, boardTemplate } from "@/lib/boards/templates";
 import { createRequestDb } from "@/lib/supabase/server";
 import { type BoardSummary, createBoard } from "@/server/boards";
 import { ensureMyWorkspace } from "@/server/workspaces";
+import { isRefusal } from "@/lib/supabase/refusal";
 
 export type NewBoardState = { name: string; templateId: string; icon: string; reason: string | null };
 
@@ -32,8 +33,4 @@ export async function createBoardAction(
 
   refresh(); // the sidebar lists the new board
   redirect(boardPath(board));
-}
-
-function isRefusal(error: unknown): error is { message: string } {
-  return typeof error === "object" && error !== null && "code" in error && error.code === "22023";
 }
