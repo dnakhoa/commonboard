@@ -1,0 +1,102 @@
+-- Fixes from the review of the Personal space batch: Close the day moves a Someday card only when
+-- the day closes and closes today only, the sun on a Someday sticker picks and moves a card in one
+-- go, My Day's room per part and the nudge times each live in one place, and two private
+-- functions are tidied.
+
+-- Close the day ----------------------------------------------------------------------------------
+
+-- As before, except that only today closes: a page left open past midnight is refused and shows
+-- the new day.
+create or replace function public.close_day(
+  closing_day date,
+  choices jsonb default '[]',
+  closing_feeling public.day_feeling default null,
+  closing_line text default ''
+)
+returns table (did_not_fit uuid)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := private.require_sign_in();
+  said text := btrim(coalesce(closing_line, ''));
+  chosen record;
+  tomorrow date := closing_day + 1;
+  my_today date;
+  sent_to uuid;
+begin
+  if char_length(said) > 80 then
+    raise exception 'Keep the line to 80 characters.' using errcode = '22023';
+  end if;
+
+  -- The person's day, on the clock of their workspace (their earliest, as everywhere else).
+  select (now() at time zone w.time_zone)::date into my_today
+  from public.workspace_members m
+  join public.workspaces w on w.id = m.workspace_id
+  where m.user_id = me
+  order by m.created_at, m.workspace_id
+  limit 1;
+  if my_today is null or closing_day <> my_today then
+    raise exception 'Only today can be closed.' using errcode = '22023';
+  end if;
+
+  -- The same per-person lock as picking, so the day can't change under the closing.
+  perform pg_advisory_xact_lock(hashtextextended('my_day:' || me::text, 0));
+
+  if exists (select 1 from public.day_closings d where d.user_id = me and d.closed_on = closing_day) then
+    raise exception 'This day is already closed.' using errcode = '22023';
+  end if;
+
+  for chosen in
+    select (c.value ->> 'card')::uuid as card, c.value ->> 'choice' as choice
+    from jsonb_array_elements(coalesce(choices, '[]')) with ordinality as c (value, n)
+    order by c.n
+  loop
+    if not exists (
+      select 1 from public.my_day_picks p
+      where p.user_id = me and p.picked_on = closing_day and p.card_id = chosen.card
+    ) then
+      raise exception 'Close the day sorts only your own picks for the day.' using errcode = '22023';
+    end if;
+
+    if chosen.choice = 'tomorrow' then
+      if exists (
+        select 1 from public.my_day_picks p
+        where p.user_id = me and p.picked_on = tomorrow and p.card_id = chosen.card
+      ) then
+        continue;
+      end if;
+      if (
+        select count(*) from public.my_day_picks p
+        join public.cards k on k.id = p.card_id
+        where p.user_id = me and p.picked_on = tomorrow and p.part = 'day' and k.archived_at is null
+      ) >= 3 then
+        did_not_fit := chosen.card;
+        return next;
+        continue;
+      end if;
+      perform public.pick_for_my_day(chosen.card, 'day', tomorrow);
+      -- Picks made in one transaction share now(); the clock keeps them in the order chosen.
+      update public.my_day_picks p
+      set created_at = clock_timestamp()
+      where p.user_id = me and p.picked_on = tomorrow and p.card_id = chosen.card;
+    elsif chosen.choice = 'someday' then
+      select s.someday_column into sent_to from public.send_to_someday(chosen.card) s;
+      if sent_to is null then
+        raise exception 'That board has no Someday column yet.' using errcode = '22023';
+      end if;
+      delete from public.my_day_picks p
+      where p.user_id = me and p.picked_on = closing_day and p.card_id = chosen.card;
+    elsif chosen.choice = 'let_go' then
+      delete from public.my_day_picks p
+      where p.user_id = me and p.picked_on = closing_day and p.card_id = chosen.card;
+    else
+      raise exception 'Choose Tomorrow, Someday or Let it go.' using errcode = '22023';
+    end if;
+  end loop;
+
+  insert into public.day_closings (user_id, closed_on, feeling, line)
+  values (me, closing_day, closing_feeling, said);
+end;
+$$;

@@ -134,6 +134,7 @@ describe("Closing the day", () => {
     await close(today);
     expect(await refusal(close(today))).toBe("This day is already closed.");
     expect(await refusal(close(addDays(today, 1)))).toBe("Only today can be closed.");
+    expect(await refusal(close(addDays(today, -1)))).toBe("Only today can be closed.");
     expect(await refusal(close(addDays(today, -2)))).toBe("Only today can be closed.");
     expect(
       await refusal(closeDay(member.db, { day: addDays(today, -1), choices: [], feeling: null, line: "x".repeat(81) })),
