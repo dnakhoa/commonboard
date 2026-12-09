@@ -2,11 +2,16 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { LogoMark } from "@/components/logo-mark";
+import { askForAccessUrl } from "@/lib/auth/invite-only";
 
 // The public face of CommonBoard: what signed-out visitors see at `/` (the proxy shows them this
 // page there) and at /welcome. It reads no data and no cookies, so it is built once and served
 // as a static file. Matches the landing page mockup approved on 9 Dec 2026. Its words come from
 // the README; keep the two saying the same thing.
+//
+// On an invite-only site (ASK_FOR_ACCESS_URL is set; see lib/auth/invite-only) the page offers
+// "Ask for access" where it would offer "Get started", per the prototype approved the same day.
+// The setting is read when the page is built, so changing it takes a new deployment.
 
 export const metadata: Metadata = {
   title: "CommonBoard · A task board for every team",
@@ -16,6 +21,8 @@ export const metadata: Metadata = {
 
 const REPO = "https://github.com/dnakhoa/commonboard";
 const GITHUB = "https://github.com/dnakhoa";
+const LINKEDIN = "https://www.linkedin.com/in/kay-doan";
+const WEBSITE = "https://dnakhoa.github.io";
 
 const SECTION = "mx-auto w-full max-w-[1160px] px-6";
 const H2 = "m-0 font-display text-[clamp(30px,3.6vw,44px)] leading-[1.08] font-extrabold tracking-[-0.02em]";
@@ -44,12 +51,18 @@ const RULES = [
 
 const STACK = ["Next.js", "TypeScript", "Supabase", "Postgres + row-level security", "Tailwind CSS"];
 
-function GetStarted({ className = "" }: { className?: string }) {
-  return (
-    <Link
-      href="/sign-in"
-      className={`inline-flex h-12 items-center rounded-[14px] bg-accent px-[22px] text-[15px] font-bold text-white shadow-[0_8px_24px_var(--color-accent-ring)] hover:bg-accent-hover ${className}`}
-    >
+const TEXT_LINK = "inline-flex min-h-11 items-center font-bold text-accent hover:text-accent-hover";
+
+/** The page's main button: "Get started" on an open site, "Ask for access" on an invite-only one. */
+function MainAction({ askUrl }: { askUrl: string | null }) {
+  const className =
+    "inline-flex h-12 items-center rounded-[14px] bg-accent px-[22px] text-[15px] font-bold text-white shadow-[0_8px_24px_var(--color-accent-ring)] hover:bg-accent-hover";
+  return askUrl ? (
+    <a href={askUrl} className={className}>
+      Ask for access
+    </a>
+  ) : (
+    <Link href="/sign-in" className={className}>
       Get started
     </Link>
   );
@@ -64,6 +77,8 @@ function ForkOnGitHub({ className = "" }: { className?: string }) {
 }
 
 export default function WelcomePage() {
+  const askUrl = askForAccessUrl();
+
   return (
     <div className="min-h-screen overflow-hidden bg-[linear-gradient(180deg,var(--color-sky-morning-top)_0px,var(--color-sky-morning-middle)_900px,var(--color-sky-morning-bottom)_2200px)] text-ink dark:bg-[linear-gradient(180deg,var(--color-sky-night-top)_0px,var(--color-sky-night-middle)_1200px,var(--color-sky-night-bottom)_100%)]">
       <nav className={`${SECTION} flex items-center justify-between gap-4 py-[22px]`}>
@@ -79,7 +94,7 @@ export default function WelcomePage() {
             Fork it
           </a>
           <Link href="/sign-in" className="inline-flex h-11 items-center rounded-xl bg-ink px-4 font-bold text-canvas sm:h-[38px]">
-            Get started
+            {askUrl ? "Sign in" : "Get started"}
           </Link>
         </span>
       </nav>
@@ -96,10 +111,19 @@ export default function WelcomePage() {
           solid ground.
         </p>
         <div className="flex flex-wrap justify-center gap-3 pt-1">
-          <GetStarted />
+          <MainAction askUrl={askUrl} />
           <ForkOnGitHub className="glass-window text-ink" />
         </div>
-        <p className="m-0 text-[13px] text-ink-muted">Sign in with your email. Nothing to remember.</p>
+        {askUrl ? (
+          <p className="m-0 flex flex-wrap items-center justify-center gap-x-[6px] text-[13px] text-ink-muted">
+            <span>Invite-only while it’s early.</span>
+            <Link href="/sign-in" className={TEXT_LINK}>
+              Already invited? Sign in
+            </Link>
+          </p>
+        ) : (
+          <p className="m-0 text-[13px] text-ink-muted">Sign in with your email. Nothing to remember.</p>
+        )}
       </header>
 
       <div className={`${SECTION} pt-14`}>
@@ -219,12 +243,24 @@ export default function WelcomePage() {
           <div className="flex min-w-60 flex-1 flex-col gap-[10px]">
             <span className={KICKER}>Made by</span>
             <h2 className="m-0 font-display text-[30px] font-extrabold tracking-[-0.02em]">Khoa Doan</h2>
-            <p className="m-0 max-w-[620px] text-[16px] leading-relaxed text-ink-soft">
-              I build CommonBoard in the open. Fork it, change it, or tell me what your team would want from it.
+            <p className="m-0 text-[14px] leading-[1.5] font-semibold text-ink">
+              PhD student in AI at Auckland University of Technology · Senior AI/ML engineer · Auckland, New Zealand
             </p>
-            <a href={GITHUB} className="inline-flex min-h-11 items-center self-start text-[15px] font-bold text-accent hover:text-accent-hover">
-              github.com/dnakhoa
-            </a>
+            <p className="m-0 max-w-[620px] text-[16px] leading-relaxed text-ink-soft">
+              I build AI products end to end, usually on my own, and CommonBoard is the board I plan my own days on. I
+              build it in the open: fork it, change it, or tell me what your team would want from it.
+            </p>
+            <div className="flex flex-wrap gap-x-[22px] text-[15px]">
+              <a href={LINKEDIN} className={TEXT_LINK}>
+                LinkedIn
+              </a>
+              <a href={GITHUB} className={TEXT_LINK}>
+                GitHub
+              </a>
+              <a href={WEBSITE} className={TEXT_LINK}>
+                dnakhoa.github.io
+              </a>
+            </div>
           </div>
         </div>
       </section>
@@ -233,13 +269,18 @@ export default function WelcomePage() {
         <h2 className="m-0 max-w-[720px] font-display text-[clamp(32px,4.2vw,52px)] leading-[1.05] font-extrabold tracking-[-0.02em]">
           Start with a board that already behaves.
         </h2>
-        <p className="m-0 text-[16px] text-ink-soft">Sign in with your email. Nothing to remember.</p>
-        <GetStarted />
+        <p className="m-0 text-[16px] text-ink-soft">
+          {askUrl ? "Invite-only while it’s early. The code is open today." : "Sign in with your email. Nothing to remember."}
+        </p>
+        <MainAction askUrl={askUrl} />
       </section>
 
       <footer className={`${SECTION} flex flex-wrap justify-between gap-3 pt-10 pb-9 text-[13px] text-ink-muted`}>
         <span>© 2026 Khoa Doan · MIT licence</span>
         <span className="flex items-center gap-[18px]">
+          <a href={LINKEDIN} className="inline-flex min-h-11 items-center hover:text-ink">
+            LinkedIn
+          </a>
           <a href={REPO} className="inline-flex min-h-11 items-center hover:text-ink">
             GitHub
           </a>
