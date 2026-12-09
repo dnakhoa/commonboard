@@ -145,4 +145,4 @@ anyone with access.
 
 ## License
 
-Not chosen yet. Until a license is added, all rights are reserved.
+[MIT](LICENSE). Fork it, change it and build on it; keep the copyright notice.
