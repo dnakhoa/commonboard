@@ -1,5 +1,5 @@
-// Sign-in service: a link sent by email, no password. New and returning people sign in the
-// same way; a person is created the first time their email signs in.
+// Sign-in service: an email with a link and a 6-digit code, no password. New and returning people
+// sign in the same way; a person is created the first time their email signs in.
 
 import { safeNextPath } from "@/lib/auth/next-path";
 import type { Db } from "@/lib/supabase/db";
@@ -68,6 +68,28 @@ export async function confirmSignIn(db: Db, link: URLSearchParams): Promise<bool
   }
 
   return false;
+}
+
+const CODE_SHAPE = /^\d{6}$/;
+
+/**
+ * Signs `db` in with the 6-digit code from the sign-in email, typed into the tab that asked for
+ * it. This is how someone signs in when their mail app opens the link in another browser: only
+ * the person reading the email can type the code here, so a click elsewhere never signs in a tab
+ * someone else started. The code and the link are one token, so using either spends both. Spaces
+ * and dashes in a pasted code are ignored.
+ */
+export async function signInWithCode(db: Db, email: string, code: string): Promise<SendResult> {
+  const token = code.replace(/[\s-]/g, "");
+  if (!CODE_SHAPE.test(token)) return { ok: false, reason: "Enter the 6-digit code from the email." };
+
+  const { error } = await db.auth.verifyOtp({ email: email.trim(), token, type: "email" });
+  if (!error) return { ok: true };
+
+  if (error.code === "over_request_rate_limit") {
+    return { ok: false, reason: "Too many tries just now. Wait a minute and try again." };
+  }
+  return { ok: false, reason: "That code is wrong or has expired. Check it’s from the newest email, or send another." };
 }
 
 /** Ends the person's session. */

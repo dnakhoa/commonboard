@@ -540,7 +540,23 @@ button:not(:disabled),
   60% { transform: scale(1.15); }
   100% { transform: scale(1); }
 }
+/* The sign-in code boxes: a blinking caret in the box that takes the next digit, and a shake
+   when a code is refused. */
+.code-caret {
+  animation: code-caret 1s steps(1) infinite;
+}
+@keyframes code-caret {
+  50% { opacity: 0; }
+}
+.code-shake {
+  animation: code-shake 0.35s ease-in-out;
+}
+@keyframes code-shake {
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
 @media (prefers-reduced-motion: reduce) {
   .done-burst { display: none; }
   .done-pop { animation: none; }
+  .code-caret, .code-shake { animation: none; }
 }

@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { createRequestDb } from "@/lib/supabase/server";
-import { sendSignInLink } from "@/server/sign-in";
+import { type SendResult, sendSignInLink, signInWithCode } from "@/server/sign-in";
 
 export type SignInState =
   | { status: "idle" }
@@ -24,6 +24,11 @@ export async function requestSignInLink(
     timeZone,
   });
   return result.ok ? { status: "sent", email, sentAt: Date.now() } : { status: "error", email, reason: result.reason };
+}
+
+/** Signs this browser in with the code from the sign-in email; the waiting tab then carries on. */
+export async function signInWithCodeAction(email: string, code: string): Promise<SendResult> {
+  return signInWithCode(await createRequestDb(), email, code);
 }
 
 /** Whether this browser has a session now: the waiting tab asks when the person comes back to it. */
