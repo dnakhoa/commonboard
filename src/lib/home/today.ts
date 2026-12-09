@@ -2,7 +2,7 @@
 // their columns mean, so the page answers "what am I doing, and what's next?".
 
 import type { ColumnType } from "@/lib/boards/column-types";
-import { EVENING_FROM, hourIn } from "./evening";
+import { clockIn, EVENING_FROM } from "@/lib/calendar/clock";
 
 const UP_NEXT = 4;
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -14,7 +14,7 @@ const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 export function greeting(now: Date, timeZone: string, name: string | null) {
   const part = (options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat("en-GB", { ...options, timeZone }).format(now);
-  const hour = hourIn(now, timeZone);
+  const { hour } = clockIn(now, timeZone);
   const time = hour < 12 ? "morning" : hour < EVENING_FROM ? "afternoon" : "evening";
   return {
     day: `${part({ weekday: "long" })} ${part({ day: "numeric", month: "long" })}`,

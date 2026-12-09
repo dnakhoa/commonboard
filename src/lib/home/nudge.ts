@@ -1,6 +1,7 @@
 // The nudge to close the day: one quiet line on Home's sky at the time the person picks, while the
 // day is still open. Nothing is pushed or sent; "Not tonight" hides it until the next day.
 
+import { clockIn } from "@/lib/calendar/clock";
 import { clockTime } from "./close-day";
 
 /** The times a person can pick for the nudge, on the workspace's clock. */
@@ -37,15 +38,7 @@ export function nudgeShows(
   dismissedToday: boolean,
 ): boolean {
   if (nudgeAt === null || closedToday || dismissedToday) return false;
-  return minutesIn(now, timeZone) >= minutesOf(nudgeAt);
-}
-
-/** Minutes since midnight of `now` on the workspace's clock. */
-function minutesIn(now: Date, timeZone: string): number {
-  const parts = new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "numeric", hourCycle: "h23", timeZone })
-    .formatToParts(now);
-  const part = (type: "hour" | "minute") => Number(parts.find((p) => p.type === type)?.value);
-  return part("hour") * 60 + part("minute");
+  return clockIn(now, timeZone).minutes >= minutesOf(nudgeAt);
 }
 
 function minutesOf(time: string): number {
