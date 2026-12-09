@@ -56,9 +56,9 @@ export function HomeNudge({ nudgeAt, children }: { nudgeAt: NudgeAt; children?: 
   }
 
   return (
-    <div className="flex items-center gap-[14px] rounded-[20px] border border-nudge-line bg-nudge py-[10px] pr-[10px] pl-4 text-on-sky backdrop-blur-[10px] max-md:-mx-[6px] max-md:basis-full md:ml-auto">
+    <div className="flex items-center gap-[14px] rounded-[20px] border border-nudge-line bg-nudge py-[10px] pr-[10px] pl-4 text-on-sky backdrop-blur-[10px] max-xl:basis-full max-md:-mx-[6px] xl:ml-auto">
       <FluentEmoji name="teacup_without_handle" size={34} className="max-md:size-[30px]" />
-      <div className="min-w-0 max-md:flex-1">
+      <div className="min-w-0 max-xl:flex-1">
         <p className="m-0 text-[15px] leading-5 font-bold">{title}</p>
         <p className="m-0 text-[13px] leading-[18px] text-nudge-note">
           <span className="max-md:hidden">Your time to close the day.</span>
