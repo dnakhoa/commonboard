@@ -4,7 +4,10 @@
 
 import { clockIn, EVENING_FROM } from "@/lib/calendar/clock";
 
-export type PlanPart = "day" | "evening";
+import type { Database } from "@/lib/supabase/database.types";
+
+/** A part of the day a card is planned for, as the database keeps it: My Day ("day") or This evening. */
+export type PlanPart = Database["public"]["Enums"]["my_day_part"];
 
 /** Home's two planning sections in the order they show at `now`. */
 export function planOrder(now: Date, timeZone: string): [PlanPart, PlanPart] {

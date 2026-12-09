@@ -4,12 +4,13 @@
 // end of the line, among plan words, so "sun cream" stays a title.
 
 import { addDays } from "@/lib/calendar/calendar";
+import type { PlanPart } from "./evening";
 
 /** What a captured line asks for. */
 export type Capture = {
   title: string;
   /** Put the card in today's My Day ("day") or This evening ("evening"), or neither. */
-  pickFor: "day" | "evening" | null;
+  pickFor: PlanPart | null;
   /** The day the card is due ("2026-12-11"), or none. */
   due: string | null;
   /** Send the card to its board's Someday column. */

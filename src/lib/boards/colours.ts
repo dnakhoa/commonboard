@@ -1,12 +1,12 @@
 // The six pastel board colours. A new board takes the next one, in this order, by how many
 // boards its workspace already has; its cards wear it on Home.
 
-import type { Database } from "@/lib/supabase/database.types";
+import { Constants, type Database } from "@/lib/supabase/database.types";
 
 export type BoardColour = Database["public"]["Enums"]["board_colour"];
 
 /** In the order new boards take them. */
-export const BOARD_COLOURS = ["lavender", "mint", "peach", "lime", "sky", "rose"] as const satisfies readonly BoardColour[];
+export const BOARD_COLOURS: readonly BoardColour[] = Constants.public.Enums.board_colour;
 
 /**
  * The class names for each colour's tokens (globals.css). Written out in full, because Tailwind
