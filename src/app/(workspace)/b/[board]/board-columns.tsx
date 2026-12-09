@@ -465,11 +465,11 @@ export function BoardColumns({
     columns.find((column) => column.type === "todo") ?? columns[0];
 
   return (
-    // While a card is open its panel floats over the window's right edge, so on a wide screen the
-    // board makes room for it: the columns shrink beside the panel, never running under it.
-    // Narrower screens show the panel as a sheet from the bottom instead.
+    // While a card or Edit board is open its panel floats over the window's right edge, so on a
+    // wide screen the board makes room for it: the columns shrink beside the panel, never running
+    // under it. Narrower screens show the panel as a sheet from the bottom instead.
     <div
-      className={`flex min-w-0 flex-1 flex-col transition-[padding] duration-200 ease-out motion-reduce:transition-none ${openCard ? "lg:pr-[468px]" : ""}`}
+      className={`flex min-w-0 flex-1 flex-col transition-[padding] duration-200 ease-out motion-reduce:transition-none ${openCard || editOpen ? "lg:pr-[468px]" : ""}`}
     >
       <header className="flex items-center gap-3 px-4 pt-4 md:gap-[14px] md:px-8 md:pt-7">
         <span

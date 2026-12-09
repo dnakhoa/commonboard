@@ -78,7 +78,7 @@ export function EditBoard({
   }
 
   return (
-    <Drawer open={open} onOpenChange={onOpenChange} label="Edit board" width={440}>
+    <Drawer open={open} onOpenChange={onOpenChange} label="Edit board">
       <BoardName key={board.name} board={board} onSave={(name) => save(() => updateBoardAction(board.id, name, board.icon))} />
 
       <BoardColourChoice
@@ -90,7 +90,7 @@ export function EditBoard({
         <span className={FIELD.label} id="board-icon-label">
           Icon
         </span>
-        <div role="group" aria-labelledby="board-icon-label" className="grid grid-cols-[repeat(auto-fill,44px)] gap-[6px] md:grid-cols-[repeat(7,40px)]">
+        <div role="group" aria-labelledby="board-icon-label" className="grid grid-cols-[repeat(auto-fill,44px)] gap-[6px] lg:pointer-fine:grid-cols-[repeat(7,40px)]">
           {BOARD_ICONS.map((icon, i) => (
             <IconChoice
               key={icon}
@@ -146,7 +146,7 @@ export function EditBoard({
         <button
           type="button"
           onClick={addColumn}
-          className="flex h-11 items-center justify-center gap-2 rounded-xl border border-dashed border-field-line text-[14px] font-semibold text-ink-muted hover:border-accent hover:text-accent-ink md:h-10"
+          className="flex h-12 items-center justify-center gap-2 rounded-tile text-[14px] font-bold text-ink-muted shadow-[inset_0_0_0_2px_var(--color-line)] hover:bg-panel-field hover:text-ink"
         >
           <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
           Add a column
@@ -203,7 +203,7 @@ function BoardColourChoice({ colour, onPick }: { colour: BoardColour; onPick: (c
               />
               <span
                 aria-hidden="true"
-                className={`pointer-events-none flex size-9 items-center justify-center rounded-full border border-line ${fill} peer-checked:shadow-[0_0_0_2px_var(--color-surface),0_0_0_4px_var(--color-ink)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-accent md:size-8`}
+                className={`pointer-events-none flex size-9 items-center justify-center rounded-full ${fill} shadow-[inset_0_0_0_1px_var(--color-line)] peer-checked:shadow-[0_0_0_2px_var(--color-surface),0_0_0_4px_var(--color-ink)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-accent md:size-8`}
               >
                 <span className={`size-3 rounded-full ${mark}`} />
               </span>
@@ -232,7 +232,7 @@ function IconChoice({
       aria-pressed={pressed}
       aria-label={label}
       onClick={onPick}
-      className={`flex size-11 items-center justify-center rounded-[10px] border text-[19px] md:size-10 ${pressed ? "border-accent bg-accent-soft shadow-[0_0_0_1px_var(--color-accent)]" : "border-line bg-surface hover:bg-soft"}`}
+      className={`flex size-11 items-center justify-center rounded-[12px] text-[19px] lg:pointer-fine:size-10 ${pressed ? "bg-accent-soft shadow-[inset_0_0_0_2px_var(--color-accent)]" : "bg-panel-field hover:bg-ghost-hover"}`}
     >
       {children}
     </button>
@@ -283,10 +283,10 @@ function ColumnRow({
 
   return (
     <div
-      className={`flex flex-col gap-[6px] rounded-xl border bg-surface p-[10px] ${flash ? "border-accent shadow-[0_0_0_3px_var(--color-accent-ring)]" : "border-line"}`}
+      className={`flex flex-col gap-[6px] rounded-[18px] bg-panel-field p-[10px] ${flash ? "shadow-[inset_0_0_0_2px_var(--color-accent),0_0_0_3px_var(--color-accent-ring)]" : ""}`}
     >
       <div className="flex items-center gap-[6px] max-md:flex-wrap">
-        <div className="flex flex-col gap-[2px] max-md:flex-row">
+        <div className="flex flex-col gap-[2px] max-md:flex-row pointer-coarse:flex-row">
           <ReorderButton disabled={first} label={`Move ${column.name} left`} onClick={onUp}>
             <ChevronUp size={14} strokeWidth={3} aria-hidden="true" />
           </ReorderButton>
@@ -306,7 +306,7 @@ function ColumnRow({
           onChange={(event) => setDraft(event.target.value)}
           onBlur={commit}
           onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
-          className="h-11 min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-2 text-[16px] font-bold text-ink outline-none hover:border-line focus:border-accent focus:bg-surface focus:shadow-[0_0_0_3px_var(--color-accent-ring)] md:h-9 md:text-[14px]"
+          className="h-11 min-w-0 flex-1 rounded-[12px] border border-transparent bg-transparent px-2 text-[16px] font-bold text-ink outline-none hover:bg-surface/60 focus:border-accent focus:bg-surface focus:shadow-[0_0_0_3px_var(--color-accent-ring)] md:text-[14px] md:pointer-fine:h-9"
         />
         <label className="sr-only" htmlFor={typeId}>
           Type of {column.name}
@@ -327,9 +327,9 @@ function ColumnRow({
           <Trash2 size={16} aria-hidden="true" />
         </button>
       </div>
-      <span className={`${FIELD.hint} md:pl-[62px]`}>{COLUMN_TYPE_HELP[column.type]}</span>
+      <span className={`${FIELD.hint} md:pointer-fine:pl-[62px]`}>{COLUMN_TYPE_HELP[column.type]}</span>
       {confirming && (
-        <div className="flex flex-col gap-[10px] rounded-[10px] bg-danger-soft p-3">
+        <div className="flex flex-col gap-[10px] rounded-[14px] bg-danger-soft p-3">
           <p className="m-0 text-[13px] leading-[18px] text-ink">
             &ldquo;{column.name}&rdquo; has {cardCount} {cardCount === 1 ? "card" : "cards"}. Move{" "}
             {cardCount === 1 ? "it" : "them"} to
@@ -353,7 +353,7 @@ function ColumnRow({
             <button
               type="button"
               onClick={() => onConfirm(moveTo)}
-              className="h-11 rounded-[9px] bg-danger px-3 text-[13px] font-bold text-surface md:h-[34px]"
+              className="h-11 rounded-[12px] bg-danger px-3 text-[13px] font-bold text-surface md:pointer-fine:h-9"
             >
               Move and remove
             </button>
@@ -384,7 +384,7 @@ function ReorderButton({
       aria-label={label}
       aria-disabled={disabled}
       onClick={() => !disabled && onClick()}
-      className="flex h-11 w-9 items-center justify-center rounded-md text-ink-muted hover:bg-ghost-hover hover:text-ink aria-disabled:cursor-default aria-disabled:opacity-35 aria-disabled:hover:bg-transparent md:h-[18px] md:w-7"
+      className="flex h-11 w-9 items-center justify-center rounded-md text-ink-muted hover:bg-ghost-hover hover:text-ink aria-disabled:cursor-default aria-disabled:opacity-35 aria-disabled:hover:bg-transparent md:pointer-fine:h-[18px] md:pointer-fine:w-7"
     >
       {children}
     </button>
