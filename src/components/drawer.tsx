@@ -8,15 +8,40 @@ import { type DragEvent, type ReactNode, useRef, useState } from "react";
 export type DrawerDrop = { label: string; hint: string; onFiles: (files: File[]) => void };
 
 /**
- * A panel that slides in from the right on a desktop and fills the screen on a phone. Esc, the
- * close button and a click outside close it; focus stays inside while it is open. Given `drop`,
- * it takes files dropped anywhere on it.
+ * The v2 panel's frame, shared by the open card and Edit board. From 1024 px it floats over the
+ * window's right edge as nearly white glass, 440 wide, with no visible scrim (the board makes room
+ * for it); narrower, it is a sheet that rises from the bottom over a scrim, with a grab bar.
+ */
+export const PANEL = {
+  backdrop:
+    "fixed inset-0 z-40 bg-sheet-scrim transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 motion-reduce:transition-none lg:bg-transparent",
+  popup:
+    "fixed inset-x-0 bottom-0 z-40 mx-auto flex max-h-[92dvh] w-full max-w-[640px] flex-col rounded-t-window bg-surface text-ink shadow-sheet outline-none transition-transform duration-200 ease-out data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full motion-reduce:transition-none lg:inset-y-[14px] lg:right-[14px] lg:left-auto lg:mx-0 lg:max-h-none lg:w-[440px] lg:max-w-none lg:rounded-window lg:bg-panel lg:shadow-[var(--shadow-panel),0_0_0_1px_var(--color-panel-line)] lg:backdrop-blur-[30px] lg:data-[ending-style]:translate-x-[calc(100%+14px)] lg:data-[ending-style]:translate-y-0 lg:data-[starting-style]:translate-x-[calc(100%+14px)] lg:data-[starting-style]:translate-y-0",
+  grab: "mx-auto mt-[10px] h-[5px] w-10 flex-none rounded-full bg-field-line lg:hidden",
+  head: "flex flex-none items-center gap-2 pt-1 pr-2 pl-[18px] lg:pt-4 lg:pr-5 lg:pl-6",
+  body: "flex min-h-0 flex-1 flex-col gap-[22px] overflow-y-auto px-[18px] pt-1 pb-[calc(28px+env(safe-area-inset-bottom))] lg:px-6 lg:pb-7",
+};
+
+/** The panel's close button: a soft square, with a 44 px target around it. */
+export function PanelClose() {
+  return (
+    <Dialog.Close aria-label="Close" className="group/close flex size-11 flex-none items-center justify-center rounded-[11px]">
+      <span className="flex size-[34px] items-center justify-center rounded-[11px] bg-soft text-ink-soft group-hover/close:bg-ghost-hover group-hover/close:text-ink">
+        <X size={16} strokeWidth={2.2} aria-hidden="true" />
+      </span>
+    </Dialog.Close>
+  );
+}
+
+/**
+ * A panel in the v2 frame (see PANEL), titled with its label unless given its own head. Esc, the
+ * close button and a click outside close it; focus stays inside while it is open. Given `drop`, it
+ * takes files dropped anywhere on it.
  */
 export function Drawer({
   open,
   onOpenChange,
   label,
-  width,
   head,
   drop,
   children,
@@ -25,8 +50,6 @@ export function Drawer({
   onOpenChange: (open: boolean) => void;
   /** What a screen reader announces the panel as. */
   label: string;
-  /** Its width on a desktop, in pixels. */
-  width: number;
   /** What the header shows beside the close button; the label as a heading when not given. */
   head?: ReactNode;
   drop?: DrawerDrop;
@@ -36,28 +59,19 @@ export function Drawer({
   return (
     <Dialog.Root open={open} onOpenChange={(next) => onOpenChange(next)}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-40 bg-scrim transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 motion-reduce:transition-none max-md:hidden" />
-        <Dialog.Popup
-          aria-label={label}
-          style={{ "--drawer-width": `${width}px` } as React.CSSProperties}
-          className="fixed inset-0 z-40 flex flex-col bg-surface outline-none transition-transform duration-200 ease-out data-[ending-style]:translate-x-full data-[starting-style]:translate-x-full motion-reduce:transition-none md:left-auto md:w-[min(var(--drawer-width),100vw)] md:border-l md:border-line md:shadow-[-16px_0_40px_rgba(16,24,40,0.12)]"
-          {...dropZone.handlers}
-        >
+        <Dialog.Backdrop className={PANEL.backdrop} />
+        <Dialog.Popup aria-label={label} className={PANEL.popup} {...dropZone.handlers}>
           {drop && dropZone.over && <DropOverlay drop={drop} />}
-          <div className="flex h-14 flex-none items-center gap-2 border-b border-line-soft pr-2 pl-4 md:h-16 md:pr-4 md:pl-6">
+          <span aria-hidden="true" className={PANEL.grab} />
+          <div className={PANEL.head}>
             {head ?? (
-              <Dialog.Title className="m-0 min-w-0 flex-1 truncate text-[17px] font-bold tracking-[-0.01em]">
+              <Dialog.Title className="m-0 min-w-0 flex-1 truncate font-display text-[22px] leading-7 font-bold tracking-[-0.02em] lg:text-[24px] lg:leading-[30px]">
                 {label}
               </Dialog.Title>
             )}
-            <Dialog.Close
-              aria-label="Close"
-              className="flex size-11 flex-none items-center justify-center rounded-[10px] text-ink-muted hover:bg-ghost-hover hover:text-ink md:size-9"
-            >
-              <X size={18} strokeWidth={2.2} aria-hidden="true" />
-            </Dialog.Close>
+            <PanelClose />
           </div>
-          <div className="flex min-h-0 flex-1 flex-col gap-[22px] overflow-y-auto px-4 pt-5 pb-7 md:px-6">{children}</div>
+          <div className={PANEL.body}>{children}</div>
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>
@@ -119,17 +133,16 @@ export function useDropZone(drop: DrawerDrop | undefined) {
   };
 }
 
-/** Class names shared by the drawers' fields. */
+/** Class names shared by the panels' fields (the v2 look: small-caps labels on warm fills). */
 export const FIELD = {
-  label: "text-[13px] font-bold text-ink",
+  label: "text-[12px] leading-4 font-bold tracking-[0.02em] text-ink-muted uppercase",
   hint: "text-[12px] leading-4 text-ink-muted",
+  /** A text field on the panel's warm fill. */
   input:
-    "h-11 w-full rounded-[10px] border border-field-line bg-surface px-3 text-[16px] text-ink outline-none focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-ring)] md:h-10 md:text-[14px]",
+    "h-12 w-full min-w-0 rounded-[14px] border border-transparent bg-panel-field px-[14px] text-[16px] font-medium text-ink outline-none placeholder:text-ink-faint focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-ring)] lg:text-[14px]",
+  /** A small select inside a row (a column's type, where its cards go). */
   select:
-    "h-11 rounded-[10px] border border-field-line bg-surface px-2 text-[16px] font-semibold text-ink md:h-9 md:text-[13px]",
-  chip: "inline-flex h-11 items-center gap-[6px] rounded-full border border-line bg-surface px-[10px] text-[13px] font-semibold whitespace-nowrap text-ink hover:bg-soft md:h-8",
-  button:
-    "inline-flex h-11 items-center gap-2 rounded-[10px] border border-line bg-surface px-3 text-[13px] font-semibold whitespace-nowrap text-ink hover:bg-soft md:h-9",
+    "h-11 rounded-[12px] bg-surface px-2 text-[16px] font-bold text-ink shadow-[inset_0_0_0_1px_var(--color-line)] md:pointer-fine:h-9 md:text-[13px]",
   ghost:
     "inline-flex h-11 items-center gap-2 rounded-[10px] px-[10px] text-[13px] font-semibold text-ink-muted hover:bg-ghost-hover hover:text-ink md:h-9",
   iconButton:

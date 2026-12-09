@@ -111,7 +111,7 @@ export function HomeQuickAdd({
     <div className="flex flex-col gap-[10px]">
       <form
         onSubmit={add}
-        className="flex min-h-[54px] flex-wrap items-center gap-x-3 gap-y-2 rounded-[17px] bg-surface/90 py-[6px] pr-[7px] pl-4 shadow-[0_1px_2px_rgba(60,40,20,0.05),inset_0_0_0_1px_var(--color-line)] focus-within:shadow-[inset_0_0_0_1px_var(--color-accent),0_0_0_3px_var(--color-accent-glow)] md:min-h-[60px] md:rounded-[18px] md:pr-[9px] md:pl-[18px]"
+        className="flex min-h-[54px] flex-wrap items-center gap-x-3 gap-y-2 rounded-[17px] bg-surface/90 py-[6px] pr-[7px] pl-4 shadow-capture focus-within:shadow-[inset_0_0_0_1px_var(--color-accent),0_0_0_3px_var(--color-accent-glow)] md:min-h-[60px] md:rounded-[18px] md:pr-[9px] md:pl-[18px]"
       >
         <label htmlFor={id} className="sr-only">
           Add a card
@@ -126,7 +126,7 @@ export function HomeQuickAdd({
           maxLength={500}
           aria-invalid={reason ? true : undefined}
           aria-describedby={reason ? `${id}-error` : undefined}
-          className="h-10 min-w-0 flex-[1_1_160px] bg-transparent text-[16px] font-medium outline-none placeholder:text-ink-faint focus-visible:shadow-none md:text-[17px]"
+          className="h-11 min-w-0 flex-[1_1_160px] bg-transparent text-[16px] font-medium outline-none placeholder:text-ink-faint focus-visible:shadow-none md:text-[17px]"
         />
         <div className="relative">
           <span
@@ -136,7 +136,7 @@ export function HomeQuickAdd({
             {target.board.icon}
           </span>
           {targets.length === 1 ? (
-            <span className="flex h-[42px] max-w-[220px] items-center truncate rounded-[13px] bg-panel-field pr-3 pl-11 text-[13px] font-bold text-ink-soft">
+            <span className="flex h-11 max-w-[220px] items-center truncate rounded-[13px] bg-panel-field pr-3 pl-11 text-[13px] font-bold text-ink-soft">
               {label(target)}
             </span>
           ) : (
@@ -148,7 +148,7 @@ export function HomeQuickAdd({
                 id={`${id}-to`}
                 value={target.columnId}
                 onChange={(event) => setColumnId(event.target.value)}
-                className="h-[42px] max-w-[220px] cursor-pointer appearance-none truncate rounded-[13px] bg-panel-field pr-8 pl-11 text-[13px] font-bold text-ink-soft hover:bg-ghost-hover"
+                className="h-11 max-w-[220px] cursor-pointer appearance-none truncate rounded-[13px] bg-panel-field pr-8 pl-11 text-[13px] font-bold text-ink-soft hover:bg-ghost-hover"
               >
                 {targets.map((each) => (
                   <option key={each.columnId} value={each.columnId}>
@@ -168,7 +168,7 @@ export function HomeQuickAdd({
         <button
           type="submit"
           disabled={pending}
-          className="flex h-11 items-center gap-[6px] rounded-[13px] bg-ink px-[18px] text-[14px] font-bold text-canvas disabled:opacity-70 max-md:h-10 max-md:px-[14px]"
+          className="flex h-11 items-center gap-[6px] rounded-[13px] bg-ink px-[18px] text-[14px] font-bold text-canvas disabled:opacity-70 max-md:px-[14px]"
         >
           <Plus size={16} strokeWidth={2.4} aria-hidden="true" />
           {pending ? "Adding…" : "Add"}

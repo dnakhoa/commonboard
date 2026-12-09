@@ -465,11 +465,11 @@ export function BoardColumns({
     columns.find((column) => column.type === "todo") ?? columns[0];
 
   return (
-    // While a card is open its panel floats over the window's right edge, so on a wide screen the
-    // board makes room for it: the columns shrink beside the panel, never running under it.
-    // Narrower screens show the panel as a sheet from the bottom instead.
+    // While a card or Edit board is open its panel floats over the window's right edge, so on a
+    // wide screen the board makes room for it: the columns shrink beside the panel, never running
+    // under it. Narrower screens show the panel as a sheet from the bottom instead.
     <div
-      className={`flex min-w-0 flex-1 flex-col transition-[padding] duration-200 ease-out motion-reduce:transition-none ${openCard ? "lg:pr-[468px]" : ""}`}
+      className={`flex min-w-0 flex-1 flex-col transition-[padding] duration-200 ease-out motion-reduce:transition-none ${openCard || editOpen ? "lg:pr-[468px]" : ""}`}
     >
       <header className="flex items-center gap-3 px-4 pt-4 md:gap-[14px] md:px-8 md:pt-7">
         <span
@@ -495,7 +495,7 @@ export function BoardColumns({
               onClick={() =>
                 setQuery({ view: each === "board" ? null : each, from: null })
               }
-              className={`flex h-11 items-center gap-[6px] rounded-[10px] px-3 text-[13px] font-bold md:h-[34px] ${mode === each ? "bg-surface text-ink shadow-[0_1px_3px_rgb(23_24_28/0.1)]" : "text-ink-muted hover:text-ink"}`}
+              className={`flex h-11 items-center gap-[6px] rounded-[10px] px-3 text-[13px] font-bold md:pointer-fine:h-[34px] ${mode === each ? "bg-surface text-ink shadow-segment-on" : "text-ink-muted hover:text-ink"}`}
             >
               {each === "board" ? (
                 <LayoutGrid size={15} strokeWidth={2} aria-hidden="true" />
@@ -509,7 +509,7 @@ export function BoardColumns({
         <button
           type="button"
           onClick={() => setEditOpen(true)}
-          className="ml-auto flex h-11 flex-none items-center gap-2 rounded-[13px] bg-surface/70 px-3 text-[13px] font-bold text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-surface md:ml-0 md:h-10"
+          className="ml-auto flex h-11 flex-none items-center gap-2 rounded-[13px] bg-surface/70 px-3 text-[13px] font-bold text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-surface md:ml-0 md:pointer-fine:h-10"
         >
           <Settings2 size={16} aria-hidden="true" />
           Edit board
@@ -521,7 +521,7 @@ export function BoardColumns({
               setAddingIn(firstOpenColumn.id);
               setPhoneColumnId(firstOpenColumn.id);
             }}
-            className="hidden h-10 flex-none items-center gap-[6px] rounded-[13px] bg-accent px-[14px] text-[14px] font-bold text-on-accent hover:bg-accent-hover md:flex"
+            className="hidden h-11 flex-none items-center gap-[6px] rounded-[13px] bg-accent px-[14px] text-[14px] font-bold text-on-accent hover:bg-accent-hover md:flex md:pointer-fine:h-10"
           >
             <Plus size={16} strokeWidth={2.4} aria-hidden="true" />
             New card
@@ -559,7 +559,7 @@ export function BoardColumns({
                     role="tab"
                     aria-selected={selected}
                     onClick={() => setPhoneColumnId(column.id)}
-                    className={`flex h-11 flex-[1_0_auto] items-center justify-center gap-1 rounded-[10px] px-3 text-[13px] font-bold whitespace-nowrap ${selected ? "bg-surface text-ink shadow-[0_1px_3px_rgb(23_24_28/0.1)]" : "text-ink-muted"}`}
+                    className={`flex h-11 flex-[1_0_auto] items-center justify-center gap-1 rounded-[10px] px-3 text-[13px] font-bold whitespace-nowrap ${selected ? "bg-surface text-ink shadow-segment-on" : "text-ink-muted"}`}
                   >
                     {column.name}
                     <span aria-hidden="true">·</span>

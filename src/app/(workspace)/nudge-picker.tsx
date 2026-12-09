@@ -11,7 +11,7 @@ const LOOKS = {
   foot: {
     wrap: "flex items-center gap-[10px] max-md:hidden",
     label: "text-[13px] font-semibold text-ink-muted",
-    select: "h-10 rounded-xl bg-nudge-select pr-8 pl-3 text-[13px] font-bold",
+    select: "h-11 rounded-xl bg-nudge-select pr-8 pl-3 text-[13px] font-bold",
     chevron: "right-[10px]",
   },
   // A setting on the You page, laid out like Appearance.

@@ -6,7 +6,7 @@ import { type RefObject, startTransition, useEffect, useRef, useState } from "re
 import { toast } from "sonner";
 import { SunIcon, TimerIcon } from "@/components/card-tile";
 import { FluentEmoji } from "@/components/fluent-emoji";
-import { type DrawerDrop, DropOverlay, FIELD, useDropZone } from "@/components/drawer";
+import { type DrawerDrop, DropOverlay, FIELD, PANEL, PanelClose, useDropZone } from "@/components/drawer";
 import { BOARD_COLOUR_CLASSES, type BoardColour } from "@/lib/boards/colours";
 import { shortDay, todayIn } from "@/lib/calendar/calendar";
 import {
@@ -43,13 +43,6 @@ import {
   setChecklistItemDoneAction,
 } from "../../card-actions";
 import { lookUpLink } from "../../link-actions";
-
-/** A field's small capitals label in the panel. */
-const LABEL = "text-[12px] leading-4 font-bold tracking-[0.02em] text-ink-muted uppercase";
-
-/** A text field in the panel, on the panel's warm fill. */
-const PANEL_INPUT =
-  "h-12 w-full min-w-0 rounded-[14px] border border-transparent bg-panel-field px-[14px] text-[16px] font-medium text-ink outline-none placeholder:text-ink-faint focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-ring)] lg:text-[14px]";
 
 /** Takes files dropped on the open card; set by its Files section once the card has loaded. */
 type FileDrop = RefObject<((files: File[]) => void) | null>;
@@ -91,15 +84,11 @@ export function CardPanel({
   return (
     <Dialog.Root open={Boolean(card)} onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-40 bg-sheet-scrim transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 motion-reduce:transition-none lg:bg-transparent" />
-        <Dialog.Popup
-          aria-label={card?.title ?? "Card"}
-          {...dropZone.handlers}
-          className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-h-[92dvh] w-full max-w-[640px] flex-col rounded-t-window bg-surface text-ink shadow-sheet outline-none transition-transform duration-200 ease-out data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full motion-reduce:transition-none lg:inset-y-[14px] lg:right-[14px] lg:left-auto lg:mx-0 lg:max-h-none lg:w-[440px] lg:max-w-none lg:rounded-window lg:bg-panel lg:shadow-[var(--shadow-panel),0_0_0_1px_var(--color-panel-line)] lg:backdrop-blur-[30px] lg:data-[ending-style]:translate-x-[calc(100%+14px)] lg:data-[ending-style]:translate-y-0 lg:data-[starting-style]:translate-x-[calc(100%+14px)] lg:data-[starting-style]:translate-y-0"
-        >
+        <Dialog.Backdrop className={PANEL.backdrop} />
+        <Dialog.Popup aria-label={card?.title ?? "Card"} {...dropZone.handlers} className={PANEL.popup}>
           {dropZone.over && <DropOverlay drop={fileDrop} />}
-          <span aria-hidden="true" className="mx-auto mt-[10px] h-[5px] w-10 flex-none rounded-full bg-field-line lg:hidden" />
-          <div className="flex flex-none items-center gap-2 pt-1 pr-2 pl-[18px] lg:pt-4 lg:pr-5 lg:pl-6">
+          <span aria-hidden="true" className={PANEL.grab} />
+          <div className={PANEL.head}>
             <span className="flex min-w-0 flex-1 items-center gap-2 text-[12px] font-bold text-ink-muted lg:text-[13px]">
               {board.icon ? (
                 <span aria-hidden="true" className="flex-none text-[18px] leading-none">
@@ -113,13 +102,9 @@ export function CardPanel({
                 {column && ` · ${column.name}`}
               </span>
             </span>
-            <Dialog.Close aria-label="Close" className="group/close flex size-11 flex-none items-center justify-center rounded-[11px]">
-              <span className="flex size-[34px] items-center justify-center rounded-[11px] bg-soft text-ink-soft group-hover/close:bg-ghost-hover group-hover/close:text-ink">
-                <X size={16} strokeWidth={2.2} aria-hidden="true" />
-              </span>
-            </Dialog.Close>
+            <PanelClose />
           </div>
-          <div className="flex min-h-0 flex-1 flex-col gap-[22px] overflow-y-auto px-[18px] pt-1 pb-[calc(28px+env(safe-area-inset-bottom))] lg:px-6 lg:pb-7">
+          <div className={PANEL.body}>
             {card && (
               <PanelBody
                 key={card.id}
@@ -193,7 +178,7 @@ function PanelBody({
 
       <div className="flex flex-col gap-[18px]">
         <div className="flex flex-col gap-2">
-          <label className={LABEL} htmlFor="card-column">
+          <label className={FIELD.label} htmlFor="card-column">
             Column
           </label>
           <SelectBox
@@ -212,7 +197,7 @@ function PanelBody({
 
         <div className="grid grid-cols-2 gap-3">
           <div className="flex min-w-0 flex-col gap-2">
-            <label className={LABEL} htmlFor="card-due">
+            <label className={FIELD.label} htmlFor="card-due">
               Due
             </label>
             <DayField
@@ -224,7 +209,7 @@ function PanelBody({
             />
           </div>
           <div className="flex min-w-0 flex-col gap-2">
-            <label className={LABEL} htmlFor="card-start">
+            <label className={FIELD.label} htmlFor="card-start">
               Starts
             </label>
             <DayField
@@ -238,7 +223,7 @@ function PanelBody({
         </div>
 
         <div className="flex flex-col gap-2">
-          <label className={LABEL} htmlFor="card-repeat">
+          <label className={FIELD.label} htmlFor="card-repeat">
             Repeats
           </label>
           <SelectBox
@@ -277,7 +262,7 @@ function PanelBody({
           type="button"
           aria-pressed={myDay.picked}
           onClick={myDay.onToggle}
-          className={`inline-flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-bold whitespace-nowrap lg:h-10 ${myDay.picked ? "bg-sun-soft text-sun-ink" : "bg-panel-field text-ink hover:bg-ghost-hover"}`}
+          className={`inline-flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-bold whitespace-nowrap lg:pointer-fine:h-10 ${myDay.picked ? "bg-sun-soft text-sun-ink" : "bg-panel-field text-ink hover:bg-ghost-hover"}`}
         >
           <SunIcon />
           {myDay.picked ? "On My Day" : "Add to My Day"}
@@ -285,7 +270,7 @@ function PanelBody({
         <button
           type="button"
           onClick={onFocus}
-          className="inline-flex h-11 items-center gap-2 rounded-full bg-panel-field px-4 text-[13px] font-bold whitespace-nowrap text-ink hover:bg-ghost-hover lg:h-10"
+          className="inline-flex h-11 items-center gap-2 rounded-full bg-panel-field px-4 text-[13px] font-bold whitespace-nowrap text-ink hover:bg-ghost-hover lg:pointer-fine:h-10"
         >
           <TimerIcon size={15} />
           Start a 25-min focus
@@ -307,7 +292,7 @@ function PanelBody({
             onAdded={() => setVersion((v) => v + 1)}
           />
           <section className="flex flex-col gap-2">
-            <h3 className={`m-0 ${LABEL}`}>History</h3>
+            <h3 className={`m-0 ${FIELD.label}`}>History</h3>
             <ol className="m-0 flex list-none flex-col p-0">
               {details.history.toReversed().map((entry, i) => (
                 <li key={i} className="flex items-start gap-[10px] py-[6px] text-[13px] leading-[18px] font-medium text-ink-soft">
@@ -443,11 +428,11 @@ function AfterDone({
       </div>
       {lastDone.length > 0 && (
         <div className="mt-[14px] flex flex-col gap-3">
-          <span className={LABEL}>Last done</span>
+          <span className={FIELD.label}>Last done</span>
           <ul className="flex flex-col gap-2">
             {lastDone.map((day) => (
               <li key={day} className="flex items-center gap-[10px] text-[14px] font-semibold text-ink-soft">
-                <span className="flex size-[22px] flex-none items-center justify-center rounded-full bg-done-fill text-white">
+                <span className="flex size-[22px] flex-none items-center justify-center rounded-full bg-done-fill text-surface">
                   <Check size={12} strokeWidth={3} aria-hidden="true" />
                 </span>
                 {shortDay(day)}
@@ -568,7 +553,7 @@ function Notes({ notes, onSave }: { notes: string; onSave: (notes: string) => vo
   const [draft, setDraft] = useState(notes);
   return (
     <section className="flex flex-col gap-2">
-      <label className={LABEL} htmlFor="card-notes">
+      <label className={FIELD.label} htmlFor="card-notes">
         Notes
       </label>
       <textarea
@@ -607,7 +592,7 @@ function Checklist({
 
   return (
     <section className="flex flex-col gap-2">
-      <h3 className={`m-0 flex items-center gap-2 ${LABEL}`}>
+      <h3 className={`m-0 flex items-center gap-2 ${FIELD.label}`}>
         Checklist
         {items.length > 0 && (
           <span className="tracking-normal text-ink-faint normal-case tabular-nums">
@@ -668,7 +653,7 @@ function Checklist({
               setAdding(false);
             }
           }}
-          className={PANEL_INPUT}
+          className={FIELD.input}
         />
       ) : (
         <button type="button" onClick={() => setAdding(true)} className={`${FIELD.ghost} self-start px-0 font-bold`}>
@@ -712,7 +697,7 @@ function Links({
 
   return (
     <section className="flex flex-col gap-2">
-      <h3 className={`m-0 ${LABEL}`}>Links</h3>
+      <h3 className={`m-0 ${FIELD.label}`}>Links</h3>
       {details.links.map((link) => {
         const host = hostOf(link.url);
         return (
@@ -751,7 +736,7 @@ function Links({
           value={draft}
           placeholder="Paste a link or DOI"
           onChange={(event) => setDraft(event.target.value)}
-          className={PANEL_INPUT}
+          className={FIELD.input}
         />
         <button
           type="submit"
@@ -912,7 +897,7 @@ function Files({
 
   return (
     <section className="flex flex-col gap-2">
-      <h3 className={`m-0 ${LABEL}`}>Files</h3>
+      <h3 className={`m-0 ${FIELD.label}`}>Files</h3>
 
       {shown.map((file) => (
         <FileRow
@@ -939,7 +924,7 @@ function Files({
           <button
             type="button"
             onClick={undo}
-            className="h-11 flex-none rounded-[10px] px-[10px] text-[13px] font-semibold text-accent-ink hover:bg-ghost-hover md:h-9"
+            className="h-11 flex-none rounded-[10px] px-[10px] text-[13px] font-semibold text-accent-ink hover:bg-ghost-hover md:pointer-fine:h-9"
           >
             Undo
           </button>
