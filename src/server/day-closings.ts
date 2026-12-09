@@ -4,7 +4,6 @@
 
 import type { Db } from "@/lib/supabase/db";
 import type { Feeling } from "@/lib/home/close-day";
-import type { Database } from "@/lib/supabase/database.types";
 
 /** How the day felt, as stored. */
 export type { Feeling };
