@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   landingFromSupabaseVerify,
+  latestEmailCode,
   latestEmailLink,
   pkceBrowserDb,
   seedPerson,
   signedOutDb,
   uniqueEmail,
 } from "../../test/db/harness";
-import { confirmSignIn, sendSignInLink, signOut } from "./sign-in";
+import { confirmSignIn, sendSignInLink, signInWithCode, signOut } from "./sign-in";
 import { ensureMyWorkspace } from "./workspaces";
 
 const APP = "http://localhost:3000";
@@ -145,5 +146,68 @@ describe("signing out", () => {
     await signOut(mai.db);
 
     await expect(ensureMyWorkspace(mai.db)).rejects.toThrow();
+  });
+});
+
+describe("signing in with the code from the email", () => {
+  const WRONG = "That code is wrong or has expired. Check it’s from the newest email, or send another.";
+
+  it("signs a newcomer in with the code typed into the tab that asked", async () => {
+    const email = uniqueEmail("newcomer");
+    const tab = signedOutDb();
+    await sendSignInLink(tab, email, { appOrigin: APP, next: "/", timeZone: "Europe/Lisbon" });
+
+    const signedIn = await signInWithCode(tab, email, await latestEmailCode(email));
+
+    expect(signedIn).toEqual({ ok: true });
+    expect(await ensureMyWorkspace(tab)).toMatchObject({ myRole: "admin", timeZone: "Europe/Lisbon" });
+  });
+
+  it("signs a returning person in, with the code pasted with a space in it", async () => {
+    const person = await seedPerson();
+    const tab = signedOutDb();
+    await sendSignInLink(tab, person.email, { appOrigin: APP, next: "/" });
+    const code = await latestEmailCode(person.email);
+
+    expect(await signInWithCode(tab, ` ${person.email} `, `${code.slice(0, 3)} ${code.slice(3)}`)).toEqual({
+      ok: true,
+    });
+    expect((await tab.auth.getClaims()).data?.claims.email).toBe(person.email);
+  });
+
+  it("refuses a wrong code with a plain message, and leaves the tab signed out", async () => {
+    const email = uniqueEmail("person");
+    const tab = signedOutDb();
+    await sendSignInLink(tab, email, { appOrigin: APP, next: "/" });
+    const code = await latestEmailCode(email);
+    const wrong = String((Number(code) + 1) % 1_000_000).padStart(6, "0");
+
+    expect(await signInWithCode(tab, email, wrong)).toEqual({ ok: false, reason: WRONG });
+    expect((await tab.auth.getClaims()).data).toBeNull();
+  });
+
+  it("refuses the code once the link has been used, since they are one token", async () => {
+    const email = uniqueEmail("person");
+    await sendSignInLink(signedOutDb(), email, { appOrigin: APP, next: "/" });
+    const code = await latestEmailCode(email);
+    await confirmSignIn(signedOutDb(), new URL(await latestEmailLink(email)).searchParams);
+
+    expect(await signInWithCode(signedOutDb(), email, code)).toEqual({ ok: false, reason: WRONG });
+  });
+
+  it("works only once", async () => {
+    const email = uniqueEmail("person");
+    await sendSignInLink(signedOutDb(), email, { appOrigin: APP, next: "/" });
+    const code = await latestEmailCode(email);
+    await signInWithCode(signedOutDb(), email, code);
+
+    expect(await signInWithCode(signedOutDb(), email, code)).toEqual({ ok: false, reason: WRONG });
+  });
+
+  it("asks for six digits before trying anything shorter or with letters", async () => {
+    const reason = "Enter the 6-digit code from the email.";
+
+    expect(await signInWithCode(signedOutDb(), uniqueEmail(), "12345")).toEqual({ ok: false, reason });
+    expect(await signInWithCode(signedOutDb(), uniqueEmail(), "12a456")).toEqual({ ok: false, reason });
   });
 });
