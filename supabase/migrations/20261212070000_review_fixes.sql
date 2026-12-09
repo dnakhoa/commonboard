@@ -100,3 +100,55 @@ begin
   values (me, closing_day, closing_feeling, said);
 end;
 $$;
+
+-- Choosing Someday while closing, for a card whose board has no set-aside column: the board gets
+-- an empty set-aside column named Someday at its right end (through add_column, so its checks
+-- hold), and the card stays put until the day closes. A board that has a set-aside column by now
+-- keeps it; `added` says whether a column was added, so only a new one is offered for Undo.
+create function public.add_empty_someday_column(target_card uuid)
+returns table (someday_column uuid, added boolean)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  card_board uuid := private.editable_card_board(target_card);
+  there uuid := private.someday_column(card_board);
+begin
+  if there is not null then
+    return query select there, false;
+    return;
+  end if;
+  return query select public.add_column(card_board, 'Someday', 'set_aside'), true;
+end;
+$$;
+
+revoke all on function public.add_empty_someday_column(uuid) from public, anon;
+grant execute on function public.add_empty_someday_column(uuid) to authenticated;
+
+-- Undo for add_empty_someday_column: removes `target_column`, a set-aside column on the board of
+-- `target_card`, while no card is in it.
+create function public.remove_empty_someday_column(target_card uuid, target_column uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  card_board uuid := private.editable_card_board(target_card);
+begin
+  if not exists (
+    select 1 from public.board_columns c
+    where c.id = target_column and c.board_id = card_board and c.type = 'set_aside'
+  ) then
+    raise exception 'That column doesn''t exist.' using errcode = 'P0002';
+  end if;
+  if exists (select 1 from public.cards k where k.column_id = target_column) then
+    raise exception 'A card is in the Someday column now, so it stays.' using errcode = '55000';
+  end if;
+  perform public.remove_column(target_column);
+end;
+$$;
+
+revoke all on function public.remove_empty_someday_column(uuid, uuid) from public, anon;
+grant execute on function public.remove_empty_someday_column(uuid, uuid) to authenticated;

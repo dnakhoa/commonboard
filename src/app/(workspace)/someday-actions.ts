@@ -7,11 +7,14 @@ import { refresh } from "next/cache";
 import type { Db } from "@/lib/supabase/db";
 import { createRequestDb } from "@/lib/supabase/server";
 import {
+  addEmptySomedayColumn,
   addSomedayColumn,
   bringToToday,
   readSomedayAsk,
+  removeEmptySomedayColumn,
   type SomedayAsk,
   type SomedayColumnAdded,
+  type SomedayColumnMade,
   sendToSomeday,
   undoSomedayColumn,
 } from "@/server/someday";
@@ -61,6 +64,23 @@ export async function addSomedayColumnAction(
 /** Undo for "Add a Someday column": the card goes back and the empty column goes. */
 export async function undoSomedayColumnAction(cardId: string, added: SomedayColumnAdded): Promise<{ reason: string | null }> {
   const { reason } = await run("undo that", (db) => undoSomedayColumn(db, cardId, added));
+  return { reason };
+}
+
+/**
+ * Close the day's "Add a Someday column": adds the empty column at the board's right end and
+ * moves nothing, since the card moves only when the day closes. `made` is for Undo.
+ */
+export async function addEmptySomedayColumnAction(
+  cardId: string,
+): Promise<{ reason: string | null; made: SomedayColumnMade | null }> {
+  const { reason, value } = await run("add a Someday column", (db) => addEmptySomedayColumn(db, cardId));
+  return { reason, made: value };
+}
+
+/** Undo for Close the day's "Add a Someday column": the column goes while it is still empty. */
+export async function removeEmptySomedayColumnAction(cardId: string, columnId: string): Promise<{ reason: string | null }> {
+  const { reason } = await run("undo that", (db) => removeEmptySomedayColumn(db, cardId, columnId));
   return { reason };
 }
 

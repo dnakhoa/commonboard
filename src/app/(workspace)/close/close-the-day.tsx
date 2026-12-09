@@ -25,8 +25,10 @@ const BLOCK_TITLE = "m-0 mb-3 font-display text-[18px] leading-[22px] font-bold 
 /**
  * Close the day's sheet: what was finished today, each card still open with Tomorrow, Someday or
  * Let it go (Tomorrow to start), how today felt and one line, then the teacup button that applies
- * it all at once. Someday on a board with no set-aside column asks first; "Keep it" turns the
- * choice back to Tomorrow. `nudge` is the foot's slot for the nudge time.
+ * it all at once. Choosing moves nothing: cards move only when the day closes. Someday on a board
+ * with no set-aside column asks first: "Add a Someday column" adds the empty column, and "Keep it"
+ * or the toast's Undo turn the choice back to Tomorrow. `nudge` is the foot's slot for the nudge
+ * time.
  */
 export function CloseTheDay({
   day,
@@ -54,7 +56,8 @@ export function CloseTheDay({
   async function chooseSomeday(card: OpenPick) {
     choose(card.id, "someday");
     const ask = await somedayAskAction(card.id);
-    if (ask) askAboutSomeday(ask, { onKept: () => choose(card.id, "tomorrow") });
+    const backToTomorrow = () => choose(card.id, "tomorrow");
+    if (ask) askAboutSomeday(ask, { onKept: backToTomorrow, onUndone: backToTomorrow });
   }
 
   function close(event: React.FormEvent) {

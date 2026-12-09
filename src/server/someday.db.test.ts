@@ -5,7 +5,15 @@ import { type Board, createBoard, getBoard } from "./boards";
 import { todayIn } from "@/lib/calendar/calendar";
 import { createCard } from "./cards";
 import { listMyDay, pickForMyDay } from "./my-day";
-import { addSomedayColumn, bringToToday, listSomeday, sendToSomeday, undoSomedayColumn } from "./someday";
+import {
+  addEmptySomedayColumn,
+  addSomedayColumn,
+  bringToToday,
+  listSomeday,
+  removeEmptySomedayColumn,
+  sendToSomeday,
+  undoSomedayColumn,
+} from "./someday";
 
 /** The titles in `name`, top to bottom, read again as `db` sees the board. */
 async function titlesIn(db: Parameters<typeof getBoard>[0], board: Board, name: string) {
@@ -155,6 +163,8 @@ describe("Someday and strangers", () => {
       expect(await refusal(addSomedayColumn(outsider.db, card.id))).toBe("That card doesn't exist.");
       expect(await refusal(undoSomedayColumn(outsider.db, card.id, added))).toBe("That card doesn't exist.");
       expect(await refusal(bringToToday(outsider.db, card.id))).toBe("That card doesn't exist.");
+      expect(await refusal(addEmptySomedayColumn(outsider.db, card.id))).toBe("That card doesn't exist.");
+      expect(await refusal(removeEmptySomedayColumn(outsider.db, card.id, added.columnId))).toBe("That card doesn't exist.");
     }
     expect(await titlesIn(member.db, board, "Not doing")).toEqual([card.title]);
   });

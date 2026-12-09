@@ -608,6 +608,13 @@ export type Database = {
         }
         Returns: string
       }
+      add_empty_someday_column: {
+        Args: { target_card: string }
+        Returns: {
+          added: boolean
+          someday_column: string
+        }[]
+      }
       add_someday_column: {
         Args: { target_card: string }
         Returns: {
@@ -683,6 +690,10 @@ export type Database = {
       }
       remove_column: {
         Args: { move_cards_to?: string; target_column: string }
+        Returns: undefined
+      }
+      remove_empty_someday_column: {
+        Args: { target_card: string; target_column: string }
         Returns: undefined
       }
       rename_card: {
