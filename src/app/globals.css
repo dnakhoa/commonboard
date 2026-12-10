@@ -1,33 +1,499 @@
 @import "tailwindcss";
 
-/* Design tokens, from the approved prototype. */
+/*
+ * Design tokens. The layout is the personal redesign's (8 Dec 2026) and the v2 shell's
+ * (9 Dec 2026); the colours, corners and type are the garden look's (prototype approved
+ * 10 Dec 2026): slate ink and accent, a pale sky, blossom for what is on today, one typeface.
+ * Text weights stop at 600: 400 to read, 500 for labels and tile titles, 600 for titles and
+ * buttons.
+ */
 @theme {
-  --font-sans: var(--font-manrope), "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-jakarta), "Helvetica Neue", Arial, sans-serif;
+  /* Headings, the greeting and big numbers: `font-display`. The same family as the text. */
+  --font-display: var(--font-jakarta), "Helvetica Neue", Arial, sans-serif;
 
-  --color-canvas: #f1f3f5;
-  --color-ink: #11131a;
-  --color-ink-muted: #6b7280;
-  --color-ink-soft: #4b5160;
-  --color-column: #e9ecf1;
-  --color-dash-line: #bcc1c7;
-  --color-line: #d4dae4;
-  --color-field-line: #7a899a;
-  --color-ghost-hover: #e6e9ee;
-  --color-card-line: #e6e6e6;
-  --color-done: #157a5a;
+  --color-canvas: #f5f6f8;
+  --color-surface: #ffffff;
+  --color-ink: #26303b;
+  --color-ink-soft: #4a5560;
+  --color-ink-muted: #69737e;
+  --color-ink-faint: #8b939c;
+  --color-column: #eceff2;
+  --color-column-today: #e7ecf1;
+  --color-line: #e1e5e9;
+  --color-line-soft: #eef0f3;
+  --color-card-line: #e3e6ea;
+  --color-card-line-hover: #cfd6dd;
+  --color-field-line: #d0d6dc;
+  --color-ghost-hover: #e6eaee;
+  --color-soft: #f1f3f5;
+  --color-done: #2f7a60;
 
-  --color-accent: #4353d9;
-  --color-accent-hover: #3442b8;
-  --color-accent-soft: #eef0fd;
-  --color-accent-ring: rgb(67 83 217 / 0.35);
-  --color-accent-glow: rgb(67 83 217 / 0.15);
+  --color-accent: #3c5163;
+  --color-accent-hover: #2f4152;
+  --color-accent-soft: #e6ecf1;
+  --color-accent-ring: rgb(60 81 99 / 0.35);
+  --color-accent-glow: rgb(60 81 99 / 0.15);
 
-  --color-sidebar: #12141c;
-  --color-sidebar-text: #c4c7cc;
-  --color-sidebar-muted: #9ca3af;
+  --color-sidebar: #f9fafb;
+  --color-sidebar-line: #e9ecef;
+  --color-sidebar-hover: #eceff2;
 
   --color-danger: #b42318;
   --color-danger-soft: #fdecea;
+
+  --color-accent-ink: #2f4152;
+  --color-on-accent: #ffffff;
+  --color-done-fill: #4a9b7f;
+  --color-scrim: rgb(23 35 56 / 0.28);
+  /* My Day's warm card. */
+  --color-warm: #fbf3ee;
+  --color-warm-line: #efd9d2;
+  /* Timeline bars, by the type of the card's column. */
+  --color-bar-todo: #e4e8ee;
+  --color-bar-doing: #dbe6f1;
+  --color-bar-waiting: #f3e6d0;
+  --color-bar-done: #dcebe4;
+
+  /* Each column type's dot. */
+  --color-type-todo: #a3adb8;
+  --color-type-doing: #5b8fc4;
+  --color-type-waiting: #d3a25a;
+  --color-type-done: #4a9b7f;
+  --color-type-set-aside: #c2c7cc;
+
+  /* The sun on a card picked for My Day, and the pink in the burst when a card is done. */
+  --color-sun: #cf7d5c;
+  --color-burst-pink: #deaca8;
+}
+
+/*
+ * The v2 shell (approved 9 Dec 2026). Static, so every variable is emitted even when no class
+ * names it yet: later screens read them from CSS and inline styles.
+ */
+@theme static {
+  /* The sky behind the app: three stops top to bottom, and the soft glows laid over them. */
+  --color-sky-morning-top: #cfdcec;
+  --color-sky-morning-middle: #e6e7ec;
+  --color-sky-morning-bottom: #f1e2dd;
+  --color-sky-morning-glow-1: #eccbc5;
+  --color-sky-morning-glow-2: #b9d2ea;
+  --color-sky-morning-glow-3: #c9d5e0;
+  --color-sky-morning-glow-4: #eccfc9;
+  --color-sky-dusk-top: #28374b;
+  --color-sky-dusk-middle: #46586b;
+  --color-sky-dusk-bottom: #7b6f7f;
+  --color-sky-dusk-glow-1: #d17e7b;
+  --color-sky-dusk-glow-2: #6c4d53;
+  --color-sky-dusk-glow-3: #172338;
+  --color-sky-night-top: #111a2b;
+  --color-sky-night-middle: #1f2c40;
+  --color-sky-night-bottom: #34455a;
+  --color-sky-night-glow-1: #a05f63;
+  --color-sky-night-glow-2: #3c5163;
+
+  /* What sits straight on the sky (the sidebar, the phone's top bar). Dusk and night turn these
+     light: see [data-sky] below. */
+  --color-on-sky: #26303b;
+  --color-on-sky-soft: #4a5560;
+  --color-on-sky-faint: #525d69;
+  --color-sky-field: rgb(255 255 255 / 0.5);
+  --color-sky-field-line: rgb(255 255 255 / 0.6);
+  --color-sky-row-current: rgb(255 255 255 / 0.85);
+  --color-sky-row-hover: rgb(255 255 255 / 0.45);
+  --color-sky-avatar: #26303b;
+  --color-sky-avatar-ink: #ffffff;
+  /* The phone's top bar: a tint of the sky, blurred, so cards scroll under it softly. */
+  --color-sky-band: rgb(207 220 236 / 0.72);
+  /* A white button standing on the sky (Close the day, the nudge's Close), and the stars. */
+  --color-sky-button: #ffffff;
+  --color-star: #ffffff;
+  --shadow-sky-row-current: 0 1px 2px rgb(23 35 56 / 0.06), 0 4px 14px rgb(23 35 56 / 0.06);
+
+  /* The frosted window the pages sit in. */
+  --color-glass: rgb(255 255 255 / 0.86);
+  --color-glass-line: rgb(255 255 255 / 0.85);
+  --blur-glass: 28px;
+  --radius-window: 22px;
+  --shadow-window: 0 24px 60px rgb(23 35 56 / 0.12), 0 2px 6px rgb(23 35 56 / 0.05);
+
+  /* The phone's tab bar, and its round + button. */
+  --color-tab-bar: rgb(255 255 255 / 0.92);
+  --shadow-tab-plus: 0 10px 24px rgb(23 35 56 / 0.28);
+
+  /* The board (V2Chores): columns as soft lanes on the glass, white tiles that lift, and the
+     open card's ring. Set-aside lanes (Someday) take a faint green. */
+  --color-lane: rgb(60 81 99 / 0.05);
+  --color-lane-line: transparent;
+  --color-lane-set-aside: rgb(115 116 104 / 0.08);
+  --shadow-tile: 0 1px 2px rgb(23 35 56 / 0.06), 0 0 0 1px rgb(23 35 56 / 0.05);
+  --shadow-tile-hover: 0 2px 4px rgb(23 35 56 / 0.07), 0 8px 18px rgb(23 35 56 / 0.07);
+  --shadow-tile-picked: 0 0 0 2px var(--color-accent), 0 8px 20px rgb(60 81 99 / 0.16);
+  --radius-tile: 12px;
+  --radius-lane: 16px;
+
+  /* The card panel: nearly white glass floating at the window's right edge (a sheet on a
+     phone), its warm field fill, and the Repeats parts: the "after it's done" box, its hint,
+     and the green "next" line. */
+  --color-panel: rgb(255 255 255 / 0.94);
+  --color-panel-line: rgb(255 255 255 / 0.9);
+  --shadow-panel: -20px 0 60px rgb(23 35 56 / 0.16);
+  --shadow-sheet: 0 -20px 60px rgb(15 25 40 / 0.25);
+  --color-panel-field: #f3f5f7;
+  --color-sheet-scrim: rgb(23 35 56 / 0.28);
+  --color-after-from: #fbf3ee;
+  --color-after-to: #f7e9e2;
+  --color-after-hint: #8f4a3c;
+  --color-next: #e6f1ec;
+  --color-next-ink: #2a5c4a;
+  /* Home's capture field: a faint lift and a hairline edge. */
+  --shadow-capture: 0 1px 2px rgb(23 35 56 / 0.05), inset 0 0 0 1px var(--color-line);
+  /* A chip for something on today: a blossom wash. */
+  --color-sun-soft: #fbeae4;
+  --color-sun-ink: #8f4a3c;
+  /* Capture's chips under the field: This evening (slate) and Someday (sage). */
+  --color-evening-soft: #e1e7ee;
+  --color-evening-ink: #2f4152;
+  --color-someday-soft: #e9efdc;
+  --color-someday-ink: #48592c;
+
+  /* On this day's postcard on Home: a dusty rose kicker and faint address lines. */
+  --color-postcard-kicker: #a05f63;
+  --color-postcard-lines: rgb(38 48 59 / 0.12);
+  --shadow-postcard: 0 1px 2px rgb(23 35 56 / 0.05), 0 12px 30px rgb(23 35 56 / 0.08);
+
+  /* The night card (This evening, closing the day): a deep slate, the same in dark mode. */
+  --color-night: #1f2c40;
+  --color-night-card-from: #2e3f56;
+  --color-night-card-to: #1f2c40;
+  --color-night-card-glow: rgb(222 172 168 / 0.26);
+  --color-night-card-hint: #c5d0dc;
+  /* The quiet line under a full This evening. */
+  --color-night-card-note: #d5dde6;
+  /* What sits on the night card: its white ink, softer and faded inks, a frosted row with its
+     edge, and a tick's ring. */
+  --color-night-card-ink: #ffffff;
+  --color-night-card-soft: rgb(255 255 255 / 0.7);
+  --color-night-card-faded: rgb(255 255 255 / 0.6);
+  --color-night-card-row: rgb(255 255 255 / 0.1);
+  --color-night-card-row-line: rgb(255 255 255 / 0.12);
+  --color-night-card-ring: rgb(255 255 255 / 0.45);
+
+  /* The six board colours, in the order new boards take them. Each has a pastel fill, the ink
+     that reads on it, and a strong mark (a dot, a sticker's edge). */
+  --color-board-lavender: #e9e8f2;
+  --color-board-lavender-ink: #3d3a66;
+  --color-board-lavender-mark: #7d78b8;
+  --color-board-mint: #e1efe8;
+  --color-board-mint-ink: #2a5c4a;
+  --color-board-mint-mark: #5a9c82;
+  --color-board-peach: #f7e6dd;
+  --color-board-peach-ink: #7a4630;
+  --color-board-peach-mark: #cf8262;
+  --color-board-lime: #e9efdc;
+  --color-board-lime-ink: #48592c;
+  --color-board-lime-mark: #8a9c5c;
+  --color-board-sky: #dfeaf5;
+  --color-board-sky-ink: #2c4a68;
+  --color-board-sky-mark: #5b8fc4;
+  --color-board-rose: #f6e3e6;
+  --color-board-rose-ink: #703a4a;
+  --color-board-rose-mark: #c9788c;
+
+  /* Someday: Home's shelf of stickers, each with a sun to bring it into today. */
+  --color-shelf-from: #eef1e6;
+  --color-shelf-to: #e6ebdb;
+  --shadow-sticker: 0 1px 2px rgb(23 35 56 / 0.06), 0 0 0 1px rgb(23 35 56 / 0.05);
+  --color-sticker-sun: #fbeae4;
+  --color-sticker-sun-ink: #b0644a;
+
+  /* The Someday question: the board in miniature, its new column ringed, and the two answers. */
+  --color-ask-scrim: rgb(15 25 40 / 0.42);
+  --shadow-ask: 0 40px 100px rgb(15 25 40 / 0.4);
+  --color-mini-from: #f1f4f8;
+  --color-mini-to: #e9eef4;
+  --color-mini-column: rgb(255 255 255 / 0.8);
+  --color-mini-bar: #e8eaf0;
+  --color-mini-new: #ffffff;
+  --color-mini-new-ring: #4f677e;
+  --shadow-mini-new: 0 10px 24px rgb(79 103 126 / 0.25);
+  --color-mini-new-ink: #2f4152;
+  --color-mini-new-card: #e6ecf1;
+  --color-ask-keep: #f1f3f5;
+  --color-ask-yes-from: #4f677e;
+  --color-ask-yes-to: #3c5163;
+  --shadow-ask-yes: 0 10px 24px rgb(60 81 99 / 0.3);
+  --color-ask-yes-ink: #ffffff;
+  /* Close the day: the sheet on the sky, its blocks, the choice segments, the feelings and the
+     done chips. The teacup button reuses the ask-yes gradient. */
+  --color-close-sheet: rgb(255 255 255 / 0.86);
+  --color-close-sheet-line: rgb(255 255 255 / 0.9);
+  --shadow-close-sheet: 0 30px 80px rgb(15 25 40 / 0.35);
+  --color-close-block: rgb(255 255 255 / 0.72);
+  --color-segments: #eceff2;
+  --color-segment-on: #ffffff;
+  --shadow-segment-on: 0 1px 3px rgb(23 35 56 / 0.12);
+  --shadow-feeling-on: 0 10px 24px rgb(60 81 99 / 0.18);
+  --color-done-chip: #e6f1ec;
+  --color-done-chip-ink: #2a5c4a;
+  /* The nudge to close the day: a frosted line on the night sky (it only shows after 8:30 pm), and
+     the "Nudge me at" select at the foot of Close the day. */
+  --color-nudge: rgb(255 255 255 / 0.12);
+  --color-nudge-line: rgb(255 255 255 / 0.18);
+  --color-nudge-note: rgb(255 255 255 / 0.72);
+  --color-nudge-no: rgb(255 255 255 / 0.85);
+  --color-nudge-select: rgb(255 255 255 / 0.8);
+}
+
+/*
+ * Dark mode: the same tokens, darker. The html element gets the class "dark" from the account
+ * menu's choice (or the system's, when the choice is System) before the page paints.
+ */
+html.dark {
+  color-scheme: dark;
+  --color-canvas: #11161d;
+  --color-surface: #1a212b;
+  --color-ink: #e8ecf0;
+  --color-ink-soft: #c0c8d1;
+  --color-ink-muted: #98a2ad;
+  --color-ink-faint: #808b97;
+  --color-column: #1d2530;
+  --color-column-today: #212d3b;
+  --color-line: #2c3643;
+  --color-line-soft: #252e3a;
+  --color-card-line: #2a3340;
+  --color-card-line-hover: #3c4755;
+  --color-field-line: #364150;
+  --color-ghost-hover: #232c38;
+  --color-soft: #222a35;
+  --color-done: #6cc9a4;
+  --color-accent: #9db8d3;
+  --color-accent-hover: #b5cbe0;
+  --color-accent-soft: #22303f;
+  --color-accent-ring: rgb(157 184 211 / 0.45);
+  --color-accent-glow: rgb(157 184 211 / 0.2);
+  --color-sidebar: #151b23;
+  --color-sidebar-line: #222a35;
+  --color-sidebar-hover: #232c38;
+  --color-danger: #ff8a80;
+  --color-danger-soft: #3a1f1d;
+  --color-accent-ink: #bcd0e3;
+  --color-on-accent: #111a2b;
+  --color-done-fill: #4a9b7f;
+  --color-scrim: rgb(0 0 0 / 0.5);
+  --color-warm: #2a221f;
+  --color-warm-line: #4a3832;
+  --color-bar-todo: #28313c;
+  --color-bar-doing: #24384d;
+  --color-bar-waiting: #453822;
+  --color-bar-done: #1f3a30;
+  --color-type-todo: #8794a3;
+  --color-type-doing: #6fa3d6;
+  --color-type-set-aside: #657080;
+  --color-type-done: #4a9b7f;
+  --color-sun: #e39a7c;
+
+  /* Dark glass over the night sky. */
+  --color-glass: rgb(26 33 43 / 0.78);
+  --color-glass-line: rgb(255 255 255 / 0.08);
+  --shadow-window: 0 30px 80px rgb(0 0 0 / 0.35), 0 2px 6px rgb(0 0 0 / 0.2);
+  --color-tab-bar: rgb(21 27 35 / 0.92);
+  --shadow-tab-plus: 0 10px 24px rgb(0 0 0 / 0.45);
+  --color-lane: rgb(255 255 255 / 0.04);
+  --color-lane-line: rgb(255 255 255 / 0.06);
+  --color-lane-set-aside: rgb(140 150 110 / 0.1);
+  --shadow-tile: 0 1px 2px rgb(0 0 0 / 0.25), 0 6px 16px rgb(0 0 0 / 0.2);
+  --shadow-tile-hover: 0 2px 4px rgb(0 0 0 / 0.3), 0 10px 22px rgb(0 0 0 / 0.28);
+  --shadow-tile-picked: 0 0 0 2px var(--color-accent), 0 10px 24px rgb(0 0 0 / 0.35);
+  --color-panel: rgb(26 33 43 / 0.94);
+  --color-panel-line: rgb(255 255 255 / 0.08);
+  --shadow-panel: -20px 0 60px rgb(0 0 0 / 0.4);
+  --shadow-sheet: 0 -20px 60px rgb(0 0 0 / 0.5);
+  --color-panel-field: #222a35;
+  --color-sheet-scrim: rgb(0 0 0 / 0.5);
+  --color-after-from: #2a221f;
+  --color-after-to: #281f1c;
+  --color-after-hint: #e0b0a0;
+  --color-next: #1f3a30;
+  --color-next-ink: #bfe3d3;
+  --color-sun-soft: #3a2722;
+  --color-sun-ink: #f0b7a2;
+  --color-evening-soft: #24303f;
+  --color-evening-ink: #c5d3e2;
+  --color-someday-soft: #262e20;
+  --color-someday-ink: #bfd0a4;
+  --color-postcard-kicker: #deaca8;
+  --color-postcard-lines: rgb(255 255 255 / 0.14);
+  --shadow-postcard: 0 1px 2px rgb(0 0 0 / 0.2), 0 12px 30px rgb(0 0 0 / 0.3);
+  --shadow-capture: 0 1px 2px rgb(0 0 0 / 0.2), inset 0 0 0 1px var(--color-line);
+
+  --color-board-lavender: #2b2a45;
+  --color-board-lavender-ink: #d4d1f0;
+  --color-board-lavender-mark: #8f8ad0;
+  --color-board-mint: #1f3a30;
+  --color-board-mint-ink: #bfe3d3;
+  --color-board-mint-mark: #5fb596;
+  --color-board-peach: #3d2a22;
+  --color-board-peach-ink: #f1cdbb;
+  --color-board-peach-mark: #dc8f6e;
+  --color-board-lime: #2c351f;
+  --color-board-lime-ink: #d3e0b8;
+  --color-board-lime-mark: #9bb068;
+  --color-board-sky: #1e3045;
+  --color-board-sky-ink: #c4d9ee;
+  --color-board-sky-mark: #6fa3d6;
+  --color-board-rose: #3f2630;
+  --color-board-rose-ink: #efc7d1;
+  --color-board-rose-mark: #d68aa0;
+
+  --color-shelf-from: #1f271c;
+  --color-shelf-to: #1a2218;
+  --shadow-sticker: 0 1px 2px rgb(0 0 0 / 0.25), 0 0 0 1px rgb(255 255 255 / 0.05);
+  --color-sticker-sun: #3a2722;
+  --color-sticker-sun-ink: #e8a488;
+  --color-ask-scrim: rgb(0 0 0 / 0.55);
+  --shadow-ask: 0 40px 100px rgb(0 0 0 / 0.55);
+  --color-mini-from: #1f2732;
+  --color-mini-to: #1b222c;
+  --color-mini-column: rgb(255 255 255 / 0.05);
+  --color-mini-bar: #303a47;
+  --color-mini-new: #252e3a;
+  --color-mini-new-ring: #9db8d3;
+  --shadow-mini-new: 0 10px 24px rgb(0 0 0 / 0.35);
+  --color-mini-new-ink: #c5d3e2;
+  --color-mini-new-card: #24303f;
+  --color-ask-keep: #252d38;
+  --shadow-ask-yes: 0 10px 24px rgb(0 0 0 / 0.35);
+  --color-close-sheet: rgb(26 33 43 / 0.86);
+  --color-close-sheet-line: rgb(255 255 255 / 0.08);
+  --shadow-close-sheet: 0 30px 80px rgb(0 0 0 / 0.45);
+  --color-close-block: rgb(255 255 255 / 0.04);
+  --color-segments: #252d38;
+  --color-segment-on: #364150;
+  --shadow-segment-on: 0 1px 3px rgb(0 0 0 / 0.4);
+  --shadow-feeling-on: 0 10px 24px rgb(0 0 0 / 0.35);
+  --color-done-chip: rgb(74 155 127 / 0.18);
+  --color-done-chip-ink: #9cd9c0;
+  --color-nudge-select: rgb(255 255 255 / 0.06);
+}
+
+/*
+ * The sky (see src/components/sky-shell.tsx). The shell carries data-sky="morning|dusk|night";
+ * dark mode always shows night. On dusk and night skies, what sits on the sky turns light.
+ */
+[data-sky="dusk"],
+[data-sky="night"],
+html.dark [data-sky] {
+  --color-on-sky: #ffffff;
+  --color-on-sky-soft: rgb(255 255 255 / 0.78);
+  --color-on-sky-faint: rgb(255 255 255 / 0.62);
+  --color-sky-field: rgb(255 255 255 / 0.1);
+  --color-sky-field-line: rgb(255 255 255 / 0.14);
+  --color-sky-row-current: rgb(255 255 255 / 0.16);
+  --color-sky-row-hover: rgb(255 255 255 / 0.1);
+  --color-sky-avatar: #ffffff;
+  --color-sky-avatar-ink: var(--color-night);
+  --shadow-sky-row-current: none;
+}
+[data-sky="dusk"] {
+  --color-sky-band: rgb(40 55 75 / 0.72);
+}
+[data-sky="night"],
+html.dark [data-sky] {
+  --color-sky-band: rgb(17 26 43 / 0.72);
+}
+/* After dark the light window turns nearly solid, so the dark sky doesn't grey it. Dark mode
+   keeps its own dark glass. */
+html:not(.dark) [data-sky="dusk"],
+html:not(.dark) [data-sky="night"] {
+  --color-glass: rgb(255 255 255 / 0.95);
+}
+
+@layer components {
+  /* The sky itself: fixed behind everything, filling the screen. */
+  .sky-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(520px 360px at 26% 4%, var(--color-sky-morning-glow-1) 0%, transparent 70%),
+      radial-gradient(1000px 640px at 96% -12%, var(--color-sky-morning-glow-2) 0%, transparent 60%),
+      radial-gradient(900px 640px at 18% 118%, var(--color-sky-morning-glow-3) 0%, transparent 62%),
+      radial-gradient(700px 520px at 78% 88%, var(--color-sky-morning-glow-4) 0%, transparent 66%),
+      linear-gradient(180deg, var(--color-sky-morning-top) 0%, var(--color-sky-morning-middle) 55%, var(--color-sky-morning-bottom) 100%);
+  }
+  [data-sky="dusk"] .sky-backdrop {
+    background:
+      radial-gradient(1000px 520px at 70% 112%, var(--color-sky-dusk-glow-1) 0%, transparent 60%),
+      radial-gradient(800px 600px at 12% 100%, var(--color-sky-dusk-glow-2) 0%, transparent 62%),
+      radial-gradient(900px 700px at 80% -10%, var(--color-sky-dusk-glow-3) 0%, transparent 70%),
+      linear-gradient(180deg, var(--color-sky-dusk-top) 0%, var(--color-sky-dusk-middle) 52%, var(--color-sky-dusk-bottom) 100%);
+  }
+  [data-sky="night"] .sky-backdrop,
+  html.dark [data-sky] .sky-backdrop {
+    background:
+      radial-gradient(900px 520px at 72% 118%, var(--color-sky-night-glow-1) 0%, transparent 58%),
+      radial-gradient(760px 560px at 8% 104%, var(--color-sky-night-glow-2) 0%, transparent 60%),
+      linear-gradient(180deg, var(--color-sky-night-top) 0%, var(--color-sky-night-middle) 55%, var(--color-sky-night-bottom) 100%);
+  }
+  /* A few stars at dusk and night. */
+  [data-sky="dusk"] .sky-backdrop::after,
+  [data-sky="night"] .sky-backdrop::after,
+  html.dark [data-sky] .sky-backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.8;
+    background-image:
+      radial-gradient(1.3px 1.3px at 8% 12%, var(--color-star) 50%, transparent 51%),
+      radial-gradient(1px 1px at 22% 30%, var(--color-star) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 40% 8%, var(--color-star) 50%, transparent 51%),
+      radial-gradient(1px 1px at 58% 22%, var(--color-star) 50%, transparent 51%),
+      radial-gradient(1.4px 1.4px at 76% 10%, var(--color-star) 50%, transparent 51%),
+      radial-gradient(1px 1px at 90% 26%, var(--color-star) 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 15% 44%, var(--color-star) 50%, transparent 51%),
+      radial-gradient(1px 1px at 96% 48%, var(--color-star) 50%, transparent 51%);
+  }
+
+  /* The frosted window. Solid when the browser can't blur, or the person asks for less
+     transparency. */
+  .glass-window {
+    background: var(--color-glass);
+    border: 1px solid var(--color-glass-line);
+    box-shadow: var(--shadow-window);
+    -webkit-backdrop-filter: blur(var(--blur-glass)) saturate(1.15);
+    backdrop-filter: blur(var(--blur-glass)) saturate(1.15);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass-window {
+      background: var(--color-surface);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass-window {
+      background: var(--color-surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+  /* A page that stands on the sky itself (Close the day, Day closed) marks its root
+     [data-on-sky], and the window around it steps aside. */
+  .glass-window:has([data-on-sky]) {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* The night card's face: deep slate with a blossom glow in the top corner. */
+  .night-card {
+    color: var(--color-night-card-ink);
+    background:
+      radial-gradient(420px 220px at 100% 0%, var(--color-night-card-glow), transparent 70%),
+      linear-gradient(160deg, var(--color-night-card-from) 0%, var(--color-night-card-to) 100%);
+  }
 }
 
 body {
@@ -42,7 +508,82 @@ textarea {
   font-family: inherit;
 }
 
-:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--color-accent-ring);
+button:not(:disabled),
+[role="button"]:not(:disabled) {
+  cursor: pointer;
+}
+
+/* In the base layer, so a component that shows focus its own way can switch this off. */
+@layer base {
+  /* Headings use the display face; a class on the heading can still change it. */
+  h1,
+  h2 {
+    font-family: var(--font-display);
+  }
+
+  :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--color-accent-ring);
+  }
+}
+
+/* Scrollers that keep their scrolling but hide the bar: column tabs on a phone, the board row. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* A burst of colour when a card is done; none for people who ask for less motion. */
+.done-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.done-burst i {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--c);
+  transform: rotate(var(--a));
+  animation: done-fly 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+@keyframes done-fly {
+  0% { transform: rotate(var(--a)) translateY(-6px) scale(1); opacity: 1; }
+  100% { transform: rotate(var(--a)) translateY(-30px) scale(0.3); opacity: 0; }
+}
+.done-pop {
+  animation: done-pop 0.35s ease-out;
+}
+@keyframes done-pop {
+  0% { transform: scale(0.7); }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+/* The sign-in code boxes: a blinking caret in the box that takes the next digit, and a shake
+   when a code is refused. */
+.code-caret {
+  animation: code-caret 1s steps(1) infinite;
+}
+@keyframes code-caret {
+  50% { opacity: 0; }
+}
+.code-shake {
+  animation: code-shake 0.35s ease-in-out;
+}
+@keyframes code-shake {
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .done-burst { display: none; }
+  .done-pop { animation: none; }
+  .code-caret, .code-shake { animation: none; }
 }

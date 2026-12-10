@@ -47,7 +47,7 @@ describe("creating a board", () => {
 
     expect(created.name).toBe("Office move");
     expect(await getBoard(member.db, created.code)).toMatchObject({ id: created.id });
-    expect(await listMyBoards(member.db, workspace.id)).toEqual([created]);
+    expect(await listMyBoards(member.db)).toEqual([created]);
   });
 
   it("gives every board its own link code", async () => {
@@ -80,6 +80,75 @@ describe("creating a board", () => {
     expect(outsider).toBe("That workspace doesn't exist.");
     expect(missing).toBe(outsider);
   });
+
+  it("keeps an icon when one is given, and none otherwise", async () => {
+    const mai = await seedPerson("admin");
+    const workspace = await ensureMyWorkspace(mai.db);
+
+    const reading = await createBoard(mai.db, workspace.id, "PhD Year 1", { icon: "📚" });
+    const plain = await createBoard(mai.db, workspace.id, "Errands");
+
+    expect(reading.icon).toBe("📚");
+    expect(plain.icon).toBeNull();
+    expect(await getBoard(mai.db, reading.code)).toMatchObject({ icon: "📚" });
+  });
+
+  it("gives each new board the next colour, in order, by how many boards the workspace has", async () => {
+    const { admin, member, workspace } = await team();
+    const names = ["One", "Two", "Three", "Four", "Five", "Six", "Seven"];
+
+    const colours = [];
+    for (const [i, name] of names.entries()) {
+      // Alternate makers: the count is the workspace's, not what the maker can see.
+      const maker = i % 2 === 0 ? member : admin;
+      colours.push((await createBoard(maker.db, workspace.id, name)).colour);
+    }
+
+    expect(colours).toEqual(["lavender", "mint", "peach", "lime", "sky", "rose", "lavender"]);
+  });
+
+  it("refuses an overlong icon", async () => {
+    const mai = await seedPerson("admin");
+    const workspace = await ensureMyWorkspace(mai.db);
+
+    expect(await refusal(createBoard(mai.db, workspace.id, "Errands", { icon: "x".repeat(17) }))).toBe(
+      "Pick a single emoji for the board's icon.",
+    );
+  });
+
+  it("starts with the columns asked for, in that order", async () => {
+    const mai = await seedPerson("admin");
+    const workspace = await ensureMyWorkspace(mai.db);
+
+    const created = await createBoard(mai.db, workspace.id, "Reading list", {
+      columns: [
+        { name: "To read", type: "todo" },
+        { name: " Reading ", type: "doing" },
+        { name: "Notes to write", type: "waiting" },
+        { name: "Done", type: "done" },
+      ],
+    });
+    const board = await getBoard(mai.db, created.code);
+
+    expect(board?.columns.map(({ name, type }) => ({ name, type }))).toEqual([
+      { name: "To read", type: "todo" },
+      { name: "Reading", type: "doing" },
+      { name: "Notes to write", type: "waiting" },
+      { name: "Done", type: "done" },
+    ]);
+  });
+
+  it("refuses starting columns that are empty, unnamed or of no known type", async () => {
+    const mai = await seedPerson("admin");
+    const workspace = await ensureMyWorkspace(mai.db);
+    const make = (columns: { name: string; type: string }[]) =>
+      refusal(createBoard(mai.db, workspace.id, "Bad", { columns: columns as never }));
+
+    expect(await make([])).toBe("Give the board between 1 and 12 columns.");
+    expect(await make([{ name: "  ", type: "todo" }])).toBe("Give every column a name of up to 40 characters.");
+    expect(await make([{ name: "Later", type: "someday" }])).toBe("A column's type must be to do, doing, waiting, done or set aside.");
+    expect(await listMyBoards(mai.db)).toEqual([]);
+  });
 });
 
 describe("who can open a board", () => {
@@ -92,21 +161,21 @@ describe("who can open a board", () => {
   }
 
   it("lets a workspace admin open every board in the workspace", async () => {
-    const { admin, board, workspace } = await boardMadeByMember();
+    const { admin, board } = await boardMadeByMember();
 
     expect(await getBoard(admin.db, board.code)).toMatchObject({ id: board.id });
-    expect(await listMyBoards(admin.db, workspace.id)).toEqual([board]);
+    expect(await listMyBoards(admin.db)).toEqual([board]);
   });
 
   it("gives a member who isn't on the board and a stranger the same answer as a missing board", async () => {
-    const { otherMember, stranger, board, workspace } = await boardMadeByMember();
+    const { otherMember, stranger, board } = await boardMadeByMember();
 
     for (const person of [otherMember, stranger]) {
       expect(await getBoard(person.db, board.code)).toBeNull();
       expect(await getBoard(person.db, "zz000000")).toBeNull();
     }
-    expect(await listMyBoards(otherMember.db, workspace.id)).toEqual([]);
-    expect(await listMyBoards(stranger.db, workspace.id)).toEqual([]);
+    expect(await listMyBoards(otherMember.db)).toEqual([]);
+    expect(await listMyBoards(stranger.db)).toEqual([]);
   });
 
   it("keeps the board's columns out of reach of people who can't open it", async () => {
@@ -150,6 +219,6 @@ describe("who can open a board", () => {
     const first = await createBoard(mai.db, workspace.id, "Spring campaign");
     const second = await createBoard(mai.db, workspace.id, "Office move");
 
-    expect(await listMyBoards(mai.db, workspace.id)).toEqual([first, second]);
+    expect(await listMyBoards(mai.db)).toEqual([first, second]);
   });
 });

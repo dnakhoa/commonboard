@@ -12,19 +12,11 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
       <div className="flex w-full max-w-[400px] flex-col gap-6">
         <div className="flex items-center gap-[10px]">
           <LogoMark />
-          <span className="text-[15px] font-extrabold tracking-[-0.01em]">CommonBoard</span>
+          <span className="text-[15px] font-semibold tracking-[-0.01em]">CommonBoard</span>
         </div>
-        <section className="flex flex-col gap-5 rounded-xl border border-line bg-white p-6 shadow-[0_1px_2px_rgba(4,16,45,0.06)]">
-          <div className="flex flex-col gap-1">
-            <h1 className="text-[22px] leading-[30px] font-bold tracking-[-0.02em]">Sign in</h1>
-            <p className="text-[14px] leading-[22px] text-ink-muted">
-              Type your email and we&rsquo;ll send you a link. No password needed.
-            </p>
-          </div>
-          <Suspense>
-            <SignInFormFromLink searchParams={searchParams} />
-          </Suspense>
-        </section>
+        <Suspense>
+          <SignInFormFromLink searchParams={searchParams} />
+        </Suspense>
       </div>
     </main>
   );

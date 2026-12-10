@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardFace, emptyColumnText } from "./card-face";
+import { cardFace } from "./card-face";
 
 const doing = { name: "Doing", type: "doing" } as const;
 const done = { name: "Done", type: "done" } as const;
@@ -47,11 +47,5 @@ describe("a card's face", () => {
       muted: true,
       meta: { kind: "set_aside", label: "Parked for good" },
     });
-  });
-});
-
-describe("an empty column", () => {
-  it("says there is nothing in it, by name", () => {
-    expect(emptyColumnText("Doing")).toBe("Nothing in Doing");
   });
 });

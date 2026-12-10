@@ -5,8 +5,9 @@ import type { Database } from "@/lib/supabase/database.types";
 import { supabaseEnv } from "@/lib/supabase/env";
 
 // Runs before every page request: refreshes the Supabase session cookie (Server Components
-// can't write cookies), and sends anyone signed out to the sign-in page. This is an optimistic
-// check only; the database's row-level security is what actually guards data.
+// can't write cookies), shows anyone signed out the landing page at the home address and sends
+// them to the sign-in page from anywhere else. This is an optimistic check only; the database's
+// row-level security is what actually guards data.
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
   const { url, publishableKey } = supabaseEnv();
@@ -32,10 +33,18 @@ export async function proxy(request: NextRequest) {
   const signedIn = Boolean(data?.claims);
   const { pathname, search } = request.nextUrl;
 
-  if (!signedIn && !isSignInFlow(pathname)) {
+  // Signed out, the home address shows the landing page (a static page at /welcome), and the
+  // landing page itself is open to everyone.
+  if (!signedIn && pathname === "/") {
+    const welcome = request.nextUrl.clone();
+    welcome.pathname = "/welcome";
+    return rewriteKeepingCookies(welcome, response);
+  }
+
+  if (!signedIn && !isSignInFlow(pathname) && pathname !== "/welcome") {
     const signIn = request.nextUrl.clone();
     signIn.pathname = "/sign-in";
-    signIn.search = pathname === "/" ? "" : `?next=${encodeURIComponent(pathname + search)}`;
+    signIn.search = `?next=${encodeURIComponent(pathname + search)}`;
     return redirectKeepingCookies(signIn, response);
   }
 
@@ -47,6 +56,12 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
+function rewriteKeepingCookies(to: URL, from: NextResponse) {
+  const rewrite = NextResponse.rewrite(to);
+  for (const cookie of from.cookies.getAll()) rewrite.cookies.set(cookie);
+  return rewrite;
+}
+
 function redirectKeepingCookies(to: URL, from: NextResponse) {
   const redirect = NextResponse.redirect(to);
   for (const cookie of from.cookies.getAll()) redirect.cookies.set(cookie);
@@ -54,5 +69,5 @@ function redirectKeepingCookies(to: URL, from: NextResponse) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|apple-icon|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
 };

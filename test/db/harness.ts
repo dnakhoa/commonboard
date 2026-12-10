@@ -4,6 +4,7 @@
 // The secret (service) key is used here only to seed: create people and set up rows no public
 // call can create yet. Service functions under test always get a person's own client.
 
+import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { inject } from "vitest";
@@ -28,6 +29,35 @@ export function seedDb(): Db {
   const { url, secretKey } = inject("supabase");
   seedClient ??= createClient<Database>(url, secretKey, clientOptions);
   return seedClient;
+}
+
+/**
+ * Moves a card's latest history row (its last move, say) to `at`. Card history is append-only to
+ * every API role, the service key included, so this goes straight to the local database with psql.
+ */
+export function backdateLatestHistory(cardId: string, at: Date): void {
+  const { dbUrl } = inject("supabase");
+  execFileSync(
+    "psql",
+    [dbUrl, "--quiet", "--no-psqlrc", "-v", "ON_ERROR_STOP=1", "-v", `card=${cardId}`, "-v", `at=${at.toISOString()}`],
+    {
+      input:
+        "update public.card_history set happened_at = :'at'::timestamptz " +
+        "where id = (select max(id) from public.card_history where card_id = :'card'::uuid);",
+      stdio: ["pipe", "ignore", "pipe"],
+    },
+  );
+}
+
+/** Runs `sql` as the database owner with psql and returns its rows, one string per row, `|` between fields. */
+export function psqlRows(sql: string): string[] {
+  const { dbUrl } = inject("supabase");
+  const out = execFileSync("psql", [dbUrl, "--quiet", "--no-psqlrc", "--tuples-only", "--no-align", "-v", "ON_ERROR_STOP=1"], {
+    input: sql,
+    encoding: "utf8",
+    stdio: ["pipe", "pipe", "pipe"],
+  });
+  return out.split("\n").filter((line) => line !== "");
 }
 
 /** A client with no session: someone who has not signed in. */
@@ -78,12 +108,12 @@ export async function landingFromSupabaseVerify(
  * Creates a new person with a unique email and signs them in the way the app does: a magic
  * link's token hash verified by the client. `label` only makes the email readable in failures.
  * `timeZone` is the zone their browser gave when they signed up, as the sign-in form sends it.
+ * `email` picks their address, for a person someone invited before they had an account.
  */
 export async function seedPerson(
   label = "person",
-  { timeZone }: { timeZone?: string } = {},
+  { timeZone, email = uniqueEmail(label) }: { timeZone?: string; email?: string } = {},
 ): Promise<Person> {
-  const email = uniqueEmail(label);
   const seed = seedDb();
 
   const created = await seed.auth.admin.createUser({
@@ -131,21 +161,37 @@ export function uniqueEmail(label = "person"): string {
  * seconds for the email to arrive; given `not`, waits for a newer email whose link differs.
  */
 export async function latestEmailLink(email: string, { not }: { not?: string } = {}): Promise<string> {
+  return latestEmail(email, "link", (html) => {
+    const href = html.match(/href="([^"]+)"/)?.[1];
+    const link = href?.replaceAll("&amp;", "&");
+    return link && link !== not ? link : null;
+  });
+}
+
+/** The 6-digit code in the newest email sent to `email`, read from the local mail catcher. */
+export async function latestEmailCode(email: string): Promise<string> {
+  return latestEmail(email, "code", (html) => html.match(/>\s*(\d{6})\s*</)?.[1] ?? null);
+}
+
+/** Reads the newest email to `email` with `read`, waiting a few seconds until it finds what it wants. */
+async function latestEmail(email: string, what: string, read: (html: string) => string | null): Promise<string> {
   const { mailUrl } = inject("supabase");
   const query = encodeURIComponent(`to:"${email}"`);
 
+  let arrived = false;
   for (let attempt = 0; attempt < 30; attempt++) {
     const search = await fetch(`${mailUrl}/api/v1/search?query=${query}&limit=1`);
     const { messages } = (await search.json()) as { messages: { ID: string }[] };
     if (messages.length > 0) {
+      arrived = true;
       const message = await fetch(`${mailUrl}/api/v1/message/${messages[0].ID}`);
       const { HTML } = (await message.json()) as { HTML: string };
-      const href = HTML.match(/href="([^"]+)"/)?.[1];
-      if (!href) throw new Error(`The email to ${email} has no link.`);
-      const link = href.replaceAll("&amp;", "&");
-      if (link !== not) return link;
+      const found = read(HTML);
+      if (found) return found;
     }
     await new Promise((resolve) => setTimeout(resolve, 200));
   }
-  throw new Error(`No email reached ${email} in the local mail catcher.`);
+  throw new Error(
+    arrived ? `The email to ${email} has no ${what}.` : `No email reached ${email} in the local mail catcher.`,
+  );
 }

@@ -8,8 +8,9 @@ export type CardFace = {
   /**
    * The meta line, or null for none: "Done 3 Dec" for a finished card (shown with a tick),
    * the name of the set-aside column the card sits in, or an open card's due day ("Thu 10 Dec").
+   * The calendar, where the day is already the column, says only "Was due Mon 7 Dec" (overdue).
    */
-  meta: { kind: "finished" | "set_aside" | "due"; label: string } | null;
+  meta: { kind: "finished" | "set_aside" | "due" | "overdue"; label: string } | null;
 };
 
 /** The face of `card` as it sits in `column`, whose type gives the card's state. */
@@ -52,8 +53,4 @@ function dayAndMonth(instant: string, timeZone: string): string {
   return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone }).format(
     new Date(instant),
   );
-}
-
-export function emptyColumnText(columnName: string): string {
-  return `Nothing in ${columnName}`;
 }

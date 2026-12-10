@@ -1,108 +1,90 @@
 # CommonBoard
 
-**A task board for every team, not just engineers.**
+Jira is a pain, so I made my own task board.
 
-Use it as it comes, vibe-code on top of it, or engineer it into something of your own.
-CommonBoard is the baseline that is right to build on.
+You make a board, name the columns your way, add cards and drag them along. Home is for today:
+pick three things, push the rest to this evening or someday, and close the day when you're done.
 
-> **Status: early.** You can sign in with a magic link, make boards, add cards and drag them
-> between columns with undo. The rest of the first release is being built; see
-> [Roadmap](#roadmap).
+It's the board I plan my own days on. The code is MIT licensed, so fork it and change whatever
+you like.
 
----
+![CommonBoard's Home page](public/landing/home.jpg)
 
-## Why
+- **Site:** <https://commonboard-pi.vercel.app>. It's invite-only for now.
+  [Message me](https://www.linkedin.com/in/kay-doan) if you'd like in.
+- **Run your own:** see [Getting started](#getting-started).
 
-Most teams still hand out and track work in one of four ways:
+## Why I made it
 
-- **A spreadsheet.** Everyone can open it, nobody knows which row is current, and history is
-  whatever someone remembered to type.
-- **A vibe-coded app.** Quick to make, but built on guesses about how tracking work should behave,
-  so it breaks the first time a real team uses it.
-- **A tool built for software teams.** Powerful, full of sprints, tickets and jargon, and hard
-  going for the rest of the company.
-- **A friendly all-rounder.** Pleasant to use, until you need it to work the way your team does
-  and it won't bend.
+The tools built for software teams come with sprints, ticket types and pages of settings. That's
+fine for engineers and tiring for everyone else. A spreadsheet is easy to start, and a month
+later nobody knows which row is current. The friendlier tools are nice until you want them to
+work your way.
 
-CommonBoard sits in the gap. It is plain enough for anyone to pick up on day one, and its
-foundations (the data model, the rules about how a card moves, what the board shows and refuses
-to show) are designed properly, so whatever you build on top stands on solid ground.
+I wanted something a person in ops, marketing or HR could open and use without a tour, and that
+I could change myself when it didn't fit. So it's a simple board on top, with the boring parts
+done carefully underneath: how a card moves, what counts as done, and what the board never shows.
 
-## Who it is for
+## What works today
 
-- **Teams outside tech:** operations, marketing, HR, finance, agencies, studios, schools. Anyone
-  who has outgrown a spreadsheet.
-- **People who vibe-code their own tools:** start from a board that already behaves correctly,
-  and spend your prompts on what is special about your team.
-- **Engineers:** a clean, documented Postgres schema and a typed Next.js app you can fork and
-  extend without fighting it.
+- Sign in by email, with a link or a 6-digit code. There are no passwords.
+- Boards with your own columns. Each column has a type (to do, doing, waiting, done, set aside),
+  so the app knows what "done" means whatever you call it.
+- Cards with a due date, notes, a checklist, links and files, and a history of where they've been.
+- Labels on cards, and a board filter by label that you can share as a link.
+- Archive a card or a whole board, and restore it later.
+- A card limit on any column, shown as a warning when the column goes over.
+- Drag and drop, with undo.
+- Board, List, Calendar and Timeline views of the same cards.
+- Home: My Day, This evening, Someday, and Close the day.
+- Cards that come back a set number of days after you finish them.
+- Search across cards and boards, and a few keyboard shortcuts.
+- Sharing a board by email. People can edit it or only view it, see only that board, and can
+  leave it. Its maker changes its columns and decides who's on it.
+- A phone layout.
+- Invite-only mode for a site you host yourself.
+
+## Not built yet
+
+- Assigning cards to people.
+- Custom fields (text, number, date, choice, person), and grouping or sorting by them.
+- Comments, mentions and notifications.
+- Sprints, for teams that want them. They'll be optional.
+- Import from spreadsheets and CSV.
+- Saved views, card templates.
+- A CLI and an MCP server, so AI agents can read and update the board.
+- Integrations with chat, email and code hosting.
 
 ## Principles
 
-These decide every feature, and settle any question the code leaves open.
+These settle any argument about how a feature should behave.
 
-1. **The column is the status.** A card is open, done or set aside because of the column it is
-   in. There is no second status field that can disagree.
-2. **No figure describes a person.** The board counts cards, columns and sprints, never people.
-   No leaderboards, no per-person velocity, no workload bars. It is a tool for the work, not for
-   watching the workers.
-3. **A number must earn its place.** If nobody would act differently because of a figure, it is
-   not shown.
-4. **Inform, never enforce.** Limits and late dates warn; nothing stops a person doing what they
-   decided.
-5. **Nothing is hidden away.** Long columns get clear section labels instead of "show more"
-   buttons. Every field on a card is visible or one click away.
-6. **One card design everywhere.** Every view draws the same card; views differ in what they
-   include, never in how a card looks.
-7. **A failure is not an empty board.** "Nothing here" and "we could not load this" always look
-   different.
-8. **Every view is a link.** Filters, grouping, sort and the open card live in the address bar,
-   so you can share exactly what you see.
+1. **A card's status is the column it's in.** There is no separate status field to get out of
+   sync.
+2. **Nothing on the board measures a person.** It counts cards, columns and sprints. There are no
+   leaderboards, no per-person velocity and no workload bars.
+3. **A number is shown only if someone would act on it.** If nobody would do anything different
+   because of a figure, it stays off the screen.
+4. **Limits and late dates are warnings.** Nothing stops a person doing what they decided.
+5. **Nothing is tucked behind "show more".** Long columns get section labels, and every field on
+   a card is visible or one click away.
+6. **A card looks the same in every view.** Views change which cards and fields you see.
+7. **An empty board and a failed load look different.** "Nothing here" is never shown for "we
+   could not load this".
+8. **What you're looking at is in the address bar.** Filters, grouping, sort and the open card
+   are part of the link, so you can send someone exactly what you see.
 
-## Roadmap
-
-### First release
-
-- [ ] Boards, columns and cards; archive instead of delete
-- [ ] **Your own columns:** add, rename and reorder them, each with a type (to do, doing,
-      waiting, done, set aside) so reports still understand them
-- [ ] Board view with drag and drop, reorder and undo
-- [ ] Card panel that saves as you type, with a full activity history
-- [ ] Search and filters, kept in the link
-- [ ] List view over the same cards
-- [ ] Members and permissions: admin, member, read-only guest
-
-### Next
-
-- [ ] **Custom fields:** text, number, date, choice and person, on any board
-- [ ] Group by and sort by any field
-- [ ] Comments, mentions and notifications
-- [ ] Features (groups of related cards), optional effort estimates and subtasks
-- [ ] Sprints, for the teams that want them (optional, never required)
-- [ ] Calendar view
-- [ ] Command palette and keyboard shortcuts; a one-column phone layout
-
-### Later
-
-- [ ] A CLI and an MCP server, so AI agents can read and update the board
-- [ ] Import from spreadsheets and CSV
-- [ ] Saved views, card templates, repeating cards
-- [ ] Integrations: team chat, email, code hosting
-
-## Building on CommonBoard
-
-CommonBoard is meant to be extended. The parts you will touch first:
+## Changing it
 
 | You want to… | Start with… |
 |---|---|
 | Change how the board looks | the card and column components in `src/` |
-| Track something new on every card | a custom field (no code), or a column in the schema |
 | Add a workflow step | a new column with the right column type |
-| Let an AI agent work the board | the CLI / MCP server *(planned)* |
+| Track something new on every card | a column in the schema (custom fields aren't built yet) |
+| Let an AI agent work the board | the CLI and MCP server, once they exist |
 
-A card's history is recorded by the database itself, not by the app, so it stays correct whether
-a change comes from the UI, a script or an agent. Today that covers creating and moving cards;
-edits, archiving and restoring join it as they arrive.
+A card's history is written by the database, so it stays correct whether a change comes from the
+app, a script or an agent.
 
 ## Tech stack
 
@@ -138,11 +120,38 @@ supabase db reset            # re-apply the migrations after changing them
 npm run db:types             # regenerate the database types after changing the schema
 ```
 
+### Invite-only sites
+
+A site is open by default: anyone signs in with their email, and the first sign-in makes their
+account. To run one where you choose who gets in:
+
+1. In the Supabase project, switch off new sign-ups (Authentication, "Allow new users to sign
+   up"). This is what keeps people out. The app's publishable key is public, so the app can't do
+   it alone.
+2. Set `ASK_FOR_ACCESS_URL` to where people should ask you (an `https://` or `mailto:` address)
+   and deploy again. The landing page then offers "Ask for access" in place of "Get started",
+   and the sign-in form tells an email with no account that the site is invite-only.
+3. To let someone in, add their email as a user in the Supabase project. They then sign in like
+   everyone else, with the emailed link or code.
+
+People who already have an account keep signing in as before. Sharing a board with an email that
+has no account saves the invite but can't make the account: let that email in as in step 3, and
+the board is theirs when they first sign in.
+
+The emails come from the templates in `supabase/templates/`. A hosted project needs them pasted
+into Authentication, Email Templates ("Magic link" and "Confirm signup"), with the subject "Your
+CommonBoard sign-in link", or invites go out as plain sign-in emails.
+
+On Supabase's free plan, connect your own email service first (Authentication, SMTP Settings, with
+any SMTP provider). Without it Supabase won't let you change the templates, and its built-in
+mailer only sends to members of the project's Supabase team, so nobody else gets a sign-in or
+invite email.
+
 ## Contributing
 
-The project is private while the first release takes shape. Issues and ideas are welcome from
-anyone with access.
+It's early and a lot is missing. Open an issue, send a pull request, or fork it and go your own
+way.
 
 ## License
 
-Not chosen yet. Until a license is added, all rights are reserved.
+[MIT](LICENSE). Keep the copyright notice.

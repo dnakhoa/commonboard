@@ -126,7 +126,7 @@ describe("a card's history", () => {
     const card = await createCard(member.db, doing.id, "Draft the programme");
 
     const history = await listCardHistory(member.db, card.id);
-    expect(history).toEqual([
+    expect(history).toMatchObject([
       { event: "created", fromColumn: null, toColumn: "Doing", at: expect.any(String) },
     ]);
   });

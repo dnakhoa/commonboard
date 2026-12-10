@@ -1,8 +1,12 @@
 import { notFound, redirect } from "next/navigation";
 import { boardCodeFromSlug, boardPath } from "@/lib/boards/board-link";
 import { createRequestDb } from "@/lib/supabase/server";
+import { todayIn } from "@/lib/calendar/calendar";
 import { getBoard } from "@/server/boards";
+import { listMyDay } from "@/server/my-day";
+import { listBoardInvites, listBoardPeople } from "@/server/sharing";
 import { BoardView } from "./board-view";
+import type { BoardSharing } from "./share-board";
 
 // One board, found by the code at the end of its link. A board that doesn't exist and one the
 // person can't open give the same not-found page. A link whose name part is out of date (the
@@ -12,13 +16,31 @@ export default async function BoardPage({ params, searchParams }: PageProps<"/b/
   const code = boardCodeFromSlug(slug);
   if (!code) notFound();
 
-  const board = await getBoard(await createRequestDb(), code);
+  const db = await createRequestDb();
+  const board = await getBoard(db, code);
   if (!board) notFound();
+  // An archived board waits on the Boards page, where it can be brought back.
+  if (board.archivedAt) redirect("/boards");
 
   const path = boardPath(board);
   if (path !== `/b/${slug}`) redirect(withQuery(path, await searchParams));
 
-  return <BoardView board={board} />;
+  const today = todayIn(new Date(), board.timeZone);
+  const [myDay, { people, welcomes }, invites] = await Promise.all([
+    listMyDay(db, today),
+    listBoardPeople(db, board.id),
+    listBoardInvites(db, board.id),
+  ]);
+  const me = people.find((person) => person.isMe);
+  // A workspace admin who isn't on the board's list owns it all the same.
+  const sharing: BoardSharing = {
+    boardId: board.id,
+    people,
+    invites,
+    myRole: me?.role ?? "owner",
+    addedBy: welcomes[0]?.addedBy ?? null,
+  };
+  return <BoardView board={board} today={today} myDay={myDay} sharing={sharing} />;
 }
 
 function withQuery(path: string, query: Record<string, string | string[] | undefined>): string {

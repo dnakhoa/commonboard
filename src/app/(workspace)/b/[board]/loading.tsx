@@ -2,16 +2,16 @@
 // an empty one.
 export default function BoardLoading() {
   return (
-    <div role="status" aria-label="Loading the board" className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <span className="h-4 w-40 rounded bg-column" />
-        <span className="h-8 w-64 rounded-lg bg-column" />
+    <div role="status" aria-label="Loading the board" className="flex flex-col gap-6 px-4 pt-4 md:px-8 md:pt-7">
+      <div className="flex items-center gap-[14px]">
+        <span className="hidden size-14 rounded-2xl bg-lane md:block" />
+        <span className="h-9 w-56 rounded-xl bg-lane" />
       </div>
-      <div className="flex gap-[14px]">
+      <div className="flex gap-4">
         {[0, 1, 2, 3, 4].map((i) => (
           <span
             key={i}
-            className="h-[300px] min-w-[220px] flex-[1_1_250px] animate-pulse rounded-xl bg-column motion-reduce:animate-none"
+            className="h-[300px] min-w-[220px] flex-[1_1_240px] animate-pulse rounded-lane bg-lane shadow-[inset_0_0_0_1px_var(--color-lane-line)] motion-reduce:animate-none max-md:[&:not(:first-child)]:hidden"
           />
         ))}
       </div>
