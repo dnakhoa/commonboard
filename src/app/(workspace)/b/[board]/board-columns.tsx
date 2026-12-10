@@ -45,6 +45,7 @@ import { moveCardAction, undoMoveAction } from "./actions";
 import { CardPanel } from "./card-panel";
 import { ColumnCards } from "./column-cards";
 import { EditBoard } from "./edit-board";
+import { type BoardSharing, ShareButton, WelcomeStrip } from "./share-board";
 import { Timeline } from "./timeline";
 
 /** How long the toast after a move stays up. */
@@ -95,12 +96,17 @@ export function BoardColumns({
   board,
   today,
   myDay,
+  sharing,
 }: {
   board: Board;
   today: string;
   myDay: string[];
+  sharing: BoardSharing;
 }) {
   const { name, icon, colour, columns, cards, timeZone, labels } = board;
+  // The owner changes the board itself; an editor its cards; a viewer only reads.
+  const canEdit = sharing.myRole !== "viewer";
+  const canManage = sharing.myRole === "owner";
   const query = useSearchParams();
   const openCardId = query.get("card");
   const chosen = chosenLabels(query.get("label"), labels);
@@ -435,6 +441,8 @@ export function BoardColumns({
     if (key === "Enter") {
       event.preventDefault();
       setQuery({ card: picked.id });
+    } else if (!canEdit) {
+      if (key === "Escape") setSelectedId(null);
     } else if (/^[1-9]$/.test(key) && columns[Number(key) - 1]) {
       move(picked, { columnId: columns[Number(key) - 1].id });
     } else if (key === "d") {
@@ -461,7 +469,7 @@ export function BoardColumns({
 
 
   const onNewCard = useEffectEvent(() => {
-    if (mode !== "board" || !firstOpenColumn) return;
+    if (!canEdit || mode !== "board" || !firstOpenColumn) return;
     setAddingIn(firstOpenColumn.id);
     setPhoneColumnId(firstOpenColumn.id);
   });
@@ -526,6 +534,7 @@ export function BoardColumns({
     <div
       className={`flex min-w-0 flex-1 flex-col transition-[padding] duration-200 ease-out motion-reduce:transition-none ${openCard || editOpen ? "lg:pr-[468px]" : ""}`}
     >
+      <WelcomeStrip sharing={sharing} />
       <header className="flex items-center gap-2 px-4 pt-4 md:gap-[14px] md:px-8 md:pt-7">
         <span
           aria-hidden="true"
@@ -569,16 +578,20 @@ export function BoardColumns({
             onChange={(next) => setQuery({ label: labelParam(next) })}
           />
         )}
-        <button
-          type="button"
-          onClick={() => setEditOpen(true)}
-          className={`flex h-11 flex-none items-center gap-2 rounded-[13px] bg-surface/70 px-3 text-[13px] font-semibold text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-surface md:pointer-fine:h-10 ${labels.length > 0 ? "" : "ml-auto md:ml-0"}`}
-        >
-          <Settings2 size={16} aria-hidden="true" />
-          <span className="md:hidden">Edit</span>
-          <span className="hidden md:inline">Edit board</span>
-        </button>
-        {firstOpenColumn && mode === "board" && (
+        <span className={`flex ${labels.length > 0 ? "" : "ml-auto md:ml-0"}`}>
+          <ShareButton sharing={sharing} boardName={name} />
+        </span>
+        {canManage && (
+          <button
+            type="button"
+            onClick={() => setEditOpen(true)}
+            className="flex h-11 flex-none items-center gap-2 rounded-[13px] bg-surface/70 px-3 text-[13px] font-semibold text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-surface md:pointer-fine:h-10"
+          >
+            <Settings2 size={16} aria-hidden="true" />
+            <span className="max-md:sr-only">Edit board</span>
+          </button>
+        )}
+        {canEdit && firstOpenColumn && mode === "board" && (
           <button
             type="button"
             onClick={() => {
@@ -691,6 +704,7 @@ export function BoardColumns({
                     onOpenChange={(open) =>
                       setAddingIn(open ? column.id : null)
                     }
+                    readOnly={!canEdit}
                   >
                     {shown.map((card) => {
                       const problem = problems[card.id];
@@ -698,7 +712,7 @@ export function BoardColumns({
                         <div
                           key={card.id}
                           data-card-id={card.id}
-                          onPointerDown={(event) => startPress(event, card)}
+                          onPointerDown={canEdit ? (event) => startPress(event, card) : undefined}
                           // A held finger lifts the card; it shouldn't also open the long-press menu.
                           onContextMenu={(event) => {
                             if (press.current) event.preventDefault();
@@ -720,7 +734,7 @@ export function BoardColumns({
                             labels={labelsOf(card)}
                             repeat={repeatLine(card, column.type)}
                             onCheck={
-                              card.repeats ? () => check(card) : undefined
+                              canEdit && card.repeats ? () => check(card) : undefined
                             }
                             onOpen={() => {
                               setSelectedId(card.id);
@@ -732,16 +746,18 @@ export function BoardColumns({
                                 onRetry: () => move(card, problem.target),
                               }
                             }
-                            moveTo={{
-                              choices: elsewhere,
-                              onMove: (columnId) => move(card, { columnId }),
-                            }}
-                            myDay={{
-                              picked: picks.includes(card.id),
-                              onToggle: () => toggleMyDay(card),
-                            }}
-                            onFocus={() => startFocus(card)}
-                            onArchive={() => archive(card)}
+                            moveTo={
+                              canEdit
+                                ? { choices: elsewhere, onMove: (columnId) => move(card, { columnId }) }
+                                : undefined
+                            }
+                            myDay={
+                              canEdit
+                                ? { picked: picks.includes(card.id), onToggle: () => toggleMyDay(card) }
+                                : undefined
+                            }
+                            onFocus={canEdit ? () => startFocus(card) : undefined}
+                            onArchive={canEdit ? () => archive(card) : undefined}
                           />
                         </div>
                       );
@@ -792,9 +808,10 @@ export function BoardColumns({
         onArchive={() => openCard && archive(openCard)}
         labels={labels}
         onClose={() => setQuery({ card: null })}
+        readOnly={!canEdit}
       />
       <EditBoard
-        open={editOpen}
+        open={canManage && editOpen}
         onOpenChange={setEditOpen}
         board={{ id: board.id, name, icon, colour }}
         columns={columns}

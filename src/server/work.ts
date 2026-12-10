@@ -1,4 +1,4 @@
-// Work across boards: every card on the boards of a workspace that the signed-in person can
+// Work across boards: every card on the boards the signed-in person can
 // open, each with its board and column. Home reads it to say what the person is doing, and
 // search reads it to find a card. Row-level security decides which boards come back.
 
@@ -28,9 +28,10 @@ export type WorkCard = {
 };
 
 /**
- * The cards on `workspaceId`'s boards, archived cards and boards left out: boards oldest first,
- * then each board's columns left to right, then each column's cards top to bottom. Empty when
- * the person isn't in the workspace.
+ * The cards that aren't archived on the boards the signed-in person can open (their own and the
+ * ones shared with them), archived boards left out: boards oldest first, then each board's columns
+ * left to right, then each column's cards top to bottom. Repeating cards on `workspaceId`'s boards
+ * come back first.
  */
 export async function listMyWork(db: Db, workspaceId: string): Promise<WorkCard[]> {
   // Repeating cards whose day has come go back before the work is read.
@@ -38,9 +39,8 @@ export async function listMyWork(db: Db, workspaceId: string): Promise<WorkCard[
   const { data, error } = await db
     .from("cards")
     .select(
-      "id, title, finished_at, due_on, start_on, repeats, repeat_days, comes_back_on, position, card_checklist_items(done), board_columns!cards_column_id_board_id_fkey!inner(id, name, type, position), boards!inner(id, code, name, icon, colour, created_at, workspace_id)",
+      "id, title, finished_at, due_on, start_on, repeats, repeat_days, comes_back_on, position, card_checklist_items(done), board_columns!cards_column_id_board_id_fkey!inner(id, name, type, position), boards!inner(id, code, name, icon, colour, created_at)",
     )
-    .eq("boards.workspace_id", workspaceId)
     .is("boards.archived_at", null)
     .is("archived_at", null);
   if (error) throw error;
@@ -93,14 +93,13 @@ export type AddTarget = {
 };
 
 /**
- * Where a card added from Home can go: for each of the workspace's boards, oldest first, its
+ * Where a card added from Home can go: for each board the person can open, oldest first, its
  * leftmost to-do column, or its leftmost column when it has no to-do column.
  */
-export async function listAddTargets(db: Db, workspaceId: string): Promise<AddTarget[]> {
+export async function listAddTargets(db: Db): Promise<AddTarget[]> {
   const { data, error } = await db
     .from("board_columns")
-    .select("id, name, type, position, boards!inner(id, code, name, icon, colour, created_at, workspace_id)")
-    .eq("boards.workspace_id", workspaceId);
+    .select("id, name, type, position, boards!inner(id, code, name, icon, colour, created_at)");
   if (error) throw error;
 
   const ordered = data.toSorted(

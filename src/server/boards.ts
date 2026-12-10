@@ -76,12 +76,14 @@ export async function createBoard(
   return data;
 }
 
-/** The boards in `workspaceId` the signed-in person can open and that aren't archived, oldest first. */
-export async function listMyBoards(db: Db, workspaceId: string): Promise<BoardSummary[]> {
+/**
+ * The boards the signed-in person can open and that aren't archived, oldest first: their own and
+ * the ones shared with them. Row-level security decides which those are.
+ */
+export async function listMyBoards(db: Db): Promise<BoardSummary[]> {
   const { data, error } = await db
     .from("boards")
     .select("id, code, name, icon, colour")
-    .eq("workspace_id", workspaceId)
     .is("archived_at", null)
     .order("created_at")
     .order("id");
@@ -91,12 +93,11 @@ export async function listMyBoards(db: Db, workspaceId: string): Promise<BoardSu
 
 export type ArchivedBoard = BoardSummary & { archivedAt: string };
 
-/** The archived boards in `workspaceId` the signed-in person can open, the most recently archived first. */
-export async function listArchivedBoards(db: Db, workspaceId: string): Promise<ArchivedBoard[]> {
+/** The archived boards the signed-in person can open, the most recently archived first. */
+export async function listArchivedBoards(db: Db): Promise<ArchivedBoard[]> {
   const { data, error } = await db
     .from("boards")
     .select("id, code, name, icon, colour, archived_at")
-    .eq("workspace_id", workspaceId)
     .not("archived_at", "is", null)
     .order("archived_at", { ascending: false })
     .order("id");
@@ -129,7 +130,7 @@ export async function getBoard(db: Db, code: string): Promise<Board | null> {
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
-  // Everyone who can open a board belongs to its workspace (guests, who won't, aren't built yet).
+  // Everyone who can open a board reads its workspace: its members, and the people it's shared with.
   if (!data.workspaces) throw new Error(`The workspace of board ${data.code} could not be read.`);
   const timeZone = data.workspaces.time_zone;
 

@@ -1,5 +1,9 @@
 -- Archive and restore cards and boards, set a column's card limit, and give boards labels that
 -- cards wear and the board can be filtered by.
+--
+-- Who may do what follows the shared boards migration: the owner changes the board itself
+-- (archiving it, its column limits, its labels); the owner and editors change its cards
+-- (archiving one, putting labels on it, and making a label from a card by naming it).
 
 -- Archiving a card ------------------------------------------------------------------------
 
@@ -70,7 +74,7 @@ set search_path = ''
 as $$
 begin
   perform private.require_sign_in();
-  if target_board is null or not private.can_edit_board(target_board) then
+  if target_board is null or not private.can_manage_board(target_board) then
     raise exception 'That board doesn''t exist.' using errcode = 'P0002';
   end if;
   update public.boards set archived_at = coalesce(archived_at, now()) where id = target_board;
@@ -88,7 +92,7 @@ set search_path = ''
 as $$
 begin
   perform private.require_sign_in();
-  if target_board is null or not private.can_edit_board(target_board) then
+  if target_board is null or not private.can_manage_board(target_board) then
     raise exception 'That board doesn''t exist.' using errcode = 'P0002';
   end if;
   update public.boards set archived_at = null where id = target_board;
@@ -241,7 +245,7 @@ set search_path = ''
 as $$
 begin
   perform private.require_sign_in();
-  if target_board is null or not private.can_edit_board(target_board) then
+  if target_board is null or not private.can_manage_board(target_board) then
     raise exception 'That board doesn''t exist.' using errcode = 'P0002';
   end if;
   perform 1 from public.boards b where b.id = target_board for update;
@@ -264,7 +268,7 @@ declare
 begin
   perform private.require_sign_in();
   select l.board_id into label_board from public.board_labels l where l.id = target_label;
-  if label_board is null or not private.can_edit_board(label_board) then
+  if label_board is null or not private.can_manage_board(label_board) then
     raise exception 'That label doesn''t exist.' using errcode = 'P0002';
   end if;
   perform 1 from public.boards b where b.id = label_board for update;

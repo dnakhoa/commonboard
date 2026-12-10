@@ -14,9 +14,9 @@ export default async function BoardsPage() {
   const db = await createRequestDb();
   const workspace = await ensureMyWorkspace(db);
   const [boards, work, archived] = await Promise.all([
-    listMyBoards(db, workspace.id),
+    listMyBoards(db),
     listMyWork(db, workspace.id),
-    listArchivedBoards(db, workspace.id),
+    listArchivedBoards(db),
   ]);
 
   return (

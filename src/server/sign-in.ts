@@ -17,7 +17,8 @@ const NOT_INVITED = "CommonBoard is invite-only for now, and this email isn’t 
  * then takes them to `next` (a path inside the app). `timeZone` is the browser's IANA time zone:
  * kept for a newcomer (Supabase ignores it for someone who already has an account), it becomes
  * the zone of the workspace their first sign-in creates. With `inviteOnly`, an email that has no
- * account is told the site is invite-only and no email is sent.
+ * account is told the site is invite-only and no email is sent. `invite` says who shared which
+ * board: kept with a new account, the email's template uses it to say so.
  */
 export async function sendSignInLink(
   db: Db,
@@ -27,7 +28,14 @@ export async function sendSignInLink(
     next,
     timeZone,
     inviteOnly = false,
-  }: { appOrigin: string; next?: string | null; timeZone?: string | null; inviteOnly?: boolean },
+    invite,
+  }: {
+    appOrigin: string;
+    next?: string | null;
+    timeZone?: string | null;
+    inviteOnly?: boolean;
+    invite?: { by: string; board: string };
+  },
 ): Promise<SendResult> {
   const address = email.trim();
   if (!EMAIL_SHAPE.test(address)) return { ok: false, reason: "Enter a valid email address." };
@@ -40,7 +48,13 @@ export async function sendSignInLink(
     options: {
       shouldCreateUser: !inviteOnly,
       emailRedirectTo: confirm.toString(),
-      data: timeZone ? { time_zone: timeZone } : undefined,
+      data:
+        timeZone || invite
+          ? {
+              ...(timeZone ? { time_zone: timeZone } : {}),
+              ...(invite ? { invited_by: invite.by, invited_to: invite.board } : {}),
+            }
+          : undefined,
     },
   });
   if (!error) return { ok: true };
@@ -72,13 +86,15 @@ export async function sendSignInLink(
 export async function confirmSignIn(db: Db, link: URLSearchParams): Promise<boolean> {
   const tokenHash = link.get("token_hash");
   if (tokenHash) {
-    const { error } = await db.auth.verifyOtp({ type: "email", token_hash: tokenHash });
+    const { data, error } = await db.auth.verifyOtp({ type: "email", token_hash: tokenHash });
+    if (!error) await forgetInvite(db, data.user?.user_metadata);
     return !error;
   }
 
   const code = link.get("code");
   if (code) {
-    const { error } = await db.auth.exchangeCodeForSession(code);
+    const { data, error } = await db.auth.exchangeCodeForSession(code);
+    if (!error) await forgetInvite(db, data.user?.user_metadata);
     return !error;
   }
 
@@ -98,13 +114,28 @@ export async function signInWithCode(db: Db, email: string, code: string): Promi
   const token = code.replace(/[\s-]/g, "");
   if (!CODE_SHAPE.test(token)) return { ok: false, reason: "Enter the 6-digit code from the email." };
 
-  const { error } = await db.auth.verifyOtp({ email: email.trim(), token, type: "email" });
-  if (!error) return { ok: true };
+  const { data, error } = await db.auth.verifyOtp({ email: email.trim(), token, type: "email" });
+  if (!error) {
+    await forgetInvite(db, data.user?.user_metadata);
+    return { ok: true };
+  }
 
   if (error.code === "over_request_rate_limit") {
     return { ok: false, reason: "Too many tries just now. Wait a minute and try again." };
   }
   return { ok: false, reason: "That code is wrong or has expired. Check it’s from the newest email, or send another." };
+}
+
+/**
+ * Clears the invite an account was made with, once its owner has signed in. The email template
+ * reads it from the account's metadata, which lasts: left there, every later sign-in email would
+ * still say someone shared a board with them. The board itself was already theirs on sign-in.
+ */
+async function forgetInvite(db: Db, metadata: Record<string, unknown> | undefined): Promise<void> {
+  if (!metadata?.invited_to && !metadata?.invited_by) return;
+  const { error } = await db.auth.updateUser({ data: { invited_to: null, invited_by: null } });
+  // Signing in worked; an invite line in a later email is not worth failing it for.
+  if (error) console.error("clearing the invite from the account failed", error);
 }
 
 /** Ends the person's session. */

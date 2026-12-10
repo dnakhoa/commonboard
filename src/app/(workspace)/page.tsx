@@ -160,9 +160,9 @@ async function readToday() {
   const person = personFromClaims(data.claims);
   const workspace = await ensureMyWorkspace(db);
   const [boards, work, targets] = await Promise.all([
-    listMyBoards(db, workspace.id),
+    listMyBoards(db),
     listMyWork(db, workspace.id),
-    listAddTargets(db, workspace.id),
+    listAddTargets(db),
   ]);
   // Read after the request's own data, so the page is rendered for this visit, not prerendered.
   const now = new Date();

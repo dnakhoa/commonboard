@@ -1,7 +1,7 @@
 "use server";
 
-import { headers } from "next/headers";
 import { askForAccessUrl } from "@/lib/auth/invite-only";
+import { requestOrigin } from "@/lib/auth/request-origin";
 import { createRequestDb } from "@/lib/supabase/server";
 import { type SendResult, sendSignInLink, signInWithCode } from "@/server/sign-in";
 
@@ -37,14 +37,4 @@ export async function signInWithCodeAction(email: string, code: string): Promise
 export async function isSignedInAction(): Promise<boolean> {
   const { data } = await (await createRequestDb()).auth.getClaims();
   return Boolean(data?.claims.email);
-}
-
-/** The origin the person opened the app on, so the emailed link returns to the same host. */
-async function requestOrigin(): Promise<string> {
-  const h = await headers();
-  const origin = h.get("origin");
-  if (origin) return origin;
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  const protocol = h.get("x-forwarded-proto") ?? "http";
-  return `${protocol}://${host}`;
 }

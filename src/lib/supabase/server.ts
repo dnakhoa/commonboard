@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { createClient } from "@supabase/supabase-js";
 import { io } from "next/cache";
 import { cookies } from "next/headers";
 import type { Database } from "./database.types";
@@ -32,5 +33,16 @@ export async function createRequestDb(): Promise<Db> {
         }
       },
     },
+  });
+}
+
+/**
+ * A Supabase client acting as nobody, with no cookies: for asking Supabase to email someone else
+ * (an invite) without touching the session of the person who asked.
+ */
+export function createSignedOutDb(): Db {
+  const { url, publishableKey } = supabaseEnv();
+  return createClient<Database>(url, publishableKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
 }

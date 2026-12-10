@@ -11,6 +11,7 @@ import {
 } from "./boards";
 import { archiveCard, createCard, listArchivedCards, listCardHistory, restoreCard } from "./cards";
 import { addCardLabel, addLabel, removeCardLabel, removeLabel, updateLabel } from "./labels";
+import { shareBoard } from "./sharing";
 import { listMyWork } from "./work";
 import { boardWithTeam, column, refusal } from "../../test/db/team";
 import type { Db } from "@/lib/supabase/db";
@@ -59,14 +60,14 @@ describe("archiving a board", () => {
     await createCard(member.db, column(board, "To do").id, "Book the hall");
 
     await archiveBoard(member.db, board.id);
-    expect((await listMyBoards(member.db, workspace.id)).map((b) => b.id)).not.toContain(board.id);
+    expect((await listMyBoards(member.db)).map((b) => b.id)).not.toContain(board.id);
     expect(await listMyWork(member.db, workspace.id)).toEqual([]);
-    expect(await listArchivedBoards(member.db, workspace.id)).toMatchObject([{ id: board.id, name: "Open day" }]);
+    expect(await listArchivedBoards(member.db)).toMatchObject([{ id: board.id, name: "Open day" }]);
     expect((await read(member.db, board.code)).archivedAt).not.toBeNull();
 
     await restoreBoard(member.db, board.id);
-    expect((await listMyBoards(member.db, workspace.id)).map((b) => b.id)).toContain(board.id);
-    expect(await listArchivedBoards(member.db, workspace.id)).toEqual([]);
+    expect((await listMyBoards(member.db)).map((b) => b.id)).toContain(board.id);
+    expect(await listArchivedBoards(member.db)).toEqual([]);
     expect((await listMyWork(member.db, workspace.id)).map((c) => c.title)).toEqual(["Book the hall"]);
   });
 
@@ -183,5 +184,26 @@ describe("labels", () => {
       expect(await refusal(addCardLabel(person.db, card.id, { id: label }))).toBe("That card doesn't exist.");
     }
     expect((await read(member.db, board.code)).labels.map((l) => l.name)).toEqual(["Charging"]);
+  });
+});
+
+describe("a shared board's editor", () => {
+  it("archives and labels cards, but leaves the board, its limits and its labels to the owner", async () => {
+    const { member, otherMember, board } = await boardWithTeam();
+    await shareBoard(member.db, board.id, otherMember.email, "editor");
+    const card = await createCard(member.db, column(board, "To do").id, "Book the hall");
+    const label = await addLabel(member.db, board.id, "Charging");
+
+    await addCardLabel(otherMember.db, card.id, { id: label });
+    await addCardLabel(otherMember.db, card.id, { name: "Venue" });
+    await archiveCard(otherMember.db, card.id);
+    await restoreCard(otherMember.db, card.id);
+    expect((await read(member.db, board.code)).cards[0].labelIds).toHaveLength(2);
+
+    expect(await refusal(archiveBoard(otherMember.db, board.id))).toBe("That board doesn't exist.");
+    expect(await refusal(addLabel(otherMember.db, board.id, "Mine"))).toBe("That board doesn't exist.");
+    expect(await refusal(updateLabel(otherMember.db, label, "Mine", "rose"))).toBe("That label doesn't exist.");
+    expect(await refusal(removeLabel(otherMember.db, label))).toBe("That label doesn't exist.");
+    expect(await refusal(setColumnLimit(otherMember.db, column(board, "Doing").id, 2))).toBeDefined();
   });
 });

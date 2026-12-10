@@ -14,21 +14,19 @@ export type OnThisDayCard = {
 };
 
 /**
- * The cards in the workspace the signed-in person moved into a done column on one of `days`, in
+ * The cards the signed-in person moved into a done column on one of `days`, in
  * `timeZone`, each once and the latest finish first, with how many there are. Archived cards are
  * left out. `days` comes from `yearAgoDays`.
  */
 export async function listOnThisDay(
   db: Db,
-  workspaceId: string,
   days: string[],
   timeZone: string,
 ): Promise<{ cards: OnThisDayCard[]; total: number }> {
   const doneColumns = await db
     .from("board_columns")
-    .select("id, boards!inner(name, workspace_id)")
-    .eq("type", "done")
-    .eq("boards.workspace_id", workspaceId);
+    .select("id, boards!inner(name)")
+    .eq("type", "done");
   if (doneColumns.error) throw doneColumns.error;
   const { data: signedIn, error: claimsError } = await db.auth.getClaims();
   if (claimsError) throw claimsError;

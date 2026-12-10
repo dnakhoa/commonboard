@@ -82,7 +82,7 @@ export type SearchEntry = {
   where: string;
 };
 
-/** Every board and card the person can open in their workspace, for the search box to filter. */
+/** Every board and card the person can open, shared ones too, for the search box to filter. */
 export async function searchIndexAction(): Promise<SearchEntry[]> {
   const db = await createRequestDb();
   const workspace = await ensureMyWorkspace(db);
@@ -90,7 +90,6 @@ export async function searchIndexAction(): Promise<SearchEntry[]> {
   const { data: boards, error } = await db
     .from("boards")
     .select("code, name, icon")
-    .eq("workspace_id", workspace.id)
     .is("archived_at", null)
     .order("created_at");
   if (error) throw error;
