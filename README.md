@@ -100,7 +100,7 @@ Requires Node.js 22.12 or later, Docker, and the [Supabase CLI](https://supabase
 ```bash
 git clone https://github.com/dnakhoa/commonboard.git
 cd commonboard
-npm install                  # also installs the pre-push hook
+npm install
 supabase start               # local Supabase in Docker, with the migrations applied
 cp .env.example .env.local   # the local stack's URL and publishable key
 npm run dev
@@ -109,7 +109,7 @@ npm run dev
 Then open <http://localhost:3000> and sign in with any email address. The sign-in link lands in
 the local mail catcher at <http://127.0.0.1:54324>.
 
-Checks:
+Checks (nothing runs them on push; CI runs lint, typecheck and tests on every pull request):
 
 ```bash
 npm run lint
