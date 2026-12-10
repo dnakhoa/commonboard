@@ -47,21 +47,62 @@ export type Database = {
           },
         ]
       }
-      board_members: {
+      board_invites: {
         Row: {
           board_id: string
           created_at: string
-          user_id: string
+          email: string
+          invited_by: string | null
+          role: Database["public"]["Enums"]["board_role"]
         }
         Insert: {
           board_id: string
           created_at?: string
-          user_id: string
+          email: string
+          invited_by?: string | null
+          role?: Database["public"]["Enums"]["board_role"]
         }
         Update: {
           board_id?: string
           created_at?: string
+          email?: string
+          invited_by?: string | null
+          role?: Database["public"]["Enums"]["board_role"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "board_invites_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      board_members: {
+        Row: {
+          added_by: string | null
+          board_id: string
+          created_at: string
+          role: Database["public"]["Enums"]["board_role"]
+          user_id: string
+          welcomed_at: string | null
+        }
+        Insert: {
+          added_by?: string | null
+          board_id: string
+          created_at?: string
+          role?: Database["public"]["Enums"]["board_role"]
+          user_id: string
+          welcomed_at?: string | null
+        }
+        Update: {
+          added_by?: string | null
+          board_id?: string
+          created_at?: string
+          role?: Database["public"]["Enums"]["board_role"]
           user_id?: string
+          welcomed_at?: string | null
         }
         Relationships: [
           {
@@ -622,11 +663,29 @@ export type Database = {
           someday_column: string
         }[]
       }
+      board_people: {
+        Args: { target_board?: string }
+        Returns: {
+          added_by_name: string
+          board_id: string
+          email: string
+          is_me: boolean
+          joined_at: string
+          name: string
+          person_id: string
+          role: string
+          welcome_pending: boolean
+        }[]
+      }
       bring_back_repeating_cards: {
         Args: { target_board?: string; target_workspace: string }
         Returns: number
       }
       bring_to_today: { Args: { target_card: string }; Returns: undefined }
+      cancel_board_invite: {
+        Args: { invitee_email: string; target_board: string }
+        Returns: undefined
+      }
       close_day: {
         Args: {
           choices?: Json
@@ -650,6 +709,10 @@ export type Database = {
       create_card: {
         Args: { card_title: string; target_column: string }
         Returns: string
+      }
+      dismiss_board_welcome: {
+        Args: { target_board: string }
+        Returns: undefined
       }
       ensure_my_workspace: { Args: never; Returns: string }
       log_focus: {
@@ -697,6 +760,10 @@ export type Database = {
         Args: { target_card: string; target_column: string }
         Returns: undefined
       }
+      remove_from_board: {
+        Args: { person: string; target_board: string }
+        Returns: undefined
+      }
       rename_card: {
         Args: { card_title: string; target_card: string }
         Returns: undefined
@@ -708,6 +775,14 @@ export type Database = {
           move_id: number
           someday_column: string
         }[]
+      }
+      set_board_role: {
+        Args: {
+          new_role: Database["public"]["Enums"]["board_role"]
+          person: string
+          target_board: string
+        }
+        Returns: undefined
       }
       set_card_due: {
         Args: { due: string; target_card: string }
@@ -734,6 +809,14 @@ export type Database = {
         Returns: undefined
       }
       set_nudge_time: { Args: { nudge: string }; Returns: undefined }
+      share_board: {
+        Args: {
+          invitee_email: string
+          invitee_role?: Database["public"]["Enums"]["board_role"]
+          target_board: string
+        }
+        Returns: string
+      }
       someday_cards: {
         Args: { how_many?: number; target_workspace: string }
         Returns: {
@@ -780,6 +863,7 @@ export type Database = {
     }
     Enums: {
       board_colour: "lavender" | "mint" | "peach" | "lime" | "sky" | "rose"
+      board_role: "editor" | "viewer"
       card_event:
         | "created"
         | "moved"
@@ -921,6 +1005,7 @@ export const Constants = {
   public: {
     Enums: {
       board_colour: ["lavender", "mint", "peach", "lime", "sky", "rose"],
+      board_role: ["editor", "viewer"],
       card_event: [
         "created",
         "moved",

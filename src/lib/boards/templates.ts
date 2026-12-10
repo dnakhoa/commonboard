@@ -50,9 +50,9 @@ export const BOARD_TEMPLATES: BoardTemplate[] = [
   },
   {
     id: "team",
-    name: "Team board",
+    name: "The usual five",
     icon: "🗂️",
-    blurb: "The usual five columns, for work you share with other people.",
+    blurb: "To do, doing, waiting, done and not doing. Good for ongoing work.",
     columns: [
       { name: "To do", type: "todo" },
       { name: "Doing", type: "doing" },

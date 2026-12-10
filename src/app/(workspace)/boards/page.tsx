@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Boards · CommonBoard" };
 export default async function BoardsPage() {
   const db = await createRequestDb();
   const workspace = await ensureMyWorkspace(db);
-  const [boards, work] = await Promise.all([listMyBoards(db, workspace.id), listMyWork(db, workspace.id)]);
+  const [boards, work] = await Promise.all([listMyBoards(db), listMyWork(db, workspace.id)]);
 
   return (
     <div className="flex w-full max-w-[720px] flex-col gap-5 px-4 pt-5 pb-10 md:px-12 md:pt-10">

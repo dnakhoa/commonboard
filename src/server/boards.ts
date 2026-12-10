@@ -69,12 +69,14 @@ export async function createBoard(
   return data;
 }
 
-/** The boards in `workspaceId` the signed-in person can open, oldest first. */
-export async function listMyBoards(db: Db, workspaceId: string): Promise<BoardSummary[]> {
+/**
+ * The boards the signed-in person can open, oldest first: their own and the ones shared with
+ * them. Row-level security decides which those are.
+ */
+export async function listMyBoards(db: Db): Promise<BoardSummary[]> {
   const { data, error } = await db
     .from("boards")
     .select("id, code, name, icon, colour")
-    .eq("workspace_id", workspaceId)
     .order("created_at")
     .order("id");
   if (error) throw error;
@@ -92,7 +94,7 @@ export async function getBoard(db: Db, code: string): Promise<Board | null> {
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
-  // Everyone who can open a board belongs to its workspace (guests, who won't, aren't built yet).
+  // Everyone who can open a board reads its workspace: its members, and the people it's shared with.
   if (!data.workspaces) throw new Error(`The workspace of board ${data.code} could not be read.`);
   const timeZone = data.workspaces.time_zone;
 

@@ -25,7 +25,7 @@ async function List({ searchParams }: Pick<PageProps<"/list">, "searchParams">) 
   const db = await createRequestDb();
   const workspace = await ensureMyWorkspace(db);
   const [boards, work, asked] = await Promise.all([
-    listMyBoards(db, workspace.id),
+    listMyBoards(db),
     listMyWork(db, workspace.id),
     searchParams.then(readListQuery),
   ]);

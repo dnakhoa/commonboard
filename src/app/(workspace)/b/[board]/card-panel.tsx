@@ -52,7 +52,8 @@ type FileDrop = RefObject<((files: File[]) => void) | null>;
  * checklist, links, files and history. Every change saves as it is made. On a wide screen it floats
  * over the window's right edge (the board makes room for it); narrower, it is a sheet that rises
  * from the bottom. Esc, the close button and a click outside close it; focus stays inside.
- * Files can be dropped anywhere on it.
+ * Files can be dropped anywhere on it. With `readOnly` (someone who can only view the board)
+ * every field is shown and none can be changed; its links and files still open.
  */
 export function CardPanel({
   card,
@@ -63,6 +64,7 @@ export function CardPanel({
   onMove,
   onFocus,
   onClose,
+  readOnly = false,
 }: {
   card: Card | null;
   columns: Column[];
@@ -72,6 +74,7 @@ export function CardPanel({
   onMove: (columnId: string) => void;
   onFocus: () => void;
   onClose: () => void;
+  readOnly?: boolean;
 }) {
   const column = card && columns.find((each) => each.id === card.columnId);
   const fileDropRef: FileDrop = useRef<((files: File[]) => void) | null>(null);
@@ -80,7 +83,7 @@ export function CardPanel({
     hint: `Up to ${fileSize(MAX_FILE_BYTES)} each`,
     onFiles: (files) => fileDropRef.current?.(files),
   };
-  const dropZone = useDropZone(card ? fileDrop : undefined);
+  const dropZone = useDropZone(card && !readOnly ? fileDrop : undefined);
   return (
     <Dialog.Root open={Boolean(card)} onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
@@ -106,16 +109,18 @@ export function CardPanel({
           </div>
           <div className={PANEL.body}>
             {card && (
-              <PanelBody
-                key={card.id}
-                card={card}
-                columns={columns}
-                timeZone={timeZone}
-                myDay={myDay}
-                onMove={onMove}
-                onFocus={onFocus}
-                fileDropRef={fileDropRef}
-              />
+              <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0">
+                <PanelBody
+                  key={card.id}
+                  card={card}
+                  columns={columns}
+                  timeZone={timeZone}
+                  myDay={myDay}
+                  onMove={onMove}
+                  onFocus={onFocus}
+                  fileDropRef={fileDropRef}
+                />
+              </fieldset>
             )}
           </div>
         </Dialog.Popup>

@@ -60,13 +60,13 @@ describe("a person's work across boards", () => {
     });
     const plain = await createBoard(mai.db, workspace.id, "Someday", { columns: [{ name: "Maybe", type: "waiting" }] });
 
-    const targets = await listAddTargets(mai.db, workspace.id);
+    const targets = await listAddTargets(mai.db);
 
     expect(targets.map((target) => [target.board.code, target.columnName, target.board.colour])).toEqual([
       [project.code, "Next", "lavender"],
       [plain.code, "Maybe", "mint"],
     ]);
-    expect(await listAddTargets((await seedPerson("stranger")).db, workspace.id)).toEqual([]);
+    expect(await listAddTargets((await seedPerson("stranger")).db)).toEqual([]);
   });
 });
 

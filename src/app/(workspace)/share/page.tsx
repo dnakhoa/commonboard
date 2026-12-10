@@ -35,9 +35,9 @@ async function Share({ searchParams }: Pick<PageProps<"/share">, "searchParams">
 
 async function ShareWithBoards({ shared }: { shared: Shared }) {
   const db = await createRequestDb();
-  const workspace = await ensureMyWorkspace(db);
+  await ensureMyWorkspace(db);
   const [boards, found] = await Promise.all([
-    listBoardsToAddTo(db, workspace.id),
+    listBoardsToAddTo(db),
     shared.doi ? lookUpDoi(shared.doi) : null,
   ]);
 
@@ -72,13 +72,12 @@ async function ShareWithBoards({ shared }: { shared: Shared }) {
  * The boards the person can add a card to, oldest first, each with its columns left to right and
  * the column a new card goes to by default: its leftmost to-do column, else its leftmost.
  */
-async function listBoardsToAddTo(db: Db, workspaceId: string): Promise<ShareBoard[]> {
+async function listBoardsToAddTo(db: Db): Promise<ShareBoard[]> {
   const [boards, columns] = await Promise.all([
-    listMyBoards(db, workspaceId),
+    listMyBoards(db),
     db
       .from("board_columns")
-      .select("id, name, type, position, board_id, boards!inner(workspace_id)")
-      .eq("boards.workspace_id", workspaceId),
+      .select("id, name, type, position, board_id"),
   ]);
   if (columns.error) throw columns.error;
 

@@ -22,9 +22,9 @@ async function Calendar({ searchParams }: Pick<PageProps<"/calendar">, "searchPa
   const db = await createRequestDb();
   const workspace = await ensureMyWorkspace(db);
   const [boards, work, targets, query] = await Promise.all([
-    listMyBoards(db, workspace.id),
+    listMyBoards(db),
     listMyWork(db, workspace.id),
-    listAddTargets(db, workspace.id),
+    listAddTargets(db),
     searchParams,
   ]);
   const today = todayIn(new Date(), workspace.timeZone);

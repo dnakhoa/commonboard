@@ -36,13 +36,14 @@ done carefully underneath: how a card moves, what counts as done, and what the b
 - Home: My Day, This evening, Someday, and Close the day.
 - Cards that come back a set number of days after you finish them.
 - Search across cards and boards, and a few keyboard shortcuts.
+- Sharing a board by email. People can edit it or only view it, see only that board, and can
+  leave it. Its maker changes its columns and decides who's on it.
 - A phone layout.
 - Invite-only mode for a site you host yourself.
 
 ## Not built yet
 
-- Inviting teammates. The database has workspaces, members and roles, but there's no screen for
-  adding people, so for now each person works in their own space.
+- Assigning cards to people.
 - Custom fields (text, number, date, choice, person), and grouping or sorting by them.
 - Comments, mentions and notifications.
 - Sprints, for teams that want them. They'll be optional.
@@ -130,7 +131,13 @@ account. To run one where you choose who gets in:
 3. To let someone in, add their email as a user in the Supabase project. They then sign in like
    everyone else, with the emailed link or code.
 
-People who already have an account keep signing in as before.
+People who already have an account keep signing in as before. Sharing a board with an email that
+has no account saves the invite but can't make the account: let that email in as in step 3, and
+the board is theirs when they first sign in.
+
+The emails come from the templates in `supabase/templates/`. A hosted project needs them pasted
+into Authentication, Email Templates ("Magic link" and "Confirm signup"), or invites go out as
+plain sign-in emails.
 
 ## Contributing
 
