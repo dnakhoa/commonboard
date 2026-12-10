@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { SettlingCairn } from "@/components/pixel-art/pixel-sprite";
 import { COLUMN_TYPES, type ColumnType } from "@/lib/boards/column-types";
 import { mondayOf, todayIn } from "@/lib/calendar/calendar";
 import { planOrder } from "@/lib/home/evening";
@@ -232,7 +233,8 @@ function Section({
         {hint && <span className="text-[13px] text-ink-faint">{hint}</span>}
       </div>
       {children.length === 0 ? (
-        <p className="rounded-xl bg-column p-[14px] text-[14px] text-ink-muted">
+        <p className="m-0 flex items-center gap-2 rounded-xl bg-column py-2 pr-[14px] pl-2 text-[14px] leading-5 text-ink-muted md:gap-3 md:pl-[10px]">
+          <SettlingCairn className="size-8" />
           {empty}
         </p>
       ) : (

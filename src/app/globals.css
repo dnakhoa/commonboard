@@ -62,9 +62,8 @@
   --color-type-done: #4a9b7f;
   --color-type-set-aside: #c2c7cc;
 
-  /* The sun on a card picked for My Day, and the pink in the burst when a card is done. */
+  /* The sun on a card picked for My Day. */
   --color-sun: #cf7d5c;
-  --color-burst-pink: #deaca8;
 }
 
 /*
@@ -535,29 +534,54 @@ button:not(:disabled),
   display: none;
 }
 
-/* A burst of colour when a card is done; none for people who ask for less motion. */
-.done-burst {
+/* Two soft rings spread from a round tick when a card is done, and the tick settles in; none for
+   people who ask for less motion. */
+.done-ripple {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 0;
-  height: 0;
+  inset: 0;
   pointer-events: none;
 }
-.done-burst i {
+.done-ripple i {
   position: absolute;
-  left: -3px;
-  top: -3px;
-  width: 6px;
-  height: 6px;
-  border-radius: 2px;
-  background: var(--c);
-  transform: rotate(var(--a));
-  animation: done-fly 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1.5px solid var(--color-done-fill);
+  opacity: 0;
+  animation: done-ring 0.9s ease-out forwards;
 }
-@keyframes done-fly {
-  0% { transform: rotate(var(--a)) translateY(-6px) scale(1); opacity: 1; }
-  100% { transform: rotate(var(--a)) translateY(-30px) scale(0.3); opacity: 0; }
+.done-ripple i + i {
+  animation-delay: 0.2s;
+}
+@keyframes done-ring {
+  0% { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.done-settle {
+  animation: done-settle 0.3s ease-out;
+}
+@keyframes done-settle {
+  0% { transform: scale(0.85); opacity: 0.6; }
+  100% { transform: scale(1); opacity: 1; }
+}
+/* Pixel sprites (src/components/pixel-art) move in whole pixels with steps() so their edges stay
+   sharp. The tea's steam rises three times when it first shows; the cairn's stones are set down
+   once, bottom first, each dropping two pixels (6.25% of 32). */
+.pixel-steam {
+  animation: pixel-steam 2.4s steps(1) 3;
+}
+@keyframes pixel-steam {
+  0% { transform: translateY(0); opacity: 1; }
+  33% { transform: translateY(-1px); opacity: 0.75; }
+  66% { transform: translateY(-2px); opacity: 0.4; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+.pixel-stone {
+  opacity: 0;
+  animation: pixel-stone 0.5s steps(1) forwards;
+}
+@keyframes pixel-stone {
+  0% { opacity: 1; transform: translateY(-6.25%); }
+  50%, 100% { opacity: 1; transform: none; }
 }
 .done-pop {
   animation: done-pop 0.35s ease-out;
@@ -583,7 +607,8 @@ button:not(:disabled),
   40%, 80% { transform: translateX(6px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .done-burst { display: none; }
-  .done-pop { animation: none; }
+  .done-ripple { display: none; }
+  .done-pop, .done-settle, .pixel-steam { animation: none; }
+  .pixel-stone { animation: none; opacity: 1; }
   .code-caret, .code-shake { animation: none; }
 }
