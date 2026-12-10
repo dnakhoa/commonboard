@@ -24,7 +24,8 @@ import {
 } from "@/server/cards";
 import { addCardFile, discardCardFileUpload, removeCardFile, startCardFileUpload } from "@/server/card-files";
 import { type MyDayPart, pickForMyDay, unpickFromMyDay } from "@/server/my-day";
-import { finishCard } from "@/server/cards";
+import { archiveCard, finishCard, restoreCard } from "@/server/cards";
+import { addCardLabel, removeCardLabel } from "@/server/labels";
 import type { Db } from "@/lib/supabase/db";
 import { isRefusal } from "@/lib/supabase/refusal";
 
@@ -144,4 +145,21 @@ export async function pickForMyDayAction(cardId: string, part: MyDayPart = "day"
 
 export async function unpickFromMyDayAction(cardId: string) {
   return run("take the card off My Day", (db) => unpickFromMyDay(db, cardId));
+}
+
+export async function archiveCardAction(cardId: string) {
+  return run("archive the card", (db) => archiveCard(db, cardId));
+}
+
+export async function restoreCardAction(cardId: string) {
+  return run("restore the card", (db) => restoreCard(db, cardId));
+}
+
+/** Puts a label on a card: one of the board's by id, or by name, made when the board has none so called. */
+export async function addCardLabelAction(cardId: string, label: { id: string } | { name: string }) {
+  return run("add the label", (db) => addCardLabel(db, cardId, label));
+}
+
+export async function removeCardLabelAction(cardId: string, labelId: string) {
+  return run("take the label off", (db) => removeCardLabel(db, cardId, labelId));
 }

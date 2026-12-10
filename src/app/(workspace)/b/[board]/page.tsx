@@ -19,6 +19,8 @@ export default async function BoardPage({ params, searchParams }: PageProps<"/b/
   const db = await createRequestDb();
   const board = await getBoard(db, code);
   if (!board) notFound();
+  // An archived board waits on the Boards page, where it can be brought back.
+  if (board.archivedAt) redirect("/boards");
 
   const path = boardPath(board);
   if (path !== `/b/${slug}`) redirect(withQuery(path, await searchParams));

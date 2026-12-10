@@ -79,6 +79,38 @@ export type Database = {
           },
         ]
       }
+      board_labels: {
+        Row: {
+          board_id: string
+          colour: Database["public"]["Enums"]["board_colour"]
+          created_at: string
+          id: string
+          name: string
+        }
+        Insert: {
+          board_id: string
+          colour: Database["public"]["Enums"]["board_colour"]
+          created_at?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          board_id?: string
+          colour?: Database["public"]["Enums"]["board_colour"]
+          created_at?: string
+          id?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "board_labels_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       board_members: {
         Row: {
           added_by: string | null
@@ -116,6 +148,7 @@ export type Database = {
       }
       boards: {
         Row: {
+          archived_at: string | null
           code: string
           colour: Database["public"]["Enums"]["board_colour"]
           created_at: string
@@ -127,6 +160,7 @@ export type Database = {
           workspace_id: string
         }
         Insert: {
+          archived_at?: string | null
           code: string
           colour: Database["public"]["Enums"]["board_colour"]
           created_at?: string
@@ -138,6 +172,7 @@ export type Database = {
           workspace_id: string
         }
         Update: {
+          archived_at?: string | null
           code?: string
           colour?: Database["public"]["Enums"]["board_colour"]
           created_at?: string
@@ -338,6 +373,42 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "board_columns"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      card_labels: {
+        Row: {
+          board_id: string
+          card_id: string
+          created_at: string
+          label_id: string
+        }
+        Insert: {
+          board_id: string
+          card_id: string
+          created_at?: string
+          label_id: string
+        }
+        Update: {
+          board_id?: string
+          card_id?: string
+          created_at?: string
+          label_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_labels_card_id_board_id_fkey"
+            columns: ["card_id", "board_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id", "board_id"]
+          },
+          {
+            foreignKeyName: "card_labels_label_id_board_id_fkey"
+            columns: ["label_id", "board_id"]
+            isOneToOne: false
+            referencedRelation: "board_labels"
+            referencedColumns: ["id", "board_id"]
           },
         ]
       }
@@ -632,6 +703,14 @@ export type Database = {
         Args: { file_name: string; file_path: string; target_card: string }
         Returns: string
       }
+      add_card_label: {
+        Args: {
+          label_name?: string
+          target_card: string
+          target_label?: string
+        }
+        Returns: string
+      }
       add_card_link: {
         Args: { link_title?: string; link_url: string; target_card: string }
         Returns: string
@@ -656,6 +735,10 @@ export type Database = {
           someday_column: string
         }[]
       }
+      add_label: {
+        Args: { label_name: string; target_board: string }
+        Returns: string
+      }
       add_someday_column: {
         Args: { target_card: string }
         Returns: {
@@ -663,6 +746,8 @@ export type Database = {
           someday_column: string
         }[]
       }
+      archive_board: { Args: { target_board: string }; Returns: undefined }
+      archive_card: { Args: { target_card: string }; Returns: undefined }
       board_people: {
         Args: { target_board?: string }
         Returns: {
@@ -747,6 +832,10 @@ export type Database = {
         Returns: undefined
       }
       remove_card_file: { Args: { target_file: string }; Returns: string }
+      remove_card_label: {
+        Args: { target_card: string; target_label: string }
+        Returns: undefined
+      }
       remove_card_link: { Args: { target_link: string }; Returns: undefined }
       remove_checklist_item: {
         Args: { target_item: string }
@@ -764,11 +853,14 @@ export type Database = {
         Args: { person: string; target_board: string }
         Returns: undefined
       }
+      remove_label: { Args: { target_label: string }; Returns: undefined }
       rename_card: {
         Args: { card_title: string; target_card: string }
         Returns: undefined
       }
       reopen_day: { Args: { closing_day: string }; Returns: undefined }
+      restore_board: { Args: { target_board: string }; Returns: undefined }
+      restore_card: { Args: { target_card: string }; Returns: undefined }
       send_to_someday: {
         Args: { target_card: string }
         Returns: {
@@ -806,6 +898,10 @@ export type Database = {
       }
       set_checklist_item_done: {
         Args: { is_done: boolean; target_item: string }
+        Returns: undefined
+      }
+      set_column_limit: {
+        Args: { new_limit?: number; target_column: string }
         Returns: undefined
       }
       set_nudge_time: { Args: { nudge: string }; Returns: undefined }
@@ -857,6 +953,14 @@ export type Database = {
           column_name: string
           column_type: Database["public"]["Enums"]["column_type"]
           target_column: string
+        }
+        Returns: undefined
+      }
+      update_label: {
+        Args: {
+          label_colour: Database["public"]["Enums"]["board_colour"]
+          label_name: string
+          target_label: string
         }
         Returns: undefined
       }

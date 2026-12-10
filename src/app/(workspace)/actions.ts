@@ -90,6 +90,7 @@ export async function searchIndexAction(): Promise<SearchEntry[]> {
   const { data: boards, error } = await db
     .from("boards")
     .select("code, name, icon")
+    .is("archived_at", null)
     .order("created_at");
   if (error) throw error;
 
