@@ -28,9 +28,9 @@ export type WorkCard = {
 };
 
 /**
- * The cards on `workspaceId`'s boards that aren't archived: boards oldest first, then each
- * board's columns left to right, then each column's cards top to bottom. Empty when the person
- * isn't in the workspace.
+ * The cards on `workspaceId`'s boards, archived cards and boards left out: boards oldest first,
+ * then each board's columns left to right, then each column's cards top to bottom. Empty when
+ * the person isn't in the workspace.
  */
 export async function listMyWork(db: Db, workspaceId: string): Promise<WorkCard[]> {
   // Repeating cards whose day has come go back before the work is read.
@@ -41,6 +41,7 @@ export async function listMyWork(db: Db, workspaceId: string): Promise<WorkCard[
       "id, title, finished_at, due_on, start_on, repeats, repeat_days, comes_back_on, position, card_checklist_items(done), board_columns!cards_column_id_board_id_fkey!inner(id, name, type, position), boards!inner(id, code, name, icon, colour, created_at, workspace_id)",
     )
     .eq("boards.workspace_id", workspaceId)
+    .is("boards.archived_at", null)
     .is("archived_at", null);
   if (error) throw error;
 

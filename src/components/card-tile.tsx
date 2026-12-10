@@ -1,7 +1,7 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
-import { MoreHorizontal } from "lucide-react";
+import { Archive, MoreHorizontal } from "lucide-react";
 import { MENU_ITEM, MENU_LABEL, MENU_POPUP } from "@/components/ui/styles";
 import { BOARD_COLOUR_CLASSES, type BoardColour } from "@/lib/boards/colours";
 import { COLUMN_TYPES, type ColumnType } from "@/lib/boards/column-types";
@@ -47,6 +47,8 @@ export function CardTile({
   dueTo,
   myDay,
   onFocus,
+  onArchive,
+  labels,
   sun,
 }: {
   title: string;
@@ -81,6 +83,10 @@ export function CardTile({
   dueTo?: { choices: DueChoice[]; onPick: (day: string | null) => void };
   myDay?: { picked: boolean; onToggle: () => void };
   onFocus?: () => void;
+  /** Given, the menu ends with Archive, which takes the card off its board. */
+  onArchive?: () => void;
+  /** The board labels the card wears, shown after its due date. */
+  labels?: { id: string; name: string; colour: BoardColour }[];
   /** A ☀ button in the corner that puts the card on My Day or takes it off; `full` when it holds three. */
   sun?: { picked: boolean; full: boolean; onToggle: () => void };
 }) {
@@ -88,7 +94,7 @@ export function CardTile({
   const metaLine = pending ? "Adding…" : face.meta && !done ? face.meta.label : null;
   const moves = moveTo && moveTo.choices.length > 0 ? moveTo : null;
   const dues = dueTo && dueTo.choices.length > 0 ? dueTo : null;
-  const hasMenu = Boolean(moves || dues || myDay || onFocus);
+  const hasMenu = Boolean(moves || dues || myDay || onFocus || onArchive);
   const hasCorner = hasMenu || Boolean(sun);
   const showDoneMark = done && !onCheck;
   const showDoneLabel = done && !(repeat && onCheck);
@@ -166,7 +172,7 @@ export function CardTile({
         </h3>
       </div>
 
-      {(showDoneLabel || metaLine || where || focusing || checklist || repeat) && (
+      {(showDoneLabel || metaLine || where || focusing || checklist || repeat || (labels?.length ?? 0) > 0) && (
         <div
           className={`flex flex-wrap items-center text-[12px] leading-4 font-medium text-ink-muted ${board ? "gap-[6px]" : "gap-x-[10px] gap-y-1"}`}
         >
@@ -189,6 +195,15 @@ export function CardTile({
               {metaLine}
             </span>
           )}
+          {labels?.map((label) => (
+            <span
+              key={label.id}
+              className={`inline-flex max-w-full items-center ${board ? "h-[26px] rounded-full px-[10px] font-medium" : "h-5 rounded-full px-2"} ${BOARD_COLOUR_CLASSES[label.colour].fill} ${BOARD_COLOUR_CLASSES[label.colour].ink}`}
+            >
+              <span className="sr-only">Label: </span>
+              <span className="truncate">{label.name}</span>
+            </span>
+          ))}
           {checklist && (
             <span className={`inline-flex items-center gap-1 tabular-nums ${pill} ${board ? "bg-soft text-ink-soft" : ""}`}>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -313,6 +328,17 @@ export function CardTile({
                       </Menu.Item>
                     ))}
                   </Menu.Group>
+                )}
+                {onArchive && (
+                  <>
+                    {(myDay || onFocus || moves || dues) && (
+                      <Menu.Separator className="mx-[6px] my-[6px] h-px bg-line" />
+                    )}
+                    <Menu.Item className={`${MENU_ITEM} pointer-coarse:h-11`} onClick={onArchive}>
+                      <Archive size={15} aria-hidden="true" />
+                      <span className="flex-1 truncate">Archive</span>
+                    </Menu.Item>
+                  </>
                 )}
               </Menu.Popup>
             </Menu.Positioner>

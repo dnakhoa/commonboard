@@ -91,6 +91,7 @@ export async function searchIndexAction(): Promise<SearchEntry[]> {
     .from("boards")
     .select("code, name, icon")
     .eq("workspace_id", workspace.id)
+    .is("archived_at", null)
     .order("created_at");
   if (error) throw error;
 

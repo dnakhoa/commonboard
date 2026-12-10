@@ -7,36 +7,46 @@ import { Drawer, FIELD, RowSelect } from "@/components/drawer";
 import { BOARD_COLOUR_CLASSES, BOARD_COLOURS, type BoardColour } from "@/lib/boards/colours";
 import { COLUMN_TYPE_HELP, COLUMN_TYPES, type ColumnType } from "@/lib/boards/column-types";
 import { BOARD_ICON_NAMES, BOARD_ICONS } from "@/lib/boards/templates";
-import type { Column } from "@/server/boards";
+import type { Column, Label } from "@/server/boards";
 import {
   addColumnAction,
   type EditResult,
   moveColumnAction,
   removeColumnAction,
   updateBoardAction,
+  setColumnLimitAction,
   updateColumnAction,
 } from "./board-edit-actions";
+import { ArchiveBoard, ArchivedCards, BoardLabels, LimitField } from "./edit-board-parts";
 
 const TYPE_ORDER: ColumnType[] = ["todo", "doing", "waiting", "done", "set_aside"];
 
 /**
- * Edit board: its name, its icon, its colour, and its columns (add, rename, retype, reorder, remove). Every
- * change saves as it is made. Removing a column that holds cards first asks where they go;
- * removing an empty one happens at once, with Undo.
+ * Edit board: its name, its icon, its colour, its labels, its columns (add, rename, retype, limit,
+ * reorder, remove) and its archived cards, and archiving the board. Every change saves as it is
+ * made. Removing a column that holds cards first asks where they go; removing an empty one
+ * happens at once, with Undo.
  */
 export function EditBoard({
   open,
   onOpenChange,
   board,
   columns,
+  labels,
   cardCounts,
+  labelCounts,
+  timeZone,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   board: { id: string; name: string; icon: string | null; colour: BoardColour };
   columns: Column[];
+  labels: Label[];
   /** How many cards each column holds, by column id. */
   cardCounts: Record<string, number>;
+  /** How many cards wear each label, by label id. */
+  labelCounts: Record<string, number>;
+  timeZone: string;
 }) {
   const [confirming, setConfirming] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
@@ -114,6 +124,8 @@ export function EditBoard({
         </div>
       </div>
 
+      <BoardLabels boardId={board.id} labels={labels} labelCounts={labelCounts} save={save} />
+
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-baseline gap-x-2">
           <span className={FIELD.label}>Columns</span>
@@ -131,6 +143,7 @@ export function EditBoard({
             others={columns.filter((other) => other.id !== column.id)}
             onRename={(name) => save(() => updateColumnAction(column.id, name, column.type))}
             onRetype={(type) => save(() => updateColumnAction(column.id, column.name, type))}
+            onLimit={(limit) => save(() => setColumnLimitAction(column.id, limit))}
             onUp={() => save(() => moveColumnAction(column.id, columns[index - 1].id))}
             onDown={() => save(() => moveColumnAction(column.id, columns[index + 2]?.id ?? null))}
             onRemove={() => remove(column, index)}
@@ -152,6 +165,8 @@ export function EditBoard({
           Add a column
         </button>
       </div>
+      <ArchivedCards boardId={board.id} open={open} timeZone={timeZone} />
+      <ArchiveBoard board={board} />
       <p className={FIELD.hint}>Changes save as you make them.</p>
     </Drawer>
   );
@@ -249,6 +264,7 @@ function ColumnRow({
   others,
   onRename,
   onRetype,
+  onLimit,
   onUp,
   onDown,
   onRemove,
@@ -264,6 +280,7 @@ function ColumnRow({
   others: Column[];
   onRename: (name: string) => void;
   onRetype: (type: ColumnType) => void;
+  onLimit: (limit: number | null) => void;
   onUp: () => void;
   onDown: () => void;
   onRemove: () => void;
@@ -308,21 +325,31 @@ function ColumnRow({
           onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
           className="h-11 min-w-0 flex-1 rounded-[12px] border border-transparent bg-transparent px-2 text-[16px] font-semibold text-ink outline-none hover:bg-surface/60 focus:border-accent focus:bg-surface focus:shadow-[0_0_0_3px_var(--color-accent-ring)] md:text-[14px] md:pointer-fine:h-9"
         />
-        <label className="sr-only" htmlFor={typeId}>
-          Type of {column.name}
-        </label>
-        <RowSelect
-          id={typeId}
-          value={column.type}
-          onChange={(event) => onRetype(event.target.value as ColumnType)}
-          className="w-[112px] flex-none max-md:order-last max-md:w-full"
-        >
-          {TYPE_ORDER.map((type) => (
-            <option key={type} value={type}>
-              {COLUMN_TYPES[type].label}
-            </option>
-          ))}
-        </RowSelect>
+        {/* On a phone the limit and the type share a second line, under the name. */}
+        <div className="flex flex-none gap-[6px] max-md:order-last max-md:w-full">
+          <LimitField
+            key={column.limit ?? "none"}
+            id={`column-limit-${column.id}`}
+            columnName={column.name}
+            limit={column.limit}
+            onSave={onLimit}
+          />
+          <label className="sr-only" htmlFor={typeId}>
+            Type of {column.name}
+          </label>
+          <RowSelect
+            id={typeId}
+            value={column.type}
+            onChange={(event) => onRetype(event.target.value as ColumnType)}
+            className="w-[112px] flex-none max-md:min-w-0 max-md:flex-1"
+          >
+            {TYPE_ORDER.map((type) => (
+              <option key={type} value={type}>
+                {COLUMN_TYPES[type].label}
+              </option>
+            ))}
+          </RowSelect>
+        </div>
         <button type="button" aria-label={`Remove ${column.name}`} onClick={onRemove} className={FIELD.iconButton}>
           <Trash2 size={16} aria-hidden="true" />
         </button>

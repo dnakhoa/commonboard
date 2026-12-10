@@ -31,6 +31,9 @@ done carefully underneath: how a card moves, what counts as done, and what the b
 - Boards with your own columns. Each column has a type (to do, doing, waiting, done, set aside),
   so the app knows what "done" means whatever you call it.
 - Cards with a due date, notes, a checklist, links and files, and a history of where they've been.
+- Labels on cards, and a board filter by label that you can share as a link.
+- Archive a card or a whole board, and restore it later.
+- A card limit on any column, shown as a warning when the column goes over.
 - Drag and drop, with undo.
 - Board, List, Calendar and Timeline views of the same cards.
 - Home: My Day, This evening, Someday, and Close the day.

@@ -1,7 +1,7 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
-import { Check, ChevronDown, Columns3, File as FileIcon, Minus, Plus, Repeat, X } from "lucide-react";
+import { Archive, Check, ChevronDown, Columns3, File as FileIcon, Minus, Plus, Repeat, X } from "lucide-react";
 import { type RefObject, startTransition, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { SunIcon, TimerIcon } from "@/components/card-tile";
@@ -21,7 +21,7 @@ import {
 import { historyText, historyWhen } from "@/lib/cards/history-text";
 import { AFTER_DAYS, AFTER_QUICK_PICKS, afterNext, REPEAT_LABELS, type RepeatRule } from "@/lib/cards/repeats";
 import { UploadCancelled, sendFile } from "@/lib/cards/upload";
-import type { Column } from "@/server/boards";
+import type { Column, Label } from "@/server/boards";
 import type { CardFile } from "@/server/card-files";
 import type { Card, CardDetails } from "@/server/cards";
 import {
@@ -43,6 +43,7 @@ import {
   setChecklistItemDoneAction,
 } from "../../card-actions";
 import { lookUpLink } from "../../link-actions";
+import { CardLabels } from "./card-labels";
 
 /** Takes files dropped on the open card; set by its Files section once the card has loaded. */
 type FileDrop = RefObject<((files: File[]) => void) | null>;
@@ -62,6 +63,8 @@ export function CardPanel({
   myDay,
   onMove,
   onFocus,
+  onArchive,
+  labels,
   onClose,
 }: {
   card: Card | null;
@@ -71,6 +74,10 @@ export function CardPanel({
   myDay: { picked: boolean; onToggle: () => void };
   onMove: (columnId: string) => void;
   onFocus: () => void;
+  /** Takes the card off the board; the panel closes. */
+  onArchive: () => void;
+  /** The board's labels. */
+  labels: Label[];
   onClose: () => void;
 }) {
   const column = card && columns.find((each) => each.id === card.columnId);
@@ -114,6 +121,8 @@ export function CardPanel({
                 myDay={myDay}
                 onMove={onMove}
                 onFocus={onFocus}
+                onArchive={onArchive}
+                labels={labels}
                 fileDropRef={fileDropRef}
               />
             )}
@@ -131,6 +140,8 @@ function PanelBody({
   myDay,
   onMove,
   onFocus,
+  onArchive,
+  labels,
   fileDropRef,
 }: {
   card: Card;
@@ -139,6 +150,8 @@ function PanelBody({
   myDay: { picked: boolean; onToggle: () => void };
   onMove: (columnId: string) => void;
   onFocus: () => void;
+  onArchive: () => void;
+  labels: Label[];
   fileDropRef: FileDrop;
 }) {
   const [details, setDetails] = useState<CardDetails | null>(null);
@@ -255,6 +268,8 @@ function PanelBody({
             />
           )}
         </div>
+
+        <CardLabels cardId={card.id} labelIds={card.labelIds} labels={labels} />
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -305,6 +320,12 @@ function PanelBody({
               ))}
             </ol>
           </section>
+          <div className="flex border-t border-line pt-4">
+            <button type="button" onClick={onArchive} className={`${FIELD.ghost} -ml-[10px] flex-none whitespace-nowrap`}>
+              <Archive size={16} aria-hidden="true" />
+              Archive card
+            </button>
+          </div>
         </>
       ) : (
         <p className="text-[13px] text-ink-muted">Loading…</p>

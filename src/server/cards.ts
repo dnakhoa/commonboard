@@ -31,6 +31,8 @@ export type Card = {
   comesBackOn: string | null;
   /** The card's checklist, counted; null when it has none. */
   checklist: { done: number; total: number } | null;
+  /** The ids of the board labels the card wears, in no order. */
+  labelIds: string[];
   /** When the card was made. */
   createdAt: string;
   /**
@@ -44,7 +46,7 @@ export type CardRepeat = Database["public"]["Enums"]["card_repeat"];
 
 /** What to read for a card; its column's type gives its state. */
 export const CARD_FIELDS =
-  "id, number, column_id, title, finished_at, due_on, assignee_id, start_on, repeats, repeat_days, comes_back_on, created_at, board_columns!cards_column_id_board_id_fkey(type), card_checklist_items(done)";
+  "id, number, column_id, title, finished_at, due_on, assignee_id, start_on, repeats, repeat_days, comes_back_on, created_at, board_columns!cards_column_id_board_id_fkey(type), card_checklist_items(done), card_labels(label_id)";
 
 type CardRow = {
   id: string;
@@ -61,6 +63,7 @@ type CardRow = {
   created_at: string;
   board_columns: { type: ColumnType };
   card_checklist_items: { done: boolean }[];
+  card_labels: { label_id: string }[];
 };
 
 export function toCard(row: CardRow): Card {
@@ -78,6 +81,7 @@ export function toCard(row: CardRow): Card {
     repeatDays: row.repeat_days,
     comesBackOn: row.comes_back_on,
     checklist: countChecklist(row.card_checklist_items),
+    labelIds: row.card_labels.map((label) => label.label_id),
     createdAt: row.created_at,
     doneDays: [],
   };
@@ -336,4 +340,36 @@ export async function listDoneDays(
     days.set(row.card_id, list);
   }
   return days;
+}
+
+/** Takes a card off its board. It keeps its column and place, for a restore. */
+export async function archiveCard(db: Db, cardId: string): Promise<void> {
+  const { error } = await db.rpc("archive_card", { target_card: cardId });
+  if (error) throw error;
+}
+
+/** Puts an archived card back where it was. A card that isn't archived stays as it is. */
+export async function restoreCard(db: Db, cardId: string): Promise<void> {
+  const { error } = await db.rpc("restore_card", { target_card: cardId });
+  if (error) throw error;
+}
+
+export type ArchivedCard = { id: string; title: string; columnName: string; archivedAt: string };
+
+/** The archived cards of `boardId`, the most recently archived first. */
+export async function listArchivedCards(db: Db, boardId: string): Promise<ArchivedCard[]> {
+  const { data, error } = await db
+    .from("cards")
+    .select("id, title, archived_at, board_columns!cards_column_id_board_id_fkey(name)")
+    .eq("board_id", boardId)
+    .not("archived_at", "is", null)
+    .order("archived_at", { ascending: false })
+    .order("id");
+  if (error) throw error;
+  return data.map((row) => ({
+    id: row.id,
+    title: row.title,
+    columnName: row.board_columns.name,
+    archivedAt: row.archived_at as string,
+  }));
 }

@@ -30,8 +30,15 @@ export type Column = {
   limit: number | null;
 };
 
+/** A board's label: a name and one of the six board colours. */
+export type Label = { id: string; name: string; colour: BoardColour };
+
 export type Board = BoardSummary & {
   workspaceId: string;
+  /** When the board was archived, or null while it's in use. */
+  archivedAt: string | null;
+  /** The board's labels, oldest first. */
+  labels: Label[];
   /** The IANA time zone of the board's workspace, which every day on its cards is read in. */
   timeZone: string;
   /** Left to right. */
@@ -69,23 +76,53 @@ export async function createBoard(
   return data;
 }
 
-/** The boards in `workspaceId` the signed-in person can open, oldest first. */
+/** The boards in `workspaceId` the signed-in person can open and that aren't archived, oldest first. */
 export async function listMyBoards(db: Db, workspaceId: string): Promise<BoardSummary[]> {
   const { data, error } = await db
     .from("boards")
     .select("id, code, name, icon, colour")
     .eq("workspace_id", workspaceId)
+    .is("archived_at", null)
     .order("created_at")
     .order("id");
   if (error) throw error;
   return data;
 }
 
+export type ArchivedBoard = BoardSummary & { archivedAt: string };
+
+/** The archived boards in `workspaceId` the signed-in person can open, the most recently archived first. */
+export async function listArchivedBoards(db: Db, workspaceId: string): Promise<ArchivedBoard[]> {
+  const { data, error } = await db
+    .from("boards")
+    .select("id, code, name, icon, colour, archived_at")
+    .eq("workspace_id", workspaceId)
+    .not("archived_at", "is", null)
+    .order("archived_at", { ascending: false })
+    .order("id");
+  if (error) throw error;
+  return data.map(({ archived_at, ...board }) => ({ ...board, archivedAt: archived_at as string }));
+}
+
+/** Takes a board out of the sidebar and the workspace's lists. Its cards stay as they are. */
+export async function archiveBoard(db: Db, boardId: string): Promise<void> {
+  const { error } = await db.rpc("archive_board", { target_board: boardId });
+  if (error) throw error;
+}
+
+/** Brings an archived board back. */
+export async function restoreBoard(db: Db, boardId: string): Promise<void> {
+  const { error } = await db.rpc("restore_board", { target_board: boardId });
+  if (error) throw error;
+}
+
 /** A board with its columns and cards, or null when it doesn't exist or the person can't open it. */
 export async function getBoard(db: Db, code: string): Promise<Board | null> {
   const { data, error } = await db
     .from("boards")
-    .select("id, code, name, icon, colour, workspace_id, workspaces(time_zone), board_columns(id, name, type, card_limit)")
+    .select(
+      "id, code, name, icon, colour, archived_at, workspace_id, workspaces(time_zone), board_columns(id, name, type, card_limit), board_labels(id, name, colour, created_at)",
+    )
     .eq("code", code)
     .order("position", { referencedTable: "board_columns" })
     .order("id", { referencedTable: "board_columns" })
@@ -126,6 +163,10 @@ export async function getBoard(db: Db, code: string): Promise<Board | null> {
     icon: data.icon,
     colour: data.colour,
     workspaceId: data.workspace_id,
+    archivedAt: data.archived_at,
+    labels: data.board_labels
+      .toSorted((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id))
+      .map(({ id, name, colour }) => ({ id, name, colour })),
     timeZone,
     columns: data.board_columns.map((column) => ({
       id: column.id,
@@ -197,5 +238,14 @@ export async function moveColumn(db: Db, columnId: string, beforeColumnId?: stri
  */
 export async function removeColumn(db: Db, columnId: string, moveCardsTo?: string): Promise<void> {
   const { error } = await db.rpc("remove_column", { target_column: columnId, move_cards_to: moveCardsTo });
+  if (error) throw error;
+}
+
+/**
+ * Sets how many cards a column should hold, or takes the limit off with null. A warning on the
+ * board, never enforced. Throws a limit outside 1 to 999 (22023).
+ */
+export async function setColumnLimit(db: Db, columnId: string, limit: number | null): Promise<void> {
+  const { error } = await db.rpc("set_column_limit", { target_column: columnId, new_limit: limit ?? undefined });
   if (error) throw error;
 }
