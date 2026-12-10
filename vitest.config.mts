@@ -1,7 +1,7 @@
 import { defineConfig } from "vitest/config";
 
 // Two projects:
-// - unit: pure modules, no network. `npm test` (the pre-push hook runs this).
+// - unit: pure modules, no network. `npm test` (CI runs this).
 // - db: service functions run as seeded people against local Supabase. `npm run test:db`.
 // One file: `npx vitest run <path>` (the file's name picks its project).
 export default defineConfig({
