@@ -10,13 +10,13 @@ crisp at any size and scale like normal images.
 | File | Sprite | Made for |
 |---|---|---|
 | `cairn.svg` | Balanced stones | Empty states, quiet loading moments |
-| `enso.svg` | Brush-drawn circle | The unfinished, open practice — reflections, drafts |
-| `lotus.svg` | Lotus and lily pads | Calm confirmations |
+| `enso.svg`, `enso-dark.svg` | Brush-drawn circle (light ink for dark mode) | The unfinished, open practice — reflections, drafts |
+| `lotus.svg` | Lotus on its pad | Calm confirmations |
 | `torii.svg` | Torii gate | A threshold — sign-in and first-run screens |
-| `tea.svg` | Tea bowl with steam | A pause, or the done column |
+| `tea.svg` | Tea bowl with steam (steam in `<g class="steam">`) | A pause, or the done column |
 | `bamboo.svg` | Two bamboo stalks | Boards, sidebars, dividers |
 | `bonsai.svg` | Potted bonsai | A tended, living board |
-| `koi.svg` | Koi with ripples | Activity and gentle motion |
+| `koi.svg` | Koi from above, with ripples | Activity and gentle motion |
 
 ## Usage
 
@@ -28,6 +28,15 @@ In React, import the path directly or reference it from `public`. Scale with
 CSS; the crisp pixel edges hold at any size. The sprites share one muted
 palette (stone, moss, water, clay, ink) defined in the generator, so anything
 drawn later will match.
+
+## Dark mode and motion
+
+Filled sprites read on a dark background as they are: their ink outline sinks into it. The ensō
+is all ink, so it has a twin, `enso-dark.svg`, with light ink; a sprite opts in with `darkInk`.
+
+A sprite's `layers` put chosen pixels in a named `<g>` so CSS can move that part alone: the tea's
+steam is `g.steam`. Pixel art keeps its edges only when it moves in whole pixels: animate with
+`steps()` timing and integer `translate` values, never a smooth rotate or a fractional scale.
 
 ## Editing and regenerating
 
