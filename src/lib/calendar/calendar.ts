@@ -110,6 +110,11 @@ export function weekdayOf(day: string): string {
   return WEEKDAYS[toDate(day).getUTCDay()].slice(0, 3);
 }
 
+/** "Wednesday": the weekday of `day`, in full. */
+export function weekdayName(day: string): string {
+  return WEEKDAYS[toDate(day).getUTCDay()];
+}
+
 /** The day of the month: 9 for "2026-12-09". */
 export function dayNumber(day: string): number {
   return toDate(day).getUTCDate();

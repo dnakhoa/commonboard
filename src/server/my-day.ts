@@ -1,7 +1,10 @@
 // My Day: up to three cards a person picks to do today, and This evening: up to two small things
 // for after work. Each pick is the person's own and lasts the day it was made for, in the time
-// zone of the card's workspace; the next morning starts empty.
+// zone of the card's workspace; the next morning starts empty. Picks of a day left unclosed are
+// offered back on Home for a week (listLeftOpenPicks, settleLeftOpen).
 
+import { addDays } from "@/lib/calendar/calendar";
+import { LEFT_OPEN_DAYS, type LeftOpenPick } from "@/lib/home/left-open";
 import type { Db } from "@/lib/supabase/db";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -60,4 +63,46 @@ export async function listMyDayByPart(db: Db, day: string): Promise<Record<MyDay
     day: data.filter((row) => row.part === "day").map((row) => row.card_id),
     evening: data.filter((row) => row.part === "evening").map((row) => row.card_id),
   };
+}
+
+/**
+ * The signed-in person's picks on the days in the week before `today` that they did not close,
+ * newest day first and then in the order picked, both parts. A card can be on more than one day.
+ */
+export async function listLeftOpenPicks(db: Db, today: string): Promise<LeftOpenPick[]> {
+  const from = addDays(today, -LEFT_OPEN_DAYS);
+  const [picks, closings] = await Promise.all([
+    db
+      .from("my_day_picks")
+      .select("card_id, picked_on")
+      .gte("picked_on", from)
+      .lt("picked_on", today)
+      .order("picked_on", { ascending: false })
+      .order("created_at")
+      .order("card_id"),
+    db.from("day_closings").select("closed_on").gte("closed_on", from).lt("closed_on", today),
+  ]);
+  if (picks.error) throw picks.error;
+  if (closings.error) throw closings.error;
+  const closed = new Set(closings.data.map((row) => row.closed_on));
+  return picks.data.filter((row) => !closed.has(row.picked_on)).map((row) => ({ cardId: row.card_id, day: row.picked_on }));
+}
+
+/** What happens to a card left open on an earlier day: back on today's My Day, or let go. */
+export type LeftOpenChoice = "today" | "let_go";
+
+/**
+ * Settles left-open picks in the order given, all at once: Today picks the card for today's My
+ * Day (unless it is already in today's plan), Let it go drops the pick, and either way the card
+ * leaves every open day it was left on. Returns the cards Today had no room for; their picks stay
+ * left open. Throws a refusal written for people (22023) for a card that is no longer left open,
+ * or a card out of reach for Today (P0002).
+ */
+export async function settleLeftOpen(
+  db: Db,
+  choices: { card: string; choice: LeftOpenChoice }[],
+): Promise<{ didNotFit: string[] }> {
+  const { data, error } = await db.rpc("settle_left_open", { choices });
+  if (error) throw error;
+  return { didNotFit: data.map((row) => row.did_not_fit) };
 }
