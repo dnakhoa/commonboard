@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { createContext, startTransition, use, useOptimistic, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { CardTile, SunIcon } from "@/components/card-tile";
+import { DoneRipple } from "@/components/done-ripple";
+import { PixelSprite } from "@/components/pixel-art/pixel-sprite";
+import { tea } from "@/components/pixel-art/sprites";
 import { boardPath } from "@/lib/boards/board-link";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
 import { cardFace } from "@/lib/cards/card-face";
@@ -85,7 +88,7 @@ function useFinish() {
     const done = card.column.type !== "done";
     if (done) {
       setBurst(card.id);
-      window.setTimeout(() => setBurst((current) => (current === card.id ? null : current)), 900);
+      window.setTimeout(() => setBurst((current) => (current === card.id ? null : current)), 1200);
     }
     startTransition(async () => {
       const { reason } = await finishCardAction(card.id, done);
@@ -207,10 +210,10 @@ function MyDayCard({
           className="group/check -m-1 ml-auto flex size-11 flex-none items-center justify-center rounded-full"
         >
           <span
-            className={`relative flex size-9 items-center justify-center rounded-full transition-colors duration-150 motion-reduce:transition-none ${done ? "bg-done-fill text-surface" : "bg-surface text-transparent shadow-[inset_0_0_0_2px_var(--color-field-line)] group-hover/check:text-done-fill group-hover/check:shadow-[inset_0_0_0_2px_var(--color-done-fill)]"} ${burst ? "done-pop" : ""}`}
+            className={`relative flex size-9 items-center justify-center rounded-full transition-colors duration-150 motion-reduce:transition-none ${done ? "bg-done-fill text-surface" : "bg-surface text-transparent shadow-[inset_0_0_0_2px_var(--color-field-line)] group-hover/check:text-done-fill group-hover/check:shadow-[inset_0_0_0_2px_var(--color-done-fill)]"} ${burst ? "done-settle" : ""}`}
           >
             <TickMark size={18} />
-            {burst && <Burst />}
+            {burst && <DoneRipple />}
           </span>
         </button>
       </div>
@@ -233,24 +236,6 @@ function TickMark({ size }: { size: number }) {
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M5 12.5l4.5 4.5L19 7.5" />
     </svg>
-  );
-}
-
-function Burst() {
-  return (
-    <span className="done-burst" aria-hidden="true">
-      {Array.from({ length: 10 }, (_, i) => (
-        <i
-          key={i}
-          style={
-            {
-              "--a": `${i * 36}deg`,
-              "--c": ["var(--color-done-fill)", "var(--color-accent)", "var(--color-type-waiting)", "var(--color-burst-pink)"][i % 4],
-            } as React.CSSProperties
-          }
-        />
-      ))}
-    </span>
   );
 }
 
@@ -283,6 +268,10 @@ export function EveningSection({ work, timeZone, big = false }: { work: WorkCard
       aria-labelledby="this-evening"
       className={`night-card relative overflow-hidden rounded-2xl p-4 ${big ? "md:p-[22px]" : "md:p-5"}`}
     >
+      <PixelSprite
+        sprite={tea}
+        className={`absolute top-[14px] right-[18px] size-8 ${big && cards.length === 0 ? "md:top-[30px] md:right-7 md:size-16" : "md:top-[29px] md:right-7"}`}
+      />
       <div className="mb-[10px] flex items-center gap-[10px] md:mb-[14px]">
         <div className="min-w-0">
           <h2
@@ -364,10 +353,10 @@ function EveningItem({
         className="group/check -m-2 flex size-11 flex-none items-center justify-center rounded-full"
       >
         <span
-          className={`relative flex size-7 items-center justify-center rounded-full transition-colors duration-150 motion-reduce:transition-none ${done ? "bg-night-card-ink text-night" : "text-transparent shadow-[inset_0_0_0_2px_var(--color-night-card-ring)] group-hover/check:text-night-card-ink group-hover/check:shadow-[inset_0_0_0_2px_var(--color-night-card-ink)]"} ${burst ? "done-pop" : ""}`}
+          className={`relative flex size-7 items-center justify-center rounded-full transition-colors duration-150 motion-reduce:transition-none ${done ? "bg-night-card-ink text-night" : "text-transparent shadow-[inset_0_0_0_2px_var(--color-night-card-ring)] group-hover/check:text-night-card-ink group-hover/check:shadow-[inset_0_0_0_2px_var(--color-night-card-ink)]"} ${burst ? "done-settle" : ""}`}
         >
           <TickMark size={14} />
-          {burst && <Burst />}
+          {burst && <DoneRipple />}
         </span>
       </button>
       <div className="min-w-0 flex-1">
@@ -438,10 +427,10 @@ export function FromTodaySection({ work }: { work: WorkCard[] }) {
                   className="group/check flex size-11 flex-none items-center justify-center rounded-full"
                 >
                   <span
-                    className={`relative flex size-[22px] items-center justify-center rounded-full ${done ? "bg-done-fill text-surface" : "text-transparent shadow-[inset_0_0_0_2px_var(--color-field-line)] group-hover/check:text-done-fill"} ${burst === card.id ? "done-pop" : ""}`}
+                    className={`relative flex size-[22px] items-center justify-center rounded-full ${done ? "bg-done-fill text-surface" : "text-transparent shadow-[inset_0_0_0_2px_var(--color-field-line)] group-hover/check:text-done-fill"} ${burst === card.id ? "done-settle" : ""}`}
                   >
                     <TickMark size={13} />
-                    {burst === card.id && <Burst />}
+                    {burst === card.id && <DoneRipple />}
                   </span>
                 </button>
                 <span className={`min-w-0 flex-1 [overflow-wrap:anywhere] ${done ? "text-ink-faint line-through" : ""}`}>
