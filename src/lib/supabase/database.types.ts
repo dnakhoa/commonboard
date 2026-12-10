@@ -704,7 +704,11 @@ export type Database = {
         Returns: string
       }
       add_card_label: {
-        Args: { label_name?: string; target_card: string; target_label?: string }
+        Args: {
+          label_name?: string
+          target_card: string
+          target_label?: string
+        }
         Returns: string
       }
       add_card_link: {
@@ -742,14 +746,8 @@ export type Database = {
           someday_column: string
         }[]
       }
-      archive_board: {
-        Args: { target_board: string }
-        Returns: undefined
-      }
-      archive_card: {
-        Args: { target_card: string }
-        Returns: undefined
-      }
+      archive_board: { Args: { target_board: string }; Returns: undefined }
+      archive_card: { Args: { target_card: string }; Returns: undefined }
       board_people: {
         Args: { target_board?: string }
         Returns: {
@@ -834,11 +832,11 @@ export type Database = {
         Returns: undefined
       }
       remove_card_file: { Args: { target_file: string }; Returns: string }
-      remove_card_link: { Args: { target_link: string }; Returns: undefined }
       remove_card_label: {
         Args: { target_card: string; target_label: string }
         Returns: undefined
       }
+      remove_card_link: { Args: { target_link: string }; Returns: undefined }
       remove_checklist_item: {
         Args: { target_item: string }
         Returns: undefined
@@ -855,23 +853,14 @@ export type Database = {
         Args: { person: string; target_board: string }
         Returns: undefined
       }
-      remove_label: {
-        Args: { target_label: string }
-        Returns: undefined
-      }
+      remove_label: { Args: { target_label: string }; Returns: undefined }
       rename_card: {
         Args: { card_title: string; target_card: string }
         Returns: undefined
       }
       reopen_day: { Args: { closing_day: string }; Returns: undefined }
-      restore_board: {
-        Args: { target_board: string }
-        Returns: undefined
-      }
-      restore_card: {
-        Args: { target_card: string }
-        Returns: undefined
-      }
+      restore_board: { Args: { target_board: string }; Returns: undefined }
+      restore_card: { Args: { target_card: string }; Returns: undefined }
       send_to_someday: {
         Args: { target_card: string }
         Returns: {
@@ -911,11 +900,11 @@ export type Database = {
         Args: { is_done: boolean; target_item: string }
         Returns: undefined
       }
-      set_nudge_time: { Args: { nudge: string }; Returns: undefined }
       set_column_limit: {
         Args: { new_limit?: number; target_column: string }
         Returns: undefined
       }
+      set_nudge_time: { Args: { nudge: string }; Returns: undefined }
       share_board: {
         Args: {
           invitee_email: string
