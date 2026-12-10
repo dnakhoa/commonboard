@@ -136,8 +136,13 @@ has no account saves the invite but can't make the account: let that email in as
 the board is theirs when they first sign in.
 
 The emails come from the templates in `supabase/templates/`. A hosted project needs them pasted
-into Authentication, Email Templates ("Magic link" and "Confirm signup"), or invites go out as
-plain sign-in emails.
+into Authentication, Email Templates ("Magic link" and "Confirm signup"), with the subject "Your
+CommonBoard sign-in link", or invites go out as plain sign-in emails.
+
+On Supabase's free plan, connect your own email service first (Authentication, SMTP Settings, with
+any SMTP provider). Without it Supabase won't let you change the templates, and its built-in
+mailer only sends to members of the project's Supabase team, so nobody else gets a sign-in or
+invite email.
 
 ## Contributing
 
