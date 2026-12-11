@@ -57,7 +57,12 @@ export function SkyShell({
     <SkyContext value={sky}>
       <TimeZoneContext value={timeZone}>
         <div data-sky={sky} className={className}>
-          <div aria-hidden="true" className="sky-backdrop" />
+          <div aria-hidden="true" className="sky-backdrop">
+            {/* One layer per sky; globals.css fades in the one `data-sky` names. */}
+            <div className="sky-layer sky-layer-morning" />
+            <div className="sky-layer sky-layer-dusk" />
+            <div className="sky-layer sky-layer-night" />
+          </div>
           {children}
         </div>
       </TimeZoneContext>

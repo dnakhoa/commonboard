@@ -410,12 +410,25 @@ html:not(.dark) [data-sky="night"] {
 }
 
 @layer components {
-  /* The sky itself: fixed behind everything, filling the screen. */
+  /*
+   * The sky itself: fixed behind everything, filling the screen. Three stacked layers, one per
+   * sky, and `data-sky` moves their opacity, so dusk and dark mode crossfade over two seconds
+   * (prototype approved 11 Dec 2026) instead of snapping. Gradients don't transition, which is
+   * why the skies are layers rather than one background. Reduced motion keeps the old snap.
+   */
   .sky-backdrop {
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
+  }
+  .sky-layer {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 2s ease;
+  }
+  .sky-layer-morning {
     background:
       radial-gradient(520px 360px at 26% 4%, var(--color-sky-morning-glow-1) 0%, transparent 70%),
       radial-gradient(1000px 640px at 96% -12%, var(--color-sky-morning-glow-2) 0%, transparent 60%),
@@ -423,24 +436,33 @@ html:not(.dark) [data-sky="night"] {
       radial-gradient(700px 520px at 78% 88%, var(--color-sky-morning-glow-4) 0%, transparent 66%),
       linear-gradient(180deg, var(--color-sky-morning-top) 0%, var(--color-sky-morning-middle) 55%, var(--color-sky-morning-bottom) 100%);
   }
-  [data-sky="dusk"] .sky-backdrop {
+  .sky-layer-dusk {
     background:
       radial-gradient(1000px 520px at 70% 112%, var(--color-sky-dusk-glow-1) 0%, transparent 60%),
       radial-gradient(800px 600px at 12% 100%, var(--color-sky-dusk-glow-2) 0%, transparent 62%),
       radial-gradient(900px 700px at 80% -10%, var(--color-sky-dusk-glow-3) 0%, transparent 70%),
       linear-gradient(180deg, var(--color-sky-dusk-top) 0%, var(--color-sky-dusk-middle) 52%, var(--color-sky-dusk-bottom) 100%);
   }
-  [data-sky="night"] .sky-backdrop,
-  html.dark [data-sky] .sky-backdrop {
+  .sky-layer-night {
     background:
       radial-gradient(900px 520px at 72% 118%, var(--color-sky-night-glow-1) 0%, transparent 58%),
       radial-gradient(760px 560px at 8% 104%, var(--color-sky-night-glow-2) 0%, transparent 60%),
       linear-gradient(180deg, var(--color-sky-night-top) 0%, var(--color-sky-night-middle) 55%, var(--color-sky-night-bottom) 100%);
   }
-  /* A few stars at dusk and night. */
-  [data-sky="dusk"] .sky-backdrop::after,
-  [data-sky="night"] .sky-backdrop::after,
-  html.dark [data-sky] .sky-backdrop::after {
+  [data-sky="morning"] .sky-layer-morning,
+  [data-sky="dusk"] .sky-layer-dusk,
+  [data-sky="night"] .sky-layer-night,
+  html.dark [data-sky] .sky-layer-night {
+    opacity: 1;
+  }
+  /* Dark mode always shows night, whichever sky the clock says. */
+  html.dark [data-sky] .sky-layer-morning,
+  html.dark [data-sky] .sky-layer-dusk {
+    opacity: 0;
+  }
+  /* A few stars at dusk and night. They live on their layers, so they fade in with the sky. */
+  .sky-layer-dusk::after,
+  .sky-layer-night::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -583,7 +605,26 @@ button:not(:disabled),
   40%, 80% { transform: translateX(6px); }
 }
 @media (prefers-reduced-motion: reduce) {
+  .sky-layer { transition: none; }
   .done-burst { display: none; }
   .done-pop { animation: none; }
   .code-caret, .code-shake { animation: none; }
+  .reveal { animation: none !important; }
+}
+
+/*
+ * The welcome page's sections fade up as they enter (prototype approved 11 Dec 2026). Pure CSS,
+ * via a scroll-driven view() timeline, so the page stays a static file with no JavaScript; a
+ * browser without the timeline, and reduced motion, shows the page as it always was.
+ */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: reveal-fade-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 55%;
+  }
+}
+@keyframes reveal-fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
 }
