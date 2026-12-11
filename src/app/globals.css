@@ -604,18 +604,12 @@ button:not(:disabled),
   20%, 60% { transform: translateX(-6px); }
   40%, 80% { transform: translateX(6px); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .sky-layer { transition: none; }
-  .done-burst { display: none; }
-  .done-pop { animation: none; }
-  .code-caret, .code-shake { animation: none; }
-  .reveal { animation: none !important; }
-}
-
 /*
  * The welcome page's sections fade up as they enter (prototype approved 11 Dec 2026). Pure CSS,
  * via a scroll-driven view() timeline, so the page stays a static file with no JavaScript; a
- * browser without the timeline, and reduced motion, shows the page as it always was.
+ * browser without the timeline, and reduced motion, shows the page as it always was. This sits
+ * above the reduced-motion block below, so the block's plain `animation: none` wins without
+ * needing !important.
  */
 @supports (animation-timeline: view()) {
   .reveal {
@@ -627,4 +621,12 @@ button:not(:disabled),
 @keyframes reveal-fade-up {
   from { opacity: 0; transform: translateY(18px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-layer { transition: none; }
+  .done-burst { display: none; }
+  .done-pop { animation: none; }
+  .code-caret, .code-shake { animation: none; }
+  .reveal { animation: none; }
 }

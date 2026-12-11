@@ -6,6 +6,9 @@ import { type Sky, skyFor } from "@/lib/theme/sky";
 const SkyContext = createContext<Sky>("morning");
 const TimeZoneContext = createContext("UTC");
 
+/** The skies, painted in this order so the night layer covers when dark mode forces it. */
+const SKIES: Sky[] = ["morning", "dusk", "night"];
+
 /** The sky showing now (morning, dusk or night), for a client component that changes with it. */
 export function useSky(): Sky {
   return useContext(SkyContext);
@@ -59,9 +62,9 @@ export function SkyShell({
         <div data-sky={sky} className={className}>
           <div aria-hidden="true" className="sky-backdrop">
             {/* One layer per sky; globals.css fades in the one `data-sky` names. */}
-            <div className="sky-layer sky-layer-morning" />
-            <div className="sky-layer sky-layer-dusk" />
-            <div className="sky-layer sky-layer-night" />
+            {SKIES.map((layer) => (
+              <div key={layer} className={`sky-layer sky-layer-${layer}`} />
+            ))}
           </div>
           {children}
         </div>
