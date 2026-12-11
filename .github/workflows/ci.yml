@@ -1,7 +1,7 @@
 name: CI
 
-# Pull requests, and pushes to main only: other branches are checked by the pre-push hook and
-# by their pull request, which keeps Actions minutes down.
+# Pull requests, and pushes to main only: other branches are checked by their pull request, which
+# keeps Actions minutes down. There is no pre-push hook; CI is the check.
 on:
   pull_request:
   push:

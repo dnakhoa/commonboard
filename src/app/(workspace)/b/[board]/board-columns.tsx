@@ -226,7 +226,7 @@ export function BoardColumns({
       setBurstId(card.id);
       window.setTimeout(
         () => setBurstId((current) => (current === card.id ? null : current)),
-        900,
+        1200,
       );
     }
     setProblems((current) => withoutKey(current, card.id));

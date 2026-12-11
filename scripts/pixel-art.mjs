@@ -32,16 +32,26 @@ const PALETTE = {
   u: "#8FB3C7", // water dark
   p: "#E7AFB9", // lotus pink
   o: "#D4859A", // lotus deep pink
-  y: "#EDEFF2", // steam
+  y: "#B9C2CC", // steam (visible on the light window)
   f: "#F4F1E8", // koi cream
   e: "#DE9568", // koi orange
 };
+
+/**
+ * Dark mode needs a second file only for a sprite that is all ink (the ensō): its ink turns light
+ * so it holds on the dark window and the night sky. Filled sprites read on dark as they are; their
+ * outline simply sinks into the background, so they opt out.
+ */
+const DARK_PALETTE = { ...PALETTE, k: "#AEB8C3" };
 
 /** Hand-drawn 32×32 grids. Mirror rows are the left 16 columns. */
 const SPRITES = [
   {
     name: "cairn",
     note: "Balanced stones — for empty states and quiet loading moments.",
+    inline: true,
+    // Each stone's rows, bottom first, so the app can set them down one at a time.
+    stones: [[21, 30], [14, 21], [7, 14], [3, 7]],
     mirror: true,
     rows: [
       "................",
@@ -80,42 +90,43 @@ const SPRITES = [
   },
   {
     name: "enso",
+    darkInk: true,
     note: "Brush-drawn circle — the mark of an unfinished, open practice.",
     build: buildEnso,
   },
   {
     name: "lotus",
-    note: "Lotus on still water — for calm confirmations.",
+    note: "Lotus on its pad, on still water — for calm confirmations.",
     mirror: true,
     rows: [
       "................",
       "................",
       "................",
       "................",
-      "...............p",
-      "..............pp",
-      "..............pp",
-      "...........p.opp",
-      "..........po.opp",
-      "......pp.ppoooop",
-      ".....ppp.pppoooo",
-      "....opppoooooooo",
-      "......ooooookstt",
-      "............kttt",
-      ".............www",
-      "..............w.",
-      "...gggggg.......",
-      "..gghhgggg......",
-      "...gggggg.......",
-      "...........u....",
       "................",
+      "...............k",
+      "..............kp",
+      ".............kpp",
+      ".........kk..kpo",
+      "........kppkkkpo",
+      "........kppppkpo",
+      "........kppppkpo",
+      "........kppppppo",
+      ".....kkkkkpppppo",
+      "....kppppkpppppo",
+      "....kpppppoooooo",
+      ".....kppppoooooo",
+      "......kpppoooooo",
+      ".......kkpoooooo",
+      ".........kkkoooo",
+      "........ggggkkkk",
+      "....gggggggggggg",
+      "...hgggggggggggg",
+      "....hhhhgggggggg",
+      "........hhhhhhhh",
       "................",
-      "................",
-      "................",
-      "................",
-      "................",
-      "................",
-      "................",
+      "......uuu.......",
+      "..............uu",
       "................",
       "................",
       "................",
@@ -133,15 +144,15 @@ const SPRITES = [
       ".kkkkkkkkkkkkkkk",
       "krrrrrrrrrrrrrrr",
       ".kqqqqqqqqqqqqqq",
-      "................",
+      "..............kr",
       "....kkkkkkkkkkkk",
       "....rrrrkrkrrrrr",
       "....kkkkkrkkkkkk",
       "........krk.....",
       "........krk.....",
-      "........krk....k",
-      "........krk....r",
-      "........krk....k",
+      "........krk.....",
+      "........krk.....",
+      "........krk.....",
       "........krk.....",
       "........krk.....",
       "........krk.....",
@@ -164,6 +175,8 @@ const SPRITES = [
   {
     name: "tea",
     note: "Tea bowl with rising steam — for a pause, or a done column.",
+    inline: true,
+    layers: { steam: "y" },
     rows: [
       "................................",
       "................................",
@@ -180,7 +193,7 @@ const SPRITES = [
       "............yy....yy............",
       ".........kkkkkkkkkkkkkk.........",
       ".........kggggggggggggk.........",
-      ".........kggggggggggyyk.........",
+      ".........kggggggggggbbk.........",
       "........kttttttttttttttk........",
       "........ktsssssssssssstk........",
       "........ktsssssssssssstk........",
@@ -277,7 +290,7 @@ const SPRITES = [
   },
   {
     name: "koi",
-    note: "Koi with ripples — for activity and gentle motion.",
+    note: "Koi seen from above, with ripples — for activity and gentle motion.",
     rows: [
       "................................",
       "................................",
@@ -285,27 +298,27 @@ const SPRITES = [
       "................................",
       "................................",
       "................................",
+      "....u...u.......................",
+      ".....uuu........................",
+      ".................k..............",
+      "................kwkk............",
+      "................kwwwk...........",
+      "....kk...........kwwwkkk........",
+      "...kwwk.......kkkkeeffffkk......",
+      "...kwwfk...kkkfeeeeeffffekk.....",
+      "...kwwffkkkffffeeeeeeeffeeek....",
+      "....kkfffffffffeeeeeeeffeeeek...",
+      "....kkfffffeeeffffffffffeeeek...",
+      "...kwwffkkkeeeffffffffffeeek....",
+      "...kwwfk...kkkffffffffffekk.....",
+      "...kwwk.......kkkkffffffkk......",
+      "....kk...........kwwwkkk........",
+      "................kwwwk...........",
+      "................kwkk............",
+      ".................k..............",
       "................................",
-      "................................",
-      "........uu.........uu...........",
-      ".........u...........u..........",
-      "..........................kk....",
-      ".........................kwwk...",
-      "......kkkkkkkkkkkkkkk....kwwk...",
-      "....kkeeeeffffffeeeek..kwwwk....",
-      "....keeeeeffffffeeeekkkwwwwk....",
-      "....kekeeeffffffeeeekkkwwwwk....",
-      "....kekeeeffffffeeeekkkwwwwk....",
-      "....keeeeeffffffeeeekkkwwwwk....",
-      "....kkeeeeffffffeeeek..kwwwk....",
-      "......kkkkkkkkkkkkkkk....kwwk...",
-      ".........................kwwk...",
-      "..........................kk....",
-      "......uu........uu..............",
-      ".......u..........u.............",
-      "................................",
-      "................................",
-      "................................",
+      "......................u...u.....",
+      ".......................uuu......",
       "................................",
       "................................",
       "................................",
@@ -361,30 +374,79 @@ function gridOf(sprite) {
   });
 }
 
-function toSvg(name, grid) {
-  const rects = [];
+/**
+ * One <rect> per run of same-coloured pixels. A sprite's `layers` ({ className: "chars" }) put
+ * the runs of those characters in a <g class="className"> after the rest, so CSS can move one
+ * part (the tea's steam) without touching the others.
+ */
+function runsOf(grid, palette = PALETTE, layers = {}) {
+  const layerOf = (ch) => Object.keys(layers).find((cls) => layers[cls].includes(ch));
+  const groups = { "": [] };
+  for (const cls of Object.keys(layers)) groups[cls] = [];
   for (let y = 0; y < grid.length; y++) {
     let runStart = -1;
-    let runColor = "";
+    let runChar = ".";
     for (let x = 0; x <= grid[y].length; x++) {
       const ch = grid[y][x] ?? ".";
-      const color = PALETTE[ch];
-      if (color !== runColor) {
-        if (runColor) {
-          rects.push(
-            `<rect x="${runStart}" y="${y}" width="${x - runStart}" height="1" fill="${runColor}"/>`,
-          );
-        }
+      if (ch !== runChar) {
+        if (runChar !== ".") groups[layerOf(runChar) ?? ""].push([runStart, y, x - runStart, palette[runChar]]);
         runStart = x;
-        runColor = color ?? "";
+        runChar = ch;
       }
     }
   }
+  return groups;
+}
+
+function toSvg(name, grid, palette = PALETTE, layers = {}) {
+  const rect = ([x, y, w, fill]) => `<rect x="${x}" y="${y}" width="${w}" height="1" fill="${fill}"/>`;
+  const groups = Object.fromEntries(
+    Object.entries(runsOf(grid, palette, layers)).map(([cls, runs]) => [cls, runs.map(rect)]),
+  );
+  const layered = Object.keys(layers).flatMap((cls) =>
+    groups[cls].length ? [`<g class="${cls}">`, ...groups[cls], `</g>`] : [],
+  );
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" shape-rendering="crispEdges">`,
     `<title>${name}</title>`,
-    ...rects,
+    ...groups[""],
+    ...layered,
     `</svg>`,
+    "",
+  ].join("\n");
+}
+
+/**
+ * The sprites the app draws inline (so CSS can reach their parts), as a TypeScript module: each
+ * is its runs [x, y, width, fill], its layers' runs, and any stone rows. One named export per
+ * sprite keeps unused ones out of the bundle.
+ */
+function toModule(sprites) {
+  const json = (value) => JSON.stringify(value);
+  const body = sprites.map(({ name, grid, layers, stones }) => {
+    const { "": runs, ...layered } = runsOf(grid, PALETTE, layers);
+    const lines = [`export const ${name}: PixelSprite = {`, `  name: ${json(name)},`, `  runs: ${json(runs)},`];
+    lines.push(`  layers: ${json(layered)},`);
+    if (stones) lines.push(`  stones: ${json(stones)},`);
+    lines.push("};");
+    return lines.join("\n");
+  });
+  return [
+    "// Generated by scripts/pixel-art.mjs: edit the grids there and run `node scripts/pixel-art.mjs`.",
+    "",
+    "/** A run of same-coloured pixels on one row: x, y, width, fill. */",
+    "export type PixelRun = readonly [number, number, number, string];",
+    "",
+    "export type PixelSprite = {",
+    "  name: string;",
+    "  runs: readonly PixelRun[];",
+    "  /** Runs a part of the sprite moves alone, by class name (the tea's steam). */",
+    "  layers: Readonly<Record<string, readonly PixelRun[]>>;",
+    "  /** Rows [from, to) of each stone, bottom first (the cairn). */",
+    "  stones?: readonly (readonly [number, number])[];",
+    "};",
+    "",
+    body.join("\n\n"),
     "",
   ].join("\n");
 }
@@ -474,11 +536,20 @@ const isMain = Boolean(process.argv[1]) && import.meta.url === pathToFileURL(pro
 if (isMain) {
   const outDir = resolve(dirname(fileURLToPath(import.meta.url)), "../public/art/zen");
   mkdirSync(outDir, { recursive: true });
-  const grids = SPRITES.map((sprite) => ({ name: sprite.name, grid: gridOf(sprite) }));
-  for (const { name, grid } of grids) {
-    writeFileSync(`${outDir}/${name}.svg`, toSvg(name, grid));
+  const grids = SPRITES.map((sprite) => ({ ...sprite, grid: gridOf(sprite) }));
+  for (const { name, grid, layers, darkInk } of grids) {
+    writeFileSync(`${outDir}/${name}.svg`, toSvg(name, grid, PALETTE, layers));
     console.log(`wrote ${outDir}/${name}.svg`);
+    if (darkInk) {
+      writeFileSync(`${outDir}/${name}-dark.svg`, toSvg(name, grid, DARK_PALETTE, layers));
+      console.log(`wrote ${outDir}/${name}-dark.svg`);
+    }
   }
+
+  const moduleOut = resolve(dirname(fileURLToPath(import.meta.url)), "../src/components/pixel-art/sprites.ts");
+  mkdirSync(dirname(moduleOut), { recursive: true });
+  writeFileSync(moduleOut, toModule(grids.filter((sprite) => sprite.inline)));
+  console.log(`wrote ${moduleOut}`);
 
   const previewArg = process.argv.indexOf("--preview");
   if (previewArg !== -1 && process.argv[previewArg + 1]) {

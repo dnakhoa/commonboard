@@ -905,6 +905,12 @@ export type Database = {
         Returns: undefined
       }
       set_nudge_time: { Args: { nudge: string }; Returns: undefined }
+      settle_left_open: {
+        Args: { choices?: Json }
+        Returns: {
+          did_not_fit: string
+        }[]
+      }
       share_board: {
         Args: {
           invitee_email: string

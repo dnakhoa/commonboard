@@ -36,7 +36,9 @@ done carefully underneath: how a card moves, what counts as done, and what the b
 - A card limit on any column, shown as a warning when the column goes over.
 - Drag and drop, with undo.
 - Board, List, Calendar and Timeline views of the same cards.
-- Home: My Day, This evening, Someday, and Close the day.
+- Home: My Day, This evening, Someday, and Close the day. If you skip closing a day, Home offers
+  that day's unfinished picks back for a week: bring them to today, send them to Someday or let
+  them go.
 - Cards that come back a set number of days after you finish them.
 - Search across cards and boards, and a few keyboard shortcuts.
 - Sharing a board by email. People can edit it or only view it, see only that board, and can
@@ -100,7 +102,7 @@ Requires Node.js 22.12 or later, Docker, and the [Supabase CLI](https://supabase
 ```bash
 git clone https://github.com/dnakhoa/commonboard.git
 cd commonboard
-npm install                  # also installs the pre-push hook
+npm install
 supabase start               # local Supabase in Docker, with the migrations applied
 cp .env.example .env.local   # the local stack's URL and publishable key
 npm run dev
@@ -109,7 +111,7 @@ npm run dev
 Then open <http://localhost:3000> and sign in with any email address. The sign-in link lands in
 the local mail catcher at <http://127.0.0.1:54324>.
 
-Checks:
+Checks (nothing runs them on push; CI runs lint, typecheck and tests on every pull request):
 
 ```bash
 npm run lint

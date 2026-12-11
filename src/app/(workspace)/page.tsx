@@ -1,20 +1,23 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { SettlingCairn } from "@/components/pixel-art/pixel-sprite";
 import { COLUMN_TYPES, type ColumnType } from "@/lib/boards/column-types";
 import { mondayOf, todayIn } from "@/lib/calendar/calendar";
 import { planOrder } from "@/lib/home/evening";
+import { leftOpen, leftOpenHeading } from "@/lib/home/left-open";
 import { todaySections } from "@/lib/home/today";
 import { isLookBackDay, weekLookBack } from "@/lib/home/week";
 import { personFromClaims } from "@/lib/people/person";
 import { createRequestDb } from "@/lib/supabase/server";
 import { listMyBoards } from "@/server/boards";
-import { listMyDayByPart } from "@/server/my-day";
+import { listLeftOpenPicks, listMyDayByPart } from "@/server/my-day";
 import { listAddTargets, listMyWork, type WorkCard } from "@/server/work";
 import { ensureMyWorkspace } from "@/server/workspaces";
 import { BoardTiles } from "./board-tiles";
 import { DayClosed } from "./day-closed";
 import { FirstRun } from "./first-run";
 import { HomeQuickAdd } from "./home-quick-add";
+import { LeftOpen } from "./left-open";
 import { EveningSection, FromTodaySection, HomeCard, MyDayProvider, MyDaySection, WeekLookBack } from "./my-day";
 import { readMyClosing } from "./my-closing";
 import { OnThisDay } from "./on-this-day";
@@ -59,9 +62,20 @@ async function Today() {
     );
   }
 
-  const { boards, work, targets, timeZone, now, picks, day } = today;
+  const { boards, work, targets, timeZone, now, picks, leftOpenPicks, day } = today;
   const sections = todaySections(work, now);
   const more = sections.toDoCount - sections.upNext.length;
+  const stillOpen = leftOpen(work, leftOpenPicks, [...picks.day, ...picks.evening]);
+  const stillOpenStrip =
+    stillOpen.length > 0 ? (
+      <LeftOpen
+        {...leftOpenHeading(
+          stillOpen.map((open) => open.day),
+          day,
+        )}
+        cards={stillOpen.map(({ card, meta }) => ({ id: card.id, title: card.title, colour: card.board.colour, meta }))}
+      />
+    ) : null;
 
   return (
     <MyDayProvider picked={picks}>
@@ -77,7 +91,7 @@ async function Today() {
 
         <div className="flex flex-wrap items-start gap-8">
           <div className="flex min-w-0 flex-[999_1_460px] flex-col gap-7">
-            <TodayPlan work={work} timeZone={timeZone} now={now} />
+            <TodayPlan work={work} timeZone={timeZone} now={now} stillOpen={stillOpenStrip} />
             <Section
               title="Doing now"
               type="doing"
@@ -130,19 +144,32 @@ async function Today() {
 /**
  * My Day and This evening, in the order the clock asks for. Before five: My Day, then This
  * evening as a small night card. From five: This evening as a big night card, then the day's
- * picks as a quiet list.
+ * picks as a quiet list. `stillOpen`, the picks left open on an earlier day, sits right above
+ * today's picks.
  */
-function TodayPlan({ work, timeZone, now }: { work: WorkCard[]; timeZone: string; now: Date }) {
+function TodayPlan({
+  work,
+  timeZone,
+  now,
+  stillOpen,
+}: {
+  work: WorkCard[];
+  timeZone: string;
+  now: Date;
+  stillOpen: React.ReactNode;
+}) {
   if (planOrder(now, timeZone)[0] === "evening") {
     return (
       <div className="flex flex-col gap-4 md:gap-[22px]">
         <EveningSection work={work} timeZone={timeZone} big />
+        {stillOpen}
         <FromTodaySection work={work} />
       </div>
     );
   }
   return (
     <div className="flex flex-col gap-[14px] md:gap-[22px]">
+      {stillOpen}
       <MyDaySection work={work} timeZone={timeZone} />
       <div className="grid items-start gap-[14px] md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         <EveningSection work={work} timeZone={timeZone} />
@@ -167,7 +194,7 @@ async function readToday() {
   // Read after the request's own data, so the page is rendered for this visit, not prerendered.
   const now = new Date();
   const day = todayIn(now, workspace.timeZone);
-  const picks = await listMyDayByPart(db, day);
+  const [picks, leftOpenPicks] = await Promise.all([listMyDayByPart(db, day), listLeftOpenPicks(db, day)]);
   return {
     person,
     boards,
@@ -177,6 +204,7 @@ async function readToday() {
     now,
     day,
     picks,
+    leftOpenPicks,
   };
 }
 
@@ -205,7 +233,8 @@ function Section({
         {hint && <span className="text-[13px] text-ink-faint">{hint}</span>}
       </div>
       {children.length === 0 ? (
-        <p className="rounded-xl bg-column p-[14px] text-[14px] text-ink-muted">
+        <p className="m-0 flex items-center gap-2 rounded-xl bg-column py-2 pr-[14px] pl-2 text-[14px] leading-5 text-ink-muted md:gap-3 md:pl-[10px]">
+          <SettlingCairn className="size-8" />
           {empty}
         </p>
       ) : (

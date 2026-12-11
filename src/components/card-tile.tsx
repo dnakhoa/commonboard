@@ -2,6 +2,7 @@
 
 import { Menu } from "@base-ui/react/menu";
 import { Archive, MoreHorizontal } from "lucide-react";
+import { DoneRipple } from "@/components/done-ripple";
 import { MENU_ITEM, MENU_LABEL, MENU_POPUP } from "@/components/ui/styles";
 import { BOARD_COLOUR_CLASSES, type BoardColour } from "@/lib/boards/colours";
 import { COLUMN_TYPES, type ColumnType } from "@/lib/boards/column-types";
@@ -15,8 +16,6 @@ export type DueChoice = { label: string; hint: string; day: string | null };
 
 /** A repeating card's line: "Every day", or "Back tomorrow" once it's done, and its last two weeks. */
 export type RepeatLine = { label: string; dots: RepeatDot[] | null };
-
-const BURST_COLOURS = ["var(--color-done-fill)", "var(--color-accent)", "var(--color-type-waiting)", "var(--color-burst-pink)"];
 
 /**
  * The one card design, used wherever a card appears. Given `moveTo`, a ⋯ button opens a menu
@@ -64,7 +63,7 @@ export function CardTile({
   selected?: boolean;
   /** The focus timer is running on this card. */
   focusing?: boolean;
-  /** Just done: a burst of colour around its check. */
+  /** Just done: soft rings spread from its check. */
   burst?: boolean;
   /** Why the card's last move was refused, with a way to try it again. */
   problem?: { reason: string; onRetry: () => void };
@@ -124,21 +123,12 @@ export function CardTile({
             className="group/check relative z-10 -my-[10px] -mr-[6px] -ml-[10px] flex size-11 flex-none items-center justify-center rounded-xl"
           >
             <span
-              className={`relative flex size-6 items-center justify-center rounded-full border-2 transition-colors duration-150 motion-reduce:transition-none ${done ? "border-done-fill bg-done-fill text-surface" : "border-field-line bg-surface text-transparent group-hover/check:border-done-fill group-hover/check:text-done-fill"} ${burst ? "done-pop" : ""}`}
+              className={`relative flex size-6 items-center justify-center rounded-full border-2 transition-colors duration-150 motion-reduce:transition-none ${done ? "border-done-fill bg-done-fill text-surface" : "border-field-line bg-surface text-transparent group-hover/check:border-done-fill group-hover/check:text-done-fill"} ${burst ? "done-settle" : ""}`}
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M5 12.5l4.5 4.5L19 7.5" />
               </svg>
-              {burst && (
-                <span className="done-burst" aria-hidden="true">
-                  {Array.from({ length: 10 }, (_, i) => (
-                    <i
-                      key={i}
-                      style={{ "--a": `${i * 36}deg`, "--c": BURST_COLOURS[i % BURST_COLOURS.length] } as React.CSSProperties}
-                    />
-                  ))}
-                </span>
-              )}
+              {burst && <DoneRipple />}
             </span>
           </button>
         )}
