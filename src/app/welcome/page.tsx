@@ -126,7 +126,7 @@ export default function WelcomePage() {
         )}
       </header>
 
-      <div className={`${SECTION} pt-14`}>
+      <div className={`${SECTION} reveal pt-14`}>
         <div className="glass-window rounded-window p-[10px]">
           <Image
             src="/landing/home.jpg"
@@ -146,7 +146,7 @@ export default function WelcomePage() {
         </div>
       </div>
 
-      <section id="why" className={`${SECTION} flex flex-col gap-7 pt-28`}>
+      <section id="why" className={`${SECTION} reveal flex flex-col gap-7 pt-28`}>
         <div className="flex max-w-[640px] flex-col gap-3">
           <span className={KICKER}>Why I made it</span>
           <h2 className={H2}>I tried the usual four first.</h2>
@@ -165,7 +165,7 @@ export default function WelcomePage() {
         </p>
       </section>
 
-      <section className={`${SECTION} pt-28`}>
+      <section className={`${SECTION} reveal pt-28`}>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] items-center gap-10">
           <div className="flex flex-col gap-[22px]">
             <h2 className={H2}>What’s in it.</h2>
@@ -194,7 +194,7 @@ export default function WelcomePage() {
         </div>
       </section>
 
-      <section className={`${SECTION} flex flex-col gap-3 pt-28`}>
+      <section className={`${SECTION} reveal flex flex-col gap-3 pt-28`}>
         <h2 className={`${H2} pb-2`}>A few rules it sticks to.</h2>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-x-8">
           {RULES.map(([title, text], i) => (
@@ -207,7 +207,7 @@ export default function WelcomePage() {
         </div>
       </section>
 
-      <section id="fork" className={`${SECTION} pt-28`}>
+      <section id="fork" className={`${SECTION} reveal pt-28`}>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] items-center gap-9 rounded-window bg-ink p-[clamp(28px,5vw,56px)] text-canvas">
           <div className="flex flex-col gap-4">
             <h2 className={H2}>Fork it.</h2>
@@ -232,7 +232,7 @@ export default function WelcomePage() {
         </div>
       </section>
 
-      <section className={`${SECTION} pt-28`}>
+      <section className={`${SECTION} reveal pt-28`}>
         <div className="glass-window flex flex-wrap items-center gap-7 rounded-window p-[clamp(24px,4vw,44px)]">
           <span
             aria-hidden="true"
@@ -265,7 +265,7 @@ export default function WelcomePage() {
         </div>
       </section>
 
-      <section className={`${SECTION} flex flex-col items-center gap-[18px] pt-[120px] pb-10 text-center`}>
+      <section className={`${SECTION} reveal flex flex-col items-center gap-[18px] pt-[120px] pb-10 text-center`}>
         <h2 className="m-0 max-w-[720px] font-display text-[clamp(32px,4.2vw,52px)] leading-[1.05] font-semibold tracking-[-0.02em]">
           Try it, or take the code.
         </h2>
