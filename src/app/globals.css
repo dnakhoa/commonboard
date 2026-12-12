@@ -475,6 +475,39 @@ html:not(.dark) [data-sky="night"] {
       radial-gradient(1px 1px at 90% 26%, var(--color-star) 50%, transparent 51%),
       radial-gradient(1.2px 1.2px at 15% 44%, var(--color-star) 50%, transparent 51%),
       radial-gradient(1px 1px at 96% 48%, var(--color-star) 50%, transparent 51%);
+    /* The stars breathe together, slowly — a sky settling rather than blinking. */
+    animation: sky-stars-breathe 9s ease-in-out infinite alternate;
+  }
+
+  /*
+   * The sky's quiet life (src/components/pixel-art/sky-life.tsx). Clouds drift across the morning,
+   * a bird crosses at dusk, fireflies come out at night — all pixel art, unhurried, never above
+   * the window: it stays behind the glass, where the blur softens it into weather. Each piece
+   * lives inside its own sky layer, so it fades in and out with the sky's own crossfade rather
+   * than switching on its own. Durations and delays are set inline per piece; a negative delay
+   * starts one part-way across, so the sky is already lived-in when the page first shows.
+   */
+  .sky-drift,
+  .sky-bird {
+    position: absolute;
+    left: 0;
+    will-change: transform;
+    animation: sky-cross linear infinite;
+  }
+  .sky-bird > .sky-bob {
+    display: block;
+    animation: sky-bob 3.8s ease-in-out infinite;
+  }
+  .sky-firefly {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 1px;
+    background: var(--color-star);
+    box-shadow: 0 0 6px 1px rgb(244 241 232 / 0.75);
+    animation:
+      sky-firefly-path var(--firefly-path, 12s) ease-in-out infinite alternate,
+      sky-firefly-blink var(--firefly-blink, 5.4s) ease-in-out infinite;
   }
 
   /* The frosted window. Solid when the browser can't blur, or the person asks for less
@@ -597,6 +630,11 @@ button:not(:disabled),
   66% { transform: translateY(-2px); opacity: 0.4; }
   100% { transform: translateY(0); opacity: 1; }
 }
+/* On a page someone rests on (Day closed), the tea keeps steaming for as long as they stay: the
+   wrapper on the sprite's svg restarts the steam without end. */
+.pixel-steam-forever .pixel-steam {
+  animation: pixel-steam 2.4s steps(1) infinite;
+}
 .pixel-stone {
   opacity: 0;
   animation: pixel-stone 0.5s steps(1) forwards;
@@ -605,6 +643,94 @@ button:not(:disabled),
   0% { opacity: 1; transform: translateY(-6.25%); }
   50%, 100% { opacity: 1; transform: none; }
 }
+/* The quiet sprites' own small lives: the koi wanders a few pixels around its still water and
+   pauses between darts (steps hold each position, so it moves in whole pixels); the bamboo leans
+   with a slow wind; the lotus rides its pad on water that barely moves. Whole pixels, slow, and
+   easy to miss — that is the point. */
+.pixel-koi {
+  animation: pixel-koi 13s steps(1) infinite;
+}
+@keyframes pixel-koi {
+  0%, 18% { transform: translate(0, 0); }
+  22%, 42% { transform: translate(2px, -1px); }
+  46%, 64% { transform: translate(0, 1px); }
+  68%, 88% { transform: translate(-2px, 0); }
+  92%, 100% { transform: translate(0, 0); }
+}
+.pixel-bamboo {
+  animation: pixel-bamboo 7s ease-in-out infinite alternate;
+}
+@keyframes pixel-bamboo {
+  from { transform: translateX(-1px); }
+  to { transform: translateX(1px); }
+}
+.pixel-lotus {
+  animation: pixel-lotus 6s ease-in-out infinite;
+}
+@keyframes pixel-lotus {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1px); }
+}
+/* The bird's wing, on its own layer inside the sprite: up, down, hold — two frames of flight. */
+.pixel-wing {
+  animation: pixel-wing 0.72s steps(1) infinite;
+}
+@keyframes pixel-wing {
+  0%, 49% { transform: translateY(0); }
+  50%, 100% { transform: translateY(3px); }
+}
+/* A cloud resting in place (the landing page's hero) drifts side to side, never crossing. */
+.pixel-cloud-drift {
+  animation: pixel-cloud-drift 16s ease-in-out infinite alternate;
+}
+@keyframes pixel-cloud-drift {
+  from { transform: translateX(-8px); }
+  to { transform: translateX(8px); }
+}
+/* The enso while a page reads its data: not a spinner. The open circle breathes, slowly, while
+   the person waits inside an unfinished practice. */
+.enso-breathe {
+  animation: enso-breathe 5s ease-in-out infinite;
+}
+@keyframes enso-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+/* An all-ink sprite (the enso) needs its light twin in the dark; whichever one is hidden, so a
+   single copy of the sprite cannot be told the mode. */
+.pixel-ink-dark {
+  display: none;
+}
+html.dark .pixel-ink-dark {
+  display: block;
+}
+html.dark .pixel-ink-light {
+  display: none;
+}
+/* What arrives once, gently: a card picked for My Day rises into its place; a board's lanes
+   settle as they first show (staggered by the columns' order); a quiet mark on a resting page
+   (a torii, a bonsai, a tea) fades up where it stands. One-shot, a third of a second, gone. */
+.card-arrive {
+  animation: card-arrive 0.28s ease-out;
+}
+@keyframes card-arrive {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.lane-arrive {
+  animation: lane-arrive 0.3s ease-out backwards;
+}
+@keyframes lane-arrive {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.arrive-soft {
+  animation: arrive-soft 0.5s ease-out;
+}
+@keyframes arrive-soft {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
 .done-pop {
   animation: done-pop 0.35s ease-out;
 }
@@ -612,6 +738,29 @@ button:not(:disabled),
   0% { transform: scale(0.7); }
   60% { transform: scale(1.15); }
   100% { transform: scale(1); }
+}
+/* The sky's own keyframes: a piece crosses from off-screen left to off-screen right (the duration
+   is the piece's own, set inline); the stars breathe together; a bird bobs on the wind it rides;
+   each firefly wanders its few pixels and pulses its light. */
+@keyframes sky-cross {
+  from { transform: translateX(-30vw); }
+  to { transform: translateX(115vw); }
+}
+@keyframes sky-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+@keyframes sky-stars-breathe {
+  from { opacity: 0.8; }
+  to { opacity: 0.45; }
+}
+@keyframes sky-firefly-path {
+  from { transform: translate(0, 0); }
+  to { transform: translate(22px, -14px); }
+}
+@keyframes sky-firefly-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.1; }
 }
 /* The sign-in code boxes: a blinking caret in the box that takes the next digit, and a shake
    when a code is refused. */
@@ -654,4 +803,12 @@ button:not(:disabled),
   .pixel-stone { animation: none; opacity: 1; }
   .code-caret, .code-shake { animation: none; }
   .reveal { animation: none; }
+  /* The sky's life stands still: the drifting, the crossing and the blinking stop, and what
+     would sit frozen mid-cross (a cloud half off-screen, a bird hung in the air) steps aside
+     entirely. The sprites that only breathe in place keep showing, at rest. */
+  .sky-drift, .sky-bird, .sky-firefly { display: none; }
+  .sky-layer-dusk::after, .sky-layer-night::after { animation: none; }
+  .pixel-wing, .pixel-koi, .pixel-bamboo, .pixel-lotus, .pixel-cloud-drift { animation: none; }
+  .enso-breathe { animation: none; }
+  .card-arrive, .lane-arrive, .arrive-soft { animation: none; }
 }
