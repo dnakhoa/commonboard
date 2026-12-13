@@ -17,6 +17,7 @@ import { RailBoards, ThisWeek } from "./board-tiles";
 import { DayClosed } from "./day-closed";
 import { FirstRun } from "./first-run";
 import { HomeQuickAdd } from "./home-quick-add";
+import { KoiPond } from "./koi-pond";
 import { LeftOpen } from "./left-open";
 import { EveningSection, FromTodaySection, HomeCard, MyDayProvider, MyDaySection, WeekLookBack } from "./my-day";
 import { readMyClosing } from "./my-closing";
@@ -140,6 +141,7 @@ async function Today() {
             <ThisWeek work={work} today={day} />
             <h2 className="text-[15px] font-semibold">Your boards</h2>
             <RailBoards boards={boards} work={work} today={day} />
+            <KoiPond />
           </aside>
         </div>
       </div>

@@ -51,6 +51,13 @@ const PALETTE = {
   J: "#F2C6A6", // the sun's rim
   K: "#F8DFC8", // the sun's face
   L: "#F3EBD3", // the moon
+  // The koi pond at the foot of Home's rail: water, palest in the open middle.
+  M: "#9FC0D2", // water in the shade of the bank
+  N: "#B5D0DE", // water against the bank
+  O: "#C5DBE7", // water, mid
+  P: "#D2E4EC", // water, pale
+  Q: "#F4F9FB", // a glint
+  R: "#DFECF2", // open water
 };
 
 /**
@@ -485,6 +492,8 @@ const GARDEN = [
   { name: "koi-b", width: 6, height: 3, note: "A cream and red koi." },
   { name: "lantern", width: 10, height: 17, note: "A stone lantern, on its own." },
   { name: "vignette", width: 96, height: 40, note: "Three stepping stones, for My Day with nothing picked." },
+  { name: "pond-water", width: 86, height: 112, note: "The koi pond's water, fading out at its rim; the koi swim over it." },
+  { name: "pond-bank", width: 86, height: 112, note: "The pond's banks, lily pads and blossom branch, drawn over the koi." },
 ];
 
 /** Read a garden grid from its text file and check its size and every character. */

@@ -37,6 +37,8 @@ per colour, `shape-rendering="crispEdges"`.
 | `garden/koi-a.svg`, `garden/koi-b.svg` | 6×3 | Two small koi that cross the pond |
 | `garden/lantern.svg` | 10×17 | A stone lantern on its own (not placed yet) |
 | `garden/vignette.svg` | 96×40 | Three stepping stones, for My Day with nothing picked |
+| `garden/pond-water.svg` | 86×112 | The koi pond's water, fading out at its rim; the koi swim over it |
+| `garden/pond-bank.svg` | 86×112 | The pond's banks, lily pads and blossom branch, drawn over the koi |
 
 The three 480×80 layers stack into one scene; everything else is placed on it in art pixels by
 [`home-garden.tsx`](../../../../src/app/(workspace)/home-garden.tsx). One art pixel is 2px on a

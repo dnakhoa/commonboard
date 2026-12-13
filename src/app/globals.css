@@ -1104,6 +1104,36 @@ html.dark .zs-land {
   to { transform: translate(252px, -216px); opacity: 0; }
 }
 
+/* The koi pond at the foot of Home's rail (koi-pond.tsx). It has no frame: its water fades out
+   at the rim, so it sits on the page itself, palest in the open middle. One art pixel is --u.
+   The koi are a canvas of one cell per art pixel, shown without smoothing; the banks lie over
+   them and let a click through to the water. In the dark theme the pond dims with the rest. */
+.zk {
+  --u: 3px;
+  position: relative;
+  width: calc(var(--u) * 86);
+  height: calc(var(--u) * 112);
+  margin: 10px auto 0;
+  animation: zs-fade 1.2s 0.5s ease-out backwards;
+}
+.zk > * {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.zk-koi {
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+.zk-bank {
+  pointer-events: none;
+}
+html.dark .zk {
+  filter: brightness(0.62) saturate(0.85);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sky-layer { transition: none; }
   .done-ripple { display: none; }
@@ -1124,7 +1154,7 @@ html.dark .zs-land {
      fireflies, the bird with the link) steps aside. Home settles in at once, and cards stay put
      under the pointer. */
   .zen-rise, .zs-in, .zs-glow, .zs-sun, .zs-mist, .zs-top, .zs-mid, .zs-koi-a, .zs-koi-b,
-  .zs-glint, .zs-stone-new, .zen-star, .zr-in, .zr-grow, .zr-pop, .zen-gate { animation: none; }
+  .zs-glint, .zs-stone-new, .zen-star, .zr-in, .zr-grow, .zr-pop, .zen-gate, .zk { animation: none; }
   .zs-petal, .zs-ring, .zen-fly, .zen-carry { display: none; }
   .zen-lift { transition: none; }
   .zen-lift:hover { transform: none; }
