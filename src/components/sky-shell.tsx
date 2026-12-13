@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
+import { SkyLife } from "@/components/pixel-art/sky-life";
 import { type Sky, skyFor } from "@/lib/theme/sky";
 
 const SkyContext = createContext<Sky>("morning");
@@ -61,9 +62,12 @@ export function SkyShell({
       <TimeZoneContext value={timeZone}>
         <div data-sky={sky} className={className}>
           <div aria-hidden="true" className="sky-backdrop">
-            {/* One layer per sky; globals.css fades in the one `data-sky` names. */}
+            {/* One layer per sky; globals.css fades in the one `data-sky` names. Each layer also
+                carries its own quiet life (sky-life.tsx), which fades in with it. */}
             {SKIES.map((layer) => (
-              <div key={layer} className={`sky-layer sky-layer-${layer}`} />
+              <div key={layer} className={`sky-layer sky-layer-${layer}`}>
+                <SkyLife sky={layer} />
+              </div>
             ))}
           </div>
           {children}
