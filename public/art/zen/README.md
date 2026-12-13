@@ -18,6 +18,31 @@ crisp at any size and scale like normal images.
 | `bonsai.svg` | Potted bonsai | A tended, living board |
 | `koi.svg` | Koi from above, with ripples | Activity and gentle motion |
 
+## The garden (`garden/`)
+
+The scene across Home's head is bigger pixel art in the same palette, plus a few colours of its
+own (capital letters in the generator's palette: far mountains, hills, blossom, pine, the sun and
+the moon). Each file is drawn one character per pixel in a text grid under
+[`scripts/pixel-art/garden/`](../../../../scripts/pixel-art/garden), and rendered as one `<path>`
+per colour, `shape-rendering="crispEdges"`.
+
+| File | Size | What it is |
+|---|---|---|
+| `garden/far.svg` | 480×80 | Far mountains with snow: the scene's back layer |
+| `garden/hills.svg` | 480×80 | Green hills, in front of the mist |
+| `garden/front.svg` | 480×80 | The ground: sand, the pond, pine, cherry, lantern and rocks |
+| `garden/grove.svg` | 44×64 | The bamboo grove; Home clips it into three bands that lean in the wind |
+| `garden/sun.svg` | 42×42 | The sun, morning and day (low at dusk) |
+| `garden/moon.svg` | 16×16 | The moon, in the sun's place at night and in the dark theme |
+| `garden/koi-a.svg`, `garden/koi-b.svg` | 6×3 | Two small koi that cross the pond |
+| `garden/lantern.svg` | 10×17 | A stone lantern on its own (not placed yet) |
+| `garden/vignette.svg` | 96×40 | Three stepping stones, for My Day with nothing picked |
+
+The three 480×80 layers stack into one scene; everything else is placed on it in art pixels by
+[`home-garden.tsx`](../../../../src/app/(workspace)/home-garden.tsx). One art pixel is 2px on a
+phone and 3px from `md` up, so every edge stays sharp. The scene is static files, so it stays out
+of the page's HTML and the JavaScript bundle.
+
 ## Usage
 
 ```html
@@ -57,4 +82,6 @@ node scripts/pixel-art.mjs --preview /tmp/zen-sheet.png
 ```
 
 The generator validates every row's width and every character against the
-palette, so a typo fails loudly instead of shipping a bent sprite.
+palette, so a typo fails loudly instead of shipping a bent sprite. The garden's
+grids are edited the same way, in their text files; the generator checks each
+one's width and height too.
