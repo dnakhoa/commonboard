@@ -796,6 +796,314 @@ html.dark .pixel-ink-light {
   to { opacity: 1; transform: translateY(0); }
 }
 
+/*
+ * Home in the garden (prototype approved 14 Dec 2026). Home's parts settle in, top to bottom, as
+ * the page first shows (each one's delay set inline), and its cards lift a little under the
+ * pointer. Not pixel art, so these move smoothly.
+ */
+.zen-rise {
+  animation: zen-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes zen-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.zen-lift {
+  transition-property: border-color, box-shadow, opacity, transform;
+}
+.zen-lift:hover {
+  transform: translateY(-2px);
+}
+/*
+ * The garden across Home's head (src/app/(workspace)/home-garden.tsx): one 480 × 80 scene that
+ * stands on the window's top edge, tucked 18px behind it, right-aligned and fading in from the
+ * left. One art pixel is --u everywhere in it (2px on a phone, 3px from md up), and every
+ * position, size and move is a whole number of them, so the art never blurs.
+ */
+.zs {
+  --u: 2px;
+  position: absolute;
+  inset: 0 0 -18px 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .zs {
+    --u: 3px;
+    border-radius: 0 26px 0 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 26%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 26%);
+  }
+}
+.zs-stage {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: calc(var(--u) * 480);
+  height: calc(var(--u) * 80);
+}
+/* Everything on the stage is placed in art pixels; a group (the sky, the land) fills it. */
+.zs-stage > *,
+.zs-group > * {
+  position: absolute;
+}
+.zs-group {
+  inset: 0;
+}
+/* The three layers fade in and rise four art pixels, a pixel at a time. */
+.zs-in {
+  animation:
+    zs-fade 1.2s ease-out backwards,
+    zs-in 1.2s steps(4) backwards;
+}
+@keyframes zs-fade {
+  from { opacity: 0; }
+}
+@keyframes zs-in {
+  from { transform: translateY(calc(var(--u) * 4)); }
+  to { transform: none; }
+}
+/* The sun rises into place, a pixel at a time, and its glow breathes. */
+.zs-glow {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 221 186 / 0.75), rgb(255 221 186 / 0));
+  animation: zs-glow 9s ease-in-out infinite alternate;
+}
+@keyframes zs-glow {
+  from { opacity: 0.65; }
+  to { opacity: 1; }
+}
+.zs-sun {
+  animation: zs-sunrise 2.6s steps(22) backwards;
+}
+@keyframes zs-sunrise {
+  from { transform: translateY(calc(var(--u) * 22)); }
+  to { transform: none; }
+}
+/* Mist lies between the far mountains and the hills, and moves a pixel at a time. */
+.zs-mist {
+  left: 0;
+  width: 200%;
+  height: var(--u);
+  background: repeating-linear-gradient(
+    90deg,
+    rgb(255 255 255 / 0.62) 0 calc(var(--u) * 46),
+    transparent calc(var(--u) * 46) calc(var(--u) * 74),
+    rgb(255 255 255 / 0.4) calc(var(--u) * 74) calc(var(--u) * 98),
+    transparent calc(var(--u) * 98) calc(var(--u) * 160)
+  );
+  animation: zs-mist 120s steps(160) infinite;
+}
+@keyframes zs-mist {
+  from { transform: translateX(calc(var(--u) * -160)); }
+  to { transform: none; }
+}
+/* The bamboo is one drawing in three bands: its top leans one pixel, then two, in a passing
+   wind, its middle one, a moment later; its foot stands. */
+.zs-top {
+  clip-path: inset(0 0 58% 0);
+  animation: zs-wind 7s steps(1) infinite;
+}
+.zs-mid {
+  clip-path: inset(42% 0 30% 0);
+  animation: zs-wind-mid 7s steps(1) 0.35s infinite;
+}
+.zs-foot {
+  clip-path: inset(70% 0 0 0);
+}
+@keyframes zs-wind {
+  0%, 56% { transform: none; }
+  58%, 66% { transform: translateX(var(--u)); }
+  68%, 78% { transform: translateX(calc(var(--u) * 2)); }
+  80%, 88% { transform: translateX(var(--u)); }
+  90%, 100% { transform: none; }
+}
+@keyframes zs-wind-mid {
+  0%, 60% { transform: none; }
+  62%, 84% { transform: translateX(var(--u)); }
+  86%, 100% { transform: none; }
+}
+/* Petals leave the cherry tree and cross the garden, two pixels across for each one down. */
+.zs-petal {
+  width: var(--u);
+  height: var(--u);
+  background: #e7afb9;
+  opacity: 0;
+  animation: zs-petal 11s steps(44) infinite;
+}
+@keyframes zs-petal {
+  0% { opacity: 0; transform: none; }
+  4% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(var(--u) * -88), calc(var(--u) * 44)); }
+}
+/* Two koi cross the pond a pixel at a time, turn, and swim back. */
+.zs-koi-a {
+  animation: zs-koi-a 19s steps(40) infinite;
+}
+@keyframes zs-koi-a {
+  0% { transform: translateX(0) scaleX(-1); }
+  47% { transform: translateX(calc(var(--u) * 40)) scaleX(-1); }
+  50% { transform: translateX(calc(var(--u) * 40)) scaleX(1); }
+  97% { transform: translateX(0) scaleX(1); }
+  100% { transform: translateX(0) scaleX(-1); }
+}
+.zs-koi-b {
+  animation: zs-koi-b 26s steps(30) infinite;
+}
+@keyframes zs-koi-b {
+  0% { transform: translateX(0) scaleX(1); }
+  47% { transform: translateX(calc(var(--u) * -30)) scaleX(1); }
+  50% { transform: translateX(calc(var(--u) * -30)) scaleX(-1); }
+  97% { transform: translateX(0) scaleX(-1); }
+  100% { transform: translateX(0) scaleX(1); }
+}
+/* Rings spread on the pond now and then, and light glints on it. */
+.zs-ring {
+  border: var(--u) solid #f4f1e8;
+  border-radius: 50%;
+  opacity: 0;
+  animation: zs-ring 7s steps(6) infinite;
+}
+@keyframes zs-ring {
+  0% { opacity: 0; transform: scale(0.2); }
+  10% { opacity: 0.9; }
+  60%, 100% { opacity: 0; transform: scale(1); }
+}
+.zs-glint {
+  height: var(--u);
+  background: #f4f1e8;
+  animation: zs-glint 3.4s steps(1) infinite;
+}
+@keyframes zs-glint {
+  0%, 60% { opacity: 1; }
+  61%, 100% { opacity: 0; }
+}
+/* A stone set on the cairn for a My Day card done today: it drops in three whole-pixel steps
+   (8, 4, then 1 of the sprite's 32), then stands. */
+.zs-stone-new {
+  animation: zs-stone 0.66s steps(1) 0.3s backwards;
+}
+@keyframes zs-stone {
+  0% { opacity: 0; transform: translateY(-25%); }
+  1% { opacity: 1; transform: translateY(-25%); }
+  34% { opacity: 1; transform: translateY(-12.5%); }
+  67% { opacity: 1; transform: translateY(-3.125%); }
+  100% { opacity: 1; transform: none; }
+}
+/* The time of day, with no new art. At dusk the sun sits sixteen pixels lower and its glow
+   warms. At night, and always in the dark theme (which always shows the night sky), the moon
+   takes the sun's place and the land dims, so the pale sand doesn't glare. */
+.zs-moon {
+  display: none;
+}
+[data-sky="dusk"] .zs-day {
+  transform: translateY(calc(var(--u) * 16));
+}
+[data-sky="dusk"] .zs-glow {
+  background: radial-gradient(closest-side, rgb(255 186 140 / 0.8), rgb(255 186 140 / 0));
+}
+[data-sky="night"] .zs-day,
+html.dark .zs-day {
+  display: none;
+}
+[data-sky="night"] .zs-moon,
+html.dark .zs-moon {
+  display: block;
+}
+[data-sky="night"] .zs-land,
+html.dark .zs-land {
+  filter: brightness(0.62) saturate(0.85);
+}
+/* My Day with nothing picked: three stepping stones in the corner of the empty slot. */
+.zen-path {
+  position: absolute;
+  right: 6px;
+  top: 0;
+  width: 192px;
+  height: 80px;
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .zen-path {
+    right: 22px;
+    top: auto;
+    bottom: 16px;
+    width: 288px;
+    height: 120px;
+  }
+}
+/* The evening card: pixel stars that come and go, and two fireflies wandering (the sky's own
+   firefly moves). */
+.zen-star {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: #f3ebd3;
+  animation: zs-twinkle 4s steps(1) infinite;
+}
+@keyframes zs-twinkle {
+  0%, 70% { opacity: 0.9; }
+  71%, 100% { opacity: 0.25; }
+}
+.zen-fly {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: #f4e3a1;
+  box-shadow: 0 0 5px 1px rgb(244 227 161 / 0.5);
+  animation:
+    sky-firefly-blink 5.4s ease-in-out infinite,
+    sky-firefly-path 13s ease-in-out infinite alternate;
+}
+/*
+ * Home's right rail: the boards settle in after the page, their bars grow from the left, and
+ * the week's dots pop into place. Delays are set inline.
+ */
+.zr-in {
+  animation: zr-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes zr-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.zr-grow {
+  transform-origin: left center;
+  animation: zr-grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes zr-grow {
+  from { transform: scaleX(0); }
+  to { transform: none; }
+}
+.zr-pop {
+  animation: zr-pop 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+@keyframes zr-pop {
+  from { transform: scale(0); }
+  to { transform: none; }
+}
+/*
+ * Sign-in at the gate: the torii stands on the card and rises into place in whole pixels (it is
+ * drawn at three screen pixels each); once the link is sent a bird carries it away up and to the
+ * right, two pixels at a time (it is drawn at two), and fades.
+ */
+.zen-gate {
+  animation:
+    zs-fade 0.8s ease-out 0.15s backwards,
+    zen-gate 0.8s steps(4) 0.15s backwards;
+}
+@keyframes zen-gate {
+  from { transform: translateY(12px); }
+  to { transform: none; }
+}
+.zen-carry {
+  animation: zen-carry 1.8s steps(18) forwards;
+}
+@keyframes zen-carry {
+  from { transform: translate(0, 0); opacity: 1; }
+  to { transform: translate(252px, -216px); opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sky-layer { transition: none; }
   .done-ripple { display: none; }
@@ -811,4 +1119,13 @@ html.dark .pixel-ink-light {
   .pixel-wing, .pixel-koi, .pixel-bamboo, .pixel-lotus, .pixel-cloud-drift { animation: none; }
   .enso-breathe { animation: none; }
   .card-arrive, .lane-arrive, .arrive-soft { animation: none; }
+  /* The garden stands still, every piece of it in place: the sun up, the bamboo upright, the
+     koi at rest, the cairn's stones set. What only ever passes through (petals, rings, the
+     fireflies, the bird with the link) steps aside. Home settles in at once, and cards stay put
+     under the pointer. */
+  .zen-rise, .zs-in, .zs-glow, .zs-sun, .zs-mist, .zs-top, .zs-mid, .zs-koi-a, .zs-koi-b,
+  .zs-glint, .zs-stone-new, .zen-star, .zr-in, .zr-grow, .zr-pop, .zen-gate { animation: none; }
+  .zs-petal, .zs-ring, .zen-fly, .zen-carry { display: none; }
+  .zen-lift { transition: none; }
+  .zen-lift:hover { transform: none; }
 }

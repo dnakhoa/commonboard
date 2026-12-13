@@ -66,6 +66,23 @@ export async function listMyDayByPart(db: Db, day: string): Promise<Record<MyDay
 }
 
 /**
+ * When each card on the signed-in person's My Day for `day` was finished, or null for one still
+ * open, in the order picked. Archived cards are left out, as Home leaves them out.
+ */
+export async function listMyDayFinishes(db: Db, day: string): Promise<(string | null)[]> {
+  const { data, error } = await db
+    .from("my_day_picks")
+    .select("card_id, cards!inner(finished_at)")
+    .eq("picked_on", day)
+    .eq("part", "day")
+    .is("cards.archived_at", null)
+    .order("created_at")
+    .order("card_id");
+  if (error) throw error;
+  return data.map((row) => row.cards.finished_at);
+}
+
+/**
  * The signed-in person's picks on the days in the week before `today` that they did not close,
  * newest day first and then in the order picked, both parts. A card can be on more than one day.
  */
