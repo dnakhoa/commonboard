@@ -6,19 +6,23 @@ import { clockIn, EVENING_FROM } from "@/lib/calendar/clock";
 
 const UP_NEXT = 4;
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+/** Before this hour the greeting is "Quiet hours" (prototype approved 15 Dec 2026). */
+const QUIET_UNTIL = 5;
 
 /**
  * "Tuesday 8 December" and "Good evening, Khoa", read on the workspace's clock. The evening
- * starts when This evening comes first on Home.
+ * starts when This evening comes first on Home; from midnight to five it is "Quiet hours".
  */
 export function greeting(now: Date, timeZone: string, name: string | null) {
   const part = (options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat("en-GB", { ...options, timeZone }).format(now);
   const { hour } = clockIn(now, timeZone);
   const time = hour < 12 ? "morning" : hour < EVENING_FROM ? "afternoon" : "evening";
+  const good = name ? `Good ${time}, ${name}` : `Good ${time}`;
   return {
     day: `${part({ weekday: "long" })} ${part({ day: "numeric", month: "long" })}`,
-    hello: name ? `Good ${time}, ${name}` : `Good ${time}`,
+    // Past midnight and before five it is neither morning nor still evening.
+    hello: hour < QUIET_UNTIL ? "Quiet hours" : good,
   };
 }
 

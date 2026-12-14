@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { FocusProvider } from "@/components/focus/focus-timer";
 import { SkyShell } from "@/components/sky-shell";
-import { skyFor } from "@/lib/theme/sky";
+import { lightFor } from "@/lib/theme/sky";
 import { HeadOnHome } from "./head-on-home";
 import { Sidebar, SidebarPlaceholder } from "./sidebar";
 import { ShellLoading } from "./shell-loading";
@@ -27,10 +27,10 @@ export default function WorkspaceLayout({ children, head }: LayoutProps<"/">) {
 async function WorkspaceShell({ head, children }: { head: React.ReactNode; children: React.ReactNode }) {
   const { workspace } = await readSignedIn();
   // Read after the request's own data, so the sky is chosen for this visit, not prerendered.
-  const sky = skyFor(new Date(), workspace.timeZone);
+  const light = lightFor(new Date(), workspace.timeZone);
 
   return (
-    <SkyShell sky={sky} timeZone={workspace.timeZone} className="group/shell relative flex min-h-screen flex-col md:flex-row">
+    <SkyShell light={light} timeZone={workspace.timeZone} className="group/shell relative flex min-h-screen flex-col md:flex-row">
       {/* The navigation reads the person's boards, so it streams in behind its own boundary. */}
       <Suspense fallback={<SidebarPlaceholder />}>
         <Sidebar />

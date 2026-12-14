@@ -27,6 +27,13 @@ describe("greeting", () => {
     expect(greeting(new Date("2026-12-08T16:59:00Z"), "UTC", null).hello).toBe("Good afternoon");
     expect(greeting(new Date("2026-12-08T17:00:00Z"), "UTC", null).hello).toBe("Good evening");
   });
+
+  it("keeps quiet from midnight until five, then says morning", () => {
+    expect(greeting(new Date("2026-12-08T23:59:00Z"), "UTC", "Mai").hello).toBe("Good evening, Mai");
+    expect(greeting(new Date("2026-12-08T00:00:00Z"), "UTC", "Mai").hello).toBe("Quiet hours");
+    expect(greeting(new Date("2026-12-08T04:59:00Z"), "UTC", null).hello).toBe("Quiet hours");
+    expect(greeting(new Date("2026-12-08T05:00:00Z"), "UTC", "Mai").hello).toBe("Good morning, Mai");
+  });
 });
 
 function card(title: string, type: ColumnType, finishedAt: string | null = null) {

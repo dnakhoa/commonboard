@@ -970,14 +970,17 @@ html.dark .pixel-ink-light {
   10% { opacity: 0.9; }
   60%, 100% { opacity: 0; transform: scale(1); }
 }
+/* Single pixels of open water catch the light, each now and then: on, half, gone. */
 .zs-glint {
-  height: var(--u);
-  background: #f4f1e8;
-  animation: zs-glint 3.4s steps(1) infinite;
+  background: #f4f9fb;
+  opacity: 0;
+  animation: zs-glint 4.8s steps(1) infinite;
 }
 @keyframes zs-glint {
-  0%, 60% { opacity: 1; }
-  61%, 100% { opacity: 0; }
+  0% { opacity: 0; }
+  8% { opacity: 1; }
+  14% { opacity: 0.55; }
+  20%, 100% { opacity: 0; }
 }
 /* A stone set on the cairn for a My Day card done today: it drops in three whole-pixel steps
    (8, 4, then 1 of the sprite's 32), then stands. */
@@ -991,29 +994,213 @@ html.dark .pixel-ink-light {
   67% { opacity: 1; transform: translateY(-3.125%); }
   100% { opacity: 1; transform: none; }
 }
-/* The time of day, with no new art. At dusk the sun sits sixteen pixels lower and its glow
-   warms. At night, and always in the dark theme (which always shows the night sky), the moon
-   takes the sun's place and the land dims, so the pale sand doesn't glare. */
+/*
+ * The garden keeps time (prototype approved 15 Dec 2026). The shell's `data-light` (dawn, day,
+ * dusk, night) picks a drawing for each piece that stands in the light: the day's lies at the
+ * bottom of each stack, and the others, in their own palettes (scripts/pixel-art.mjs), fade in
+ * over it, so a change of light crossfades the way the sky does. The dark theme always shows
+ * the night sky, so it always shows the night garden.
+ */
+.zs-lit > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 2s ease;
+}
+.zs-lit > .zs-at-day,
+[data-light="dawn"] .zs-lit > .zs-at-dawn,
+[data-light="dusk"] .zs-lit > .zs-at-dusk,
+[data-light="night"] .zs-lit > .zs-at-night,
+html.dark .zs-lit > .zs-at-night {
+  opacity: 1;
+}
+/* At dawn the sun is still eight pixels low and its glow is rosy; at dusk it sits sixteen pixels
+   low and warms. At night the moon takes its place. */
 .zs-moon {
   display: none;
 }
-[data-sky="dusk"] .zs-day {
+[data-light="dawn"] .zs-day {
+  transform: translateY(calc(var(--u) * 8));
+}
+[data-light="dawn"] .zs-glow {
+  background: radial-gradient(closest-side, rgb(255 200 196 / 0.75), rgb(255 200 196 / 0));
+}
+[data-light="dusk"] .zs-day {
   transform: translateY(calc(var(--u) * 16));
 }
-[data-sky="dusk"] .zs-glow {
+[data-light="dusk"] .zs-glow {
   background: radial-gradient(closest-side, rgb(255 186 140 / 0.8), rgb(255 186 140 / 0));
 }
-[data-sky="night"] .zs-day,
+[data-light="night"] .zs-day,
 html.dark .zs-day {
   display: none;
 }
-[data-sky="night"] .zs-moon,
+[data-light="night"] .zs-moon,
 html.dark .zs-moon {
   display: block;
 }
-[data-sky="night"] .zs-land,
-html.dark .zs-land {
-  filter: brightness(0.62) saturate(0.85);
+/* The mist thins after dark; the water's glints take the sky's colour; the petals rest. */
+[data-light="dusk"] .zs-mist {
+  opacity: 0.55;
+}
+[data-light="night"] .zs-mist,
+html.dark .zs-mist {
+  opacity: 0.3;
+}
+[data-light="dawn"] .zs-glint {
+  background: #f7eae6;
+}
+[data-light="dusk"] .zs-glint {
+  background: #e9c3b4;
+}
+[data-light="night"] .zs-glint,
+html.dark .zs-glint {
+  background: #9fb4cf;
+}
+[data-light="night"] .zs-ring,
+html.dark .zs-ring {
+  border-color: #9fb4cf;
+}
+[data-light="dusk"] .zs-petal,
+[data-light="night"] .zs-petal,
+html.dark .zs-petal {
+  display: none;
+}
+/* From dusk the stone lantern is lit (its firebox is in the night and dusk palettes) and its
+   light falls, dithered, on the shrubs and sand around it; at night it flickers a little. */
+.zs-glow-lamp {
+  opacity: 0;
+  transition: opacity 2s ease;
+}
+[data-light="dusk"] .zs-glow-lamp {
+  opacity: 0.6;
+}
+[data-light="night"] .zs-glow-lamp,
+html.dark .zs-glow-lamp {
+  opacity: 1;
+  animation: zs-lamp 5s steps(1) infinite;
+}
+@keyframes zs-lamp {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+/* At night a few fireflies drift up over the garden, a pixel at a time, and fade. */
+.zs-fly {
+  display: none;
+  background: #f2e7a0;
+  opacity: 0;
+  animation: zs-fly 9s steps(18) infinite;
+}
+.zs-fly:nth-child(even) {
+  animation-duration: 11s;
+}
+[data-light="night"] .zs-fly,
+html.dark .zs-fly {
+  display: block;
+}
+@keyframes zs-fly {
+  0% { opacity: 0; transform: none; }
+  10% { opacity: 1; }
+  30% { transform: translate(calc(var(--u) * 3), calc(var(--u) * -2)); }
+  50% { opacity: 0.3; transform: translate(calc(var(--u) * 6), calc(var(--u) * -1)); }
+  70% { opacity: 1; transform: translate(calc(var(--u) * 4), calc(var(--u) * -4)); }
+  100% { opacity: 0; transform: translate(var(--u), calc(var(--u) * -6)); }
+}
+/*
+ * The landing (src/app/welcome/page.tsx) is one day, top to bottom (prototype approved 15 Dec
+ * 2026). Its hero is the morning sky over Home's garden in daylight; below it the page starts on
+ * the garden's sand and walks through dusk to night, where the same garden waits with its
+ * lantern lit and the footer stands on its night sand. The dark theme keeps the night throughout.
+ */
+.zl-page {
+  background: linear-gradient(
+    180deg,
+    #e9e1ce 0px,
+    #efe9e1 120px,
+    #f1e8e3 45%,
+    #e9dad6 66%,
+    #b9a6ad 74%,
+    #46586b 82%,
+    #1f2c40 90%,
+    #111a2b 100%
+  );
+}
+.zl-sky {
+  background: linear-gradient(
+    180deg,
+    var(--color-sky-morning-top) 0%,
+    var(--color-sky-morning-middle) 60%,
+    var(--color-sky-morning-bottom) 100%
+  );
+}
+html.dark .zl-page {
+  background: linear-gradient(180deg, #747982 0px, #1f2c40 640px, #111a2b 100%);
+}
+html.dark .zl-sky {
+  background: linear-gradient(
+    180deg,
+    var(--color-sky-night-top) 0%,
+    var(--color-sky-night-middle) 60%,
+    var(--color-sky-night-bottom) 100%
+  );
+}
+/* The garden across the page's width, centred on art column --cx: the lantern and the grove on a
+   phone, the whole pond from md up. Its pixel grows with the screen, always a whole number. */
+.zl-garden {
+  --u: 2px;
+  --cx: 380;
+  position: relative;
+  height: calc(var(--u) * 80);
+  overflow: hidden;
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .zl-garden {
+    --u: 3px;
+    --cx: 240;
+  }
+}
+@media (min-width: 1280px) {
+  .zl-garden {
+    --u: 4px;
+  }
+}
+@media (min-width: 1921px) {
+  .zl-garden {
+    --u: 5px;
+  }
+}
+@media (min-width: 2401px) {
+  .zl-garden {
+    --u: 6px;
+  }
+}
+.zl-garden > .zs-stage {
+  right: auto;
+  left: calc(50% - var(--u) * var(--cx));
+}
+/* The ground under the night garden: its sand, in the night palette. */
+.zl-ground {
+  background: #747982;
+}
+/* The skies of the three moments of a day, and the lantern that flickers in the last. */
+.zl-dawn {
+  background: linear-gradient(180deg, #b9d2ea 0%, #e2dbe4 55%, #eccbc5 100%);
+}
+.zl-dusk {
+  background: linear-gradient(180deg, #28374b 0%, #46586b 50%, #7b6f7f 80%, #d17e7b 100%);
+}
+.zl-night {
+  background: linear-gradient(180deg, #111a2b 0%, #1f2c40 60%, #34455a 100%);
+}
+.zl-lamp {
+  animation: zl-lamp 6s steps(1) infinite;
+}
+@keyframes zl-lamp {
+  0%, 70% { filter: none; }
+  71%, 100% { filter: brightness(0.85); }
 }
 /* My Day with nothing picked: three stepping stones in the corner of the empty slot. */
 .zen-path {
@@ -1154,8 +1341,10 @@ html.dark .zk {
      fireflies, the bird with the link) steps aside. Home settles in at once, and cards stay put
      under the pointer. */
   .zen-rise, .zs-in, .zs-glow, .zs-sun, .zs-mist, .zs-top, .zs-mid, .zs-koi-a, .zs-koi-b,
-  .zs-glint, .zs-stone-new, .zen-star, .zr-in, .zr-grow, .zr-pop, .zen-gate, .zk { animation: none; }
-  .zs-petal, .zs-ring, .zen-fly, .zen-carry { display: none; }
+  .zs-glow-lamp, .zs-stone-new, .zen-star, .zr-in, .zr-grow, .zr-pop, .zen-gate, .zk { animation: none; }
+  .zs-petal, .zs-ring, .zs-glint, .zs-fly, .zen-fly, .zen-carry { display: none !important; }
+  .zs-lit > img, .zs-glow-lamp { transition: none; }
+  .zl-lamp { animation: none; }
   .zen-lift { transition: none; }
   .zen-lift:hover { transform: none; }
 }
