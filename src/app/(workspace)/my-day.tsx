@@ -1,6 +1,7 @@
 "use client";
 
 import { Moon, Plus, X } from "lucide-react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { createContext, startTransition, use, useOptimistic, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
@@ -117,7 +118,7 @@ export function MyDaySection({ work, timeZone }: { work: WorkCard[]; timeZone: s
   const full = cards.length >= SIZE.day;
 
   return (
-    <section aria-labelledby="my-day" className="flex flex-col gap-[10px] md:gap-[14px]">
+    <section aria-labelledby="my-day" style={{ animationDelay: "0.12s" }} className="zen-rise flex flex-col gap-[10px] md:gap-[14px]">
       <div className="flex flex-wrap items-center gap-x-[10px] gap-y-1">
         <h2 id="my-day" className="m-0 font-display text-[20px] leading-[26px] font-semibold tracking-[-0.02em]">
           My Day
@@ -151,6 +152,15 @@ export function MyDaySection({ work, timeZone }: { work: WorkCard[]; timeZone: s
             <span>
               Press <span className="inline-block align-[-2px]"><SunIcon size={12} /></span> on up to three cards below. It clears each morning.
             </span>
+            <Image
+              src="/art/zen/garden/vignette.svg"
+              width={96}
+              height={40}
+              alt=""
+              unoptimized
+              draggable={false}
+              className="zen-path"
+            />
           </Slot>
         ) : (
           Array.from({ length: SIZE.day - cards.length }, (_, i) => (
@@ -190,7 +200,7 @@ function MyDayCard({
 
   return (
     <article
-      className={`relative flex min-h-[150px] flex-[0_0_232px] snap-start flex-col rounded-2xl py-[14px] pr-[14px] pl-4 md:min-h-[172px] ${colour.fill}`}
+      className={`card-arrive relative flex min-h-[150px] flex-[0_0_232px] snap-start flex-col rounded-2xl py-[14px] pr-[14px] pl-4 md:min-h-[172px] ${colour.fill}`}
     >
       <span className={`flex h-6 max-w-[calc(100%-64px)] items-center self-start rounded-full bg-surface/60 px-[9px] text-[11px] font-medium pointer-coarse:max-w-[calc(100%-84px)] ${colour.ink}`}>
         <span className="truncate">{whereIs(card)}</span>
@@ -242,7 +252,7 @@ function TickMark({ size }: { size: number }) {
 function Slot({ wide = false, children }: { wide?: boolean; children: React.ReactNode }) {
   return (
     <div
-      className={`flex min-h-[150px] flex-col items-start justify-end gap-1 rounded-2xl border border-dashed border-field-line p-4 text-[13px] leading-[18px] text-ink-muted md:min-h-[172px] ${wide ? "flex-1 md:col-span-3" : "max-md:hidden"}`}
+      className={`flex min-h-[150px] flex-col items-start justify-end gap-1 rounded-2xl border border-dashed border-field-line p-4 text-[13px] leading-[18px] text-ink-muted md:min-h-[172px] ${wide ? "relative flex-1 overflow-hidden md:col-span-3" : "max-md:hidden"}`}
     >
       <span aria-hidden="true" className="mb-auto flex size-[34px] items-center justify-center rounded-full bg-surface/80 text-ink-soft">
         <Plus size={16} strokeWidth={2.4} />
@@ -251,6 +261,17 @@ function Slot({ wide = false, children }: { wide?: boolean; children: React.Reac
     </div>
   );
 }
+
+/** The night card's pixel stars: how far from its right edge and top, and when each dims. */
+const STARS: [right: number, top: number, delay: string][] = [
+  [70, 16, "0s"],
+  [112, 30, "-1.3s"],
+  [150, 14, "-2.6s"],
+  [24, 52, "-3.1s"],
+  [92, 62, "-0.7s"],
+  [188, 24, "-1.9s"],
+  [132, 54, "-2.2s"],
+];
 
 /**
  * This evening: up to two small things, on the night card. Before five it is a small card below
@@ -266,8 +287,14 @@ export function EveningSection({ work, timeZone, big = false }: { work: WorkCard
   return (
     <section
       aria-labelledby="this-evening"
-      className={`night-card relative overflow-hidden rounded-2xl p-4 ${big ? "md:p-[22px]" : "md:p-5"}`}
+      style={{ animationDelay: "0.19s" }}
+      className={`zen-rise night-card relative overflow-hidden rounded-2xl p-4 ${big ? "md:p-[22px]" : "md:p-5"}`}
     >
+      {STARS.map(([right, top, delay]) => (
+        <span key={`${right}-${top}`} aria-hidden="true" className="zen-star" style={{ right, top, animationDelay: delay }} />
+      ))}
+      <span aria-hidden="true" className="zen-fly" style={{ right: 96, top: 40, animationDelay: "-1s, -3s" }} />
+      <span aria-hidden="true" className="zen-fly" style={{ right: 44, top: 84, animationDelay: "-3.2s, -8s" }} />
       <PixelSprite
         sprite={tea}
         className={`absolute top-[14px] right-[18px] size-8 ${big && cards.length === 0 ? "md:top-[30px] md:right-7 md:size-16" : "md:top-[29px] md:right-7"}`}
@@ -468,6 +495,7 @@ export function HomeCard({ card, timeZone }: { card: WorkCard; timeZone: string 
       checklist={card.checklist}
       onOpen={() => router.push(`${boardPath(card.board)}?card=${card.id}`)}
       sun={{ picked: isPicked(picks, card.id), full: picks.day.length >= SIZE.day, onToggle: () => toggle(card) }}
+      lift
     />
   );
 }

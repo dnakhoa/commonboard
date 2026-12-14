@@ -49,6 +49,7 @@ export function CardTile({
   onArchive,
   labels,
   sun,
+  lift = false,
 }: {
   title: string;
   face: CardFace;
@@ -88,6 +89,8 @@ export function CardTile({
   labels?: { id: string; name: string; colour: BoardColour }[];
   /** A ☀ button in the corner that puts the card on My Day or takes it off; `full` when it holds three. */
   sun?: { picked: boolean; full: boolean; onToggle: () => void };
+  /** Lifts a little under the pointer (Home's cards). */
+  lift?: boolean;
 }) {
   const done = face.meta?.kind === "finished";
   const metaLine = pending ? "Adding…" : face.meta && !done ? face.meta.label : null;
@@ -107,7 +110,7 @@ export function CardTile({
   return (
     <article
       aria-busy={pending || moving || undefined}
-      className={`group relative flex flex-col bg-surface transition-[border-color,box-shadow,opacity] duration-150 motion-reduce:transition-none ${
+      className={`group relative flex flex-col bg-surface transition-[border-color,box-shadow,opacity] duration-150 motion-reduce:transition-none ${lift ? "zen-lift" : ""} ${
         board
           ? `rounded-tile gap-[10px] p-[14px] ${problem ? "shadow-[0_0_0_2px_var(--color-danger)]" : selected ? "shadow-tile-picked" : focusing ? "shadow-[0_0_0_2px_var(--color-accent),var(--shadow-tile)]" : "shadow-tile hover:shadow-tile-hover"} ${pending || moving ? "opacity-60" : done ? "opacity-[0.78]" : ""}`
           : `rounded-xl border shadow-[0_1px_2px_rgba(16,24,40,0.04)] hover:border-card-line-hover hover:shadow-[0_4px_14px_rgba(16,24,40,0.08)] ${compact ? "gap-[6px] px-3 py-[10px]" : "gap-2 px-[14px] py-3"} ${problem ? "border-danger" : selected ? "border-accent shadow-[0_0_0_3px_var(--color-accent-ring)]" : focusing ? "border-accent" : "border-card-line"} ${pending || moving ? "opacity-60" : ""}`

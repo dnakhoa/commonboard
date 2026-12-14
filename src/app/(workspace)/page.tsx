@@ -13,10 +13,11 @@ import { listMyBoards } from "@/server/boards";
 import { listLeftOpenPicks, listMyDayByPart } from "@/server/my-day";
 import { listAddTargets, listMyWork, type WorkCard } from "@/server/work";
 import { ensureMyWorkspace } from "@/server/workspaces";
-import { BoardTiles } from "./board-tiles";
+import { RailBoards, ThisWeek } from "./board-tiles";
 import { DayClosed } from "./day-closed";
 import { FirstRun } from "./first-run";
 import { HomeQuickAdd } from "./home-quick-add";
+import { KoiPond } from "./koi-pond";
 import { LeftOpen } from "./left-open";
 import { EveningSection, FromTodaySection, HomeCard, MyDayProvider, MyDaySection, WeekLookBack } from "./my-day";
 import { readMyClosing } from "./my-closing";
@@ -66,6 +67,8 @@ async function Today() {
   const sections = todaySections(work, now);
   const more = sections.toDoCount - sections.upNext.length;
   const stillOpen = leftOpen(work, leftOpenPicks, [...picks.day, ...picks.evening]);
+  // The work column's sections settle in one after another, after My Day and This evening.
+  const settle = sectionDelays(sections.waiting.length > 0);
   const stillOpenStrip =
     stillOpen.length > 0 ? (
       <LeftOpen
@@ -95,6 +98,7 @@ async function Today() {
             <Section
               title="Doing now"
               type="doing"
+              delay={settle.doing}
               empty="Nothing in progress. Pick something from Up next."
             >
               {sections.doing.map((card) => (
@@ -102,7 +106,7 @@ async function Today() {
               ))}
             </Section>
             {sections.waiting.length > 0 && (
-              <Section title="Waiting" type="waiting">
+              <Section title="Waiting" type="waiting" delay={settle.waiting}>
                 {sections.waiting.map((card) => (
                   <HomeCard key={card.id} card={card} timeZone={timeZone} />
                 ))}
@@ -111,6 +115,7 @@ async function Today() {
             <Section
               title="Up next"
               type="todo"
+              delay={settle.upNext}
               hint={more > 0 ? `${more} more on your boards` : undefined}
               empty="Nothing waiting to start."
             >
@@ -121,6 +126,7 @@ async function Today() {
             <Section
               title="Done this week"
               type="done"
+              delay={settle.done}
               empty="Nothing finished yet this week."
             >
               {sections.doneThisWeek.map((card) => (
@@ -129,11 +135,13 @@ async function Today() {
             </Section>
           </div>
 
-          <aside className="hidden min-w-0 flex-[1_1_260px] flex-col gap-[10px] md:flex">
+          <aside style={{ animationDelay: "0.19s" }} className="zen-rise hidden min-w-0 flex-[1_1_260px] flex-col gap-[10px] md:flex">
             {planOrder(now, timeZone)[0] === "evening" && <SomedayShelf hint={false} />}
             <OnThisDay day={day} timeZone={timeZone} />
+            <ThisWeek work={work} today={day} />
             <h2 className="text-[15px] font-semibold">Your boards</h2>
-            <BoardTiles boards={boards} work={work} />
+            <RailBoards boards={boards} work={work} today={day} />
+            <KoiPond />
           </aside>
         </div>
       </div>
@@ -208,21 +216,31 @@ async function readToday() {
   };
 }
 
+/** When each of the work column's sections settles in, 70ms apart; Waiting only when it shows. */
+function sectionDelays(waiting: boolean) {
+  const at = (step: number) => `${(0.26 + step * 0.07).toFixed(2)}s`;
+  const after = waiting ? 1 : 0;
+  return { doing: at(0), waiting: at(1), upNext: at(1 + after), done: at(2 + after) };
+}
+
 function Section({
   title,
   type,
   hint,
   empty,
+  delay,
   children,
 }: {
   title: string;
   type: ColumnType;
   hint?: string;
   empty?: string;
+  /** When it settles in as the page first shows. */
+  delay: string;
   children: React.ReactNode[];
 }) {
   return (
-    <section className="flex flex-col gap-[10px]">
+    <section style={{ animationDelay: delay }} className="zen-rise flex flex-col gap-[10px]">
       <div className="flex items-center gap-2">
         <span
           aria-hidden="true"

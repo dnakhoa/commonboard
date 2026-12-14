@@ -5,11 +5,14 @@
  * muted palette, and rendered to crisp SVG files in public/art/zen/.
  * Symmetric sprites define only their left half and are mirrored.
  *
+ * The garden across Home's head is drawn the same way, but its grids are too big to sit in this
+ * file: each is a text file in scripts/pixel-art/garden/, rendered to public/art/zen/garden/.
+ *
  * Regenerate the assets:   node scripts/pixel-art.mjs
  * Render a preview sheet:  node scripts/pixel-art.mjs --preview <path.png>
  */
 import { deflateSync } from "node:zlib";
-import { writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -35,6 +38,26 @@ const PALETTE = {
   y: "#B9C2CC", // steam (visible on the light window)
   f: "#F4F1E8", // koi cream
   e: "#DE9568", // koi orange
+  // The garden on Home's head (scripts/pixel-art/garden/) adds its own colours, in capitals.
+  A: "#F1F4F8", // snow on the far peaks
+  B: "#A9BAD0", // far mountains, shade
+  C: "#BECBDD", // far mountains, light
+  D: "#86A583", // hills, shade
+  E: "#B4C8B4", // hills, light
+  F: "#9DB79A", // hills, mid
+  G: "#F4D3D8", // blossom light
+  H: "#55745A", // pine, deep
+  I: "#5A6170", // lantern and stone shadow
+  J: "#F2C6A6", // the sun's rim
+  K: "#F8DFC8", // the sun's face
+  L: "#F3EBD3", // the moon
+  // The koi pond at the foot of Home's rail: water, palest in the open middle.
+  M: "#9FC0D2", // water in the shade of the bank
+  N: "#B5D0DE", // water against the bank
+  O: "#C5DBE7", // water, mid
+  P: "#D2E4EC", // water, pale
+  Q: "#F4F9FB", // a glint
+  R: "#DFECF2", // open water
 };
 
 /**
@@ -451,6 +474,55 @@ function toModule(sprites) {
   ].join("\n");
 }
 
+// --- The garden on Home's head ---
+
+/**
+ * The garden's art, each a grid of `width` × `height` characters in scripts/pixel-art/garden/
+ * <name>.txt, one character per pixel ("." is clear), over the same palette. The three wide
+ * layers stack into one 480 × 80 scene; the rest are placed on it by the app (home-garden.tsx).
+ */
+const GARDEN = [
+  { name: "far", width: 480, height: 80, note: "Far mountains with snow, the scene's back layer." },
+  { name: "hills", width: 480, height: 80, note: "Green hills, in front of the mist." },
+  { name: "front", width: 480, height: 80, note: "The ground: sand, pond, pine, cherry, lantern and rocks." },
+  { name: "grove", width: 44, height: 64, note: "The bamboo grove on the right; the app clips it into three bands that lean." },
+  { name: "sun", width: 42, height: 42, note: "The sun, by day." },
+  { name: "moon", width: 16, height: 16, note: "The moon, which takes the sun's place at night." },
+  { name: "koi-a", width: 6, height: 3, note: "An orange koi, seen from above." },
+  { name: "koi-b", width: 6, height: 3, note: "A cream and red koi." },
+  { name: "lantern", width: 10, height: 17, note: "A stone lantern, on its own." },
+  { name: "vignette", width: 96, height: 40, note: "Three stepping stones, for My Day with nothing picked." },
+  { name: "pond-water", width: 86, height: 112, note: "The koi pond's water, fading out at its rim; the koi swim over it." },
+  { name: "pond-bank", width: 86, height: 112, note: "The pond's banks, lily pads and blossom branch, drawn over the koi." },
+];
+
+/** Read a garden grid from its text file and check its size and every character. */
+function gardenGrid({ name, width, height }, dir) {
+  const rows = readFileSync(`${dir}/${name}.txt`, "utf8").replace(/\n+$/, "").split("\n");
+  if (rows.length !== height) throw new Error(`${name}: expected ${height} rows, got ${rows.length}`);
+  rows.forEach((row, i) => {
+    if (row.length !== width) throw new Error(`${name} row ${i}: expected ${width} chars, got ${row.length}`);
+    for (const ch of row) {
+      if (ch !== "." && !PALETTE[ch]) throw new Error(`${name} row ${i}: unknown pixel "${ch}"`);
+    }
+  });
+  return rows;
+}
+
+/** One <path> per colour, each run of pixels a small rectangle in it: compact for wide scenes. */
+function toPathSvg(name, grid, width, height) {
+  const { "": runs } = runsOf(grid);
+  const byFill = new Map();
+  for (const [x, y, w, fill] of runs) byFill.set(fill, `${byFill.get(fill) ?? ""}M${x} ${y}h${w}v1h-${w}z`);
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" shape-rendering="crispEdges">`,
+    `<title>${name}</title>`,
+    ...[...byFill].map(([fill, d]) => `<path fill="${fill}" d="${d}"/>`),
+    `</svg>`,
+    "",
+  ].join("\n");
+}
+
 // --- Minimal PNG encoder for the preview contact sheet (no dependencies) ---
 
 const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
@@ -544,6 +616,14 @@ if (isMain) {
       writeFileSync(`${outDir}/${name}-dark.svg`, toSvg(name, grid, DARK_PALETTE, layers));
       console.log(`wrote ${outDir}/${name}-dark.svg`);
     }
+  }
+
+  const gardenIn = resolve(dirname(fileURLToPath(import.meta.url)), "pixel-art/garden");
+  const gardenOut = `${outDir}/garden`;
+  mkdirSync(gardenOut, { recursive: true });
+  for (const art of GARDEN) {
+    writeFileSync(`${gardenOut}/${art.name}.svg`, toPathSvg(art.name, gardenGrid(art, gardenIn), art.width, art.height));
+    console.log(`wrote ${gardenOut}/${art.name}.svg`);
   }
 
   const moduleOut = resolve(dirname(fileURLToPath(import.meta.url)), "../src/components/pixel-art/sprites.ts");

@@ -4,6 +4,8 @@ import { Check, Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useActionState, useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
+import { PixelSprite } from "@/components/pixel-art/pixel-sprite";
+import { bird } from "@/components/pixel-art/sprites";
 import { isSignInMessage, SIGN_IN_CHANNEL, type SignInMessage } from "@/lib/auth/sign-in-channel";
 import { isSignedInAction, requestSignInLink, type SignInState, signInWithCodeAction } from "./actions";
 
@@ -76,7 +78,7 @@ export function SignInForm({ next, linkFailed }: { next: string; linkFailed: boo
       <button
         type="submit"
         disabled={pending}
-        className="flex h-[46px] items-center justify-center rounded-[10px] bg-accent px-4 text-[15px] font-medium text-on-accent hover:bg-accent-hover disabled:opacity-70"
+        className="flex h-[46px] items-center justify-center rounded-[10px] bg-accent px-4 text-[15px] font-medium text-on-accent transition-transform duration-[120ms] ease-out hover:bg-accent-hover active:scale-[0.97] disabled:opacity-70 motion-reduce:transition-none motion-reduce:active:scale-100"
       >
         {pending ? "Sending…" : "Email me a sign-in link"}
       </button>
@@ -86,7 +88,8 @@ export function SignInForm({ next, linkFailed }: { next: string; linkFailed: boo
 
 /**
  * "Check your email": the person types the code from the email here, or opens the email's link in
- * this browser. Meanwhile this tab listens for the link's tab to say it signed in (or, failing
+ * this browser. As it first shows, a bird carries the link away from the top of the card (each
+ * send shows it afresh, so each send has its bird). Meanwhile this tab listens for the link's tab to say it signed in (or, failing
  * that, checks whenever the person comes back to it), then carries on here signed in.
  */
 function WaitForLink({
@@ -144,6 +147,9 @@ function WaitForLink({
 
   return (
     <div className="flex w-full max-w-[400px] flex-col items-start gap-[18px]">
+      <span aria-hidden="true" className="zen-carry pointer-events-none absolute top-[-40px] left-1/2 -ml-8 size-16">
+        <PixelSprite sprite={bird} className="block size-full" />
+      </span>
       <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-2xl bg-accent-soft text-accent">
         <Mail className="size-[26px]" strokeWidth={1.8} />
       </span>

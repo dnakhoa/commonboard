@@ -61,18 +61,28 @@ export function SkyShell({
     <SkyContext value={sky}>
       <TimeZoneContext value={timeZone}>
         <div data-sky={sky} className={className}>
-          <div aria-hidden="true" className="sky-backdrop">
-            {/* One layer per sky; globals.css fades in the one `data-sky` names. Each layer also
-                carries its own quiet life (sky-life.tsx), which fades in with it. */}
-            {SKIES.map((layer) => (
-              <div key={layer} className={`sky-layer sky-layer-${layer}`}>
-                <SkyLife sky={layer} />
-              </div>
-            ))}
-          </div>
+          <SkyBackdrop />
           {children}
         </div>
       </TimeZoneContext>
     </SkyContext>
+  );
+}
+
+/**
+ * The sky itself, fixed behind everything: one layer per sky, and globals.css fades in the one the
+ * nearest `data-sky` names (night, always, in the dark theme). Each layer also carries its own
+ * quiet life (sky-life.tsx), which fades in with it. SkyShell draws it for the app; a page outside
+ * the app (sign-in) puts it under its own `data-sky`.
+ */
+export function SkyBackdrop() {
+  return (
+    <div aria-hidden="true" className="sky-backdrop">
+      {SKIES.map((layer) => (
+        <div key={layer} className={`sky-layer sky-layer-${layer}`}>
+          <SkyLife sky={layer} />
+        </div>
+      ))}
+    </div>
   );
 }
