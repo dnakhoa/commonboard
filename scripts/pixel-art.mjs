@@ -115,11 +115,13 @@ const SPRITES = [
     name: "enso",
     darkInk: true,
     note: "Brush-drawn circle — the mark of an unfinished, open practice.",
+    inline: true,
     build: buildEnso,
   },
   {
     name: "lotus",
     note: "Lotus on its pad, on still water — for calm confirmations.",
+    inline: true,
     mirror: true,
     rows: [
       "................",
@@ -159,6 +161,7 @@ const SPRITES = [
   {
     name: "torii",
     note: "Torii gate — a threshold, for sign-in and first-run screens.",
+    inline: true,
     mirror: true,
     rows: [
       "................",
@@ -238,6 +241,7 @@ const SPRITES = [
   {
     name: "bamboo",
     note: "Two bamboo stalks — for boards and sidebars.",
+    inline: true,
     rows: [
       "................................",
       "................................",
@@ -276,6 +280,7 @@ const SPRITES = [
   {
     name: "bonsai",
     note: "Potted bonsai — for a tended, living board.",
+    inline: true,
     rows: [
       "................................",
       "................................",
@@ -312,8 +317,88 @@ const SPRITES = [
     ],
   },
   {
+    name: "cloud",
+    note: "Cream cloud with a sand underside — drifts across the sky.",
+    inline: true,
+    rows: [
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "...............kkk..............",
+      ".............kffffk.............",
+      "............kffffffk............",
+      "..........kfffffffffk...........",
+      "........kffffffffffffk..........",
+      "......kfffffffffffffffk.........",
+      ".....kfffffffffffffffffk........",
+      "....kfffffffffffffffffffk.......",
+      "....kfffffffffffffffffsssk......",
+      "....kffffffffffffffsssssssk.....",
+      ".....kssssssssssssssssssssk.....",
+      "......ksssssssssssssssssk.......",
+      "........kssssssssssssssk........",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+    ],
+  },
+  {
+    name: "bird",
+    note: "A small bird in flight — its wing is its own layer, so CSS can flap it.",
+    inline: true,
+    layers: { wing: "s" },
+    rows: [
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "..............sssss.............",
+      ".............sssssss............",
+      "............ssssssss............",
+      "............ssssssss............",
+      ".........kkk.sssss..kkk.........",
+      "........kk...ssss..kfkkk........",
+      "........kkk..sssskffffk.........",
+      ".............kffffffffk.........",
+      "............kfffffffffk.........",
+      "............kfffffffffk.........",
+      ".............kfffffffk..........",
+      "..............kfffffk...........",
+      "...............kfffk............",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+    ],
+  },
+  {
     name: "koi",
     note: "Koi seen from above, with ripples — for activity and gentle motion.",
+    inline: true,
     rows: [
       "................................",
       "................................",
@@ -446,8 +531,14 @@ function toSvg(name, grid, palette = PALETTE, layers = {}) {
  */
 function toModule(sprites) {
   const json = (value) => JSON.stringify(value);
-  const body = sprites.map(({ name, grid, layers, stones }) => {
-    const { "": runs, ...layered } = runsOf(grid, PALETTE, layers);
+  // An all-ink sprite also exports its light-ink twin (`ensoDark`) for the dark window.
+  const variants = sprites.flatMap((sprite) =>
+    sprite.darkInk
+      ? [{ ...sprite, palette: PALETTE }, { ...sprite, name: `${sprite.name}Dark`, palette: DARK_PALETTE }]
+      : [{ ...sprite, palette: PALETTE }],
+  );
+  const body = variants.map(({ name, grid, palette, layers, stones }) => {
+    const { "": runs, ...layered } = runsOf(grid, palette, layers);
     const lines = [`export const ${name}: PixelSprite = {`, `  name: ${json(name)},`, `  runs: ${json(runs)},`];
     lines.push(`  layers: ${json(layered)},`);
     if (stones) lines.push(`  stones: ${json(stones)},`);
@@ -604,32 +695,40 @@ function renderSheet(grids, { scale = 6, pad = 12, perRow = 4, bg = "#F7F5F0" } 
 
 // --- Main ---
 
+/**
+ * Every file the generator owns, as { path, content }, with paths relative to the repo root.
+ * The script writes them; test/pixel-art.test.ts checks the committed files still equal them.
+ */
+export function renderOutputs() {
+  const grids = SPRITES.map((sprite) => ({ ...sprite, grid: gridOf(sprite) }));
+  const outputs = grids.flatMap(({ name, grid, layers, darkInk }) => [
+    { path: `public/art/zen/${name}.svg`, content: toSvg(name, grid, PALETTE, layers) },
+    ...(darkInk ? [{ path: `public/art/zen/${name}-dark.svg`, content: toSvg(name, grid, DARK_PALETTE, layers) }] : []),
+  ]);
+  const gardenIn = resolve(dirname(fileURLToPath(import.meta.url)), "pixel-art/garden");
+  for (const art of GARDEN) {
+    outputs.push({
+      path: `public/art/zen/garden/${art.name}.svg`,
+      content: toPathSvg(art.name, gardenGrid(art, gardenIn), art.width, art.height),
+    });
+  }
+  outputs.push({
+    path: "src/components/pixel-art/sprites.ts",
+    content: toModule(grids.filter((sprite) => sprite.inline)),
+  });
+  return { grids, outputs };
+}
+
 const isMain = Boolean(process.argv[1]) && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
-  const outDir = resolve(dirname(fileURLToPath(import.meta.url)), "../public/art/zen");
-  mkdirSync(outDir, { recursive: true });
-  const grids = SPRITES.map((sprite) => ({ ...sprite, grid: gridOf(sprite) }));
-  for (const { name, grid, layers, darkInk } of grids) {
-    writeFileSync(`${outDir}/${name}.svg`, toSvg(name, grid, PALETTE, layers));
-    console.log(`wrote ${outDir}/${name}.svg`);
-    if (darkInk) {
-      writeFileSync(`${outDir}/${name}-dark.svg`, toSvg(name, grid, DARK_PALETTE, layers));
-      console.log(`wrote ${outDir}/${name}-dark.svg`);
-    }
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+  const { grids, outputs } = renderOutputs();
+  for (const { path, content } of outputs) {
+    const out = resolve(root, path);
+    mkdirSync(dirname(out), { recursive: true });
+    writeFileSync(out, content);
+    console.log(`wrote ${out}`);
   }
-
-  const gardenIn = resolve(dirname(fileURLToPath(import.meta.url)), "pixel-art/garden");
-  const gardenOut = `${outDir}/garden`;
-  mkdirSync(gardenOut, { recursive: true });
-  for (const art of GARDEN) {
-    writeFileSync(`${gardenOut}/${art.name}.svg`, toPathSvg(art.name, gardenGrid(art, gardenIn), art.width, art.height));
-    console.log(`wrote ${gardenOut}/${art.name}.svg`);
-  }
-
-  const moduleOut = resolve(dirname(fileURLToPath(import.meta.url)), "../src/components/pixel-art/sprites.ts");
-  mkdirSync(dirname(moduleOut), { recursive: true });
-  writeFileSync(moduleOut, toModule(grids.filter((sprite) => sprite.inline)));
-  console.log(`wrote ${moduleOut}`);
 
   const previewArg = process.argv.indexOf("--preview");
   if (previewArg !== -1 && process.argv[previewArg + 1]) {

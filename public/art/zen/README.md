@@ -16,6 +16,8 @@ crisp at any size and scale like normal images.
 | `tea.svg` | Tea bowl with steam (steam in `<g class="steam">`) | A pause, or the done column |
 | `bamboo.svg` | Two bamboo stalks | Boards, sidebars, dividers |
 | `bonsai.svg` | Potted bonsai | A tended, living board |
+| `cloud.svg` | Cream cloud with a sand underside | The sky, drifting |
+| `bird.svg` | Small bird in flight (wing in `<g class="wing">`) | The sky, a flap of life |
 | `koi.svg` | Koi from above, with ripples | Activity and gentle motion |
 
 ## The garden (`garden/`)
@@ -87,3 +89,10 @@ The generator validates every row's width and every character against the
 palette, so a typo fails loudly instead of shipping a bent sprite. The garden's
 grids are edited the same way, in their text files; the generator checks each
 one's width and height too.
+
+Sprites marked `inline` are also written to
+`src/components/pixel-art/sprites.ts`, the module the app draws them from
+without a network fetch (an all-ink `darkInk` sprite adds its light-ink twin,
+`ensoDark`). Never edit that module or an SVG here by hand: `npm test` checks
+that every committed file is exactly what the generator writes, and that every
+SVG here comes from a grid in it.
