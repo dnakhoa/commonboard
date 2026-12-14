@@ -2,7 +2,6 @@ import { X } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { FluentEmoji } from "@/components/fluent-emoji";
 import { closingStamp, stillOpen } from "@/lib/home/close-day";
 import { listDoneToday } from "@/server/day-closings";
 import { listMyDayByPart } from "@/server/my-day";
@@ -13,6 +12,7 @@ import { readMyClosing } from "../my-closing";
 import { PageLoading } from "../page-loading";
 import { NudgePicker } from "../nudge-picker";
 import { readSignedIn } from "../signed-in";
+import { BambooSpout } from "./bamboo-spout";
 import { CloseTheDay } from "./close-the-day";
 
 export const metadata: Metadata = { title: "Close the day · CommonBoard" };
@@ -53,8 +53,8 @@ async function CloseTheDayView() {
   return (
     <div data-on-sky className="flex w-full flex-col md:px-9 md:pt-6 md:pb-10">
       <div className="mx-auto w-full max-w-[760px]">
-        <header className="flex items-end gap-3 px-5 pt-2 pb-[18px] md:items-center md:gap-4 md:p-0">
-          <FluentEmoji name="crescent_moon" size={64} className="max-md:size-12" />
+        <header className="flex flex-wrap items-end gap-3 px-5 pt-2 pb-[18px] md:flex-nowrap md:items-center md:gap-4 md:p-0">
+          <BambooSpout className="max-md:basis-full" />
           <div className="min-w-0">
             <p className="m-0 text-[13px] leading-[18px] font-semibold text-on-sky-soft">
               <span className="max-md:hidden">{stamp.long}</span>

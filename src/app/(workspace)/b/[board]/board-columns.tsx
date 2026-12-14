@@ -15,7 +15,7 @@ import { Check, CalendarRange, LayoutGrid, ListFilter, Plus, Settings2 } from "l
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { CardTile, type RepeatLine } from "@/components/card-tile";
-import { FluentEmoji } from "@/components/fluent-emoji";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { MENU_ITEM, MENU_LABEL, MENU_POPUP } from "@/components/ui/styles";
 import { useFocus } from "@/components/focus/focus-timer";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
@@ -677,7 +677,7 @@ export function BoardColumns({
                 >
                   <div className="hidden items-center gap-2 px-[6px] pt-1 pb-3 md:flex">
                     {column.type === "set_aside" ? (
-                      <FluentEmoji name="card_file_box" size={20} />
+                      <PixelIcon name="box" scale={1} />
                     ) : (
                       <span
                         aria-hidden="true"

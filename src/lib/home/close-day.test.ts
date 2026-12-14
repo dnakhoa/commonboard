@@ -23,6 +23,7 @@ describe("Closing the day", () => {
 
   it("names five feelings by their words", () => {
     expect(FEELINGS.map((f) => f.word)).toEqual(["Calm", "Good", "Tired", "Meh", "Stressed"]);
+    expect(FEELINGS.map((f) => f.face)).toEqual(["feel-calm", "feel-good", "feel-tired", "feel-meh", "feel-stressed"]);
     expect(feltLine("tired")).toBe("Today felt tired");
   });
 

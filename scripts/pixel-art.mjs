@@ -633,6 +633,31 @@ const GARDEN = [
 ];
 
 /**
+ * One art style (prototype approved 15 Dec 2026): the small pictures across the app, drawn in the
+ * garden's palette, each a grid in scripts/pixel-art/icons/<name>.txt, rendered to
+ * public/art/zen/icons/<name>.svg. The app shows them with <PixelIcon> at a whole number of pixels
+ * per art pixel: 2 inside the window, 3 on the sky. Art with `lit` is also written as <name>-lit,
+ * its firebox (I) burning with lamplight.
+ */
+const ICONS = [
+  { name: "tea", width: 16, height: 16, note: "A bowl of tea, steaming: Close the day, and the evening nudge." },
+  { name: "box", width: 16, height: 16, note: "A wooden box tied with red cord: Someday, and Not doing." },
+  { name: "sprout", width: 16, height: 16, note: "A sprout in a pot: a card that is in Someday." },
+  { name: "leaf", width: 16, height: 16, note: "A ginkgo leaf: a year ago today." },
+  { name: "feel-calm", width: 16, height: 16, note: "A pebble, eyes closed and smiling." },
+  { name: "feel-good", width: 16, height: 16, note: "A pebble, smiling." },
+  { name: "feel-tired", width: 16, height: 16, note: "A pebble, asleep." },
+  { name: "feel-meh", width: 16, height: 16, note: "A pebble, straight-mouthed." },
+  { name: "feel-stressed", width: 16, height: 16, note: "A pebble, squeezed." },
+  { name: "lantern-small", lit: true, width: 7, height: 8, note: "A small stone lantern: one for each card picked for My Day." },
+  { name: "raked-sand", width: 40, height: 12, note: "Raked sand round a stone: nothing in progress, nothing waiting." },
+  { name: "spout-up", width: 40, height: 28, note: "The bamboo spout filling, on Close the day." },
+  { name: "spout-mid", width: 40, height: 28, note: "The spout, tipping." },
+  { name: "spout-down", width: 40, height: 28, note: "The spout, emptied onto the stone." },
+];
+const LIT_PALETTE = { ...PALETTE, I: PALETTE.S };
+
+/**
  * Where the stone lantern's light falls after dark: every other pixel (a dither) in an oval
  * around its firebox (the I pixels in front.txt), on the shrubs and the sand only, so the lantern
  * itself stays clear. GLOW is the box it is drawn in, [left, top, width, height] on the scene;
@@ -653,7 +678,7 @@ function lanternGlow(front) {
   );
 }
 
-/** Read a garden grid from its text file and check its size and every character. */
+/** Read a garden or icon grid from its text file and check its size and every character. */
 function gardenGrid({ name, width, height }, dir) {
   const rows = readFileSync(`${dir}/${name}.txt`, "utf8").replace(/\n+$/, "").split("\n");
   if (rows.length !== height) throw new Error(`${name}: expected ${height} rows, got ${rows.length}`);
@@ -789,6 +814,17 @@ export function renderOutputs() {
     path: "public/art/zen/garden/lantern-glow.svg",
     content: toPathSvg("lantern-glow", lanternGlow(gardenGrid(GARDEN.find((art) => art.name === "front"), gardenIn)), ...GLOW.slice(2)),
   });
+  const iconsIn = resolve(dirname(fileURLToPath(import.meta.url)), "pixel-art/icons");
+  for (const icon of ICONS) {
+    const grid = gardenGrid(icon, iconsIn);
+    outputs.push({ path: `public/art/zen/icons/${icon.name}.svg`, content: toPathSvg(icon.name, grid, icon.width, icon.height) });
+    if (icon.lit) {
+      outputs.push({
+        path: `public/art/zen/icons/${icon.name}-lit.svg`,
+        content: toPathSvg(icon.name, grid, icon.width, icon.height, LIT_PALETTE),
+      });
+    }
+  }
   // The cairn stands in the garden too, so it gets the garden's times.
   const cairn = grids.find((sprite) => sprite.name === "cairn");
   for (const time of TIMES) {

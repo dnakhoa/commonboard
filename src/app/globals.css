@@ -224,7 +224,7 @@
   --shadow-ask-yes: 0 10px 24px rgb(60 81 99 / 0.3);
   --color-ask-yes-ink: #ffffff;
   /* Close the day: the sheet on the sky, its blocks, the choice segments, the feelings and the
-     done chips. The teacup button reuses the ask-yes gradient. */
+     done chips. The tea button reuses the ask-yes gradient. */
   --color-close-sheet: rgb(255 255 255 / 0.86);
   --color-close-sheet-line: rgb(255 255 255 / 0.9);
   --shadow-close-sheet: 0 30px 80px rgb(15 25 40 / 0.35);
@@ -459,24 +459,28 @@ html:not(.dark) [data-sky="night"] {
   html.dark [data-sky] .sky-layer-dusk {
     opacity: 0;
   }
-  /* A few stars at dusk and night. They live on their layers, so they fade in with the sky. */
+  /* A few stars at dusk and night, pixel stars: 2px squares like the garden's art pixels. None
+     sits further left than a fifth of the page, so none hides behind the sidebar's glass. They
+     live on their layers, so they fade in with the sky, and they blink in whole steps. */
   .sky-layer-dusk::after,
   .sky-layer-night::after {
     content: "";
     position: absolute;
     inset: 0;
-    opacity: 0.8;
-    background-image:
-      radial-gradient(1.3px 1.3px at 8% 12%, var(--color-star) 50%, transparent 51%),
-      radial-gradient(1px 1px at 22% 30%, var(--color-star) 50%, transparent 51%),
-      radial-gradient(1.5px 1.5px at 40% 8%, var(--color-star) 50%, transparent 51%),
-      radial-gradient(1px 1px at 58% 22%, var(--color-star) 50%, transparent 51%),
-      radial-gradient(1.4px 1.4px at 76% 10%, var(--color-star) 50%, transparent 51%),
-      radial-gradient(1px 1px at 90% 26%, var(--color-star) 50%, transparent 51%),
-      radial-gradient(1.2px 1.2px at 15% 44%, var(--color-star) 50%, transparent 51%),
-      radial-gradient(1px 1px at 96% 48%, var(--color-star) 50%, transparent 51%);
-    /* The stars breathe together, slowly — a sky settling rather than blinking. */
-    animation: sky-stars-breathe 9s ease-in-out infinite alternate;
+    opacity: 0.85;
+    background-image: linear-gradient(var(--color-star), var(--color-star)),
+      linear-gradient(var(--color-star), var(--color-star)),
+      linear-gradient(var(--color-star), var(--color-star)),
+      linear-gradient(var(--color-star), var(--color-star)),
+      linear-gradient(var(--color-star), var(--color-star)),
+      linear-gradient(var(--color-star), var(--color-star)),
+      linear-gradient(var(--color-star), var(--color-star)),
+      linear-gradient(var(--color-star), var(--color-star)),
+      linear-gradient(var(--color-star), var(--color-star));
+    background-size: 2px 2px;
+    background-repeat: no-repeat;
+    background-position: 24% 10%, 31% 34%, 40% 6%, 52% 40%, 58% 20%, 67% 8%, 76% 14%, 88% 28%, 96% 46%;
+    animation: sky-stars-blink 7s steps(1) infinite;
   }
 
   /*
@@ -750,9 +754,10 @@ html.dark .pixel-ink-light {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-9px); }
 }
-@keyframes sky-stars-breathe {
-  from { opacity: 0.8; }
-  to { opacity: 0.45; }
+@keyframes sky-stars-blink {
+  0%, 62% { opacity: 0.85; }
+  63%, 76% { opacity: 0.5; }
+  77%, 100% { opacity: 0.85; }
 }
 @keyframes sky-firefly-path {
   from { transform: translate(0, 0); }
@@ -1321,8 +1326,87 @@ html.dark .zk {
   filter: brightness(0.62) saturate(0.85);
 }
 
+/* My Day's lanterns (my-day.tsx): a lantern that lights flickers once, in whole steps, with a
+   soft glow round it while lit. */
+.lantern-light {
+  filter: drop-shadow(0 0 3px rgb(246 207 115 / 0.55));
+  animation: lantern-light 0.5s steps(1) backwards;
+}
+@keyframes lantern-light {
+  0% { opacity: 0.4; }
+  25% { opacity: 1; }
+  50% { opacity: 0.55; }
+  75%, 100% { opacity: 1; }
+}
+
+/* The bamboo spout at the head of Close the day (bamboo-spout.tsx): three drawings of one spout,
+   one shown at a time. A drop falls from the pipe now and then; while the sheet's form carries
+   data-closing the spout tips (0.14s), empties onto the stone (0.38s), rings the basin, and rights
+   itself (1.5s, 1.76s). Every change is a whole step, as pixel art moves. Drip and ring sit on art
+   pixels in percent of the 40 × 28 drawing. */
+.spout-mid, .spout-down { opacity: 0; }
+.spout-drip {
+  position: absolute;
+  left: 22.5%;
+  top: 21.43%;
+  width: 2.5%;
+  height: 3.57%;
+  background: #8fb3c7;
+  opacity: 0;
+  animation: spout-drip 2.6s step-end infinite;
+}
+@keyframes spout-drip {
+  0% { opacity: 0; transform: translateY(0); }
+  62% { opacity: 1; transform: translateY(0); }
+  72% { opacity: 1; transform: translateY(100%); }
+  82% { opacity: 1; transform: translateY(200%); }
+  90% { opacity: 0; }
+}
+.spout-ring {
+  position: absolute;
+  left: 6.25%;
+  top: 76.8%;
+  width: 30%;
+  height: 10.7%;
+  border: 2px solid #bfd8e4;
+  border-radius: 50%;
+  opacity: 0;
+}
+[data-on-sky]:has(form[data-closing]) .spout-up { animation: spout-up 1.9s step-end forwards; }
+[data-on-sky]:has(form[data-closing]) .spout-mid { animation: spout-mid 1.9s step-end forwards; }
+[data-on-sky]:has(form[data-closing]) .spout-down { animation: spout-down 1.9s step-end forwards; }
+[data-on-sky]:has(form[data-closing]) .spout-ring { animation: spout-ring 1.9s step-end forwards; }
+[data-on-sky]:has(form[data-closing]) .spout-drip { animation: none; }
+@keyframes spout-up {
+  0% { opacity: 1; }
+  7.4% { opacity: 0; }
+  92.6%, 100% { opacity: 1; }
+}
+@keyframes spout-mid {
+  0% { opacity: 0; }
+  7.4% { opacity: 1; }
+  20% { opacity: 0; }
+  79% { opacity: 1; }
+  92.6%, 100% { opacity: 0; }
+}
+@keyframes spout-down {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  79%, 100% { opacity: 0; }
+}
+@keyframes spout-ring {
+  0% { opacity: 0; }
+  20% { opacity: 0.9; transform: scale(0.4); }
+  28% { opacity: 0.7; transform: scale(0.7); }
+  36% { opacity: 0.4; transform: scale(1); }
+  44%, 100% { opacity: 0; transform: scale(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sky-layer { transition: none; }
+  .spout-drip, .spout-ring { display: none; }
+  .lantern-light { animation: none; }
+  .spout-up, .spout-mid, .spout-down { animation: none !important; }
   .done-ripple { display: none; }
   .done-pop, .done-settle, .pixel-steam { animation: none; }
   .pixel-stone { animation: none; opacity: 1; }

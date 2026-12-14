@@ -47,6 +47,27 @@ The three 480×80 layers stack into one scene; everything else is placed on it i
 phone and 3px from `md` up, so every edge stays sharp. The scene is static files, so it stays out
 of the page's HTML and the JavaScript bundle.
 
+## The icons (`icons/`)
+
+The small pictures across the app, in the same palette, drawn in text grids under
+[`scripts/pixel-art/icons/`](../../../../scripts/pixel-art/icons) and rendered like the garden.
+They replaced the 3D emoji, so the app has one art style. Show them with `<PixelIcon>`
+([`pixel-icon.tsx`](../../../../src/components/pixel-art/pixel-icon.tsx)), which sizes them at a
+whole number of pixels per art pixel: 2 inside the window, 3 on the sky.
+
+| File | Size | Where |
+|---|---|---|
+| `icons/tea.svg` | 16×16 | Close the day, the evening nudge, This evening |
+| `icons/box.svg` | 16×16 | Someday, and a board's Not doing |
+| `icons/sprout.svg` | 16×16 | A card in Someday, in its panel |
+| `icons/leaf.svg` | 16×16 | A year ago today |
+| `icons/feel-*.svg` | 16×16 | The five feelings: calm, good, tired, meh, stressed |
+| `icons/lantern-small.svg`, `-lit.svg` | 7×8 | My Day's lanterns, one per card picked |
+| `icons/raked-sand.svg` | 40×12 | Nothing in progress and nothing waiting |
+| `icons/spout-up/-mid/-down.svg` | 40×28 | The bamboo spout that tips on Close the day |
+
+Day closed draws the 32×32 `tea.svg` at 3px, and Close the day the garden's `moon.svg`.
+
 ## Usage
 
 ```html

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FluentEmoji } from "@/components/fluent-emoji";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { todayIn } from "@/lib/calendar/calendar";
 import { cairnStones } from "@/lib/home/cairn";
 import { planOrder } from "@/lib/home/evening";
@@ -43,7 +43,7 @@ export async function HomeHead() {
             href="/close"
             className="relative z-[1] ml-auto flex h-11 flex-none items-center gap-2 self-center rounded-[10px] border border-sky-field-line bg-sky-row-current pr-4 pl-[10px] text-[13px] font-semibold text-on-sky outline-offset-2 focus-visible:outline-2 focus-visible:outline-on-sky"
           >
-            <FluentEmoji name="teacup_without_handle" size={22} />
+            <PixelIcon name="tea" scale={2} className="-my-1" />
             Close the day
           </Link>
         )}

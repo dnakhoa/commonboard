@@ -1,4 +1,6 @@
-import { FluentEmoji } from "@/components/fluent-emoji";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
+import { PixelSprite } from "@/components/pixel-art/pixel-sprite";
+import { tea } from "@/components/pixel-art/sprites";
 import { addDays } from "@/lib/calendar/calendar";
 import { closedLine, FEELINGS, feltLine } from "@/lib/home/close-day";
 import type { DayClosing } from "@/server/day-closings";
@@ -9,7 +11,7 @@ import { readSignedIn } from "./signed-in";
 
 /**
  * Day closed: what Home (and Close the day's own link) shows once the day has a closing, until the
- * next day. It stands on the sky, not in the window: a teacup, the words for what tomorrow starts
+ * next day. It stands on the sky, not in the window: a bowl of tea, the words for what tomorrow starts
  * with, the cards waiting for tomorrow, how the day felt and the person's line, and a way to open
  * the day again.
  */
@@ -26,7 +28,7 @@ export async function DayClosed({ closing }: { closing: DayClosing }) {
   return (
     <div data-on-sky className="flex w-full flex-col px-5 pt-1 pb-10 md:px-9 md:pt-10">
       <div className="mx-auto flex w-full max-w-[620px] flex-col items-center text-center">
-        <FluentEmoji name="teacup_without_handle" size={110} className="max-md:size-20" />
+        <PixelSprite sprite={tea} className="block size-24 flex-none max-md:size-16" />
         <h1 className="mt-[18px] mb-[10px] font-display text-[30px] leading-[34px] font-semibold tracking-[-0.02em] text-on-sky md:text-[40px] md:leading-[44px]">
           Day closed
         </h1>
@@ -61,7 +63,7 @@ export async function DayClosed({ closing }: { closing: DayClosing }) {
 
         {(face || closing.line) && (
           <div className="mt-[14px] flex w-full items-center gap-[14px] rounded-2xl bg-surface px-[18px] py-[14px] text-left text-ink">
-            {face && <FluentEmoji name={face.face} size={44} className="max-md:size-[38px]" />}
+            {face && <PixelIcon name={face.face} scale={3} className="max-md:size-8" />}
             <div className="min-w-0">
               {face && <p className="m-0 text-[12px] leading-4 font-semibold text-ink-muted">{feltLine(face.value)}</p>}
               {closing.line && (

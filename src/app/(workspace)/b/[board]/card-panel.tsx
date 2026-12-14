@@ -5,7 +5,7 @@ import { Archive, Check, ChevronDown, Columns3, File as FileIcon, Minus, Plus, R
 import { type RefObject, startTransition, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { SunIcon, TimerIcon } from "@/components/card-tile";
-import { FluentEmoji } from "@/components/fluent-emoji";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { type DrawerDrop, DropOverlay, FIELD, PANEL, PanelClose, useDropZone } from "@/components/drawer";
 import { BOARD_COLOUR_CLASSES, type BoardColour } from "@/lib/boards/colours";
 import { shortDay, todayIn } from "@/lib/calendar/calendar";
@@ -441,7 +441,7 @@ function AfterDone({
         <p className="mt-3 text-[13px] font-normal text-after-hint">Miss a week and it just waits. It never piles up.</p>
       </div>
       <div className="mt-1 flex items-center gap-3 rounded-xl bg-next px-4 py-[14px] text-[14px] font-medium text-next-ink lg:mt-[10px]">
-        <FluentEmoji name="seedling" size={26} className="lg:size-[30px]" />
+        <PixelIcon name="sprout" scale={2} />
         {next.ready ? (
           <p>
             <span className="max-lg:hidden">Ready now. </span>Tick it and it&rsquo;s back <b>{next.back}</b>.
