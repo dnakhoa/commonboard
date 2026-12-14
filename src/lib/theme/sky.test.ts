@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { skyFor } from "./sky";
+import { lightFor, skyFor } from "./sky";
 
 describe("skyFor", () => {
   // Wall-clock times in Melbourne in December are UTC+11 (daylight time).
@@ -39,5 +39,25 @@ describe("skyFor", () => {
     expect(skyFor(newYork("17:00:00"), "America/New_York")).toBe("dusk");
     expect(skyFor(newYork("19:59:59"), "America/New_York")).toBe("dusk");
     expect(skyFor(newYork("20:00:00"), "America/New_York")).toBe("night");
+  });
+});
+
+describe("lightFor", () => {
+  const melbourne = (time: string) => new Date(`2026-12-09T${time}+11:00`);
+  const at = (time: string) => lightFor(melbourne(time), "Australia/Melbourne");
+
+  it("splits the morning sky into dawn until 08:00, then day", () => {
+    expect(at("04:59:59")).toBe("night");
+    expect(at("05:00:00")).toBe("dawn");
+    expect(at("07:59:59")).toBe("dawn");
+    expect(at("08:00:00")).toBe("day");
+    expect(at("16:59:59")).toBe("day");
+  });
+
+  it("is dusk and night when the sky is", () => {
+    expect(at("17:00:00")).toBe("dusk");
+    expect(at("19:59:59")).toBe("dusk");
+    expect(at("20:00:00")).toBe("night");
+    expect(at("00:00:00")).toBe("night");
   });
 });

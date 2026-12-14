@@ -58,6 +58,7 @@ const PALETTE = {
   P: "#D2E4EC", // water, pale
   Q: "#F4F9FB", // a glint
   R: "#DFECF2", // open water
+  S: "#F6CF73", // lamplight, from the stone lantern after dark
 };
 
 /**
@@ -66,6 +67,49 @@ const PALETTE = {
  * outline simply sinks into the background, so they opt out.
  */
 const DARK_PALETTE = { ...PALETTE, k: "#AEB8C3" };
+
+/**
+ * The garden keeps time (prototype approved 15 Dec 2026): besides the day's palette above it has
+ * one for dawn, dusk and night, and each layer that stands in the light is written once per time.
+ * Each time's palette is worked from the day's by one rule, so every colour moves together and a
+ * colour added above gets its dawn, dusk and night for free:
+ * - dawn warms each colour a little towards rose,
+ * - dusk sinks it towards violet, then warms it with the low sun,
+ * - night greys it, then sinks it towards the night sky (the snow keeps a little more moonlight).
+ * The lantern's firebox (I) is lit from dusk.
+ */
+const TIMES = ["dawn", "dusk", "night"];
+const hexToRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const rgbToHex = (rgb) =>
+  `#${rgb.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0").toUpperCase()).join("")}`;
+const mix = (hex, toward, amount) => {
+  const [a, b] = [hexToRgb(hex), hexToRgb(toward)];
+  return rgbToHex(a.map((v, i) => v + (b[i] - v) * amount));
+};
+const grey = (hex, amount) => {
+  const rgb = hexToRgb(hex);
+  const luma = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2];
+  return rgbToHex(rgb.map((v) => v + (luma - v) * amount));
+};
+const AT_TIME = {
+  dawn: (hex) => mix(hex, "#F2C4BC", 0.17),
+  dusk: (hex) => mix(mix(hex, "#463A58", 0.44), "#D9826F", 0.12),
+  night: (hex, ch) => mix(grey(hex, 0.4), "#1A2740", ch === "A" || ch === "C" ? 0.42 : 0.56),
+};
+const LIT = {
+  dawn: {},
+  dusk: { I: "#E9B467" },
+  night: { I: "#F6CF73" },
+};
+const TIME_PALETTES = Object.fromEntries(
+  TIMES.map((time) => [
+    time,
+    {
+      ...Object.fromEntries(Object.entries(PALETTE).map(([ch, hex]) => [ch, AT_TIME[time](hex, ch)])),
+      ...LIT[time],
+    },
+  ]),
+);
 
 /** Hand-drawn 32×32 grids. Mirror rows are the left 16 columns. */
 const SPRITES = [
@@ -571,21 +615,43 @@ function toModule(sprites) {
  * The garden's art, each a grid of `width` × `height` characters in scripts/pixel-art/garden/
  * <name>.txt, one character per pixel ("." is clear), over the same palette. The three wide
  * layers stack into one 480 × 80 scene; the rest are placed on it by the app (home-garden.tsx).
+ * Art with `times` stands in the light, so it is also written as <name>-dawn, -dusk and -night.
  */
 const GARDEN = [
-  { name: "far", width: 480, height: 80, note: "Far mountains with snow, the scene's back layer." },
-  { name: "hills", width: 480, height: 80, note: "Green hills, in front of the mist." },
-  { name: "front", width: 480, height: 80, note: "The ground: sand, pond, pine, cherry, lantern and rocks." },
-  { name: "grove", width: 44, height: 64, note: "The bamboo grove on the right; the app clips it into three bands that lean." },
+  { name: "far", times: true, width: 480, height: 80, note: "Far mountains with snow, the scene's back layer." },
+  { name: "hills", times: true, width: 480, height: 80, note: "Green hills, in front of the mist." },
+  { name: "front", times: true, width: 480, height: 80, note: "The ground: sand, pond, pine, cherry, lantern and rocks." },
+  { name: "grove", times: true, width: 44, height: 64, note: "The bamboo grove on the right; the app clips it into three bands that lean." },
   { name: "sun", width: 42, height: 42, note: "The sun, by day." },
   { name: "moon", width: 16, height: 16, note: "The moon, which takes the sun's place at night." },
-  { name: "koi-a", width: 6, height: 3, note: "An orange koi, seen from above." },
-  { name: "koi-b", width: 6, height: 3, note: "A cream and red koi." },
-  { name: "lantern", width: 10, height: 17, note: "A stone lantern, on its own." },
+  { name: "koi-a", times: true, width: 6, height: 3, note: "An orange koi, seen from above." },
+  { name: "koi-b", times: true, width: 6, height: 3, note: "A cream and red koi." },
+  { name: "lantern", times: true, width: 10, height: 17, note: "A stone lantern, on its own." },
   { name: "vignette", width: 96, height: 40, note: "Three stepping stones, for My Day with nothing picked." },
   { name: "pond-water", width: 86, height: 112, note: "The koi pond's water, fading out at its rim; the koi swim over it." },
   { name: "pond-bank", width: 86, height: 112, note: "The pond's banks, lily pads and blossom branch, drawn over the koi." },
 ];
+
+/**
+ * Where the stone lantern's light falls after dark: every other pixel (a dither) in an oval
+ * around its firebox (the I pixels in front.txt), on the shrubs and the sand only, so the lantern
+ * itself stays clear. GLOW is the box it is drawn in, [left, top, width, height] on the scene;
+ * home-garden.tsx places lantern-glow.svg there.
+ */
+const GLOW = [335, 51, 20, 13];
+function lanternGlow(front) {
+  const [left, top, width, height] = GLOW;
+  const fire = front.flatMap((row, y) => [...row].flatMap((ch, x) => (ch === "I" ? [[x, y]] : [])));
+  const cx = fire.reduce((sum, [x]) => sum + x + 0.5, 0) / fire.length;
+  const cy = fire.reduce((sum, [, y]) => sum + y + 0.5, 0) / fire.length;
+  return Array.from({ length: height }, (_, j) =>
+    Array.from({ length: width }, (_, i) => {
+      const [x, y] = [left + i, top + j];
+      const reach = (x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 * 2.2;
+      return reach > 6 && reach < 62 && (x + y) % 2 === 0 && "ghpst.".includes(front[y][x]) ? "S" : ".";
+    }).join(""),
+  );
+}
 
 /** Read a garden grid from its text file and check its size and every character. */
 function gardenGrid({ name, width, height }, dir) {
@@ -601,8 +667,8 @@ function gardenGrid({ name, width, height }, dir) {
 }
 
 /** One <path> per colour, each run of pixels a small rectangle in it: compact for wide scenes. */
-function toPathSvg(name, grid, width, height) {
-  const { "": runs } = runsOf(grid);
+function toPathSvg(name, grid, width, height, palette = PALETTE) {
+  const { "": runs } = runsOf(grid, palette);
   const byFill = new Map();
   for (const [x, y, w, fill] of runs) byFill.set(fill, `${byFill.get(fill) ?? ""}M${x} ${y}h${w}v1h-${w}z`);
   return [
@@ -707,9 +773,28 @@ export function renderOutputs() {
   ]);
   const gardenIn = resolve(dirname(fileURLToPath(import.meta.url)), "pixel-art/garden");
   for (const art of GARDEN) {
+    const grid = gardenGrid(art, gardenIn);
     outputs.push({
       path: `public/art/zen/garden/${art.name}.svg`,
-      content: toPathSvg(art.name, gardenGrid(art, gardenIn), art.width, art.height),
+      content: toPathSvg(art.name, grid, art.width, art.height),
+    });
+    for (const time of art.times ? TIMES : []) {
+      outputs.push({
+        path: `public/art/zen/garden/${art.name}-${time}.svg`,
+        content: toPathSvg(art.name, grid, art.width, art.height, TIME_PALETTES[time]),
+      });
+    }
+  }
+  outputs.push({
+    path: "public/art/zen/garden/lantern-glow.svg",
+    content: toPathSvg("lantern-glow", lanternGlow(gardenGrid(GARDEN.find((art) => art.name === "front"), gardenIn)), ...GLOW.slice(2)),
+  });
+  // The cairn stands in the garden too, so it gets the garden's times.
+  const cairn = grids.find((sprite) => sprite.name === "cairn");
+  for (const time of TIMES) {
+    outputs.push({
+      path: `public/art/zen/garden/cairn-${time}.svg`,
+      content: toSvg("cairn", cairn.grid, TIME_PALETTES[time], cairn.layers),
     });
   }
   outputs.push({

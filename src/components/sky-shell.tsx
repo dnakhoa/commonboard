@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import { SkyLife } from "@/components/pixel-art/sky-life";
-import { type Sky, skyFor } from "@/lib/theme/sky";
+import { type Light, lightFor, type Sky, skyOf } from "@/lib/theme/sky";
 
 const SkyContext = createContext<Sky>("morning");
 const TimeZoneContext = createContext("UTC");
@@ -21,31 +21,33 @@ export function useWorkspaceTimeZone(): string {
 }
 
 /**
- * The sky behind the app. The server picks the first sky, so the page paints with the right one;
- * after that the sky is checked again whenever the page comes back into view (no timers). It
- * carries `data-sky`, which the sky tokens in globals.css follow; dark mode always shows night.
+ * The sky behind the app. The server picks the first light, so the page paints with the right
+ * one; after that the light is checked again whenever the page comes back into view (no timers).
+ * It carries `data-sky`, which the sky tokens in globals.css follow (dark mode always shows night),
+ * and `data-light`, the finer time the garden on Home's head keeps (dawn, day, dusk, night).
  */
 export function SkyShell({
-  sky: served,
+  light: served,
   timeZone,
   className,
   children,
 }: {
-  sky: Sky;
+  light: Light;
   timeZone: string;
   className?: string;
   children: React.ReactNode;
 }) {
-  const [sky, setSky] = useState(served);
-  // A fresh render from the server brings its own sky.
+  const [light, setLight] = useState(served);
+  // A fresh render from the server brings its own light.
   const [lastServed, setLastServed] = useState(served);
   if (served !== lastServed) {
     setLastServed(served);
-    setSky(served);
+    setLight(served);
   }
+  const sky = skyOf(light);
 
   useEffect(() => {
-    const check = () => setSky(skyFor(new Date(), timeZone));
+    const check = () => setLight(lightFor(new Date(), timeZone));
     const onVisible = () => {
       if (document.visibilityState === "visible") check();
     };
@@ -60,7 +62,7 @@ export function SkyShell({
   return (
     <SkyContext value={sky}>
       <TimeZoneContext value={timeZone}>
-        <div data-sky={sky} className={className}>
+        <div data-sky={sky} data-light={light} className={className}>
           <SkyBackdrop />
           {children}
         </div>
