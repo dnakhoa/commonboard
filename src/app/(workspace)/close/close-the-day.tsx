@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { FluentEmoji } from "@/components/fluent-emoji";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { BOARD_COLOUR_CLASSES, type BoardColour } from "@/lib/boards/colours";
 import { type Feeling, FEELINGS, LINE_MAX, lineCount } from "@/lib/home/close-day";
 import type { CloseChoice } from "@/server/day-closings";
@@ -24,7 +24,7 @@ const BLOCK_TITLE = "m-0 mb-3 font-display text-[18px] leading-[22px] font-semib
 
 /**
  * Close the day's sheet: what was finished today, each card still open with Tomorrow, Someday or
- * Let it go (Tomorrow to start), how today felt and one line, then the teacup button that applies
+ * Let it go (Tomorrow to start), how today felt and one line, then the tea button that applies
  * it all at once. Choosing moves nothing: cards move only when the day closes. Someday on a board
  * with no set-aside column asks first: "Add a Someday column" adds the empty column, and "Keep it"
  * or the toast's Undo turn the choice back to Tomorrow. `nudge` is the foot's slot for the nudge
@@ -78,8 +78,10 @@ export function CloseTheDay({
   }
 
   return (
+    // data-closing tips the bamboo spout in the page's head (bamboo-spout.tsx) while the day closes.
     <form
       onSubmit={close}
+      data-closing={closing || undefined}
       className="mt-0 rounded-t-window border border-b-0 border-close-sheet-line bg-close-sheet px-[14px] pt-1 backdrop-blur-[26px] md:mt-[22px] md:rounded-window md:border-0 md:px-[22px] md:pt-2 md:pb-[22px] md:shadow-close-sheet"
     >
       <section aria-labelledby="done-today" className={BLOCK}>
@@ -141,7 +143,7 @@ export function CloseTheDay({
                 onChange={() => setFeeling(f.value)}
                 className="sr-only"
               />
-              <FluentEmoji name={f.face} size={44} className="max-md:size-[34px]" />
+              <PixelIcon name={f.face} scale={3} className="max-md:size-8" />
               {f.word}
             </label>
           ))}
@@ -165,7 +167,7 @@ export function CloseTheDay({
         </div>
       </section>
 
-      {/* The foot: the nudge time on the left, the teacup button on the right. On a phone
+      {/* The foot: the nudge time on the left, the tea button on the right. On a phone
           the button runs the full width and stays in reach above the tab bar. */}
       <div className="mt-[18px] flex items-center gap-3 max-md:sticky max-md:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-md:-mx-[14px] max-md:border-t max-md:border-line max-md:bg-panel max-md:px-[14px] max-md:py-3">
         {nudge}
@@ -174,7 +176,7 @@ export function CloseTheDay({
           disabled={closing}
           className="flex h-[50px] items-center gap-[10px] rounded-2xl bg-linear-135 from-ask-yes-from to-ask-yes-to pr-[22px] pl-[14px] text-[15px] font-semibold text-ask-yes-ink shadow-ask-yes outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-70 max-md:w-full max-md:justify-center md:ml-auto"
         >
-          <FluentEmoji name="teacup_without_handle" size={28} className="max-md:size-[26px]" />
+          <PixelIcon name="tea" scale={2} className="-my-1" />
           Close the day
         </button>
       </div>

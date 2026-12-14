@@ -112,7 +112,7 @@ export function HomeQuickAdd({
       <form
         onSubmit={add}
         style={{ animationDelay: "0.05s" }}
-        className="zen-rise flex min-h-[54px] flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-surface/90 py-[6px] pr-[7px] pl-4 shadow-capture focus-within:shadow-[inset_0_0_0_1px_var(--color-accent),0_0_0_3px_var(--color-accent-glow)] md:min-h-[60px] md:pr-[9px] md:pl-[18px]"
+        className="zen-rise flex min-h-[54px] items-center gap-x-2 gap-y-2 rounded-2xl md:flex-wrap md:gap-x-3 bg-surface/90 py-[6px] pr-[7px] pl-4 shadow-capture focus-within:shadow-[inset_0_0_0_1px_var(--color-accent),0_0_0_3px_var(--color-accent-glow)] md:min-h-[60px] md:pr-[9px] md:pl-[18px]"
       >
         <label htmlFor={id} className="sr-only">
           Add a card
@@ -127,20 +127,26 @@ export function HomeQuickAdd({
           maxLength={500}
           aria-invalid={reason ? true : undefined}
           aria-describedby={reason ? `${id}-error` : undefined}
-          className="h-11 min-w-0 flex-[1_1_160px] bg-transparent text-[16px] font-normal outline-none placeholder:text-ink-faint focus-visible:shadow-none md:text-[17px]"
+          className="h-11 min-w-0 flex-[1_1_0px] bg-transparent text-[16px] font-normal outline-none placeholder:text-ink-faint focus-visible:shadow-none md:flex-[1_1_160px] md:text-[17px]"
         />
-        <div className="relative">
+        {/* The board and column it lands in: on a phone only the column, beside the board's mark,
+            so the field, this and Add keep to one row. The select lies unseen over the chip. */}
+        <div className="group relative min-w-0 rounded-[13px] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
           <span
             aria-hidden="true"
             className={`pointer-events-none absolute top-1/2 left-2 flex size-7 -translate-y-1/2 items-center justify-center rounded-[9px] text-[13px] ${target.board.icon ? colours.fill : colours.mark}`}
           >
             {target.board.icon}
           </span>
-          {targets.length === 1 ? (
-            <span className="flex h-11 max-w-[220px] items-center truncate rounded-[13px] bg-panel-field pr-3 pl-11 text-[13px] font-semibold text-ink-soft">
-              {label(target)}
-            </span>
-          ) : (
+          <span
+            aria-hidden={targets.length > 1 || undefined}
+            className={`flex h-11 max-w-[128px] items-center rounded-[13px] bg-panel-field pl-11 text-[13px] font-semibold text-ink-soft md:max-w-[220px] ${targets.length > 1 ? "pr-8 group-has-[select:hover]:bg-ghost-hover" : "pr-3"}`}
+          >
+            <span className="truncate md:hidden">{target.columnName}</span>
+            <span className="truncate max-md:hidden">{label(target)}</span>
+            {targets.length === 1 && <span className="sr-only md:hidden"> on {target.board.name}</span>}
+          </span>
+          {targets.length > 1 && (
             <>
               <label htmlFor={`${id}-to`} className="sr-only">
                 Add to
@@ -149,7 +155,7 @@ export function HomeQuickAdd({
                 id={`${id}-to`}
                 value={target.columnId}
                 onChange={(event) => setColumnId(event.target.value)}
-                className="h-11 max-w-[220px] cursor-pointer appearance-none truncate rounded-[13px] bg-panel-field pr-8 pl-11 text-[13px] font-semibold text-ink-soft hover:bg-ghost-hover"
+                className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0"
               >
                 {targets.map((each) => (
                   <option key={each.columnId} value={each.columnId}>
@@ -169,13 +175,13 @@ export function HomeQuickAdd({
         <button
           type="submit"
           disabled={pending}
-          className="flex h-11 items-center gap-[6px] rounded-[10px] bg-accent px-[18px] text-[14px] font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-70 max-md:px-[14px]"
+          className="flex h-11 flex-none items-center justify-center gap-[6px] rounded-[10px] bg-accent px-[18px] text-[14px] font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-70 max-md:w-11 max-md:px-0"
         >
-          <Plus size={16} strokeWidth={2.4} aria-hidden="true" />
-          {pending ? "Adding…" : "Add"}
+          <Plus size={16} strokeWidth={2.4} aria-hidden="true" className="max-md:size-5" />
+          <span className="max-md:sr-only">{pending ? "Adding…" : "Add"}</span>
         </button>
       </form>
-      <div className="flex min-h-[26px] flex-wrap items-center gap-2 pl-[18px] text-[13px] text-ink-muted">
+      <div className="flex flex-wrap items-center gap-2 pl-[18px] text-[13px] text-ink-muted md:min-h-[26px]">
         {typed && (
           <>
             <span>

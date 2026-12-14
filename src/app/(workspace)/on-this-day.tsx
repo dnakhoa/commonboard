@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { FluentEmoji } from "@/components/fluent-emoji";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { postcardLine, yearAgoDays } from "@/lib/home/on-this-day";
 import { listOnThisDay } from "@/server/on-this-day";
 import { readSignedIn } from "./signed-in";
@@ -27,11 +27,7 @@ async function YearAgo({ day, timeZone }: { day: string; timeZone: string }) {
       aria-label="On this day"
       className="relative mt-1 mb-7 rounded-2xl bg-surface p-[18px] shadow-postcard"
     >
-      <FluentEmoji
-        name="spiral_calendar"
-        size={44}
-        className="absolute -top-[14px] right-[14px]"
-      />
+      <PixelIcon name="leaf" scale={3} className="absolute -top-[14px] right-[14px]" />
       <p className="text-[11px] font-semibold tracking-[0.08em] text-postcard-kicker uppercase">
         A year ago today
       </p>

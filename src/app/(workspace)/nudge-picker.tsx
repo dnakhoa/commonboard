@@ -7,7 +7,7 @@ import { NUDGE_CHOICES, type NudgeAt, nudgeSaid } from "@/lib/home/nudge";
 import { setNudgeTimeAction } from "./nudge-actions";
 
 const LOOKS = {
-  // At the foot of Close the day, beside the teacup button. The phone's foot has no room for it.
+  // At the foot of Close the day, beside the tea button. The phone's foot has no room for it.
   foot: {
     wrap: "flex items-center gap-[10px] max-md:hidden",
     label: "text-[13px] font-medium text-ink-muted",

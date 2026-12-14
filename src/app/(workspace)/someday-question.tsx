@@ -3,7 +3,7 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { useState } from "react";
 import { toast } from "sonner";
-import { FluentEmoji } from "@/components/fluent-emoji";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
 import { COLUMN_TYPES } from "@/lib/boards/column-types";
 import type { SomedayAsk, SomedayPicture } from "@/server/someday";
@@ -204,7 +204,7 @@ function Question({
           ))}
           <div className="relative min-h-[92px] min-w-0 flex-[1.75] rounded-[14px] bg-mini-new p-1.5 shadow-[0_0_0_2px_var(--color-mini-new-ring),var(--shadow-mini-new)] md:p-2">
             <div className="mb-2 flex items-center gap-[5px] overflow-hidden text-[11px] font-semibold whitespace-nowrap text-mini-new-ink">
-              <FluentEmoji name="card_file_box" size={14} />
+              <PixelIcon name="box" scale={1} />
               Someday
             </div>
             <div className="truncate rounded-[9px] bg-mini-new-card px-2 py-[7px] text-[11px] font-semibold text-mini-new-ink">
@@ -237,7 +237,7 @@ function Question({
           disabled={pending}
           className="flex h-[50px] min-w-0 flex-[1.3] items-center justify-center gap-2 rounded-2xl bg-linear-135 from-ask-yes-from to-ask-yes-to px-3 text-[14px] font-semibold text-ask-yes-ink shadow-ask-yes focus-visible:shadow-[0_0_0_3px_var(--color-accent-ring)] focus-visible:outline-none disabled:opacity-60"
         >
-          <FluentEmoji name="card_file_box" size={22} />
+          <PixelIcon name="box" scale={2} className="-my-1" />
           <span className="truncate">{pending ? "Adding…" : "Add a Someday column"}</span>
         </button>
       </div>

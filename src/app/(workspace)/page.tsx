@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { SettlingCairn } from "@/components/pixel-art/pixel-sprite";
 import { COLUMN_TYPES, type ColumnType } from "@/lib/boards/column-types";
 import { mondayOf, todayIn } from "@/lib/calendar/calendar";
@@ -69,6 +70,8 @@ async function Today() {
   const stillOpen = leftOpen(work, leftOpenPicks, [...picks.day, ...picks.evening]);
   // The work column's sections settle in one after another, after My Day and This evening.
   const settle = sectionDelays(sections.waiting.length > 0);
+  // With nothing in progress and nothing to start, Doing now and Up next share one quiet row.
+  const quiet = sections.doing.length === 0 && sections.upNext.length === 0;
   const stillOpenStrip =
     stillOpen.length > 0 ? (
       <LeftOpen
@@ -95,16 +98,20 @@ async function Today() {
         <div className="flex flex-wrap items-start gap-8">
           <div className="flex min-w-0 flex-[999_1_460px] flex-col gap-7">
             <TodayPlan work={work} timeZone={timeZone} now={now} stillOpen={stillOpenStrip} />
-            <Section
-              title="Doing now"
-              type="doing"
-              delay={settle.doing}
-              empty="Nothing in progress. Pick something from Up next."
-            >
-              {sections.doing.map((card) => (
-                <HomeCard key={card.id} card={card} timeZone={timeZone} />
-              ))}
-            </Section>
+            {quiet ? (
+              <QuietWork delay={settle.doing} />
+            ) : (
+              <Section
+                title="Doing now"
+                type="doing"
+                delay={settle.doing}
+                empty="Nothing in progress. Pick something from Up next."
+              >
+                {sections.doing.map((card) => (
+                  <HomeCard key={card.id} card={card} timeZone={timeZone} />
+                ))}
+              </Section>
+            )}
             {sections.waiting.length > 0 && (
               <Section title="Waiting" type="waiting" delay={settle.waiting}>
                 {sections.waiting.map((card) => (
@@ -112,17 +119,19 @@ async function Today() {
                 ))}
               </Section>
             )}
-            <Section
-              title="Up next"
-              type="todo"
-              delay={settle.upNext}
-              hint={more > 0 ? `${more} more on your boards` : undefined}
-              empty="Nothing waiting to start."
-            >
-              {sections.upNext.map((card) => (
-                <HomeCard key={card.id} card={card} timeZone={timeZone} />
-              ))}
-            </Section>
+            {!quiet && (
+              <Section
+                title="Up next"
+                type="todo"
+                delay={settle.upNext}
+                hint={more > 0 ? `${more} more on your boards` : undefined}
+                empty="Nothing waiting to start."
+              >
+                {sections.upNext.map((card) => (
+                  <HomeCard key={card.id} card={card} timeZone={timeZone} />
+                ))}
+              </Section>
+            )}
             <Section
               title="Done this week"
               type="done"
@@ -258,6 +267,36 @@ function Section({
       ) : (
         <div className="grid gap-[10px] md:grid-cols-2">{children}</div>
       )}
+    </section>
+  );
+}
+
+/**
+ * Doing now and Up next when both are empty (prototype approved 15 Dec 2026): one heading line
+ * naming both, and one quiet row of raked sand round a stone, in place of two rows that each say
+ * nothing. A card in either brings both sections back.
+ */
+function QuietWork({ delay }: { delay: string }) {
+  const dot = (type: ColumnType) => (
+    <span aria-hidden="true" className="size-2 rounded-full" style={{ background: COLUMN_TYPES[type].accent }} />
+  );
+  return (
+    <section style={{ animationDelay: delay }} className="zen-rise flex flex-col gap-[10px]">
+      <h2 className="flex items-center gap-4 text-[15px] font-semibold">
+        <span className="flex items-center gap-2">
+          {dot("doing")}
+          Doing now
+        </span>
+        <span className="sr-only">and</span>
+        <span className="flex items-center gap-2">
+          {dot("todo")}
+          Up next
+        </span>
+      </h2>
+      <p className="m-0 flex items-center gap-[14px] rounded-xl bg-column py-[18px] pr-[14px] pl-[14px] text-[14px] leading-5 text-ink-muted md:gap-[18px] md:pl-[18px]">
+        <PixelIcon name="raked-sand" scale={2} />
+        Nothing in progress, and nothing waiting to start.
+      </p>
     </section>
   );
 }

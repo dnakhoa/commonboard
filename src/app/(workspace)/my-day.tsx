@@ -7,8 +7,7 @@ import { createContext, startTransition, use, useOptimistic, useState, useSyncEx
 import { toast } from "sonner";
 import { CardTile, SunIcon } from "@/components/card-tile";
 import { DoneRipple } from "@/components/done-ripple";
-import { PixelSprite } from "@/components/pixel-art/pixel-sprite";
-import { tea } from "@/components/pixel-art/sprites";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { boardPath } from "@/lib/boards/board-link";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
 import { cardFace } from "@/lib/cards/card-face";
@@ -133,6 +132,7 @@ export function MyDaySection({ work, timeZone }: { work: WorkCard[]; timeZone: s
             </>
           )}
         </span>
+        <Lanterns lit={cards.length} />
       </div>
       <div className="flex snap-x gap-[10px] overflow-x-auto pb-1 md:grid md:grid-cols-3 md:gap-[14px] md:overflow-visible md:pb-0">
         {cards.map((card) => (
@@ -262,6 +262,25 @@ function Slot({ wide = false, children }: { wide?: boolean; children: React.Reac
   );
 }
 
+/**
+ * My Day's lanterns (prototype approved 15 Dec 2026): one small stone lantern for each of the
+ * three places, lit for each card picked for today. A lantern that lights flickers once, in whole
+ * steps (globals.css, .lantern-light); its key changes with it, so it plays each time.
+ */
+function Lanterns({ lit }: { lit: number }) {
+  return (
+    <span aria-hidden="true" className="flex items-center gap-[6px]">
+      {Array.from({ length: SIZE.day }, (_, i) =>
+        i < lit ? (
+          <PixelIcon key={`lit-${i}`} name="lantern-small-lit" scale={2} className="lantern-light" />
+        ) : (
+          <PixelIcon key={`out-${i}`} name="lantern-small" scale={2} />
+        ),
+      )}
+    </span>
+  );
+}
+
 /** The night card's pixel stars: how far from its right edge and top, and when each dims. */
 const STARS: [right: number, top: number, delay: string][] = [
   [70, 16, "0s"],
@@ -295,9 +314,10 @@ export function EveningSection({ work, timeZone, big = false }: { work: WorkCard
       ))}
       <span aria-hidden="true" className="zen-fly" style={{ right: 96, top: 40, animationDelay: "-1s, -3s" }} />
       <span aria-hidden="true" className="zen-fly" style={{ right: 44, top: 84, animationDelay: "-3.2s, -8s" }} />
-      <PixelSprite
-        sprite={tea}
-        className={`absolute top-[14px] right-[18px] size-8 ${big && cards.length === 0 ? "md:top-[30px] md:right-7 md:size-16" : "md:top-[29px] md:right-7"}`}
+      <PixelIcon
+        name="tea"
+        scale={2}
+        className={`absolute top-[14px] right-[18px] ${big && cards.length === 0 ? "md:top-[30px] md:right-7 md:size-16" : "md:top-[29px] md:right-7"}`}
       />
       <div className="mb-[10px] flex items-center gap-[10px] md:mb-[14px]">
         <div className="min-w-0">
