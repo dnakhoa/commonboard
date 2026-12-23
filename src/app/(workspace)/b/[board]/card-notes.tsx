@@ -43,7 +43,7 @@ export function CardNotes({
 }: {
   notes: string;
   readOnly: boolean;
-  onSave: (notes: string) => void;
+  onSave: (notes: string, startedFrom: string) => Promise<boolean>;
 }) {
   const { draft, setDraft, commit, save } = useDraft(notes, onSave);
   const [writing, setWriting] = useState(false);

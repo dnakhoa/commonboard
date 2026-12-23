@@ -191,7 +191,7 @@ const WORDS: Record<string, Omit<Phrase, "length">> = {
     },
   },
 };
-for (const word of ["tonight", "evening", "eve"]) {
+for (const word of ["tonight", "evening"]) {
   WORDS[word] = { anywhere: true, plan: (capture) => void (capture.pickFor = "evening") };
 }
 for (const word of ["tomorrow", "tmr", "tmrw"]) {

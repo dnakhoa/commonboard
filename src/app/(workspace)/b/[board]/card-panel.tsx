@@ -4,6 +4,7 @@ import "./card-panel.css";
 import { Dialog } from "@base-ui/react/dialog";
 import { Columns3, Repeat } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { toast } from "sonner";
 import { BoardMark } from "@/components/board-mark";
 import { SunIcon, TimerIcon } from "@/components/card-tile";
 import { type DrawerDrop, DropOverlay, FIELD, PANEL, PanelClose, useDropZone } from "@/components/drawer";
@@ -337,8 +338,15 @@ function PanelBody({
             <CardNotes
               notes={read.details.notes}
               readOnly={readOnly}
-              onSave={(notes) =>
-                void save(() => setCardNotesAction(card.id, notes), { details: (now) => ({ ...now, notes }) })
+              onSave={(notes, startedFrom) =>
+                save(
+                  async () => {
+                    const saved = await setCardNotesAction(card.id, notes, startedFrom);
+                    if (saved.overlap) toast("Someone else changed these notes too, so both are here.");
+                    return saved;
+                  },
+                  { details: (now) => ({ ...now, notes }) },
+                )
               }
             />
             <CardChecklist

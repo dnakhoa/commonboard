@@ -74,7 +74,7 @@ export async function HomeHead() {
 /** What's unread, newest first. The garden stands without its letters rather than not at all. */
 async function readLetters(db: Db): Promise<Notification[]> {
   try {
-    const recent = await listNotifications(db, { limit: 50 });
+    const recent = await listNotifications(db, { limit: 100 });
     return recent.filter((notification) => notification.readAt === null);
   } catch (error) {
     unstable_rethrow(error);

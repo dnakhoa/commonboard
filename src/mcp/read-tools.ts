@@ -6,7 +6,7 @@ import { addDays, isOverdue, longDay } from "@/lib/calendar/calendar";
 import { historyText, historyWhen } from "@/lib/cards/history-text";
 import { repeatText } from "@/lib/cards/repeats";
 import { todaySections } from "@/lib/home/today";
-import { getCardDetails, readCard as readOneCard } from "@/server/cards";
+import { bringBackRepeatingCards, getCardDetails, readCard as readOneCard } from "@/server/cards";
 import { listMyBoards } from "@/server/boards";
 import { listCardComments } from "@/server/comments";
 import { readDayClosing } from "@/server/day-closings";
@@ -73,6 +73,7 @@ export const getToday = tool({
   reads: true,
   async run(context) {
     const [workspace, today] = await Promise.all([context.workspace(), context.today()]);
+    await bringBackRepeatingCards(context.db, workspace.id);
     const [picks, left, closing] = await Promise.all([
       listMyDayByPart(context.db, today),
       listLeftOpenPicks(context.db, today),
@@ -211,6 +212,7 @@ export const searchCards = tool({
   async run(context, input) {
     const today = await context.today();
     const board = input.board ? await context.findBoard(input.board) : undefined;
+    await bringBackRepeatingCards(context.db, (await context.workspace()).id);
     const ahead = input.due_within_days;
     const doing = input.assigned_to
       ? matchPerson((await listBoardPeople(context.db, board?.id)).people, input.assigned_to)

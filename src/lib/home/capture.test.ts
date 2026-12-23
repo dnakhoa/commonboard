@@ -16,9 +16,10 @@ describe("parseCapture", () => {
     expect(parseCapture("water plants tonight", TODAY)).toEqual({ ...NOTHING, title: "Water plants", pickFor: "evening" });
   });
 
-  it("reads evening and eve as This evening too", () => {
+  it("reads evening as This evening too, and leaves New Year's Eve and Eve alone", () => {
     expect(parseCapture("stretch evening", TODAY).pickFor).toBe("evening");
-    expect(parseCapture("eve stretch", TODAY)).toMatchObject({ title: "Stretch", pickFor: "evening" });
+    expect(parseCapture("food for New Year's Eve", TODAY)).toEqual({ ...NOTHING, title: "Food for New Year's Eve" });
+    expect(parseCapture("call Eve about rent", TODAY)).toEqual({ ...NOTHING, title: "Call Eve about rent" });
   });
 
   it("reads today as My Day", () => {

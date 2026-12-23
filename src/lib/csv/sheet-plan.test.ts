@@ -105,6 +105,12 @@ describe("the board a sheet makes", () => {
     expect(board.untitled).toEqual([6]);
   });
 
+  it("rounds a long decimal, and writes a link's start small, as the database takes them", () => {
+    const sheet = readSheet([["Task", "Share", "Link"], ["Tea", "333.333333333333", "Https://example.com/A"]])!;
+    const { cards } = boardFromSheet(sheet, { roles: ["title", "number", "link"], statuses: {}, dayFirst: true, keepUntitled: false });
+    expect(cards[0].fields).toEqual({ 0: 333.333333, 1: "https://example.com/A" });
+  });
+
   it("keeps what doesn't fit in the card's notes, and says so", () => {
     const board = boardFromSheet(office(), guessPlan(office()));
     expect(board.cards[3].notes).toBe("Due: next week\n\nCost: about 90");

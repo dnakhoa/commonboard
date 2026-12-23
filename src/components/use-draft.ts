@@ -13,27 +13,34 @@ export function trimmed(typed: string): string | null {
  * React reports no blur for a field it removes. When the saved text changes, here or on another
  * screen, the field follows, unless it holds something not saved yet.
  *
+ * `onSave` is told what was saved when the typing began too, so two people's changes can be put
+ * together. When it answers false, it couldn't be saved: what was typed stays in the field, and is
+ * sent again the next time the field is left or taken away.
  * `tidy` gives what would be saved of what's typed, or null when it can't be saved; the field then
  * goes back to the saved text.
  */
 export function useDraft(
   saved: string,
-  onSave: (text: string) => void,
+  onSave: (text: string, startedFrom: string) => void | Promise<boolean>,
   tidy: (typed: string) => string | null = (typed) => typed,
 ) {
   const [draft, setDraft] = useState(saved);
   const [lastSaved, setLastSaved] = useState(saved);
+  const [startedFrom, setStartedFrom] = useState(saved);
+  const [unsaved, setUnsaved] = useState<string | null>(null);
   if (saved !== lastSaved) {
     setLastSaved(saved);
-    if (draft === lastSaved) setDraft(saved);
+    const follows = draft === lastSaved && draft !== unsaved;
+    if (follows) setDraft(saved);
+    if (follows || draft === saved) setStartedFrom(saved);
   }
 
   // What was last sent to be saved, so a panel closed right after the field was left doesn't send
   // it again.
   const sent = useRef<string | null>(null);
-  const latest = useRef({ draft, saved, onSave, tidy });
+  const latest = useRef({ draft, saved, startedFrom, onSave, tidy });
   useEffect(() => {
-    latest.current = { draft, saved, onSave, tidy };
+    latest.current = { draft, saved, startedFrom, onSave, tidy };
   });
   useEffect(() => {
     sent.current = null;
@@ -42,7 +49,7 @@ export function useDraft(
     () => () => {
       const field = latest.current;
       const text = field.tidy(field.draft);
-      if (text !== null && text !== field.saved && text !== sent.current) field.onSave(text);
+      if (text !== null && text !== field.saved && text !== sent.current) field.onSave(text, field.startedFrom);
     },
     [],
   );
@@ -53,7 +60,15 @@ export function useDraft(
     setDraft(text ?? saved);
     if (text === null || text === saved) return;
     sent.current = text;
-    onSave(text);
+    setUnsaved(null);
+    setStartedFrom(text);
+    onSave(text, startedFrom)?.then((went) => {
+      if (went) return;
+      sent.current = null;
+      setUnsaved(text);
+      setStartedFrom((now) => (now === text ? startedFrom : now));
+      setDraft((now) => (now === latest.current.saved ? text : now));
+    });
   }
 
   /** Saves what's typed. */
