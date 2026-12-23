@@ -33,11 +33,13 @@ export function withCardMoved<T extends Placed>(cards: T[], cardId: string, targ
 }
 
 /**
- * The card a dragged card lands above when the pointer is at `y`: the first one, top to
- * bottom, whose middle is below the pointer. Null means the foot of the column.
+ * The cards with all of `cardIds` moved to `target`, keeping the order given, or null when none of
+ * them would move.
  */
-export function cardAbove(slots: { id: string; top: number; height: number }[], y: number): string | null {
-  return slots.find((slot) => y < slot.top + slot.height / 2)?.id ?? null;
+export function withCardsMoved<T extends Placed>(cards: T[], cardIds: string[], target: MoveTarget): T[] | null {
+  let next: T[] | null = null;
+  for (const cardId of cardIds) next = withCardMoved(next ?? cards, cardId, target) ?? next;
+  return next;
 }
 
 /** How far (in px, across plus down) a mouse travels before a press becomes a drag. */
@@ -61,7 +63,12 @@ export function pressState(
   return travelled > HOLD_TOLERANCE ? "cancelled" : "pressing";
 }
 
-/** The toast after a move. */
-export function movedText(title: string, columnName: string): string {
-  return `Moved “${title}” to ${columnName}`;
+/** The toast after a move, of one card or several. */
+export function movedText(titles: string[], columnName: string): string {
+  return `Moved ${cardsText(titles)} to ${columnName}`;
+}
+
+/** What a toast calls the cards it is about: “Book the movers”, or "3 cards". */
+export function cardsText(titles: string[]): string {
+  return titles.length === 1 ? `“${titles[0]}”` : `${titles.length} cards`;
 }

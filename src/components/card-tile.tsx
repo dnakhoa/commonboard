@@ -1,7 +1,7 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
-import { Archive, MoreHorizontal } from "lucide-react";
+import { Archive, MoreHorizontal, SquareCheck } from "lucide-react";
 import { DoneRipple } from "@/components/done-ripple";
 import { Face } from "@/components/face";
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
@@ -50,6 +50,8 @@ export function CardTile({
   myDay,
   onFocus,
   onArchive,
+  onSelect,
+  foot,
   labels,
   who,
   letter = false,
@@ -90,6 +92,10 @@ export function CardTile({
   onFocus?: () => void;
   /** Given, the menu ends with Archive, which takes the card off its board. */
   onArchive?: () => void;
+  /** Given, the menu starts with Select, for changing several cards together. */
+  onSelect?: () => void;
+  /** A line at the card's foot, such as what an app just did to it. */
+  foot?: React.ReactNode;
   /** The board labels the card wears, shown after its due date. */
   labels?: { id: string; name: string; colour: BoardColour }[];
   /** Who has the card: their face, at the end of its details. */
@@ -105,7 +111,7 @@ export function CardTile({
   const metaLine = pending ? "Adding…" : face.meta && !done ? face.meta.label : null;
   const moves = moveTo && moveTo.choices.length > 0 ? moveTo : null;
   const dues = dueTo && dueTo.choices.length > 0 ? dueTo : null;
-  const hasMenu = Boolean(moves || dues || myDay || onFocus || onArchive);
+  const hasMenu = Boolean(moves || dues || myDay || onFocus || onArchive || onSelect);
   const hasCorner = hasMenu || Boolean(sun);
   const showDoneMark = done && !onCheck;
   const showDoneLabel = done && !(repeat && onCheck);
@@ -145,16 +151,13 @@ export function CardTile({
           </button>
         )}
         {showDoneMark && (
-          <svg
-            width={compact ? 16 : 18}
-            height={compact ? 16 : 18}
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            className="mt-px flex-none"
-          >
-            <circle cx="12" cy="12" r="10" className="fill-done-fill" />
-            <path d="M7.5 12.5l3 3 6-6.5" fill="none" className="stroke-surface" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <span className={`relative mt-px flex flex-none ${burst ? "done-settle" : ""}`}>
+            <svg width={compact ? 16 : 18} height={compact ? 16 : 18} viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" className="fill-done-fill" />
+              <path d="M7.5 12.5l3 3 6-6.5" fill="none" className="stroke-surface" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            {burst && <DoneRipple />}
+          </span>
         )}
         <h3
           className={`min-w-0 flex-1 tracking-[-0.005em] [overflow-wrap:anywhere] ${board ? "text-[15px] leading-[21px] font-medium" : compact ? "text-[13px] leading-[18px] font-medium" : "text-[14px] leading-5 font-medium"} ${hasCorner ? "pointer-coarse:pr-9" : ""} ${sun ? "pr-7" : ""} ${face.muted ? "text-ink-soft" : "text-ink"}`}
@@ -251,6 +254,8 @@ export function CardTile({
 
       {repeat?.dots && <RepeatDots dots={repeat.dots} />}
 
+      {foot}
+
       {problem && (
         <div className="relative z-10 flex items-center gap-2 border-t border-line pt-2">
           <p role="alert" className="min-w-0 flex-1 text-[12px] leading-4 font-medium text-danger">
@@ -291,6 +296,13 @@ export function CardTile({
           <Menu.Portal>
             <Menu.Positioner side="bottom" align="end" sideOffset={6} collisionPadding={8} className="z-50 outline-none">
               <Menu.Popup className={`${MENU_POPUP} w-[224px]`}>
+                {onSelect && (
+                  <Menu.Item className={`${MENU_ITEM} pointer-coarse:h-11`} onClick={onSelect}>
+                    <SquareCheck size={15} aria-hidden="true" />
+                    <span className="flex-1 truncate">Select</span>
+                    <Key>X</Key>
+                  </Menu.Item>
+                )}
                 {(myDay || onFocus) && (
                   <Menu.Group>
                     {myDay && (

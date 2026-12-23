@@ -71,7 +71,7 @@ export function ShareButton({ sharing, boardName }: { sharing: BoardSharing; boa
   const inside = (
     <>
       {shared ? <Faces people={sharing.people} invites={sharing.invites} size={22} /> : <Users size={16} aria-hidden="true" />}
-      <span className={shared ? "max-md:sr-only" : ""}>Share</span>
+      <span className={`md:@max-[760px]:sr-only ${shared ? "max-md:sr-only" : ""}`}>Share</span>
     </>
   );
   const name = shared ? `Share, ${count} people` : "Share";
