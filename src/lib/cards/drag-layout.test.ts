@@ -76,3 +76,25 @@ describe("scrolling near an edge", () => {
     expect(edgeScroll(0, 0, 0)).toBe(0);
   });
 });
+
+describe("a column in groups", () => {
+  // Two groups in one column: "g" with cards a and b, then "l2" with card c.
+  const box = (id: string, top: number) => ({ id, top, height: 60 });
+  const groups: Lane[] = [
+    { columnId: "todo", group: "g", from: 90, left: 0, right: 200, top: 110, cards: [box("a", 110), box("b", 180)] },
+    { columnId: "todo", group: "l2", from: 260, left: 0, right: 200, top: 280, cards: [box("c", 280)] },
+  ];
+
+  it("takes a card under the last heading above it", () => {
+    expect(landingAt(groups, ["x"], 100, 20)).toEqual({ columnId: "todo", group: "g", beforeCardId: "a" });
+    expect(landingAt(groups, ["x"], 100, 250)).toEqual({ columnId: "todo", group: "g", beforeCardId: null });
+    expect(landingAt(groups, ["x"], 100, 270)).toEqual({ columnId: "todo", group: "l2", beforeCardId: "c" });
+    expect(landingAt(groups, ["x"], 100, 400)).toEqual({ columnId: "todo", group: "l2", beforeCardId: null });
+  });
+
+  it("counts the lower group as higher up once a card above it is in the hand", () => {
+    expect(landingAt(groups, ["a"], 100, 200)).toEqual({ columnId: "todo", group: "l2", beforeCardId: "c" });
+    expect(gapAt(groups, ["a"], { columnId: "todo", group: "l2", beforeCardId: "c" })).toEqual({ x: 0, y: 210 });
+    expect(homeOf(groups, ["b"], "b")).toEqual({ columnId: "todo", group: "g", beforeCardId: null });
+  });
+});

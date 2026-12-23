@@ -4,10 +4,9 @@
 // database's refusal as words for the person, or null when it went through, and has the board
 // read again.
 
-import { refresh } from "next/cache";
 import type { BoardColour } from "@/lib/boards/colours";
 import type { ColumnType } from "@/lib/boards/column-types";
-import type { Db } from "@/lib/supabase/db";
+import type { FieldType } from "@/lib/boards/fields";
 import { createRequestDb } from "@/lib/supabase/server";
 import {
   addColumn,
@@ -20,23 +19,19 @@ import {
   updateColumn,
 } from "@/server/boards";
 import { type ArchivedCard, listArchivedCards } from "@/server/cards";
+import {
+  addField,
+  addFieldOption,
+  moveField,
+  removeField,
+  removeFieldOption,
+  renameField,
+  updateFieldOption,
+} from "@/server/fields";
 import { addLabel, removeLabel, updateLabel } from "@/server/labels";
-import { isRefusal } from "@/lib/supabase/refusal";
+import { type ChangeResult, runChange as run } from "../../run-change";
 
-export type EditResult = { reason: string | null };
-
-async function run(what: string, change: (db: Db) => Promise<unknown>): Promise<EditResult> {
-  try {
-    await change(await createRequestDb());
-    return { reason: null };
-  } catch (error) {
-    if (isRefusal(error)) return { reason: error.message };
-    console.error(`${what} failed`, error);
-    return { reason: `Couldn't ${what}. Try again.` };
-  } finally {
-    refresh();
-  }
-}
+export type EditResult = ChangeResult;
 
 export async function updateBoardAction(boardId: string, name: string, icon: string | null, colour?: BoardColour) {
   return run("save the board", (db) => updateBoard(db, boardId, name, icon, colour));
@@ -77,6 +72,37 @@ export async function updateLabelAction(labelId: string, name: string, colour: B
 
 export async function removeLabelAction(labelId: string) {
   return run("remove the label", (db) => removeLabel(db, labelId));
+}
+
+export async function addFieldAction(
+  boardId: string,
+  field: { name: string; type: FieldType; options?: { name: string; colour?: BoardColour }[] },
+) {
+  return run("add the field", (db) => addField(db, boardId, field));
+}
+
+export async function renameFieldAction(fieldId: string, name: string) {
+  return run("save the field", (db) => renameField(db, fieldId, name));
+}
+
+export async function moveFieldAction(fieldId: string, beforeFieldId: string | null) {
+  return run("move the field", (db) => moveField(db, fieldId, beforeFieldId));
+}
+
+export async function removeFieldAction(fieldId: string) {
+  return run("remove the field", (db) => removeField(db, fieldId));
+}
+
+export async function addFieldOptionAction(fieldId: string, name: string) {
+  return run("add the choice", (db) => addFieldOption(db, fieldId, { name }));
+}
+
+export async function updateFieldOptionAction(optionId: string, name: string, colour: BoardColour) {
+  return run("save the choice", (db) => updateFieldOption(db, optionId, { name, colour }));
+}
+
+export async function removeFieldOptionAction(optionId: string) {
+  return run("remove the choice", (db) => removeFieldOption(db, optionId));
 }
 
 export async function archiveBoardAction(boardId: string) {

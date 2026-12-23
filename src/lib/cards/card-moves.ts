@@ -5,6 +5,8 @@ export type MoveTarget = {
   columnId: string;
   /** The card to land just above; null or omitted (or no longer in that column) means the foot. */
   beforeCardId?: string | null;
+  /** On a board shown in groups, the group it goes under: what its cards have, "" for nothing. */
+  group?: string;
 };
 
 type Placed = { id: string; columnId: string };

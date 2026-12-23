@@ -12,7 +12,7 @@ import {
   useState,
 } from "react";
 import { HOLD_TO_DRAG_MS, type MoveTarget, pressState } from "@/lib/cards/card-moves";
-import { edgeScroll, gapAt, homeOf, type Lane, landingAt, leanAt } from "@/lib/cards/drag-layout";
+import { CARD_GAP, edgeScroll, gapAt, homeOf, type Lane, landingAt, leanAt } from "@/lib/cards/drag-layout";
 import { cardBoxes, glideFrom, isCalm } from "./card-glide";
 
 /** The cards in the hand: the one under the pointer, everything held with it, and its width. */
@@ -71,6 +71,7 @@ type Drag = {
 export function useCardDrag({
   lanes: lanesRef,
   heldWith,
+  settle,
   onDrop,
   onLanded,
   onTab,
@@ -79,6 +80,8 @@ export function useCardDrag({
   lanes: RefObject<HTMLDivElement | null>;
   /** The cards that move with this one, itself among them, in board order. */
   heldWith: (cardId: string) => string[];
+  /** Where cards let go over `target` would really stand: on a sorted board, where the sorting puts them. */
+  settle: (ids: string[], target: MoveTarget) => MoveTarget;
   /** The cards were let go over a place. Says whether that moves any of them. */
   onDrop: (ids: string[], target: MoveTarget) => boolean;
   /** They have arrived there. */
@@ -186,13 +189,19 @@ export function useCardDrag({
   /** Opens the gap where the card would land, when that has changed. */
   function aim(now: Drag, root: HTMLElement) {
     const { x, y, offsetX, offsetY, width, height } = now.press;
-    const over = landingAt(
+    const near = landingAt(
       now.lanes,
       now.ids,
       x - offsetX + width / 2 + root.scrollLeft,
       y - offsetY + height / 2 + window.scrollY,
     );
-    if (over?.columnId === now.over?.columnId && over?.beforeCardId === now.over?.beforeCardId) return;
+    const over = near && settle(now.ids, near);
+    if (
+      over?.columnId === now.over?.columnId &&
+      over?.group === now.over?.group &&
+      over?.beforeCardId === now.over?.beforeCardId
+    )
+      return;
     now.over = over;
     root.dataset.dragging = "moving";
     mark(now);
@@ -219,7 +228,7 @@ export function useCardDrag({
     for (const id of now.ids) root.querySelector(`[data-card-id="${id}"]`)?.setAttribute("data-held", "");
     const target = now.over ?? now.home;
     if (!target) return;
-    const lane = root.querySelector(`[data-column-id="${target.columnId}"]`);
+    const lane = laneOf(root, target);
     const below = target.beforeCardId && lane?.querySelector(`[data-card-id="${target.beforeCardId}"]`);
     (below || lane?.querySelector("[data-lane-end]"))?.setAttribute("data-gap", "");
   }
@@ -368,29 +377,44 @@ function unmark(root: HTMLElement) {
   for (const el of root.querySelectorAll("[data-gap]")) el.removeAttribute("data-gap");
 }
 
+/** The column a card would go to, or its group there on a board shown in groups. */
+function laneOf(root: HTMLElement, { columnId, group }: MoveTarget): Element | null {
+  return root.querySelector(`[data-column-id="${columnId}"]${group === undefined ? "" : ` [data-lane-group="${group}"]`}`);
+}
+
 /** The lanes on show and their cards, from the top left of the page and of the lanes' own scroll. */
 function measure(root: HTMLElement): Lane[] {
   const lanes: Lane[] = [];
   for (const section of root.querySelectorAll<HTMLElement>("[data-column-id]")) {
     const list = section.querySelector("[data-lane-cards]")?.getBoundingClientRect();
     if (!list || list.width === 0) continue; // a column a phone isn't showing
-    lanes.push({
-      columnId: section.dataset.columnId!,
-      left: list.left + root.scrollLeft,
-      right: list.right + root.scrollLeft,
-      top: list.top + window.scrollY,
-      cards: Array.from(section.querySelectorAll<HTMLElement>("[data-card-id]"), (el) => {
+    const across = { left: list.left + root.scrollLeft, right: list.right + root.scrollLeft };
+    const cardsIn = (lane: HTMLElement) =>
+      Array.from(lane.querySelectorAll<HTMLElement>("[data-card-id]"), (el) => {
         const box = el.getBoundingClientRect();
         return { id: el.dataset.cardId!, top: box.top + window.scrollY, height: box.height };
-      }),
-    });
+      });
+    const columnId = section.dataset.columnId!;
+    const groups = section.querySelectorAll<HTMLElement>("[data-lane-group]");
+    if (groups.length === 0) lanes.push({ columnId, ...across, top: list.top + window.scrollY, cards: cardsIn(section) });
+    for (const group of groups) {
+      const heading = group.firstElementChild!.getBoundingClientRect();
+      lanes.push({
+        columnId,
+        group: group.dataset.laneGroup!,
+        ...across,
+        from: (heading.top + heading.bottom) / 2 + window.scrollY,
+        top: heading.bottom + CARD_GAP + window.scrollY,
+        cards: cardsIn(group),
+      });
+    }
   }
   return lanes;
 }
 
 /** Whether the board shows the card at `target`. */
 function isAt(root: HTMLElement, cardId: string, target: MoveTarget): boolean {
-  const card = root.querySelector(`[data-column-id="${target.columnId}"] [data-card-id="${cardId}"]`);
+  const card = laneOf(root, target)?.querySelector(`[data-card-id="${cardId}"]`);
   if (!card) return false;
   let next = card.nextElementSibling;
   while (next?.matches("[data-card-id][data-held]")) next = next.nextElementSibling;

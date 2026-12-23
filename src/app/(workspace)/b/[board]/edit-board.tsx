@@ -8,9 +8,12 @@ import { trimmed, useDraft } from "@/components/use-draft";
 import { answered } from "@/lib/answered";
 import { BOARD_COLOUR_CLASSES, BOARD_COLOURS, type BoardColour } from "@/lib/boards/colours";
 import { COLUMN_TYPE_HELP, COLUMN_TYPES, type ColumnType } from "@/lib/boards/column-types";
+import type { BoardField } from "@/lib/boards/fields";
+import { freeName } from "@/lib/boards/free-name";
 import { BOARD_ICON_NAMES, BOARD_ICONS } from "@/lib/boards/templates";
 import { isEnter } from "@/lib/keys";
 import type { Column, Label } from "@/server/boards";
+import type { Card } from "@/server/cards";
 import {
   addColumnAction,
   type EditResult,
@@ -20,13 +23,14 @@ import {
   setColumnLimitAction,
   updateColumnAction,
 } from "./board-edit-actions";
-import { ArchiveBoard, ArchivedCards, BoardLabels, LimitField } from "./edit-board-parts";
+import { ArchiveBoard, ArchivedCards, BoardLabels, LimitField, ReorderButton } from "./edit-board-parts";
+import { BoardFields } from "./edit-fields";
 
 const TYPE_ORDER: ColumnType[] = ["todo", "doing", "waiting", "done", "set_aside"];
 
 /**
- * Edit board: its name, its icon, its colour, its labels, its columns (add, rename, retype, limit,
- * reorder, remove) and its archived cards, and archiving the board. Every change saves as it is
+ * Edit board: its name, its icon, its colour, its labels, its fields, its columns (add, rename,
+ * retype, limit, reorder, remove) and its archived cards, and archiving the board. Every change saves as it is
  * made. Removing a column that holds cards first asks where they go; removing an empty one
  * happens at once, with Undo.
  */
@@ -36,8 +40,8 @@ export function EditBoard({
   board,
   columns,
   labels,
-  cardCounts,
-  labelCounts,
+  fields,
+  cards,
   timeZone,
 }: {
   open: boolean;
@@ -45,12 +49,12 @@ export function EditBoard({
   board: { id: string; name: string; icon: string | null; colour: BoardColour };
   columns: Column[];
   labels: Label[];
-  /** How many cards each column holds, by column id. */
-  cardCounts: Record<string, number>;
-  /** How many cards wear each label, by label id. */
-  labelCounts: Record<string, number>;
+  fields: BoardField[];
+  /** The board's cards: how many each column, label, field and choice has. */
+  cards: Card[];
   timeZone: string;
 }) {
+  const cardCounts = countBy(cards, (card) => [card.columnId]);
   const [confirming, setConfirming] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
 
@@ -63,7 +67,7 @@ export function EditBoard({
   }
 
   function addColumn() {
-    const name = freeName(columns.map((column) => column.name));
+    const name = freeName("New column", columns.map((column) => column.name));
     const firstDone = columns.find((column) => column.type === "done");
     save(
       () => addColumnAction(board.id, name, "todo", firstDone?.id ?? null),
@@ -127,7 +131,15 @@ export function EditBoard({
         </div>
       </div>
 
-      <BoardLabels boardId={board.id} labels={labels} labelCounts={labelCounts} save={save} />
+      <BoardLabels boardId={board.id} labels={labels} labelCounts={countBy(cards, (card) => card.labelIds)} save={save} />
+
+      <BoardFields
+        boardId={board.id}
+        fields={fields}
+        filled={countBy(cards, (card) => Object.keys(card.fields))}
+        chosen={countBy(cards, (card) => Object.values(card.fields).map(String))}
+        save={save}
+      />
 
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-baseline gap-x-2">
@@ -387,35 +399,9 @@ function ColumnRow({
   );
 }
 
-function ReorderButton({
-  disabled,
-  label,
-  onClick,
-  children,
-}: {
-  disabled: boolean;
-  label: string;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-disabled={disabled}
-      onClick={() => !disabled && onClick()}
-      className="flex h-11 w-9 items-center justify-center rounded-md text-ink-muted hover:bg-ghost-hover hover:text-ink aria-disabled:cursor-default aria-disabled:opacity-35 aria-disabled:hover:bg-transparent md:pointer-fine:h-[18px] md:pointer-fine:w-7"
-    >
-      {children}
-    </button>
-  );
-}
-
-/** "New column", or "New column 2" and on when that name is taken. */
-function freeName(taken: string[]): string {
-  const lower = new Set(taken.map((name) => name.toLowerCase()));
-  for (let n = 1; ; n++) {
-    const name = n === 1 ? "New column" : `New column ${n}`;
-    if (!lower.has(name.toLowerCase())) return name;
-  }
+/** How many cards have each of the things `of` finds on a card. */
+function countBy(cards: Card[], of: (card: Card) => string[]): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const card of cards) for (const id of of(card)) counts[id] = (counts[id] ?? 0) + 1;
+  return counts;
 }

@@ -16,6 +16,9 @@ export type Lane = {
   columnId: string;
   left: number;
   right: number;
+  /** Under a grouping each group is a lane of its own: which one, and where its heading is. */
+  group?: string;
+  from?: number;
   /** Where the lane's first card stands, or would. */
   top: number;
   /** The cards showing in it, from the top. */
@@ -23,34 +26,56 @@ export type Lane = {
 };
 
 /**
- * Where a card whose middle is at (x, y) lands: the lane nearest to it, above the first card whose
- * own middle is lower. The held cards count as gone. Null when no lane is near.
+ * How much higher a group stands with the held cards gone: they may leave a group above it in the
+ * same column.
+ */
+function risen(lanes: Lane[], held: readonly string[], lane: Lane): number {
+  return lanes
+    .slice(0, lanes.indexOf(lane))
+    .filter((each) => each.columnId === lane.columnId)
+    .flatMap((each) => each.cards)
+    .filter((card) => held.includes(card.id))
+    .reduce((sum, card) => sum + card.height + CARD_GAP, 0);
+}
+
+/**
+ * Where a card whose middle is at (x, y) lands: the lane nearest to it, in the last group whose
+ * heading is above it, above the first card whose own middle is lower. The held cards count as gone.
+ * Null when no lane is near.
  */
 export function landingAt(lanes: Lane[], held: readonly string[], x: number, y: number): MoveTarget | null {
-  let lane: Lane | null = null;
+  let nearestLane: Lane | null = null;
   let nearest = LANE_REACH;
   for (const each of lanes) {
     const away = Math.max(each.left - x, x - each.right, 0);
-    if (away < nearest || (away === nearest && !lane)) {
+    if (away < nearest || (away === nearest && !nearestLane)) {
       nearest = away;
-      lane = each;
+      nearestLane = each;
     }
   }
-  if (!lane) return null;
-  let top = lane.top;
+  if (!nearestLane) return null;
+  const groups = lanes.filter((each) => each.columnId === nearestLane.columnId);
+  const lane = groups.findLast((each) => each.from !== undefined && y >= each.from - risen(lanes, held, each)) ?? nearestLane;
+  let top = lane.top - risen(lanes, held, lane);
   for (const card of lane.cards) {
     if (held.includes(card.id)) continue;
-    if (y < top + card.height / 2) return { columnId: lane.columnId, beforeCardId: card.id };
+    if (y < top + card.height / 2) return placeIn(lane, card.id);
     top += card.height + CARD_GAP;
   }
-  return { columnId: lane.columnId, beforeCardId: null };
+  return placeIn(lane, null);
 }
+
+function placeIn({ columnId, group }: Lane, beforeCardId: string | null): MoveTarget {
+  return { columnId, beforeCardId, ...(group !== undefined && { group }) };
+}
+
+const isLaneOf = (target: MoveTarget) => (lane: Lane) => lane.columnId === target.columnId && lane.group === target.group;
 
 /** The top left corner of the gap at `target`, with the held cards gone. Null when its lane is. */
 export function gapAt(lanes: Lane[], held: readonly string[], target: MoveTarget): { x: number; y: number } | null {
-  const lane = lanes.find((each) => each.columnId === target.columnId);
+  const lane = lanes.find(isLaneOf(target));
   if (!lane) return null;
-  let y = lane.top;
+  let y = lane.top - risen(lanes, held, lane);
   for (const card of lane.cards) {
     if (held.includes(card.id)) continue;
     if (card.id === target.beforeCardId) break;
@@ -65,7 +90,7 @@ export function homeOf(lanes: Lane[], held: readonly string[], cardId: string): 
     const at = lane.cards.findIndex((card) => card.id === cardId);
     if (at < 0) continue;
     const next = lane.cards.slice(at + 1).find((card) => !held.includes(card.id));
-    return { columnId: lane.columnId, beforeCardId: next?.id ?? null };
+    return placeIn(lane, next?.id ?? null);
   }
   return null;
 }

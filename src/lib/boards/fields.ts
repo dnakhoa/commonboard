@@ -2,6 +2,7 @@
 // the ones the database keeps; a card has at most one value per field.
 
 import { Constants, type Database } from "@/lib/supabase/database.types";
+import { shortDay } from "@/lib/calendar/calendar";
 import type { BoardColour } from "./colours";
 
 export type FieldType = Database["public"]["Enums"]["field_type"];
@@ -64,4 +65,65 @@ export function fieldValueText(
     default:
       return String(value);
   }
+}
+
+const NUMBER = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 10 });
+
+/** "2,400". */
+export function numberText(value: number): string {
+  return NUMBER.format(value);
+}
+
+/** The number someone typed, with or without commas; null when it isn't one. */
+export function typedNumber(typed: string): number | null {
+  const clean = typed.replace(/[\s,]/g, "");
+  const value = Number(clean);
+  return clean && Number.isFinite(value) ? value : null;
+}
+
+/** A field as the front of a card shows it. `hidden` is the field's name where the words leave it out. */
+export type FieldFact = { id: string; text: string; hidden: string | null; colour?: BoardColour };
+
+/** The most fields the front of a card shows. Opening the card shows them all. */
+const MOST_FACTS = 3;
+
+/**
+ * What the front of a card says about its fields: the first few that are filled in, each in as few
+ * words as it can be understood in. `leaveOut` is a field that already shows elsewhere.
+ */
+export function fieldFacts(
+  fields: readonly BoardField[],
+  values: FieldValues,
+  personName: (id: string) => string | undefined,
+  leaveOut?: string,
+): FieldFact[] {
+  const facts: FieldFact[] = [];
+  for (const field of fields) {
+    const text = field.id === leaveOut ? null : fieldValueText(field, values[field.id], personName);
+    if (text === null) continue;
+    const { id, name } = field;
+    switch (field.type) {
+      case "choice":
+        facts.push({ id, text, hidden: name, colour: field.options.find((option) => option.id === values[id])?.colour });
+        break;
+      case "text":
+        facts.push({ id, text, hidden: name });
+        break;
+      case "checkbox":
+      case "link":
+        facts.push({ id, text: name, hidden: null });
+        break;
+      case "number":
+        facts.push({ id, text: `${name} ${numberText(Number(values[id]))}`, hidden: null });
+        break;
+      case "date":
+        facts.push({ id, text: `${name} ${shortDay(text)}`, hidden: null });
+        break;
+      case "person":
+        facts.push({ id, text: `${name}: ${text}`, hidden: null });
+        break;
+    }
+    if (facts.length === MOST_FACTS) break;
+  }
+  return facts;
 }

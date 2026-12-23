@@ -6,6 +6,9 @@
 
 import { refresh } from "next/cache";
 import { createRequestDb } from "@/lib/supabase/server";
+import type { NewFieldValue } from "@/lib/boards/fields";
+import { setCardField } from "@/server/fields";
+import { type ChangeResult, runChange as run } from "./run-change";
 import {
   addCardLink,
   addChecklistItem,
@@ -29,23 +32,9 @@ import { archiveCard, finishCard, restoreCard } from "@/server/cards";
 import { addCardLabel, removeCardLabel } from "@/server/labels";
 import { addComment, type CommentThread, deleteComment, editComment, listCardComments } from "@/server/comments";
 import { markAllNotificationsRead, markNotificationRead, readLettersAbout } from "@/server/notifications";
-import type { Db } from "@/lib/supabase/db";
 import { isRefusal } from "@/lib/supabase/refusal";
 
-export type ActionResult = { reason: string | null };
-
-async function run(what: string, change: (db: Db) => Promise<unknown>): Promise<ActionResult> {
-  try {
-    await change(await createRequestDb());
-    return { reason: null };
-  } catch (error) {
-    if (isRefusal(error)) return { reason: error.message };
-    console.error(`${what} failed`, error);
-    return { reason: `Couldn't ${what}. Try again.` };
-  } finally {
-    refresh();
-  }
-}
+export type ActionResult = ChangeResult;
 
 /** The card panel's notes, checklist, links and history; null when the card is out of reach. */
 export async function cardDetailsAction(cardId: string): Promise<CardDetails | null> {
@@ -168,6 +157,11 @@ export async function removeCardLabelAction(cardId: string, labelId: string) {
 }
 
 /** Gives the card to someone on its board, or to nobody. */
+/** Sets one of the board's custom fields on the card; null clears it. */
+export async function setCardFieldAction(cardId: string, fieldId: string, value: NewFieldValue) {
+  return run("save the field", (db) => setCardField(db, cardId, fieldId, value));
+}
+
 export async function setCardAssigneeAction(cardId: string, personId: string | null) {
   return run("change who has the card", (db) => setCardAssignee(db, cardId, personId));
 }
