@@ -380,12 +380,13 @@ enabled = false
 
 # OAuth server configuration
 [auth.oauth_server]
-# Enable OAuth server functionality
-enabled = false
+# On: this is how an AI agent connects to the hosted MCP server (src/app/api/mcp) as a person.
+enabled = true
 # Path for OAuth consent flow UI
 authorization_url_path = "/oauth/consent"
-# Allow dynamic client registration
-allow_dynamic_registration = false
+# Agents register themselves: nobody can list every app a person may want to connect. Registering
+# gives an app nothing until a person allows it.
+allow_dynamic_registration = true
 
 [edge_runtime]
 # Off: no edge functions; keeps the local stack small.
