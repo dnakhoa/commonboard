@@ -91,7 +91,7 @@ export function WhileAway({ boardId, people, onOpen }: { boardId: string; people
       <div className="flex items-center gap-x-3 py-[6px] pr-[6px] pl-[14px]">
         <PixelIcon name="tea" scale={2} />
         <span role="status" className="min-w-0 flex-1">
-          <b className="font-semibold">While you were away,</b> {cards.length === 1 ? "1 card" : `${cards.length} cards`} changed
+          <b className="font-semibold">While you were away,</b> {cards.length === 1 ? "1\u00a0card" : `${cards.length}\u00a0cards`} changed
         </span>
         <button
           type="button"

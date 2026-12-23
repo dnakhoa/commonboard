@@ -45,14 +45,26 @@ export function CardTemplates({
   const [openId, setOpenId] = useState<string | "new" | null>(null);
   // The line that has the focus again after its form closed.
   const [leftId, setLeftId] = useState<string | null>(null);
+  // What was typed in a form that was closed without saving, for Undo to open it with again.
+  const [typed, setTyped] = useState<Typed>();
   const section = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (first) section.current?.scrollIntoView({ block: "start" });
   }, [first]);
 
-  function close() {
+  function open(id: string | "new", from?: Typed) {
+    setTyped(from);
+    setOpenId(id);
+  }
+
+  function close(unsaved?: Typed) {
     setLeftId(openId);
     setOpenId(null);
+    if (!openId || !unsaved) return;
+    toast(openId === "new" ? "The new template wasn’t saved" : "The template stays as it was", {
+      duration: 10_000,
+      action: { label: "Undo", onClick: () => open(openId, unsaved) },
+    });
   }
 
   function remove(template: CardTemplate) {
@@ -78,6 +90,7 @@ export function CardTemplates({
             key={template.id}
             boardId={boardId}
             template={template}
+            from={typed}
             makeup={makeup}
             onClose={close}
             onRemove={() => remove(template)}
@@ -89,7 +102,7 @@ export function CardTemplates({
             autoFocus={leftId === template.id}
             aria-expanded={false}
             aria-label={`Change ${template.name}`}
-            onClick={() => setOpenId(template.id)}
+            onClick={() => open(template.id)}
             className="flex min-h-[52px] items-center gap-[10px] rounded-xl bg-panel-field px-3 py-2 text-left hover:bg-ghost-hover"
           >
             <LayoutTemplate size={16} aria-hidden="true" className="flex-none text-ink-muted" />
@@ -102,14 +115,14 @@ export function CardTemplates({
         ),
       )}
       {openId === "new" ? (
-        <TemplateForm boardId={boardId} makeup={makeup} onClose={close} />
+        <TemplateForm boardId={boardId} from={typed} makeup={makeup} onClose={close} />
       ) : templates.length >= MAX_TEMPLATES ? (
         <p className={`m-0 ${FIELD.hint}`}>A board keeps up to {MAX_TEMPLATES} templates.</p>
       ) : (
         <button
           type="button"
           autoFocus={leftId === "new"}
-          onClick={() => setOpenId("new")}
+          onClick={() => open("new")}
           className="flex h-12 items-center justify-center gap-2 rounded-tile text-[14px] font-semibold text-ink-muted shadow-[inset_0_0_0_2px_var(--color-line)] hover:bg-surface/60 hover:text-ink"
         >
           <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
@@ -120,11 +133,15 @@ export function CardTemplates({
   );
 }
 
-const BLANK: NewCardTemplate = { name: "" };
+/** What the form holds: a template without an id, its fields as they are read. */
+type Typed = Omit<NewCardTemplate, "fields"> & { fields?: CardTemplate["fields"] };
+
+const BLANK: Typed = { name: "" };
 
 function TemplateForm({
   boardId,
   template,
+  from = template ?? BLANK,
   makeup,
   onClose,
   onRemove,
@@ -132,30 +149,39 @@ function TemplateForm({
   boardId: string;
   /** The one to change; a new one when left out. */
   template?: CardTemplate;
+  /** What the form starts with, when it isn't the template as it is. */
+  from?: Typed;
   makeup: Makeup;
-  onClose: () => void;
+  /** Told what was typed when it closes with changes that weren't saved. */
+  onClose: (unsaved?: Typed) => void;
   onRemove?: () => void;
 }) {
   const id = useId();
-  const { name: savedName, title: savedTitle = "", notes: savedNotes = "", checklist = [] } = template ?? BLANK;
-  const [name, setName] = useState(savedName);
-  const [title, setTitle] = useState(savedTitle);
-  const [notes, setNotes] = useState(savedNotes);
-  const [steps, setSteps] = useState(() => checklist.map((text, key) => ({ key, text })));
-  const [labelIds, setLabelIds] = useState(template?.labelIds ?? []);
-  const [values, setValues] = useState(template?.fields ?? {});
+  const [name, setName] = useState(from.name);
+  const [title, setTitle] = useState(from.title ?? "");
+  const [notes, setNotes] = useState(from.notes ?? "");
+  const [steps, setSteps] = useState(() => (from.checklist ?? []).map((text, key) => ({ key, text })));
+  const [labelIds, setLabelIds] = useState(from.labelIds ?? []);
+  const [values, setValues] = useState(from.fields ?? {});
   const [reason, setReason] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
+  const next = { name, title, notes, checklist: steps.map((step) => step.text.trim()).filter(Boolean), labelIds, fields: values };
+
   function submit() {
     startTransition(async () => {
-      const next = { name, title, notes, checklist: steps.map((step) => step.text.trim()).filter(Boolean), labelIds, fields: values };
       const result = await answered(saveTemplateAction(boardId, template?.id ?? null, next));
       startTransition(() => {
         if (result.reason) setReason(result.reason);
         else onClose();
       });
     });
+  }
+
+  function leave() {
+    const { name: savedName, title = "", notes = "", checklist = [], labelIds = [], fields = {} } = template ?? BLANK;
+    const saved = { name: savedName, title, notes, checklist, labelIds, fields };
+    onClose(JSON.stringify(next) === JSON.stringify(saved) ? undefined : next);
   }
 
   return (
@@ -166,7 +192,7 @@ function TemplateForm({
         // Esc leaves the form, and Edit board stays open.
         if (event.key !== "Escape") return;
         event.stopPropagation();
-        onClose();
+        leave();
       }}
       className="arrive-soft flex flex-col gap-4 rounded-xl p-3 shadow-[inset_0_0_0_2px_var(--color-line)]"
     >
@@ -271,7 +297,7 @@ function TemplateForm({
         >
           Save template
         </button>
-        <button type="button" onClick={onClose} className={`${FIELD.ghost} md:h-11`}>
+        <button type="button" onClick={leave} className={`${FIELD.ghost} md:h-11`}>
           Cancel
         </button>
         {onRemove && (
