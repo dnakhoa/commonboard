@@ -439,7 +439,7 @@ export function BoardColumns({
       startTransition(() => {
         if (!made) return void toast.error(reason ?? NO_ANSWER);
         setCopyId(made);
-        sayWithUndo(`Made a copy of ${card.title}, just below it`, () => archiveCardsAction([made]));
+        sayWithUndo(`Copied ${cardsText([card.title])}, just below it`, () => archiveCardsAction([made]));
       });
     });
   }
@@ -478,7 +478,7 @@ export function BoardColumns({
   /** A board showing only some labels doesn't show a new card, unless its template put one on it. */
   function sayHidden(title: string, template: CardTemplate | null) {
     if (template && showsUnder(template.labelIds, chosen)) return;
-    toast(`Added ${title}. It has none of the labels showing here.`, {
+    toast(`Added ${cardsText([title])}, which this view hides`, {
       duration: TOAST_MS,
       action: { label: "Show every card", onClick: () => setQuery({ label: null }) },
     });

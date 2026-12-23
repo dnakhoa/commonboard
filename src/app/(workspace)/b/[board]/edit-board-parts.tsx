@@ -14,6 +14,7 @@ import { answered } from "@/lib/answered";
 import { BOARD_COLOUR_CLASSES, BOARD_COLOURS, type BoardColour } from "@/lib/boards/colours";
 import type { ListChange } from "@/lib/boards/list-change";
 import { dateIn } from "@/lib/calendar/calendar";
+import { cardsText } from "@/lib/cards/card-moves";
 import { isEnter } from "@/lib/keys";
 import type { Label } from "@/server/boards";
 import type { ArchivedCard } from "@/server/cards";
@@ -365,7 +366,7 @@ export function ArchivedCards({
     startTransition(async () => {
       const { reason } = await answered(restoreCardAction(card.id));
       if (reason) toast.error(reason);
-      else toast(`Restored “${card.title}” to ${card.columnName}`);
+      else toast(`Restored ${cardsText([card.title])} to ${card.columnName}`);
       setVersion((v) => v + 1);
     });
   }
