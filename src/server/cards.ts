@@ -261,6 +261,10 @@ export type CardHistoryEntry = {
   fieldName: string | null;
   oldValue: string | null;
   newValue: string | null;
+  /** Who did it, or null once their account is gone. */
+  actorId: string | null;
+  /** The app that did it for them ("Claude Code"), in its own words; null when they did it here. */
+  appName: string | null;
   at: string;
 };
 
@@ -268,7 +272,7 @@ export type CardHistoryEntry = {
 export async function listCardHistory(db: Db, cardId: string): Promise<CardHistoryEntry[]> {
   const { data, error } = await db
     .from("card_history")
-    .select("event, from_column_name, to_column_name, field, field_name, old_value, new_value, happened_at")
+    .select("event, from_column_name, to_column_name, field, field_name, old_value, new_value, actor_id, app_name, happened_at")
     .eq("card_id", cardId)
     .order("id");
   if (error) throw error;
@@ -280,6 +284,8 @@ export async function listCardHistory(db: Db, cardId: string): Promise<CardHisto
     fieldName: row.field_name,
     oldValue: row.old_value,
     newValue: row.new_value,
+    actorId: row.actor_id,
+    appName: row.app_name,
     at: row.happened_at,
   }));
 }

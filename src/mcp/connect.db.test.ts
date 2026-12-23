@@ -4,7 +4,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
+import { Client, type ClientOptions, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { afterEach, beforeEach, describe, expect, inject, it, vi } from "vitest";
 import { agentOver } from "../../test/db/agent";
@@ -31,7 +31,7 @@ describe("an agent on this computer", () => {
   afterEach(() => rmSync(folder, { recursive: true, force: true }));
 
   /** Starts scripts/agent.mjs as an agent would, from a folder that isn't the app's. */
-  async function start(session: string, ...args: string[]) {
+  async function start(session: string, args: string[] = [], options?: ClientOptions) {
     const transport = new StdioClientTransport({
       command: process.execPath,
       args: [resolve("scripts/agent.mjs"), ...args],
@@ -41,7 +41,7 @@ describe("an agent on this computer", () => {
     });
     let said = "";
     transport.stderr?.on("data", (chunk: Buffer) => (said += chunk.toString()));
-    const client = new Client({ name: "test-agent", version: "1.0.0" });
+    const client = new Client({ name: "test-agent", version: "1.0.0" }, options);
     try {
       await client.connect(transport);
     } catch (error) {
@@ -61,13 +61,26 @@ describe("an agent on this computer", () => {
   it("works as the person who signed in", async () => {
     const agent = await start(await savedSession(await seedPerson("local")));
     await agent.call("create_board", { name: "Office move" });
-    await agent.call("add_card", { board: "Office move", title: "Book the movers", due: "2030-01-15" });
+    const { added } = await agent.call("add_card", { board: "Office move", title: "Book the movers", due: "2030-01-15" });
+    expect((added as { history: string[] }).history).toEqual([
+      expect.stringMatching(/Added to To do \(by test-agent\)$/),
+      expect.stringMatching(/Due .* \(by test-agent\)$/),
+    ]);
     expect(await agent.call("search_cards", { text: "movers" })).toMatchObject({ found: 1, cards: [{ due: "2030-01-15" }] });
     await agent.client.close();
   });
 
+  it("knows an agent that says its name with every request, not once as it connects", async () => {
+    const session = await savedSession(await seedPerson("local"));
+    const agent = await start(session, [], { versionNegotiation: { mode: { pin: "2026-07-28" } } });
+    await agent.call("create_board", { name: "Office move" });
+    const { added } = await agent.call("add_card", { board: "Office move", title: "Book the movers" });
+    expect((added as { history: string[] }).history).toEqual([expect.stringMatching(/ \(by test-agent\)$/)]);
+    await agent.client.close();
+  });
+
   it("only looks when started with --read-only", async () => {
-    const agent = await start(await savedSession(await seedPerson("local")), "serve", "--read-only");
+    const agent = await start(await savedSession(await seedPerson("local")), ["serve", "--read-only"]);
     const { tools } = await agent.client.listTools();
     expect(tools.map((tool) => tool.name)).not.toContain("add_card");
     await agent.client.close();

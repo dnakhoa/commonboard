@@ -519,6 +519,7 @@ export type Database = {
       card_history: {
         Row: {
           actor_id: string | null
+          app_name: string | null
           board_id: string
           card_id: string
           event: Database["public"]["Enums"]["card_event"]
@@ -537,6 +538,7 @@ export type Database = {
         }
         Insert: {
           actor_id?: string | null
+          app_name?: string | null
           board_id: string
           card_id: string
           event: Database["public"]["Enums"]["card_event"]
@@ -555,6 +557,7 @@ export type Database = {
         }
         Update: {
           actor_id?: string | null
+          app_name?: string | null
           board_id?: string
           card_id?: string
           event?: Database["public"]["Enums"]["card_event"]
