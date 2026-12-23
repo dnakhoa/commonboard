@@ -31,6 +31,9 @@ done carefully underneath: how a card moves, what counts as done, and what the b
 - Boards with your own columns. Each column has a type (to do, doing, waiting, done, set aside),
   so the app knows what "done" means whatever you call it.
 - Cards with a due date, notes, a checklist, links and files, and a history of where they've been.
+- Giving a card to someone on the board. What is yours shows on your Home.
+- Comments on a card, with replies and @mentions. A mention or a card given to you arrives as a
+  letter in the garden on Home, and opening the card reads it.
 - Labels on cards, and a board filter by label that you can share as a link.
 - Archive a card or a whole board, and restore it later.
 - A card limit on any column, shown as a warning when the column goes over.
@@ -51,9 +54,8 @@ done carefully underneath: how a card moves, what counts as done, and what the b
 
 ## Not built yet
 
-- Assigning cards to people.
 - Custom fields (text, number, date, choice, person), and grouping or sorting by them.
-- Comments, mentions and notifications.
+- Notifications outside the app, such as email or push.
 - Sprints, for teams that want them. They'll be optional.
 - Import from spreadsheets and CSV.
 - Saved views, card templates.

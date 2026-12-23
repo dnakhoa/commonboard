@@ -7,6 +7,7 @@ import { FIELD } from "@/components/drawer";
 import { Face } from "@/components/face";
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { answered } from "@/lib/answered";
+import { type CommentChange, withCommentChanged } from "@/lib/cards/comment-threads";
 import { historyWhen } from "@/lib/cards/history-text";
 import { commentParts, mentionedIn } from "@/lib/cards/mentions";
 import type { OnBoard } from "@/lib/people/on-board";
@@ -20,11 +21,6 @@ import {
   readLettersAboutAction,
 } from "../../card-actions";
 import { CommentBox } from "./comment-box";
-
-type Change =
-  | { kind: "add"; comment: Comment; replyTo?: string }
-  | { kind: "edit"; id: string; body: string }
-  | { kind: "remove"; id: string };
 
 /** Which comment is being answered, changed or about to be removed. One at a time. */
 type Doing = { kind: "reply" | "edit" | "remove"; id: string } | null;
@@ -52,8 +48,8 @@ export function CardComments({
   const [read, setRead] = useState<CommentThread[] | "failed" | null>(null);
   const [fresh, setFresh] = useState<string[]>([]);
   const [doing, setDoing] = useState<Doing>(null);
-  const [threads, show] = useOptimistic(read, (current, change: Change) =>
-    Array.isArray(current) ? changed(current, change) : current,
+  const [threads, show] = useOptimistic(read, (current, change: CommentChange) =>
+    Array.isArray(current) ? withCommentChanged(current, change) : current,
   );
   const me = people.find((person) => person.isMe);
   const others = people.filter((person) => !person.isMe);
@@ -84,7 +80,7 @@ export function CardComments({
   }
 
   /** Shows a change, sends it, and reads the comments again. True when it went through. */
-  function send(change: Change, action: () => Promise<{ reason: string | null }>): Promise<boolean> {
+  function send(change: CommentChange, action: () => Promise<{ reason: string | null }>): Promise<boolean> {
     return new Promise((resolve) => {
       startTransition(async () => {
         show(change);
@@ -293,28 +289,4 @@ function OneComment({
       </div>
     </article>
   );
-}
-
-/** The threads as they will be once `change` has gone through. */
-export function changed(threads: CommentThread[], change: Change): CommentThread[] {
-  switch (change.kind) {
-    case "add":
-      if (!change.replyTo) {
-        return [...threads, { ...change.comment, isDeleted: false, resolved: null, replies: [] }];
-      }
-      return threads.map((thread) =>
-        thread.id === change.replyTo ? { ...thread, replies: [...thread.replies, change.comment] } : thread,
-      );
-    case "edit": {
-      const edited = <T extends Comment>(comment: T): T =>
-        comment.id === change.id ? { ...comment, body: change.body } : comment;
-      return threads.map((thread) => ({ ...edited(thread), replies: thread.replies.map(edited) }));
-    }
-    case "remove":
-      return threads.flatMap((thread) => {
-        // A comment with replies leaves its place, so the replies still make sense.
-        if (thread.id === change.id) return thread.replies.length > 0 ? [{ ...thread, isDeleted: true, body: "" }] : [];
-        return [{ ...thread, replies: thread.replies.filter((reply) => reply.id !== change.id) }];
-      });
-  }
 }
