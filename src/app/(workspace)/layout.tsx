@@ -4,6 +4,7 @@ import { OfflineNotice } from "@/components/offline-notice";
 import { SkyShell } from "@/components/sky-shell";
 import { lightFor } from "@/lib/theme/sky";
 import { HeadOnHome } from "./head-on-home";
+import { KeepFresh } from "./keep-fresh";
 import { Sidebar, SidebarPlaceholder } from "./sidebar";
 import { ShellLoading } from "./shell-loading";
 import { readSignedIn } from "./signed-in";
@@ -17,6 +18,7 @@ export default function WorkspaceLayout({ children, head }: LayoutProps<"/">) {
   return (
     <FocusProvider>
       <OfflineNotice />
+      <KeepFresh />
       {/* The sky depends on the workspace's clock, so the shell waits for it rather than paint
           a sky that might be wrong. Meanwhile its outline shows, with no sky. */}
       <Suspense fallback={<ShellLoading />}>
