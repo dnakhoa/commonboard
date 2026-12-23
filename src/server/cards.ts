@@ -2,6 +2,7 @@
 // orders cards, stamps their finished time and refuses what the person may not do.
 
 import { type CardState, cardState, type ColumnType } from "@/lib/boards/column-types";
+import type { FieldValues } from "@/lib/boards/fields";
 import type { MoveTarget } from "@/lib/cards/card-moves";
 import type { Database } from "@/lib/supabase/database.types";
 import type { Db } from "@/lib/supabase/db";
@@ -33,6 +34,8 @@ export type Card = {
   checklist: { done: number; total: number } | null;
   /** The ids of the board labels the card wears, in no order. */
   labelIds: string[];
+  /** The card's custom field values by field id. A field with no value isn't there. */
+  fields: FieldValues;
   /** When the card was made. */
   createdAt: string;
   /**
@@ -46,7 +49,7 @@ export type CardRepeat = Database["public"]["Enums"]["card_repeat"];
 
 /** What to read for a card; its column's type gives its state. */
 export const CARD_FIELDS =
-  "id, number, column_id, title, finished_at, due_on, assignee_id, start_on, repeats, repeat_days, comes_back_on, created_at, board_columns!cards_column_id_board_id_fkey(type), card_checklist_items(done), card_labels(label_id)";
+  "id, number, column_id, title, finished_at, due_on, assignee_id, start_on, repeats, repeat_days, comes_back_on, created_at, board_columns!cards_column_id_board_id_fkey(type), card_checklist_items(done), card_labels(label_id), card_field_values(field_id, text_value, number_value, date_value, option_id, person_id)";
 
 type CardRow = {
   id: string;
@@ -64,6 +67,17 @@ type CardRow = {
   board_columns: { type: ColumnType };
   card_checklist_items: { done: boolean }[];
   card_labels: { label_id: string }[];
+  card_field_values: FieldValueRow[];
+};
+
+/** A value sits in the column for its field's type; a ticked checkbox is a row with none of these. */
+type FieldValueRow = {
+  field_id: string;
+  text_value: string | null;
+  number_value: number | null;
+  date_value: string | null;
+  option_id: string | null;
+  person_id: string | null;
 };
 
 export function toCard(row: CardRow): Card {
@@ -82,9 +96,14 @@ export function toCard(row: CardRow): Card {
     comesBackOn: row.comes_back_on,
     checklist: countChecklist(row.card_checklist_items),
     labelIds: row.card_labels.map((label) => label.label_id),
+    fields: Object.fromEntries(row.card_field_values.map((value) => [value.field_id, fieldValue(value)])),
     createdAt: row.created_at,
     doneDays: [],
   };
+}
+
+function fieldValue(row: FieldValueRow): FieldValues[string] {
+  return row.text_value ?? row.number_value ?? row.date_value ?? row.option_id ?? row.person_id ?? true;
 }
 
 function countChecklist(items: { done: boolean }[]): Card["checklist"] {
@@ -103,10 +122,25 @@ export async function createCard(db: Db, columnId: string, title: string): Promi
     card_title: title,
   });
   if (error) throw error;
+  return readCard(db, id);
+}
 
-  const { data, error: readError } = await db.from("cards").select(CARD_FIELDS).eq("id", id).single();
-  if (readError) throw readError;
+/** A card that was just made, as its board shows it. */
+export async function readCard(db: Db, cardId: string): Promise<Card> {
+  const { data, error } = await db.from("cards").select(CARD_FIELDS).eq("id", cardId).single();
+  if (error) throw error;
   return toCard(data);
+}
+
+/**
+ * Makes a second card like `cardId`, just below it in its column: the same title, notes, checklist
+ * with its ticks, links, labels, days, assignee and custom fields. Comments, files, history and how
+ * it repeats stay with the first. Throws a card out of reach or archived (P0002).
+ */
+export async function duplicateCard(db: Db, cardId: string): Promise<Card> {
+  const { data: id, error } = await db.rpc("duplicate_card", { target_card: cardId });
+  if (error) throw error;
+  return readCard(db, id);
 }
 
 /**
@@ -142,6 +176,17 @@ export async function setCardDue(db: Db, cardId: string, due: string | null): Pr
 }
 
 /**
+ * Gives a card to `personId`, or to nobody when it's null. They must be on the card's board, as an
+ * editor or a viewer; the owner and editors may assign. Throws someone who isn't on the board or a
+ * card out of reach (P0002), written for people. The person is told, unless they did it themselves.
+ */
+export async function setCardAssignee(db: Db, cardId: string, personId: string | null): Promise<void> {
+  // The generated type has no null for an argument; the function takes one and clears the person.
+  const { error } = await db.rpc("set_card_assignee", { target_card: cardId, person: personId as string });
+  if (error) throw error;
+}
+
+/**
  * Puts a card back where its last move took it from. Given `moveId`, undoes only that move.
  * Throws a refusal written for people (55000) when the card has moved since, its old column
  * has been removed, or it hasn't been moved.
@@ -160,8 +205,14 @@ export type CardHistoryEntry = {
   fromColumn: string | null;
   /** The column the card was made in or went to, as it was named then. */
   toColumn: string | null;
-  /** For a change of field or a focus: which field ("due_on", "start_on", "title", "minutes"). */
+  /**
+   * For a change of field or a focus: which field ("due_on", "start_on", "title", "assignee",
+   * "minutes", "custom"). An assignee's values are the person's name as it was then, null for
+   * nobody.
+   */
   field: string | null;
+  /** For a custom field: its name as it was then. Its values are as a person reads them. */
+  fieldName: string | null;
   oldValue: string | null;
   newValue: string | null;
   at: string;
@@ -171,7 +222,7 @@ export type CardHistoryEntry = {
 export async function listCardHistory(db: Db, cardId: string): Promise<CardHistoryEntry[]> {
   const { data, error } = await db
     .from("card_history")
-    .select("event, from_column_name, to_column_name, field, old_value, new_value, happened_at")
+    .select("event, from_column_name, to_column_name, field, field_name, old_value, new_value, happened_at")
     .eq("card_id", cardId)
     .order("id");
   if (error) throw error;
@@ -180,6 +231,7 @@ export async function listCardHistory(db: Db, cardId: string): Promise<CardHisto
     fromColumn: row.from_column_name,
     toColumn: row.to_column_name,
     field: row.field,
+    fieldName: row.field_name,
     oldValue: row.old_value,
     newValue: row.new_value,
     at: row.happened_at,

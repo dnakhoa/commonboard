@@ -2,7 +2,7 @@
 // the database, which decides who may share, change roles or take people off a board.
 //
 // A board's owner is the person who made it. Everyone else on it is an editor (changes its
-// cards) or a viewer (only reads). An invite to an email that already has an account puts the
+// cards) or a viewer (reads and comments). An invite to an email that already has an account puts the
 // person on the board at once; one with no account waits until that email first signs in.
 
 import type { Db } from "@/lib/supabase/db";

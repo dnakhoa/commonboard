@@ -129,6 +129,7 @@ export function CalendarView({
       finishedAt: null,
       dueOn: day,
       startOn: null,
+      assigneeId: null,
       repeats: null,
       repeatDays: null,
       comesBackOn: null,

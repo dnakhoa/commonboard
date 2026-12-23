@@ -47,6 +47,79 @@ export type Database = {
           },
         ]
       }
+      board_field_options: {
+        Row: {
+          board_id: string
+          colour: Database["public"]["Enums"]["board_colour"]
+          created_at: string
+          field_id: string
+          id: string
+          name: string
+          position: number
+        }
+        Insert: {
+          board_id: string
+          colour: Database["public"]["Enums"]["board_colour"]
+          created_at?: string
+          field_id: string
+          id?: string
+          name: string
+          position: number
+        }
+        Update: {
+          board_id?: string
+          colour?: Database["public"]["Enums"]["board_colour"]
+          created_at?: string
+          field_id?: string
+          id?: string
+          name?: string
+          position?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "board_field_options_field_id_board_id_fkey"
+            columns: ["field_id", "board_id"]
+            isOneToOne: false
+            referencedRelation: "board_fields"
+            referencedColumns: ["id", "board_id"]
+          },
+        ]
+      }
+      board_fields: {
+        Row: {
+          board_id: string
+          created_at: string
+          id: string
+          name: string
+          position: number
+          type: Database["public"]["Enums"]["field_type"]
+        }
+        Insert: {
+          board_id: string
+          created_at?: string
+          id?: string
+          name: string
+          position: number
+          type: Database["public"]["Enums"]["field_type"]
+        }
+        Update: {
+          board_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+          position?: number
+          type?: Database["public"]["Enums"]["field_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "board_fields_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       board_invites: {
         Row: {
           board_id: string
@@ -245,6 +318,156 @@ export type Database = {
           },
         ]
       }
+      card_comment_mentions: {
+        Row: {
+          board_id: string
+          comment_id: string
+          created_at: string
+          person_id: string
+        }
+        Insert: {
+          board_id: string
+          comment_id: string
+          created_at?: string
+          person_id: string
+        }
+        Update: {
+          board_id?: string
+          comment_id?: string
+          created_at?: string
+          person_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_comment_mentions_comment_id_board_id_fkey"
+            columns: ["comment_id", "board_id"]
+            isOneToOne: false
+            referencedRelation: "card_comments"
+            referencedColumns: ["id", "board_id"]
+          },
+        ]
+      }
+      card_comments: {
+        Row: {
+          author_id: string | null
+          board_id: string
+          body: string
+          card_id: string
+          created_at: string
+          deleted_at: string | null
+          edited_at: string | null
+          id: string
+          parent_id: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+        }
+        Insert: {
+          author_id?: string | null
+          board_id: string
+          body: string
+          card_id: string
+          created_at?: string
+          deleted_at?: string | null
+          edited_at?: string | null
+          id?: string
+          parent_id?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+        }
+        Update: {
+          author_id?: string | null
+          board_id?: string
+          body?: string
+          card_id?: string
+          created_at?: string
+          deleted_at?: string | null
+          edited_at?: string | null
+          id?: string
+          parent_id?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_comments_card_id_board_id_fkey"
+            columns: ["card_id", "board_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id", "board_id"]
+          },
+          {
+            foreignKeyName: "card_comments_parent_id_card_id_fkey"
+            columns: ["parent_id", "card_id"]
+            isOneToOne: false
+            referencedRelation: "card_comments"
+            referencedColumns: ["id", "card_id"]
+          },
+        ]
+      }
+      card_field_values: {
+        Row: {
+          board_id: string
+          card_id: string
+          checked: boolean | null
+          date_value: string | null
+          field_id: string
+          number_value: number | null
+          option_id: string | null
+          person_id: string | null
+          text_value: string | null
+          type: Database["public"]["Enums"]["field_type"]
+          updated_at: string
+        }
+        Insert: {
+          board_id: string
+          card_id: string
+          checked?: boolean | null
+          date_value?: string | null
+          field_id: string
+          number_value?: number | null
+          option_id?: string | null
+          person_id?: string | null
+          text_value?: string | null
+          type: Database["public"]["Enums"]["field_type"]
+          updated_at?: string
+        }
+        Update: {
+          board_id?: string
+          card_id?: string
+          checked?: boolean | null
+          date_value?: string | null
+          field_id?: string
+          number_value?: number | null
+          option_id?: string | null
+          person_id?: string | null
+          text_value?: string | null
+          type?: Database["public"]["Enums"]["field_type"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_field_values_card_id_board_id_fkey"
+            columns: ["card_id", "board_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id", "board_id"]
+          },
+          {
+            foreignKeyName: "card_field_values_field_id_board_id_type_fkey"
+            columns: ["field_id", "board_id", "type"]
+            isOneToOne: false
+            referencedRelation: "board_fields"
+            referencedColumns: ["id", "board_id", "type"]
+          },
+          {
+            foreignKeyName: "card_field_values_option_id_field_id_fkey"
+            columns: ["option_id", "field_id"]
+            isOneToOne: false
+            referencedRelation: "board_field_options"
+            referencedColumns: ["id", "field_id"]
+          },
+        ]
+      }
       card_files: {
         Row: {
           board_id: string
@@ -300,6 +523,7 @@ export type Database = {
           card_id: string
           event: Database["public"]["Enums"]["card_event"]
           field: string | null
+          field_name: string | null
           from_column_id: string | null
           from_column_name: string | null
           from_position: string | null
@@ -317,6 +541,7 @@ export type Database = {
           card_id: string
           event: Database["public"]["Enums"]["card_event"]
           field?: string | null
+          field_name?: string | null
           from_column_id?: string | null
           from_column_name?: string | null
           from_position?: string | null
@@ -334,6 +559,7 @@ export type Database = {
           card_id?: string
           event?: Database["public"]["Enums"]["card_event"]
           field?: string | null
+          field_name?: string | null
           from_column_id?: string | null
           from_column_name?: string | null
           from_position?: string | null
@@ -450,6 +676,116 @@ export type Database = {
             columns: ["card_id"]
             isOneToOne: false
             referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      card_template_fields: {
+        Row: {
+          board_id: string
+          field_id: string
+          template_id: string
+          value: Json
+        }
+        Insert: {
+          board_id: string
+          field_id: string
+          template_id: string
+          value: Json
+        }
+        Update: {
+          board_id?: string
+          field_id?: string
+          template_id?: string
+          value?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_template_fields_field_id_board_id_fkey"
+            columns: ["field_id", "board_id"]
+            isOneToOne: false
+            referencedRelation: "board_fields"
+            referencedColumns: ["id", "board_id"]
+          },
+          {
+            foreignKeyName: "card_template_fields_template_id_board_id_fkey"
+            columns: ["template_id", "board_id"]
+            isOneToOne: false
+            referencedRelation: "card_templates"
+            referencedColumns: ["id", "board_id"]
+          },
+        ]
+      }
+      card_template_labels: {
+        Row: {
+          board_id: string
+          label_id: string
+          template_id: string
+        }
+        Insert: {
+          board_id: string
+          label_id: string
+          template_id: string
+        }
+        Update: {
+          board_id?: string
+          label_id?: string
+          template_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_template_labels_label_id_board_id_fkey"
+            columns: ["label_id", "board_id"]
+            isOneToOne: false
+            referencedRelation: "board_labels"
+            referencedColumns: ["id", "board_id"]
+          },
+          {
+            foreignKeyName: "card_template_labels_template_id_board_id_fkey"
+            columns: ["template_id", "board_id"]
+            isOneToOne: false
+            referencedRelation: "card_templates"
+            referencedColumns: ["id", "board_id"]
+          },
+        ]
+      }
+      card_templates: {
+        Row: {
+          board_id: string
+          checklist: string[]
+          created_at: string
+          id: string
+          name: string
+          notes: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          board_id: string
+          checklist?: string[]
+          created_at?: string
+          id?: string
+          name: string
+          notes?: string
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          board_id?: string
+          checklist?: string[]
+          created_at?: string
+          id?: string
+          name?: string
+          notes?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_templates_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
             referencedColumns: ["id"]
           },
         ]
@@ -607,6 +943,57 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          actor_id: string | null
+          board_id: string
+          card_id: string
+          comment_id: string | null
+          created_at: string
+          id: number
+          kind: Database["public"]["Enums"]["notification_kind"]
+          person_id: string
+          read_at: string | null
+        }
+        Insert: {
+          actor_id?: string | null
+          board_id: string
+          card_id: string
+          comment_id?: string | null
+          created_at?: string
+          id?: never
+          kind: Database["public"]["Enums"]["notification_kind"]
+          person_id: string
+          read_at?: string | null
+        }
+        Update: {
+          actor_id?: string | null
+          board_id?: string
+          card_id?: string
+          comment_id?: string | null
+          created_at?: string
+          id?: never
+          kind?: Database["public"]["Enums"]["notification_kind"]
+          person_id?: string
+          read_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_card_id_board_id_fkey"
+            columns: ["card_id", "board_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id", "board_id"]
+          },
+          {
+            foreignKeyName: "notifications_comment_id_fkey"
+            columns: ["comment_id"]
+            isOneToOne: false
+            referencedRelation: "card_comments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       person_settings: {
         Row: {
           nudge_at: string | null
@@ -715,6 +1102,18 @@ export type Database = {
         Args: { link_title?: string; link_url: string; target_card: string }
         Returns: string
       }
+      add_card_template: {
+        Args: {
+          card_notes?: string
+          card_title?: string
+          checklist?: string[]
+          field_values?: Json
+          labels?: string[]
+          target_board: string
+          template_name: string
+        }
+        Returns: string
+      }
       add_checklist_item: {
         Args: { item_text: string; target_card: string }
         Returns: string
@@ -728,12 +1127,38 @@ export type Database = {
         }
         Returns: string
       }
+      add_comment: {
+        Args: {
+          comment_text: string
+          mentioned?: string[]
+          reply_to?: string
+          target_card: string
+        }
+        Returns: string
+      }
       add_empty_someday_column: {
         Args: { target_card: string }
         Returns: {
           added: boolean
           someday_column: string
         }[]
+      }
+      add_field: {
+        Args: {
+          field_name: string
+          field_type: Database["public"]["Enums"]["field_type"]
+          options?: Json
+          target_board: string
+        }
+        Returns: string
+      }
+      add_field_option: {
+        Args: {
+          option_colour?: Database["public"]["Enums"]["board_colour"]
+          option_name: string
+          target_field: string
+        }
+        Returns: string
       }
       add_label: {
         Args: { label_name: string; target_board: string }
@@ -782,6 +1207,23 @@ export type Database = {
           did_not_fit: string
         }[]
       }
+      comments_on_card: {
+        Args: { target_card: string }
+        Returns: {
+          author_id: string
+          author_name: string
+          body: string
+          created_at: string
+          edited_at: string
+          id: string
+          is_deleted: boolean
+          is_mine: boolean
+          mentions: Json
+          parent_id: string
+          resolved_at: string
+          resolved_by_name: string
+        }[]
+      }
       create_board: {
         Args: {
           board_icon?: string
@@ -795,13 +1237,39 @@ export type Database = {
         Args: { card_title: string; target_column: string }
         Returns: string
       }
+      create_card_from_template: {
+        Args: {
+          card_title?: string
+          target_column?: string
+          target_template: string
+        }
+        Returns: string
+      }
+      delete_comment: { Args: { target_comment: string }; Returns: undefined }
       dismiss_board_welcome: {
         Args: { target_board: string }
+        Returns: undefined
+      }
+      duplicate_card: { Args: { target_card: string }; Returns: string }
+      edit_comment: {
+        Args: {
+          comment_text: string
+          mentioned?: string[]
+          target_comment: string
+        }
         Returns: undefined
       }
       ensure_my_workspace: { Args: never; Returns: string }
       log_focus: {
         Args: { focus_minutes: number; target_card: string }
+        Returns: undefined
+      }
+      mark_all_notifications_read: {
+        Args: { up_to?: number }
+        Returns: undefined
+      }
+      mark_notification_read: {
+        Args: { target_notification: number }
         Returns: undefined
       }
       move_card: {
@@ -816,11 +1284,40 @@ export type Database = {
         Args: { before_column?: string; target_column: string }
         Returns: undefined
       }
+      move_field: {
+        Args: { before_field?: string; target_field: string }
+        Returns: undefined
+      }
+      move_field_option: {
+        Args: { before_option?: string; target_option: string }
+        Returns: undefined
+      }
       my_done_cards: {
         Args: { target_day: string; target_workspace: string }
         Returns: {
           id: string
           title: string
+        }[]
+      }
+      my_notifications: {
+        Args: { before_id?: number; how_many?: number }
+        Returns: {
+          actor_name: string
+          board_code: string
+          board_colour: Database["public"]["Enums"]["board_colour"]
+          board_icon: string
+          board_id: string
+          board_name: string
+          card_archived: boolean
+          card_id: string
+          card_number: number
+          card_title: string
+          comment_body: string
+          comment_id: string
+          created_at: string
+          id: number
+          kind: Database["public"]["Enums"]["notification_kind"]
+          read_at: string
         }[]
       }
       pick_for_my_day: {
@@ -837,6 +1334,10 @@ export type Database = {
         Returns: undefined
       }
       remove_card_link: { Args: { target_link: string }; Returns: undefined }
+      remove_card_template: {
+        Args: { target_template: string }
+        Returns: undefined
+      }
       remove_checklist_item: {
         Args: { target_item: string }
         Returns: undefined
@@ -849,6 +1350,11 @@ export type Database = {
         Args: { target_card: string; target_column: string }
         Returns: undefined
       }
+      remove_field: { Args: { target_field: string }; Returns: undefined }
+      remove_field_option: {
+        Args: { target_option: string }
+        Returns: undefined
+      }
       remove_from_board: {
         Args: { person: string; target_board: string }
         Returns: undefined
@@ -856,6 +1362,10 @@ export type Database = {
       remove_label: { Args: { target_label: string }; Returns: undefined }
       rename_card: {
         Args: { card_title: string; target_card: string }
+        Returns: undefined
+      }
+      rename_field: {
+        Args: { field_name: string; target_field: string }
         Returns: undefined
       }
       reopen_day: { Args: { closing_day: string }; Returns: undefined }
@@ -876,8 +1386,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      set_card_assignee: {
+        Args: { person: string; target_card: string }
+        Returns: undefined
+      }
       set_card_due: {
         Args: { due: string; target_card: string }
+        Returns: undefined
+      }
+      set_card_field: {
+        Args: { new_value?: Json; target_card: string; target_field: string }
         Returns: undefined
       }
       set_card_notes: {
@@ -905,6 +1423,10 @@ export type Database = {
         Returns: undefined
       }
       set_nudge_time: { Args: { nudge: string }; Returns: undefined }
+      set_thread_resolved: {
+        Args: { is_resolved: boolean; target_comment: string }
+        Returns: undefined
+      }
       settle_left_open: {
         Args: { choices?: Json }
         Returns: {
@@ -954,11 +1476,31 @@ export type Database = {
         }
         Returns: undefined
       }
+      update_card_template: {
+        Args: {
+          card_notes: string
+          card_title: string
+          checklist: string[]
+          field_values: Json
+          labels: string[]
+          target_template: string
+          template_name: string
+        }
+        Returns: undefined
+      }
       update_column: {
         Args: {
           column_name: string
           column_type: Database["public"]["Enums"]["column_type"]
           target_column: string
+        }
+        Returns: undefined
+      }
+      update_field_option: {
+        Args: {
+          option_colour: Database["public"]["Enums"]["board_colour"]
+          option_name: string
+          target_option: string
         }
         Returns: undefined
       }
@@ -985,7 +1527,16 @@ export type Database = {
       card_repeat: "daily" | "weekdays" | "weekly" | "after"
       column_type: "todo" | "doing" | "waiting" | "done" | "set_aside"
       day_feeling: "calm" | "good" | "tired" | "meh" | "stressed"
+      field_type:
+        | "text"
+        | "number"
+        | "date"
+        | "choice"
+        | "person"
+        | "link"
+        | "checkbox"
       my_day_part: "day" | "evening"
+      notification_kind: "assigned" | "mentioned" | "replied" | "commented"
       workspace_role: "admin" | "member"
     }
     CompositeTypes: {
@@ -1128,7 +1679,17 @@ export const Constants = {
       card_repeat: ["daily", "weekdays", "weekly", "after"],
       column_type: ["todo", "doing", "waiting", "done", "set_aside"],
       day_feeling: ["calm", "good", "tired", "meh", "stressed"],
+      field_type: [
+        "text",
+        "number",
+        "date",
+        "choice",
+        "person",
+        "link",
+        "checkbox",
+      ],
       my_day_part: ["day", "evening"],
+      notification_kind: ["assigned", "mentioned", "replied", "commented"],
       workspace_role: ["admin", "member"],
     },
   },
