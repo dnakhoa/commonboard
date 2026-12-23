@@ -10,7 +10,8 @@ export type SendResult = { ok: true } | { ok: false; reason: string };
 
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const NOT_INVITED = "CommonBoard is invite-only for now, and this email isn’t on the list yet.";
+/** The reason when an email has no account and none may be made for it. */
+export const NOT_INVITED = "CommonBoard is invite-only for now, and this email isn’t on the list yet.";
 
 /**
  * Emails a sign-in link. The link opens `appOrigin`/auth/confirm, which signs the person in and
