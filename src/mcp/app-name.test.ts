@@ -27,7 +27,7 @@ describe("a request from an agent on this computer", () => {
   it("keeps a name a header can't hold from stopping it", async () => {
     vi.stubGlobal("fetch", sent);
     await fetchAs(() => "Trợ lý\n🤖")("https://commonboard.example/rest/v1/cards");
-    expect(headersOf(0).get("x-app-name")).toBe("Tr l");
+    expect(headersOf(0).get("x-app-name")).toBe("Tro ly");
     await fetchAs(() => "🤖")("https://commonboard.example/rest/v1/cards");
     expect(headersOf(1).has("x-app-name")).toBe(false);
   });
