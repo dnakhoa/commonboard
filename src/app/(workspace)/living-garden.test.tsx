@@ -105,6 +105,14 @@ describe("LivingGarden", () => {
     expect(has('img[src$="/frost.svg"]')).toBe(false);
   });
 
+  it("has a white heron cross the first sun of the year, and no other", async () => {
+    await open(Date.parse("2026-12-31T20:00:00Z")); // nine in the morning on 1 January
+    expect(has(".lg-first-day .lg-kotuku")).toBe(true);
+    await open(Date.parse("2027-01-01T20:00:00Z"));
+    expect(has(".lg-kotuku")).toBe(false);
+    expect(has(".lg-first-day")).toBe(false);
+  });
+
   it("hangs tonight's moon, turned the way it is seen from there", async () => {
     const moon = () => page.querySelector(".zs-moon");
     await open(Date.parse("2026-12-24T09:00:00Z"));

@@ -18,11 +18,17 @@ export const MATARIKI = [
   "2050-07-15", "2051-06-30", "2052-06-21",
 ];
 
+/**
+ * The first of January. New Zealand is among the first places the new year's light reaches, so its
+ * sun is worth watching come up.
+ */
+export const isNewYearsDay = (day: string) => day.endsWith("-01-01");
+
 /** What stands in the garden on `day` ("YYYY-MM-DD"), if it is one of those days. */
 export function gardenDay(day: string): GardenDay | null {
   const date = day.slice(5);
   // Lanterns for the last night of the year and the first.
-  if (date === "12-31" || date === "01-01") return "new-year";
+  if (date === "12-31" || isNewYearsDay(day)) return "new-year";
   // The last week of December, up to the lanterns: a small pōhutukawa, which flowers then and is
   // New Zealand's Christmas tree, dressed.
   if (date >= "12-24" && date <= "12-30") return "pohutukawa";

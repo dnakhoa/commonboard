@@ -6,7 +6,7 @@ import { useShowing } from "@/components/use-showing";
 import { type Falling, gardenAt, nextQuarter } from "@/lib/home/garden-life";
 import { type Moon, moonFace } from "@/lib/home/moon";
 import { GARDEN_DAYS } from "./garden-days";
-import { VISITORS } from "./garden-visitors";
+import { Kotuku, VISITORS } from "./garden-visitors";
 import { Mist, Shower } from "./garden-weather";
 import { RakedSand } from "./raked-sand";
 import "./living-garden.css";
@@ -67,7 +67,7 @@ export function LivingGarden({
         ref={stage}
         aria-hidden="true"
         data-resting={showing ? undefined : ""}
-        className={`zs lg-${garden.season} lg-${garden.air}`}
+        className={`zs lg-${garden.season} lg-${garden.air} ${garden.firstDay ? "lg-first-day" : ""}`}
       >
         <GardenScene
           moon={<TonightsMoon moon={garden.moon} south={garden.south} />}
@@ -88,6 +88,7 @@ export function LivingGarden({
             </>
           }
         >
+          {garden.firstDay && <Kotuku />}
           {garden.day && <span className="zs-group">{GARDEN_DAYS[garden.day]}</span>}
           {VISITORS.map(({ name, brief, drawing }) => (
             <Passing key={name} here={garden.visitor === name} turn={brief ? garden.quarter : undefined}>
