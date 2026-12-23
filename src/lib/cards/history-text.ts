@@ -3,10 +3,12 @@
 import { shortDay } from "@/lib/calendar/calendar";
 
 export type HistoryEntry = {
-  event: "created" | "moved" | "field_changed" | "archived" | "restored" | "move_undone" | "focused";
+  event: "created" | "moved" | "field_changed" | "archived" | "restored" | "move_undone" | "moved_board" | "focused";
   fromColumn: string | null;
   toColumn: string | null;
   field: string | null;
+  /** A custom field's name, as it was then. */
+  fieldName?: string | null;
   oldValue: string | null;
   newValue: string | null;
 };
@@ -20,6 +22,8 @@ export function historyText(entry: HistoryEntry): string {
       return `Moved from ${entry.fromColumn ?? "another column"} to ${entry.toColumn ?? "another column"}`;
     case "move_undone":
       return `Move undone: back in ${entry.toColumn ?? "its column"}`;
+    case "moved_board":
+      return `Moved here from ${entry.oldValue ?? "another board"}, to ${entry.toColumn ?? "another column"}`;
     case "archived":
       return "Archived";
     case "restored":
@@ -31,12 +35,16 @@ export function historyText(entry: HistoryEntry): string {
   }
 }
 
-function fieldText({ field, oldValue, newValue }: HistoryEntry): string {
+function fieldText({ field, fieldName, oldValue, newValue }: HistoryEntry): string {
   switch (field) {
     case "due_on":
       return newValue ? `Due ${shortDay(newValue)}` : "Due date taken off";
     case "start_on":
       return newValue ? `Starts ${shortDay(newValue)}` : "Start date taken off";
+    case "assignee":
+      return newValue ? `Assigned to ${newValue}` : "Assigned to nobody";
+    case "custom":
+      return newValue ? `${fieldName ?? "A field"}: ${newValue}` : `${fieldName ?? "A field"} cleared`;
     case "title":
       return oldValue ? `Renamed from “${oldValue}”` : "Renamed";
     default:
