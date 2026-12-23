@@ -31,7 +31,7 @@ begin
     end if;
   elsif substr(path, 6) in (
     -- Boards and columns
-    'ensure_my_workspace', 'create_board', 'update_board',
+    'ensure_my_workspace', 'create_board', 'update_board', 'bring_back_repeating_cards',
     'add_column', 'update_column', 'set_column_limit',
     -- Cards
     'create_card', 'rename_card', 'move_card', 'undo_last_move', 'archive_card', 'restore_card',
@@ -61,3 +61,26 @@ create policy "files: the person themselves, not an app they allowed"
   to authenticated
   using (nullif((select auth.jwt()) ->> 'client_id', '') is null)
   with check (nullif((select auth.jwt()) ->> 'client_id', '') is null);
+
+-- The token works at Supabase Auth too, where none of this is asked. With it an app could start
+-- moving the account to an address of its own. CommonBoard has no way to change an address, so the
+-- database refuses to start one; an administrator can still set it. (A password is never kept:
+-- 20261208100300_no_passwords.sql.)
+create function private.refuse_email_change()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  raise exception 'An account keeps the email address it was made with.' using errcode = '42501';
+end;
+$$;
+
+revoke all on function private.refuse_email_change() from public;
+grant execute on function private.refuse_email_change() to supabase_auth_admin;
+
+create trigger users_refuse_email_change
+  before update of email_change on auth.users
+  for each row
+  when (new.email_change <> '' and new.email_change is distinct from old.email_change)
+  execute function private.refuse_email_change();

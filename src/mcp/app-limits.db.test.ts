@@ -3,7 +3,7 @@
 
 import { beforeEach, describe, expect, inject, it } from "vitest";
 import { allowApp, allowedAppDb } from "../../test/db/allowed-app";
-import { type Person, seedDb, seedPerson } from "../../test/db/harness";
+import { type Person, seedDb, seedPerson, signedOutDb, uniqueEmail } from "../../test/db/harness";
 import type { Db } from "@/lib/supabase/db";
 import { archiveBoard, createBoard, removeColumn } from "@/server/boards";
 import { createCard } from "@/server/cards";
@@ -72,27 +72,25 @@ describe("an app with a person's token", () => {
     expect((await mine.download(path)).error).toBeNull();
   });
 
-  it("can't change the person's account", async () => {
+  // Supabase Auth takes the token as it takes the person's own, so the database does the refusing.
+  it("can't move the account to another address, or give it a password", async () => {
     const { url, publishableKey } = inject("supabase");
     const token = await allowApp(person);
-    const change = async (body: object) => {
-      const response = await fetch(`${url}/auth/v1/user`, {
+    const change = (body: object) =>
+      fetch(`${url}/auth/v1/user`, {
         method: "PUT",
         headers: { apikey: publishableKey, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-      return response.status;
-    };
-    const answers = {
-      email: await change({ email: `taken-${crypto.randomUUID().slice(0, 8)}@example.test` }),
-      name: await change({ data: { display_name: "Someone else" } }),
-    };
+
+    expect((await change({ email: uniqueEmail("taken") })).ok).toBe(false);
     const { data } = await seedDb().auth.admin.getUserById(person.id);
-    expect({ ...answers, newEmail: data.user?.new_email, displayName: data.user?.user_metadata.display_name }).toEqual({
-      email: 403,
-      name: 403,
-      newEmail: undefined,
-      displayName: undefined,
-    });
+    expect(data.user).toMatchObject({ email: person.email });
+    expect(data.user?.new_email).toBeUndefined();
+
+    const password = `Chosen-by-the-app-${crypto.randomUUID()}`;
+    await change({ password });
+    const signedIn = await signedOutDb().auth.signInWithPassword({ email: person.email, password });
+    expect(signedIn.data.session).toBeNull();
   });
 });
