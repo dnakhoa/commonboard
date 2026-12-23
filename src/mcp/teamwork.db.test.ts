@@ -162,11 +162,14 @@ describe("card templates", () => {
     const [budget] = await listFields(kit.db, boardId);
     await addCardTemplate(kit.db, boardId, {
       name: "Supplier",
+      title: "Find a",
       notes: "Ask for two references",
       checklist: ["Get quotes", "Pick one"],
       fields: { [budget.id]: 500 },
     });
-    expect((await agent.call("read_board", { board: "Office move" })).templates).toEqual(["Supplier"]);
+    expect((await agent.call("read_board", { board: "Office move" })).templates).toEqual([
+      { template: "Supplier", card_title: "Find a" },
+    ]);
 
     const { added } = await agent.call("add_card", {
       board: "Office move",
