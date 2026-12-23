@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { boardPath } from "@/lib/boards/board-link";
 import { BOARD_TEMPLATES, boardTemplate } from "@/lib/boards/templates";
 import { createRequestDb } from "@/lib/supabase/server";
-import { type BoardSummary, createBoard } from "@/server/boards";
+import type { BoardSummary } from "@/server/boards";
+import { startBoard } from "@/server/start-board";
 import { ensureMyWorkspace } from "@/server/workspaces";
 import { isRefusal } from "@/lib/supabase/refusal";
 import type { BoardRole } from "@/server/sharing";
@@ -23,7 +24,7 @@ export type NewBoardState = {
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
- * Creates the board in the person's workspace, with its template's columns, shares it with the
+ * Creates the board in the person's workspace from its starting point, shares it with the
  * emails given under "Me and others", and opens it.
  */
 export async function createBoardAction(
@@ -46,7 +47,7 @@ export async function createBoardAction(
 
   let board: BoardSummary;
   try {
-    board = await createBoard(db, workspace.id, name, { icon: icon || null, columns: template.columns });
+    board = await startBoard(db, workspace.id, { ...template, name, icon: icon || null });
   } catch (error) {
     // The database's refusals of a name or icon (blank, too long) are written for people.
     if (isRefusal(error)) return { ...kept, reason: error.message };

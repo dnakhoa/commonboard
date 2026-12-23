@@ -36,6 +36,10 @@ done carefully underneath: how a card moves, what counts as done, and what the b
   letter in the garden on Home, and opening the card reads it.
 - Labels on cards.
 - Custom fields a board tracks on its cards: text, number, date, choice, person, link or checkbox.
+- Starting points for a new board, some with fields and first cards: a reading list, a project,
+  hiring, someone new starting, a payroll month.
+- Start a board from a spreadsheet: choose an Excel or CSV file, drop it or paste the cells, check
+  what each column becomes, then make the board.
 - A View menu: show only some labels, group cards by who has them or by a field, sort by a date or a
   number. The link carries it all, and you can keep a view under a name.
 - Archive a card or a whole board, and restore it later.
@@ -64,7 +68,6 @@ done carefully underneath: how a card moves, what counts as done, and what the b
 
 - Notifications outside the app, such as email or push.
 - Sprints, for teams that want them. They'll be optional.
-- Import from spreadsheets and CSV.
 - Card templates.
 - Integrations with chat, email and code hosting.
 

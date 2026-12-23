@@ -2,6 +2,7 @@
 
 import { startTransition, useOptimistic } from "react";
 import { toast } from "sonner";
+import { BoardMark } from "@/components/board-mark";
 import { answered } from "@/lib/answered";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
 import type { ArchivedBoard } from "@/server/boards";
@@ -38,9 +39,9 @@ export function ArchivedBoards({ boards, timeZone }: { boards: ArchivedBoard[]; 
           <div key={board.id} className="flex items-center gap-3 rounded-xl p-[10px]">
             <span
               aria-hidden="true"
-              className={`flex size-11 flex-none items-center justify-center rounded-[14px] text-[20px] leading-none opacity-60 ${colour.fill}`}
+              className={`flex size-11 flex-none items-center justify-center rounded-[14px] opacity-60 ${colour.fill}`}
             >
-              {board.icon ?? <span className={`size-4 rounded-[5px] ${colour.mark}`} />}
+              {board.icon ? <BoardMark icon={board.icon} scale={2} /> : <span className={`size-4 rounded-[5px] ${colour.mark}`} />}
             </span>
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-[14px] leading-5 font-semibold text-ink-soft">{board.name}</span>

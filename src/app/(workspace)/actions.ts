@@ -8,9 +8,9 @@ import { cleanName } from "@/lib/people/person";
 import type { SearchIndex } from "@/lib/search/answers";
 import type { Db } from "@/lib/supabase/db";
 import { createRequestDb } from "@/lib/supabase/server";
-import { createBoard } from "@/server/boards";
 import { readSearchIndex } from "@/server/search";
 import { signOut } from "@/server/sign-in";
+import { startBoard } from "@/server/start-board";
 import { ensureMyWorkspace } from "@/server/workspaces";
 
 export async function signOutAction() {
@@ -63,10 +63,7 @@ export async function startFirstBoardAction(_previous: FirstRunState, form: Form
   }
 
   const workspace = await ensureMyWorkspace(db);
-  const board = await createBoard(db, workspace.id, template.name, {
-    icon: template.icon,
-    columns: template.columns,
-  });
+  const board = await startBoard(db, workspace.id, template);
   refresh(); // the sidebar lists the new board
   redirect(boardPath(board));
 }

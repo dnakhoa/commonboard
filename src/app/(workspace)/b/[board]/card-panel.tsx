@@ -4,6 +4,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { Archive, Check, Columns3, File as FileIcon, Minus, Plus, Repeat, X } from "lucide-react";
 import { type RefObject, startTransition, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { BoardMark } from "@/components/board-mark";
 import { SunIcon, TimerIcon } from "@/components/card-tile";
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { type DrawerDrop, DropOverlay, FIELD, PANEL, PanelClose, useDropZone } from "@/components/drawer";
@@ -123,9 +124,7 @@ export function CardPanel({
           <div className={PANEL.head}>
             <span className="flex min-w-0 flex-1 items-center gap-2 text-[12px] font-semibold text-ink-muted lg:text-[13px]">
               {board.icon ? (
-                <span aria-hidden="true" className="flex-none text-[18px] leading-none">
-                  {board.icon}
-                </span>
+                <BoardMark icon={board.icon} />
               ) : (
                 <span aria-hidden="true" className={`size-[10px] flex-none rounded-[3px] ${BOARD_COLOUR_CLASSES[board.colour].mark}`} />
               )}

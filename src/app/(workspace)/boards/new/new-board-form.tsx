@@ -1,15 +1,16 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { BoardMark } from "@/components/board-mark";
 import { TemplateColumns } from "@/components/template-columns";
-import { BOARD_ICONS, BOARD_TEMPLATES, boardTemplate } from "@/lib/boards/templates";
+import { BOARD_ICON_NAMES, BOARD_ICONS, BOARD_TEMPLATES, boardTemplate } from "@/lib/boards/templates";
 import { createBoardAction, type NewBoardState } from "./actions";
 
 /**
- * Making a board: pick what it's for (each choice is a set of columns), then its name and icon,
- * which follow the choice until the person types or picks their own.
+ * Making a board: pick what it's for (each choice is a set of columns, some with fields and first
+ * cards), then its name and icon, which follow the choice until the person types or picks their own.
  */
-export function NewBoardForm({ compact = false }: { compact?: boolean }) {
+export function NewBoardForm() {
   const first = BOARD_TEMPLATES[0];
   const [state, formAction, pending] = useActionState<NewBoardState, FormData>(createBoardAction, {
     name: first.name,
@@ -47,7 +48,7 @@ export function NewBoardForm({ compact = false }: { compact?: boolean }) {
     <form action={formAction} className="flex flex-col gap-6">
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-3 text-[15px] font-semibold">What is it for?</legend>
-        <div className={`grid gap-3 ${compact ? "" : "md:grid-cols-2"}`}>
+        <div className="grid gap-3 md:grid-cols-2">
           {BOARD_TEMPLATES.map((template) => {
             const selected = template.id === templateId;
             return (
@@ -64,13 +65,11 @@ export function NewBoardForm({ compact = false }: { compact?: boolean }) {
                   className="sr-only"
                 />
                 <span className="flex items-center gap-[10px] text-[16px] font-semibold">
-                  <span aria-hidden="true" className="text-[20px]">
-                    {template.icon}
-                  </span>
+                  <BoardMark icon={template.icon} scale={2} />
                   {template.name}
                 </span>
                 <span className="text-[14px] leading-5 text-ink-muted">{template.blurb}</span>
-                <TemplateColumns columns={template.columns} />
+                <TemplateColumns template={template} />
               </label>
             );
           })}
@@ -79,7 +78,7 @@ export function NewBoardForm({ compact = false }: { compact?: boolean }) {
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-3 text-[15px] font-semibold">Who&rsquo;s on it?</legend>
-        <div className={`grid gap-3 ${compact ? "" : "md:grid-cols-2"}`}>
+        <div className="grid gap-3 md:grid-cols-2">
           {([
             [false, "Just me", "Only you see it. You can share it later."],
             [true, "Me and others", "Add people by email. They see this board and nothing else of yours."],
@@ -102,7 +101,7 @@ export function NewBoardForm({ compact = false }: { compact?: boolean }) {
           ))}
         </div>
         {withOthers && (
-          <div className={`flex flex-col gap-2 rounded-2xl border border-line bg-surface p-3 ${compact ? "" : "md:max-w-[784px] md:flex-row md:items-start"}`}>
+          <div className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-3 md:max-w-[784px] md:flex-row md:items-start">
             <div className="flex min-h-11 flex-1 flex-wrap items-center gap-[6px] rounded-[10px] border border-field-line px-2 py-1 has-[input:focus-visible]:border-accent has-[input:focus-visible]:shadow-[0_0_0_3px_var(--color-accent-ring)]">
               {invites.map((email) => (
                 <span key={email} className="flex items-center gap-1 rounded-full bg-accent-soft py-[3px] pr-1 pl-[10px] text-[13px] text-accent-ink">
@@ -184,10 +183,10 @@ export function NewBoardForm({ compact = false }: { compact?: boolean }) {
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-[13px] font-medium">Icon</legend>
         <div className="flex flex-wrap gap-[6px]">
-          {BOARD_ICONS.map((choice) => (
+          {BOARD_ICONS.map((choice, i) => (
             <label
               key={choice}
-              className={`flex size-11 cursor-pointer items-center justify-center rounded-[10px] border text-[20px] has-[input:focus-visible]:shadow-[0_0_0_3px_var(--color-accent-ring)] ${choice === icon ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-card-line-hover"}`}
+              className={`flex size-11 cursor-pointer items-center justify-center rounded-[10px] border has-[input:focus-visible]:shadow-[0_0_0_3px_var(--color-accent-ring)] ${choice === icon ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-card-line-hover"}`}
             >
               <input
                 type="radio"
@@ -200,8 +199,8 @@ export function NewBoardForm({ compact = false }: { compact?: boolean }) {
                 }}
                 className="sr-only"
               />
-              <span aria-hidden="true">{choice}</span>
-              <span className="sr-only">{choice}</span>
+              <BoardMark icon={choice} scale={2} />
+              <span className="sr-only">{BOARD_ICON_NAMES[i]}</span>
             </label>
           ))}
         </div>

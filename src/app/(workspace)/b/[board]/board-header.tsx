@@ -1,6 +1,7 @@
 "use client";
 
 import { CalendarRange, LayoutGrid, Plus, Settings2 } from "lucide-react";
+import { BoardMark } from "@/components/board-mark";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
 import type { Board } from "@/server/boards";
 import type { SavedView } from "@/server/saved-views";
@@ -52,9 +53,9 @@ export function BoardHeader({
       <header className="flex items-center gap-2 px-4 pt-4 md:gap-[10px] md:px-8 md:pt-7">
         <span
           aria-hidden="true"
-          className={`hidden size-14 flex-none items-center justify-center rounded-2xl text-[30px] leading-none md:flex ${BOARD_COLOUR_CLASSES[colour].fill}`}
+          className={`hidden size-14 flex-none items-center justify-center rounded-2xl md:flex ${BOARD_COLOUR_CLASSES[colour].fill}`}
         >
-          {icon ?? <span className={`size-5 rounded-[6px] ${BOARD_COLOUR_CLASSES[colour].mark}`} />}
+          {icon ? <BoardMark icon={icon} scale={2} /> : <span className={`size-5 rounded-[6px] ${BOARD_COLOUR_CLASSES[colour].mark}`} />}
         </span>
         <h1
           title={name}

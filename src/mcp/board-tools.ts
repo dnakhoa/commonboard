@@ -4,7 +4,8 @@
 
 import { z } from "zod";
 import { BOARD_TEMPLATES } from "@/lib/boards/templates";
-import { addColumn, createBoard, setColumnLimit, updateBoard, updateColumn } from "@/server/boards";
+import { addColumn, setColumnLimit, updateBoard, updateColumn } from "@/server/boards";
+import { startBoard } from "@/server/start-board";
 import { matchColumn, refuse } from "./context";
 import { BOARD, COLUMN_TYPE } from "./read-tools";
 import { tool } from "./tool";
@@ -14,7 +15,7 @@ const COLUMN_NAME = z.string().min(1).max(40);
 export const createBoardTool = tool({
   name: "create_board",
   title: "Make a board",
-  description: `Makes a board with the columns given, left to right, or from a starting point: ${BOARD_TEMPLATES.map((template) => template.id).join(", ")}. With neither, it starts with To do, Doing, Waiting, Done and Not doing.`,
+  description: `Makes a board with the columns given, left to right, or from a starting point: ${BOARD_TEMPLATES.map((template) => template.id).join(", ")}. A starting point can bring fields and first cards too; give your own columns and it brings neither. With neither, it starts with To do, Doing, Waiting, Done and Not doing.`,
   input: z.object({
     name: z.string().min(1).max(80),
     icon: z.string().max(16).optional().describe("One emoji."),
@@ -27,9 +28,10 @@ export const createBoardTool = tool({
       throw refuse(`There's no starting point "${start_from}". They are: ${BOARD_TEMPLATES.map((each) => each.id).join(", ")}.`);
     }
     const workspace = await context.workspace();
-    const board = await createBoard(context.db, workspace.id, name, {
+    const board = await startBoard(context.db, workspace.id, {
+      ...(columns ? { columns } : template),
+      name,
       icon: icon ?? template?.icon,
-      columns: columns ?? template?.columns,
     });
     const made = await context.openBoard(board.code);
     return {

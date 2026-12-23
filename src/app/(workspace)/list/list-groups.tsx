@@ -1,5 +1,6 @@
 import { ListChecks, Repeat } from "lucide-react";
 import Link from "next/link";
+import { BoardMark } from "@/components/board-mark";
 import { boardPath } from "@/lib/boards/board-link";
 import { COLUMN_TYPES, type ColumnType, cardState } from "@/lib/boards/column-types";
 import {
@@ -76,10 +77,8 @@ function GroupHeading({ group }: { group: ListGroup<WorkCard> }) {
   return (
     <>
       {group.type && <TypeDot type={group.type} />}
-      <span className="min-w-0 truncate">
-        {group.board?.icon ? `${group.board.icon} ` : ""}
-        {group.label}
-      </span>
+      {group.board?.icon && <BoardMark icon={group.board.icon} />}
+      <span className="min-w-0 truncate">{group.label}</span>
       <span className="flex-none font-medium text-ink-faint tabular-nums">
         {count}
         <span className="sr-only"> {count === 1 ? "card" : "cards"}</span>
@@ -110,7 +109,7 @@ function WideRow({ card, today }: { card: WorkCard; today: string }) {
         )}
       </span>
       <span className={`${CELL} text-ink-soft`}>
-        <BoardIcon icon={card.board.icon} colour={card.board.colour} size={14} />
+        <BoardIcon icon={card.board.icon} colour={card.board.colour} />
         <span className="truncate">{card.board.name}</span>
       </span>
       <span className={`${CELL} text-ink-soft`}>

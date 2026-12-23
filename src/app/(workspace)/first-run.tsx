@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { BoardMark } from "@/components/board-mark";
 import { TemplateColumns } from "@/components/template-columns";
 import { BOARD_TEMPLATES } from "@/lib/boards/templates";
 import { type FirstRunState, startFirstBoardAction } from "./actions";
@@ -52,13 +53,11 @@ export function FirstRun({ defaultName }: { defaultName: string }) {
             className="flex flex-col gap-[10px] rounded-2xl border border-line bg-surface p-4 text-left transition-[border-color,box-shadow] duration-150 hover:border-accent hover:shadow-[0_4px_14px_rgba(67,83,217,0.12)] disabled:cursor-default disabled:hover:border-line disabled:hover:shadow-none motion-reduce:transition-none"
           >
             <span className="flex items-center gap-[10px] text-[16px] font-semibold">
-              <span aria-hidden="true" className="text-[20px]">
-                {template.icon}
-              </span>
+              <BoardMark icon={template.icon} scale={2} />
               {pending && picked === template.id ? "Making your board…" : template.name}
             </span>
             <span className="text-[14px] leading-5 text-ink-muted">{template.blurb}</span>
-            <TemplateColumns columns={template.columns} />
+            <TemplateColumns template={template} />
           </button>
         ))}
       </div>

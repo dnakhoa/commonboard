@@ -5,6 +5,7 @@ import { CalendarDays, Home, LayoutGrid, List, MoreHorizontal, Plus, Search } fr
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
+import { BoardMark } from "@/components/board-mark";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { FocusPill, FocusWidget } from "@/components/focus/focus-timer";
 import { LogoMark } from "@/components/logo-mark";
@@ -247,23 +248,11 @@ function Avatar({ person, className }: { person: Person; className: string }) {
   );
 }
 
-/** A board's emoji, or with none a small square in the board's colour. */
-export function BoardIcon({
-  icon,
-  colour = "lavender",
-  size = 15,
-}: {
-  icon: string | null;
-  colour?: BoardColour;
-  size?: number;
-}) {
-  return icon ? (
-    <span aria-hidden="true" className="w-5 flex-none text-center leading-none" style={{ fontSize: size }}>
-      {icon}
-    </span>
-  ) : (
+/** A board's icon, or with none a small square in the board's colour, in the same room either way. */
+export function BoardIcon({ icon, colour = "lavender" }: { icon: string | null; colour?: BoardColour }) {
+  return (
     <span aria-hidden="true" className="flex w-5 flex-none justify-center">
-      <span className={`size-[10px] rounded-[3px] ${BOARD_COLOUR_CLASSES[colour].mark}`} />
+      {icon ? <BoardMark icon={icon} /> : <span className={`size-[10px] rounded-[3px] ${BOARD_COLOUR_CLASSES[colour].mark}`} />}
     </span>
   );
 }

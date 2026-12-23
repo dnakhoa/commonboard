@@ -2,6 +2,7 @@
 
 import { Menu } from "@base-ui/react/menu";
 import { Archive, MoreHorizontal, SquareCheck } from "lucide-react";
+import { BoardMark } from "@/components/board-mark";
 import { DoneRipple } from "@/components/done-ripple";
 import { Face } from "@/components/face";
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
@@ -250,7 +251,7 @@ export function CardTile({
             <span
               className={`inline-flex min-w-0 items-center gap-1 ${where.colour ? `h-6 rounded-full px-2 ${BOARD_COLOUR_CLASSES[where.colour].fill} ${BOARD_COLOUR_CLASSES[where.colour].ink}` : ""}`}
             >
-              {where.icon && <span aria-hidden="true">{where.icon}</span>}
+              {where.icon && <BoardMark icon={where.icon} />}
               <span className="truncate">{where.label}</span>
             </span>
           )}

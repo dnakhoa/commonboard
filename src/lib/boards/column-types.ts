@@ -12,6 +12,9 @@ export const COLUMN_TYPES: Record<ColumnType, { label: string; accent: string }>
   set_aside: { label: "Set aside", accent: "var(--color-type-set-aside)" },
 };
 
+/** From not started to put away: the order work goes through them. */
+export const COLUMN_TYPE_ORDER = Object.keys(COLUMN_TYPES) as ColumnType[];
+
 /** A card's state, which only its column's type decides. */
 export type CardState = "open" | "done" | "set_aside";
 

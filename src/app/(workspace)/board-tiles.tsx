@@ -1,5 +1,6 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
+import { BoardMark } from "@/components/board-mark";
 import { boardPath } from "@/lib/boards/board-link";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
 import { COLUMN_TYPES } from "@/lib/boards/column-types";
@@ -193,8 +194,8 @@ function BoardTile({
       style={delay ? { animationDelay: delay.row } : undefined}
       className={`${delay ? "zr-in" : ""} flex items-center gap-3 rounded-xl p-[10px] transition-colors duration-150 hover:bg-ghost-hover motion-reduce:transition-none`}
     >
-      <span aria-hidden="true" className={`flex size-11 flex-none items-center justify-center rounded-[14px] text-[20px] leading-none ${colour.fill}`}>
-        {board.icon ?? <span className={`size-4 rounded-[5px] ${colour.mark}`} />}
+      <span aria-hidden="true" className={`flex size-11 flex-none items-center justify-center rounded-[14px] ${colour.fill}`}>
+        {board.icon ? <BoardMark icon={board.icon} scale={2} /> : <span className={`size-4 rounded-[5px] ${colour.mark}`} />}
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex items-center gap-2">
