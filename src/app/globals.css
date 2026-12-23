@@ -241,7 +241,8 @@
   --color-done-chip-ink: #2a5c4a;
   /* The nudge to close the day: a frosted line on the night sky (it only shows after 8:30 pm), and
      the "Nudge me at" select at the foot of Close the day. */
-  --color-nudge: rgb(255 255 255 / 0.12);
+  /* Night glass: the moon can stand right behind it. */
+  --color-nudge: rgb(38 52 73 / 0.82);
   --color-nudge-line: rgb(255 255 255 / 0.18);
   --color-nudge-note: rgb(255 255 255 / 0.72);
   --color-nudge-no: rgb(255 255 255 / 0.85);
