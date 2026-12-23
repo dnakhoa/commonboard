@@ -1,8 +1,6 @@
 // Which season Home's garden is in. It follows the workspace's time zone, the only thing the app
 // knows about where a workspace is: south of the equator the seasons are the other way round.
 
-import { todayIn } from "@/lib/calendar/calendar";
-
 export type Season = "spring" | "summer" | "autumn" | "winter";
 
 /** The north's season for each month, January first. The south's is the one six months on. */
@@ -39,16 +37,19 @@ function offsetAt(instant: Date, timeZone: string): number {
  * Whether a time zone is south of the equator. A place puts its clocks forward for its summer, so
  * clocks that are further ahead in January than in July say "south" by themselves, for Auckland,
  * Sydney or Santiago and for any zone still to be named. The list above is for the rest. The year
- * asked is `now`'s, since places do stop and start changing their clocks.
+ * asked is the day's own, since places do stop and start changing their clocks.
  */
-export function isSouth(now: Date, timeZone: string): boolean {
+export function isSouth(day: string, timeZone: string): boolean {
   if (SOUTH.some((zones) => zones.test(timeZone))) return true;
-  const year = now.getUTCFullYear();
+  const year = Number(day.slice(0, 4));
   return offsetAt(new Date(Date.UTC(year, 0, 1)), timeZone) > offsetAt(new Date(Date.UTC(year, 6, 1)), timeZone);
 }
 
-/** The season at `now` where the workspace is, by whole months: December to February and so on. */
-export function seasonAt(now: Date, timeZone: string): Season {
-  const month = Number(todayIn(now, timeZone).slice(5, 7)) - 1;
-  return NORTH[(month + (isSouth(now, timeZone) ? 6 : 0)) % 12];
+/**
+ * The season on `day` ("YYYY-MM-DD", the workspace's own day) where the workspace is. Seasons turn
+ * with the month: in Auckland summer is December to February.
+ */
+export function seasonOn(day: string, timeZone: string): Season {
+  const month = Number(day.slice(5, 7)) - 1;
+  return NORTH[(month + (isSouth(day, timeZone) ? 6 : 0)) % 12];
 }

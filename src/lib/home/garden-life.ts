@@ -8,7 +8,7 @@ import { clockIn } from "@/lib/calendar/clock";
 import { type Light, lightFor } from "@/lib/theme/sky";
 import { type GardenDay, gardenDay } from "./garden-days";
 import { type Moon, moonAt } from "./moon";
-import { isSouth, type Season, seasonAt } from "./season";
+import { isSouth, type Season, seasonOn } from "./season";
 
 export type Visitor = "tui" | "heron" | "hedgehog" | "dragonfly";
 
@@ -89,7 +89,7 @@ export function gardenAt(now: Date, timeZone: string): Garden {
   const today = todayIn(now, timeZone);
   const { hour, minutes } = clockIn(now, timeZone);
   const quarter = Math.floor(minutes / 15);
-  const season = seasonAt(now, timeZone);
+  const season = seasonOn(today, timeZone);
   const light = lightFor(now, timeZone);
   const { air, shower } = weatherOn(today, season);
   const falling = shower?.quarter === quarter ? shower.falls : null;
@@ -103,7 +103,7 @@ export function gardenAt(now: Date, timeZone: string): Garden {
     // A frost needs a still, clear night before it.
     frost: season === "winter" && morning && air === "still",
     moon: moonAt(now),
-    south: isSouth(now, timeZone),
+    south: isSouth(today, timeZone),
     day: gardenDay(today),
   };
 }

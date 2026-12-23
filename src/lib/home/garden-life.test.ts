@@ -37,6 +37,13 @@ describe("gardenAt", () => {
     expect(new Set(WEEKS[season].map((garden) => garden.season))).toEqual(new Set([season]));
   });
 
+  it("turns with the workspace's own day, not the server's", () => {
+    // Already the first of March in Auckland, still the last of February in London.
+    const now = new Date("2027-02-28T18:00:00Z");
+    expect(gardenAt(now, ZONE).season).toBe("autumn");
+    expect(gardenAt(now, "Europe/London").season).toBe("winter");
+  });
+
   it("says the same thing all through a quarter hour", () => {
     const start = Date.parse("2027-01-10T01:30:00Z");
     expect({ ...gardenAt(new Date(start + QUARTER - 1), ZONE), moon: null }).toEqual({

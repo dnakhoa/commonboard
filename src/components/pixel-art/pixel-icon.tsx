@@ -50,6 +50,9 @@ export const PIXEL_ICONS = {
   "letter-mini": [9, 7],
   petal: [4, 4],
   "stepping-stone": [10, 4],
+  "bamboo-small": [16, 16],
+  "cairn-small": [16, 16],
+  "pine-small": [16, 16],
 } as const satisfies Record<string, readonly [number, number]>;
 
 export type PixelIconName = keyof typeof PIXEL_ICONS;
