@@ -4,6 +4,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { useState } from "react";
 import { toast } from "sonner";
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
+import { answered } from "@/lib/answered";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
 import { COLUMN_TYPES } from "@/lib/boards/column-types";
 import type { SomedayAsk, SomedayPicture } from "@/server/someday";
@@ -44,7 +45,7 @@ export function useSendToSomeday() {
 
   async function sendToSomeday(cardId: string, handlers: SomedayHandlers = {}) {
     setPending(true);
-    const { reason, ask } = await sendToSomedayAction(cardId);
+    const { reason, ask } = await answered(sendToSomedayAction(cardId), { ask: null });
     setPending(false);
     if (reason) {
       toast.error(reason);
@@ -65,7 +66,7 @@ export function useSendToSomeday() {
     if (asking.later) return addEmpty();
     const { ask, handlers } = asking;
     setPending(true);
-    const { reason, added } = await addSomedayColumnAction(ask.card.id);
+    const { reason, added } = await answered(addSomedayColumnAction(ask.card.id), { added: null });
     setPending(false);
     if (reason || !added) {
       toast.error(reason ?? "Couldn't add a Someday column. Try again.");
@@ -78,7 +79,7 @@ export function useSendToSomeday() {
       action: {
         label: "Undo",
         onClick: async () => {
-          const undone = await undoSomedayColumnAction(ask.card.id, added);
+          const undone = await answered(undoSomedayColumnAction(ask.card.id, added));
           if (undone.reason) toast.error(undone.reason);
         },
       },
@@ -90,7 +91,7 @@ export function useSendToSomeday() {
     if (!asking) return;
     const { ask, handlers } = asking;
     setPending(true);
-    const { reason, made } = await addEmptySomedayColumnAction(ask.card.id);
+    const { reason, made } = await answered(addEmptySomedayColumnAction(ask.card.id), { made: null });
     setPending(false);
     if (reason || !made) {
       toast.error(reason ?? "Couldn't add a Someday column. Try again.");
@@ -104,7 +105,7 @@ export function useSendToSomeday() {
       action: {
         label: "Undo",
         onClick: async () => {
-          const undone = await removeEmptySomedayColumnAction(ask.card.id, made.columnId);
+          const undone = await answered(removeEmptySomedayColumnAction(ask.card.id, made.columnId));
           if (undone.reason) toast.error(undone.reason);
           else handlers.onUndone?.();
         },

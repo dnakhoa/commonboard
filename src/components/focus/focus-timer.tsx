@@ -4,6 +4,7 @@ import { Pause, Play, Square } from "lucide-react";
 import { createContext, startTransition, use, useEffect, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { logFocusAction } from "@/app/(workspace)/card-actions";
+import { answered } from "@/lib/answered";
 
 /** A focus is twenty-five minutes; a break, five. */
 export const FOCUS_MINUTES = 25;
@@ -104,7 +105,7 @@ export function FocusProvider({ children }: { children: React.ReactNode }) {
     if (timer.kind === "focus" && timer.card && !timer.logged) {
       const cardId = timer.card.id;
       startTransition(async () => {
-        const { reason } = await logFocusAction(cardId, FOCUS_MINUTES);
+        const { reason } = await answered(logFocusAction(cardId, FOCUS_MINUTES));
         if (reason) toast.error(reason);
       });
     }

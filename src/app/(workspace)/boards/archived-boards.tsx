@@ -2,6 +2,7 @@
 
 import { startTransition, useOptimistic } from "react";
 import { toast } from "sonner";
+import { answered } from "@/lib/answered";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
 import type { ArchivedBoard } from "@/server/boards";
 import { restoreBoardAction } from "../b/[board]/board-edit-actions";
@@ -16,7 +17,7 @@ export function ArchivedBoards({ boards, timeZone }: { boards: ArchivedBoard[]; 
   function restore(board: ArchivedBoard) {
     startTransition(async () => {
       hide(board.id);
-      const { reason } = await restoreBoardAction(board.id);
+      const { reason } = await answered(restoreBoardAction(board.id));
       if (reason) toast.error(reason);
       else toast(`Restored “${board.name}”`);
     });

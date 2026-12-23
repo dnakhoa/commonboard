@@ -3,6 +3,7 @@
 import { startTransition, useOptimistic } from "react";
 import { toast } from "sonner";
 import { SunIcon } from "@/components/card-tile";
+import { answered } from "@/lib/answered";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
 import type { SomedayCard } from "@/server/someday";
 import { bringToTodayAction } from "./someday-actions";
@@ -18,7 +19,7 @@ export function SomedayStickers({ cards }: { cards: SomedayCard[] }) {
   function bring(card: SomedayCard) {
     startTransition(async () => {
       leave(card.id);
-      const { reason } = await bringToTodayAction(card.id);
+      const { reason } = await answered(bringToTodayAction(card.id));
       if (reason) toast(reason);
       else toast(`“${card.title}” is in My Day`);
     });

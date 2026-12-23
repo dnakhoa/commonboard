@@ -5,7 +5,9 @@ import { Check, Plus, X } from "lucide-react";
 import { startTransition, useOptimistic, useRef, useState } from "react";
 import { toast } from "sonner";
 import { FIELD } from "@/components/drawer";
+import { answered } from "@/lib/answered";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
+import { isEnter } from "@/lib/keys";
 import type { Label } from "@/server/boards";
 import { addCardLabelAction, removeCardLabelAction } from "../../card-actions";
 
@@ -27,9 +29,9 @@ export function CardLabels({ cardId, labelIds, labels }: { cardId: string; label
     const on = !worn.includes(label.id);
     startTransition(async () => {
       show({ id: label.id, on });
-      const { reason } = await (on
-        ? addCardLabelAction(cardId, { id: label.id })
-        : removeCardLabelAction(cardId, label.id));
+      const { reason } = await answered(
+        on ? addCardLabelAction(cardId, { id: label.id }) : removeCardLabelAction(cardId, label.id),
+      );
       if (reason) toast.error(reason);
     });
   }
@@ -43,7 +45,7 @@ export function CardLabels({ cardId, labelIds, labels }: { cardId: string; label
       return;
     }
     startTransition(async () => {
-      const { reason } = await addCardLabelAction(cardId, { name: clean });
+      const { reason } = await answered(addCardLabelAction(cardId, { name: clean }));
       if (reason) toast.error(reason);
     });
   }
@@ -89,7 +91,7 @@ export function CardLabels({ cardId, labelIds, labels }: { cardId: string; label
                   value={typed}
                   onChange={(event) => setTyped(event.target.value)}
                   onKeyDown={(event) => {
-                    if (event.key === "Enter") {
+                    if (isEnter(event)) {
                       event.preventDefault();
                       make();
                     }
