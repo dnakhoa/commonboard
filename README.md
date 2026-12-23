@@ -52,7 +52,8 @@ done carefully underneath: how a card moves, what counts as done, and what the b
 - Sharing a board by email. People can edit it or only view it, see only that board, and can
   leave it. Its maker changes its columns and decides who's on it.
 - A phone layout.
-- An MCP server, so an AI agent such as Claude can read and work your boards as you. See
+- An MCP server, so an AI agent such as Claude can read and work your boards as you. You allow each
+  one on a page that says what it can and can't do, and disconnect it on your You page. See
   [AI agents](#ai-agents).
 - Invite-only mode for a site you host yourself.
 
@@ -63,8 +64,6 @@ done carefully underneath: how a card moves, what counts as done, and what the b
 - Sprints, for teams that want them. They'll be optional.
 - Import from spreadsheets and CSV.
 - Saved views, card templates.
-- Connecting an agent to a hosted site from the agent itself. The server is there
-  (`/api/mcp`); the page where you allow an agent isn't yet, so sign in from the command line.
 - Integrations with chat, email and code hosting.
 
 ## Principles
@@ -141,7 +140,14 @@ archive a board or remove a column. It never deletes a card, and a move can be u
 On a board you share, it can give a card to someone and post a comment. Both reach other people under
 your name, so it is told to do them only when you ask.
 
-Sign in once, from this folder, with the address of the site your boards are on:
+To connect one to a hosted site, open You: the steps are there for Claude and Claude Code. The agent
+sends you to a page on the site where you allow it, and it stays connected until you press
+Disconnect. Whoever runs the site switches this on once, in the Supabase project (Authentication,
+OAuth Server): turn the server on, set the authorization path to `/oauth/consent`, and allow
+dynamic registration. Until then, You doesn't offer it.
+
+An agent on your own computer can also use a saved sign-in. Sign in once, from this folder, with the
+address of the site your boards are on:
 
 ```bash
 npm run agent -- login --site https://your-commonboard.example

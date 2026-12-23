@@ -22,6 +22,21 @@ export async function allowedAppDb(person: Person): Promise<Db> {
 
 /** Registers an app with local Supabase Auth, has `person` allow it, and returns its access token. */
 export async function allowApp(person: Person): Promise<string> {
+  const { authorizationId, tokenFrom } = await askToBeLetIn();
+  const details = await person.db.auth.oauth.getAuthorizationDetails(authorizationId);
+  if (details.error) throw details.error;
+  const allowed = await person.db.auth.oauth.approveAuthorization(authorizationId, { skipBrowserRedirect: true });
+  if (allowed.error) throw allowed.error;
+  return tokenFrom(allowed.data.redirect_url);
+}
+
+/**
+ * Registers an app called `name` and asks to be let in, as far as the consent page: the request the
+ * page is opened with, and how the app gets its token from the address it is sent back to.
+ */
+export async function askToBeLetIn(
+  name = "Test agent",
+): Promise<{ authorizationId: string; tokenFrom: (sentBackTo: string) => Promise<string> }> {
   const { url } = inject("supabase");
   // One of the addresses an agent tries, and one both a local and a hosted project answer at.
   const metadata = await answer<{
@@ -34,7 +49,7 @@ export async function allowApp(person: Person): Promise<string> {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      client_name: "Test agent",
+      client_name: name,
       redirect_uris: [CALLBACK],
       grant_types: ["authorization_code", "refresh_token"],
       response_types: ["code"],
@@ -57,18 +72,18 @@ export async function allowApp(person: Person): Promise<string> {
   const authorizationId = sentTo && new URL(sentTo).searchParams.get("authorization_id");
   if (!authorizationId) throw new Error(`Authorizing went to ${sentTo}, not the consent page.`);
 
-  const details = await person.db.auth.oauth.getAuthorizationDetails(authorizationId);
-  if (details.error) throw details.error;
-  const allowed = await person.db.auth.oauth.approveAuthorization(authorizationId, { skipBrowserRedirect: true });
-  if (allowed.error) throw allowed.error;
-  const code = new URL(allowed.data.redirect_url).searchParams.get("code");
-
-  const exchanged = await fetch(metadata.token_endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ grant_type: "authorization_code", code: code ?? "", redirect_uri: CALLBACK, client_id, code_verifier: verifier }),
-  });
-  return (await answer<{ access_token: string }>(exchanged)).access_token;
+  return {
+    authorizationId,
+    async tokenFrom(sentBackTo) {
+      const code = new URL(sentBackTo).searchParams.get("code") ?? "";
+      const exchanged = await fetch(metadata.token_endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: CALLBACK, client_id, code_verifier: verifier }),
+      });
+      return (await answer<{ access_token: string }>(exchanged)).access_token;
+    },
+  };
 }
 
 async function answer<T>(response: Response): Promise<T> {

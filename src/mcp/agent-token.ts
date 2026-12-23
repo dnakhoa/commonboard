@@ -20,10 +20,12 @@ export function dbForToken(token: string): Db {
 /**
  * Checks an agent's token: genuine, unexpired, and given to an app the person allowed. A session
  * from the website carries no `client_id` and is refused, so nothing gets in here without having
- * been through the consent page.
+ * been through the consent page. Supabase is asked each time whether the sign-in still stands: a
+ * token is good for up to an hour by itself, and Disconnect has to mean now.
  */
 export async function verifyAgentToken(token: string): Promise<AuthInfo> {
-  const { data, error } = await dbForToken(token).auth.getClaims(token);
+  const { auth } = dbForToken(token);
+  const { data, error } = await auth.getClaims(token);
   const claims = data?.claims;
   if (error || !claims || claims.role !== "authenticated") {
     throw new OAuthError(OAuthErrorCode.InvalidToken, "This sign-in has ended. Connect CommonBoard again.");
@@ -32,5 +34,7 @@ export async function verifyAgentToken(token: string): Promise<AuthInfo> {
   if (typeof clientId !== "string" || clientId === "") {
     throw new OAuthError(OAuthErrorCode.InvalidToken, "Connect this app to CommonBoard first.");
   }
+  const { error: ended } = await auth.getUser(token);
+  if (ended) throw new OAuthError(OAuthErrorCode.InvalidToken, "This sign-in has ended. Connect CommonBoard again.");
   return { token, clientId, scopes: [], expiresAt: claims.exp };
 }

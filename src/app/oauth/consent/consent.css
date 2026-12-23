@@ -1,0 +1,42 @@
+/* The crane that waits by the gate while an agent asks to be let in, 3 px an art pixel. Allowed, it
+   flies through and away; turned away, it goes back the way it came. */
+.cr-crane {
+  position: absolute;
+  top: -42px;
+  left: 64px;
+  z-index: 1;
+  width: 48px;
+  height: 48px;
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .cr-crane { left: 88px; }
+}
+.cr-turn, .cr-up, .cr-low { position: absolute; inset: 0; display: block; }
+.cr-low { opacity: 0; }
+.cr-crane[data-fly="wait"] .cr-turn, .cr-crane[data-fly="in"] .cr-turn { transform: scaleX(-1); }
+.cr-crane[data-fly="in"] { animation: cr-in 2.2s steps(22) forwards; }
+.cr-crane[data-fly="out"] { animation: cr-out 2.2s steps(22) forwards; }
+.cr-crane:not([data-fly="wait"]) .cr-up { animation: cr-up 0.44s steps(1) infinite; }
+.cr-crane:not([data-fly="wait"]) .cr-low { animation: cr-low 0.44s steps(1) infinite; }
+@keyframes cr-in {
+  0% { transform: none; opacity: 1; }
+  45% { transform: translate(108px, -6px); opacity: 1; }
+  100% { transform: translate(372px, -216px); opacity: 0; }
+}
+@keyframes cr-out {
+  0% { transform: none; opacity: 1; }
+  100% { transform: translate(-264px, -198px); opacity: 0; }
+}
+@keyframes cr-up {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+@keyframes cr-low {
+  0%, 49% { opacity: 0; }
+  50%, 100% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cr-crane:not([data-fly="wait"]) { animation: none; opacity: 0; }
+  .cr-crane .cr-up, .cr-crane .cr-low { animation: none; }
+}
