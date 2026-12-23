@@ -7,6 +7,7 @@ import {
   addChecklistItem,
   archiveCard,
   createCard,
+  findCard,
   finishCard,
   getCardDetails,
   listCardHistory,
@@ -41,6 +42,29 @@ async function twoBoards(columns: StartingColumn[] = LAUNCH) {
   const card = await createCard(owner.db, column(board, "Doing").id, "Book the hall");
   return { ...team, launch, card };
 }
+
+describe("finding the card a link asks for", () => {
+  it("says which board it is on now, and whether it is archived", async () => {
+    const { owner, board, launch, card } = await twoBoards();
+    const found = { title: "Book the hall", isArchived: false, board: { id: board.id, name: board.name, code: board.code } };
+    expect(await findCard(owner.db, card.id)).toEqual(found);
+
+    await moveCardToBoard(owner.db, card.id, launch.id);
+    const moved = { ...found, board: { id: launch.id, name: "Launch", code: launch.code } };
+    expect(await findCard(owner.db, card.id)).toEqual(moved);
+
+    await archiveCard(owner.db, card.id);
+    expect(await findCard(owner.db, card.id)).toEqual({ ...moved, isArchived: true });
+  });
+
+  it("finds nothing for someone who isn't on its board, or for a link that names no card", async () => {
+    const { owner, editor, launch, card } = await twoBoards();
+    await moveCardToBoard(owner.db, card.id, launch.id);
+    expect(await findCard(editor.db, card.id)).toBeNull();
+    expect(await findCard(owner.db, crypto.randomUUID())).toBeNull();
+    expect(await findCard(owner.db, "not-a-card")).toBeNull();
+  });
+});
 
 describe("moving a card to another board", () => {
   it("lands in the column of the same type and name, with a number of the new board", async () => {

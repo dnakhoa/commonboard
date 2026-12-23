@@ -139,8 +139,14 @@ async function forgetInvite(db: Db, metadata: Record<string, unknown> | undefine
   if (error) console.error("clearing the invite from the account failed", error);
 }
 
-/** Ends the person's session. */
+/** Ends this session only: the person stays signed in on their other devices, and so do their agents. */
 export async function signOut(db: Db): Promise<void> {
-  const { error } = await db.auth.signOut();
+  const { error } = await db.auth.signOut({ scope: "local" });
+  if (error) throw error;
+}
+
+/** Ends every session the person has, on this device and all others, and their agents' too. */
+export async function signOutEverywhere(db: Db): Promise<void> {
+  const { error } = await db.auth.signOut({ scope: "global" });
   if (error) throw error;
 }

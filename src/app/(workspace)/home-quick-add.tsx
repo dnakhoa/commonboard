@@ -46,7 +46,7 @@ export function HomeQuickAdd({
   const [text, setText] = useState("");
   const [reason, setReason] = useState<string | null>(null);
   /** A someday card whose board has no set-aside column, waiting on the Someday question. */
-  const [asking, setAsking] = useState<{ ask: SomedayPicture; columnId: string; capture: Capture } | null>(null);
+  const [asking, setAsking] = useState<{ ask: SomedayPicture; typed: string; columnId: string; capture: Capture } | null>(null);
   const timeZone = useWorkspaceTimeZone();
 
   // The N shortcut starts a card here.
@@ -65,20 +65,21 @@ export function HomeQuickAdd({
 
   const capture = parseCapture(text, todayIn(new Date(), timeZone));
 
-  function send(into: string, plan: Capture, addSomedayColumn = false) {
+  /** Adds the card, which was typed as `typed`: back in the field if it is refused, unless the next one is there. */
+  function send(typed: string, into: string, plan: Capture, addSomedayColumn = false) {
     startTransition(async () => {
       const { reason, captured } = await answered(captureCardAction(into, plan, addSomedayColumn), { captured: null });
       setReason(reason);
       if (!captured) {
         setAsking(null);
+        setText((next) => next || typed);
         return;
       }
       if (captured.ask) {
-        setAsking({ ask: captured.ask, columnId: into, capture: plan });
+        setAsking({ ask: captured.ask, typed, columnId: into, capture: plan });
         return;
       }
       setAsking(null);
-      setText("");
       const { added, cardId } = captured;
       if (added) {
         toast(`Added a Someday column to ${target.board.name}`, {
@@ -101,8 +102,10 @@ export function HomeQuickAdd({
 
   function add(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!text.trim() || pending) return;
-    send(target.columnId, capture);
+    if (!text.trim()) return;
+    // Emptied at once, so the next card can be typed while this one is saved.
+    setText("");
+    send(text, target.columnId, capture);
   }
 
   const label = (each: AddTarget) => `${each.board.name} · ${each.columnName}`;
@@ -176,8 +179,7 @@ export function HomeQuickAdd({
         </div>
         <button
           type="submit"
-          disabled={pending}
-          className="flex h-11 flex-none items-center justify-center gap-[6px] rounded-[10px] bg-accent px-[18px] text-[14px] font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-70 max-md:w-11 max-md:px-0"
+          className="flex h-11 flex-none items-center justify-center gap-[6px] rounded-[10px] bg-accent px-[18px] text-[14px] font-semibold text-on-accent hover:bg-accent-hover max-md:w-11 max-md:px-0"
         >
           <Plus size={16} strokeWidth={2.4} aria-hidden="true" className="max-md:size-5" />
           <span className="max-md:sr-only">{pending ? "Adding…" : "Add"}</span>
@@ -209,8 +211,8 @@ export function HomeQuickAdd({
       <SomedayQuestion
         ask={asking?.ask ?? null}
         pending={pending}
-        onAdd={() => asking && send(asking.columnId, asking.capture, true)}
-        onKeep={() => asking && send(asking.columnId, { ...asking.capture, someday: false })}
+        onAdd={() => asking && send(asking.typed, asking.columnId, asking.capture, true)}
+        onKeep={() => asking && send(asking.typed, asking.columnId, { ...asking.capture, someday: false })}
       />
     </div>
   );

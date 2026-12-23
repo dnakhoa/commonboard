@@ -18,22 +18,11 @@ import {
 } from "@/server/cards";
 import { setCardField } from "@/server/fields";
 import { addCardLabel, removeCardLabel } from "@/server/labels";
+import { type ChangeResult, runChange } from "../../run-change";
 
-export type QuickAddResult = { reason: string | null };
-
-/** Adds a card at the foot of a column. A refusal comes back as words for the person. */
-export async function quickAddCardAction(columnId: string, title: string): Promise<QuickAddResult> {
-  try {
-    await createCard(await createRequestDb(), columnId, title);
-  } catch (error) {
-    // The database writes its refusals (blank or long title, a column out of reach) for people.
-    if (isRefusal(error)) return { reason: error.message };
-    console.error("Quick add failed", error);
-    return { reason: "Couldn't add the card. Try again." };
-  }
-
-  refresh(); // the board shows the new card
-  return { reason: null };
+/** Adds a card at the foot of a column. */
+export async function quickAddCardAction(columnId: string, title: string): Promise<ChangeResult> {
+  return runChange("add the card", (db) => createCard(db, columnId, title));
 }
 
 /** The most cards one change may take. A board shows no more than this many in a selection. */

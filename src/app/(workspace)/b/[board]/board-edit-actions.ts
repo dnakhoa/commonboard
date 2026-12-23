@@ -42,8 +42,12 @@ export async function addColumnAction(
   name: string,
   type: ColumnType,
   beforeColumnId: string | null = null,
+  limit: number | null = null,
 ) {
-  return run("add the column", (db) => addColumn(db, boardId, name, type, beforeColumnId ?? undefined));
+  return run("add the column", async (db) => {
+    const id = await addColumn(db, boardId, name, type, beforeColumnId ?? undefined);
+    if (limit !== null) await setColumnLimit(db, id, limit);
+  });
 }
 
 export async function updateColumnAction(columnId: string, name: string, type: ColumnType) {

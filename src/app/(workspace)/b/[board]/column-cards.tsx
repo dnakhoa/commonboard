@@ -22,8 +22,8 @@ type Adding = { key: number; title: string };
  * which is why the field's open state belongs to the board. Enter adds the card and keeps the
  * field open for the next one; Esc closes it. On touch, Add and Close buttons stand in for the
  * keys. Each new card shows faded until the server confirms it; a refused title goes back into
- * the field with the reason. On a board with templates the card can start from one of them. The drag measures the list and opens a gap at its end by the two data
- * attributes here.
+ * the field with the reason. On a board with templates the card can start from one of them. The
+ * drag measures the list and opens a gap at its end by the two data attributes here.
  */
 export function ColumnCards({
   columnId,
@@ -32,6 +32,7 @@ export function ColumnCards({
   onOpenChange,
   readOnly = false,
   templates,
+  onAdded,
   empty,
   children,
 }: {
@@ -43,6 +44,8 @@ export function ColumnCards({
   readOnly?: boolean;
   /** What a new card can start from. */
   templates: BoardTemplates;
+  /** A card went on: its title, and the template it came from. */
+  onAdded?: (title: string, template: CardTemplate | null) => void;
   /** Shown while the column has no cards. */
   empty?: ReactNode;
   /** The cards, each with `data-card-id`. */
@@ -79,7 +82,7 @@ export function ColumnCards({
         setDraft((current) => (current.trim() ? current : title));
         setTemplate((current) => current ?? template);
         onOpenChange(true);
-      }
+      } else onAdded?.(title, template);
     });
   }
 

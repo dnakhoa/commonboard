@@ -20,7 +20,7 @@ import { CardTile, type MoveChoice, type RepeatLine } from "@/components/card-ti
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { useFocus } from "@/components/focus/focus-timer";
 import { answered, NO_ANSWER } from "@/lib/answered";
-import { boardPath } from "@/lib/boards/board-link";
+import { cardPath } from "@/lib/boards/board-link";
 import {
   type CardGroup,
   chosenGrouping,
@@ -62,6 +62,7 @@ import { BoardHeader } from "./board-header";
 import { CraneLine, EmptyColumn, Petals, PETALS_MS } from "./board-life";
 import { CardGlide } from "./card-glide";
 import { CardHand } from "./card-hand";
+import { CardNotHere, type MissingCard } from "./card-not-here";
 import { CardPanel } from "./card-panel";
 import { ColumnCards } from "./column-cards";
 import { ColumnTabs } from "./column-tabs";
@@ -123,6 +124,7 @@ export function BoardColumns({
   letters,
   views,
   templates,
+  missing,
 }: {
   board: Board;
   today: string;
@@ -134,6 +136,8 @@ export function BoardColumns({
   views: SavedView[];
   /** What a new card here can start from. */
   templates: CardTemplate[];
+  /** The card the link asks for, when the board doesn't show it. */
+  missing: MissingCard | null;
 }) {
   const { name, icon, colour, columns, cards, timeZone, labels, fields } = board;
   // The owner changes the board itself; an editor its cards; a viewer only reads.
@@ -451,7 +455,7 @@ export function BoardColumns({
         if (!moved) return void toast.error(reason ?? NO_ANSWER);
         toast(`Moved to ${to.name}, in ${moved.columnName}`, {
           duration: TOAST_MS,
-          action: { label: "Open it", onClick: () => router.push(`${boardPath(to)}?card=${card.id}`) },
+          action: { label: "Open it", onClick: () => router.push(cardPath(to, card.id)) },
         });
       });
     });
@@ -468,6 +472,15 @@ export function BoardColumns({
     line: (template) => templateLine(template, moveFrom),
     onChange: canManage ? () => editBoard("templates") : undefined,
   };
+
+  /** A board showing only some labels doesn't show a new card, unless its template put one on it. */
+  function sayHidden(title: string, template: CardTemplate | null) {
+    if (template && showsUnder(template.labelIds, chosen)) return;
+    toast(`Added ${title}. It has none of the labels showing here.`, {
+      duration: TOAST_MS,
+      action: { label: "Show every card", onClick: () => setQuery({ label: null }) },
+    });
+  }
 
   function labelAll(label: Label, on: boolean) {
     const ids = selected.filter((card) => card.labelIds.includes(label.id) !== on).map((card) => card.id);
@@ -769,6 +782,9 @@ export function BoardColumns({
       className={`flex min-w-0 flex-1 flex-col transition-[padding] duration-200 ease-out motion-reduce:transition-none ${openCard || editOpen ? "lg:pr-[468px]" : ""}`}
     >
       <WelcomeStrip sharing={sharing} />
+      {missing && missing.id === openCardId && !openCard && (
+        <CardNotHere missing={missing} canEdit={canEdit} onClose={() => setQuery({ card: null })} />
+      )}
       <BoardHeader
         board={board}
         sharing={sharing}
@@ -861,6 +877,7 @@ export function BoardColumns({
                       }
                       readOnly={!canEdit}
                       templates={cardTemplates}
+                      onAdded={chosen.length > 0 ? sayHidden : undefined}
                       empty={shown.length === 0 && !(groups && held) && <EmptyColumn type={column.type} filtered={count > 0} />}
                     >
                       {grouping && groups

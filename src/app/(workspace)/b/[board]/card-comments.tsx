@@ -94,7 +94,7 @@ export function CardComments({
 
   function add(body: string, replyTo?: string) {
     const comment: Comment = {
-      id: `new-${body.length}-${replyTo ?? "thread"}`,
+      id: `new-${crypto.randomUUID()}`,
       author: me ? { id: me.id, name: me.name } : null,
       isMine: true,
       body,

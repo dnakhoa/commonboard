@@ -99,6 +99,8 @@ export function FocusProvider({ children }: { children: React.ReactNode }) {
   // Time's up: chime, and for a focus, write its minutes to the card once.
   useEffect(() => {
     if (!timer || timer.finished || !timer.endsAt || !now || timer.endsAt > now) return;
+    // Every open tab counts down. The first to get here finishes it; the others only show it.
+    if (readRaw() !== raw) return;
     const finished = { ...timer, finished: true, endsAt: null, leftMs: 0, logged: true };
     write(finished);
     chime();
@@ -109,7 +111,7 @@ export function FocusProvider({ children }: { children: React.ReactNode }) {
         if (reason) toast.error(reason);
       });
     }
-  }, [timer, now]);
+  }, [timer, now, raw]);
 
   const api: FocusApi = {
     timer,
@@ -159,6 +161,7 @@ function chime() {
       tone.start(at);
       tone.stop(at + 1);
     }
+    window.setTimeout(() => void audio.close(), 2000);
   } catch {
     // No sound where the browser has none to give.
   }

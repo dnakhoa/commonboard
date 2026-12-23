@@ -9,7 +9,7 @@ import { CardTile, SunIcon } from "@/components/card-tile";
 import { DoneRipple } from "@/components/done-ripple";
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { answered } from "@/lib/answered";
-import { boardPath } from "@/lib/boards/board-link";
+import { cardPath } from "@/lib/boards/board-link";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
 import { cardFace } from "@/lib/cards/card-face";
 import type { PlanPart } from "@/lib/home/evening";
@@ -515,7 +515,7 @@ export function HomeCard({ card, timeZone }: { card: WorkCard; timeZone: string 
       face={cardFace(card, card.column, timeZone)}
       where={{ icon: card.board.icon, label: `${card.board.name} · ${card.column.name}`, colour: card.board.colour }}
       checklist={card.checklist}
-      onOpen={() => router.push(`${boardPath(card.board)}?card=${card.id}`)}
+      onOpen={() => router.push(cardPath(card.board, card.id))}
       sun={{ picked: isPicked(picks, card.id), full: picks.day.length >= SIZE.day, onToggle: () => toggle(card) }}
       lift
     />

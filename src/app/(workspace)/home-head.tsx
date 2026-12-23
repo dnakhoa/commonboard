@@ -2,7 +2,7 @@ import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { todayIn } from "@/lib/calendar/calendar";
-import { boardPath } from "@/lib/boards/board-link";
+import { cardPath } from "@/lib/boards/board-link";
 import { cairnStones } from "@/lib/home/cairn";
 import { planOrder } from "@/lib/home/evening";
 import { letterText, letterWhen } from "@/lib/home/letters";
@@ -41,7 +41,7 @@ export async function HomeHead() {
       text: comment?.body ?? null,
       card: card.title,
       when: letterWhen(at, now, workspace.timeZone),
-      href: card.isArchived ? null : `${boardPath(board)}?card=${card.id}`,
+      href: card.isArchived ? null : cardPath(board, card.id),
     }),
   );
 

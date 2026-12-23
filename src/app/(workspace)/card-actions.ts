@@ -12,13 +12,16 @@ import { type ChangeResult, runChange as run } from "./run-change";
 import {
   addCardLink,
   addChecklistItem,
+  archiveCard,
   type CardDetails,
   type CardRepeat,
+  finishCard,
   getCardDetails,
   logFocus,
   removeCardLink,
   removeChecklistItem,
   renameCard,
+  restoreCard,
   setCardAssignee,
   setCardDue,
   setCardNotes,
@@ -28,7 +31,6 @@ import {
 } from "@/server/cards";
 import { addCardFile, discardCardFileUpload, removeCardFile, startCardFileUpload } from "@/server/card-files";
 import { type MyDayPart, pickForMyDay, unpickFromMyDay } from "@/server/my-day";
-import { archiveCard, finishCard, restoreCard } from "@/server/cards";
 import { addCardLabel, removeCardLabel } from "@/server/labels";
 import { addComment, type CommentThread, deleteComment, editComment, listCardComments } from "@/server/comments";
 import { markAllNotificationsRead, markNotificationRead, readLettersAbout } from "@/server/notifications";
@@ -156,12 +158,12 @@ export async function removeCardLabelAction(cardId: string, labelId: string) {
   return run("take the label off", (db) => removeCardLabel(db, cardId, labelId));
 }
 
-/** Gives the card to someone on its board, or to nobody. */
 /** Sets one of the board's custom fields on the card; null clears it. */
 export async function setCardFieldAction(cardId: string, fieldId: string, value: NewFieldValue) {
   return run("save the field", (db) => setCardField(db, cardId, fieldId, value));
 }
 
+/** Gives the card to someone on its board, or to nobody. */
 export async function setCardAssigneeAction(cardId: string, personId: string | null) {
   return run("change who has the card", (db) => setCardAssignee(db, cardId, personId));
 }

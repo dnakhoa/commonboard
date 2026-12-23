@@ -13,6 +13,7 @@ import { MENU_ITEM, MENU_LABEL, MENU_POPUP } from "@/components/ui/styles";
 import { Face } from "@/components/face";
 import { BOARD_COLOUR_CLASSES, type BoardColour } from "@/lib/boards/colours";
 import type { Person } from "@/lib/people/person";
+import { useSearchKey } from "@/lib/search/search-key";
 import type { ThemeChoice } from "@/lib/theme/theme";
 import { THEME_LABELS, useTheme } from "@/lib/theme/use-theme";
 import type { AddTarget } from "@/server/work";
@@ -44,6 +45,7 @@ const ROW =
 export function WorkspaceNav({ boards, person, targets }: { boards: NavBoard[]; person: Person; targets: AddTarget[] }) {
   const pathname = usePathname();
   const [searching, setSearching] = useState(false);
+  const searchKey = useSearchKey();
   const current = boards.find((board) => board.href === pathname);
   const phoneTitle = current ? current.name : pathname === "/" ? "Today" : pathname === "/boards" ? "Boards" : pathname === "/calendar" ? "Calendar" : pathname === "/list" ? "List" : pathname === "/you" ? "You" : pathname === "/share" ? "Add to CommonBoard" : "CommonBoard";
 
@@ -70,7 +72,7 @@ export function WorkspaceNav({ boards, person, targets }: { boards: NavBoard[]; 
         >
           <Search size={16} strokeWidth={2} aria-hidden="true" />
           <span className="flex-1">Search</span>
-          <kbd className="rounded-md bg-sky-field px-[6px] font-sans text-[11px] leading-5 font-semibold">⌘K</kbd>
+          <kbd className="rounded-md bg-sky-field px-[6px] font-sans text-[11px] leading-5 font-semibold">{searchKey}</kbd>
         </button>
 
         <div className="flex flex-col gap-[2px]">

@@ -49,6 +49,11 @@ export type CardSearch = {
 
 const MOST = 500;
 
+const FOUND =
+  "id, number, title, finished_at, due_on, start_on, assignee_id, repeats, repeat_days, position, card_checklist_items(done), card_labels(board_labels!card_labels_label_id_board_id_fkey(name)), board_columns!cards_column_id_board_id_fkey!inner(id, name, type, position), boards!inner(id, code, name, created_at)";
+/** The label asked for, joined beside the labels the card is read with: narrowing those would leave only it. */
+const WEARING = "wearing:card_labels!inner(board_labels!card_labels_label_id_board_id_fkey!inner(name))";
+
 /**
  * The cards that match every part of `search`, archived cards and archived boards left out, and
  * whether there were more than the limit let through.
@@ -62,9 +67,8 @@ export async function findCards(
 
   let query = db
     .from("cards")
-    .select(
-      "id, number, title, finished_at, due_on, start_on, assignee_id, repeats, repeat_days, position, card_checklist_items(done), card_labels(board_labels!card_labels_label_id_board_id_fkey(name)), board_columns!cards_column_id_board_id_fkey!inner(id, name, type, position), boards!inner(id, code, name, created_at)",
-    )
+    // The extra join only narrows, so the rows read the same either way.
+    .select(label?.trim() ? (`${FOUND}, ${WEARING}` as typeof FOUND) : FOUND)
     .is("archived_at", null)
     .is("boards.archived_at", null);
 
@@ -78,11 +82,7 @@ export async function findCards(
     const phrase = containsPattern(text.trim());
     query = query.or(`title.ilike.${phrase},description.ilike.${phrase}`);
   }
-  if (label?.trim()) {
-    const wearing = await cardsWearing(db, label.trim(), boardId);
-    if (wearing.length === 0) return { cards: [], more: false };
-    query = query.in("id", wearing);
-  }
+  if (label?.trim()) query = query.ilike("wearing.board_labels.name", escapeLike(label.trim()));
 
   const { data, error } = await query
     .order("due_on", { nullsFirst: false })
@@ -127,19 +127,6 @@ export async function findCards(
       column: { id: row.board_columns.id, name: row.board_columns.name, type: row.board_columns.type },
     })),
   };
-}
-
-/** The ids of the cards wearing a label called `name`, on one board or on every open one. */
-async function cardsWearing(db: Db, name: string, boardId?: string): Promise<string[]> {
-  let query = db
-    .from("card_labels")
-    .select("card_id, board_labels!card_labels_label_id_board_id_fkey!inner(name)")
-    .ilike("board_labels.name", escapeLike(name))
-    .limit(MOST);
-  if (boardId) query = query.eq("board_id", boardId);
-  const { data, error } = await query;
-  if (error) throw error;
-  return data.map((row) => row.card_id);
 }
 
 /** `text` with the characters a LIKE pattern reads as wildcards taken literally. */

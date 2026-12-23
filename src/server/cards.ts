@@ -7,6 +7,7 @@ import type { LatestChange } from "@/lib/cards/board-changes";
 import type { MoveTarget } from "@/lib/cards/card-moves";
 import type { Database } from "@/lib/supabase/database.types";
 import type { Db } from "@/lib/supabase/db";
+import { isUuid } from "@/lib/uuid";
 import { type CardFile, listCardFiles } from "./card-files";
 
 export type Card = {
@@ -131,6 +132,20 @@ export async function readCard(db: Db, cardId: string): Promise<Card> {
   const { data, error } = await db.from("cards").select(CARD_FIELDS).eq("id", cardId).single();
   if (error) throw error;
   return toCard(data);
+}
+
+/** Where a card is, for a link that asks for it: null when it is out of reach, or there is none. */
+export type FoundCard = { title: string; isArchived: boolean; board: { id: string; name: string; code: string } };
+
+export async function findCard(db: Db, cardId: string): Promise<FoundCard | null> {
+  if (!isUuid(cardId)) return null;
+  const { data, error } = await db
+    .from("cards")
+    .select("title, archived_at, boards!inner(id, name, code)")
+    .eq("id", cardId)
+    .maybeSingle();
+  if (error) throw error;
+  return data && { title: data.title, isArchived: data.archived_at !== null, board: data.boards };
 }
 
 /**
@@ -269,15 +284,18 @@ export type CardHistoryEntry = {
   at: string;
 };
 
-/** What happened to a card, oldest first. Empty when the person can't open its board. */
+/**
+ * What happened to a card, oldest first: the latest thousand things, on a card with more. Empty when
+ * the person can't open its board.
+ */
 export async function listCardHistory(db: Db, cardId: string): Promise<CardHistoryEntry[]> {
   const { data, error } = await db
     .from("card_history")
     .select("event, from_column_name, to_column_name, field, field_name, old_value, new_value, actor_id, app_name, happened_at")
     .eq("card_id", cardId)
-    .order("id");
+    .order("id", { ascending: false });
   if (error) throw error;
-  return data.map((row) => ({
+  return data.reverse().map((row) => ({
     event: row.event,
     fromColumn: row.from_column_name,
     toColumn: row.to_column_name,
@@ -448,7 +466,8 @@ export async function logFocus(db: Db, cardId: string, minutes: number): Promise
 
 /**
  * The days ("2026-12-09") in `timeZone` on which each of `cardIds` went into a done column,
- * since `since`. Read for repeating cards, to show which days they were done.
+ * since `since`. Read for repeating cards, to show which days they were done. Latest first, so a
+ * long history loses its oldest days and not its newest.
  */
 export async function listDoneDays(
   db: Db,
@@ -465,7 +484,8 @@ export async function listDoneDays(
     .in("card_id", cardIds)
     .in("to_column_id", doneColumnIds)
     .in("event", ["created", "moved"])
-    .gte("happened_at", since);
+    .gte("happened_at", since)
+    .order("id", { ascending: false });
   if (error) throw error;
   const format = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" });
   for (const row of data) {

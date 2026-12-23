@@ -13,7 +13,7 @@ import { readDayClosing } from "@/server/day-closings";
 import { listFields } from "@/server/fields";
 import { findCards, type FoundCard } from "@/server/find-cards";
 import { listLeftOpenPicks, listMyDayByPart } from "@/server/my-day";
-import { listBoardPeople } from "@/server/sharing";
+import { type BoardPerson, listBoardPeople } from "@/server/sharing";
 import { listCardTemplates } from "@/server/templates";
 import { describeComments, unreadForMe } from "./comments";
 import { type AgentContext, cardRef, matchColumn } from "./context";
@@ -34,10 +34,10 @@ export const BOARD = z.string().min(1).max(300).describe("A board: its name, its
 /** Someone's name, or a stand-in for one that isn't there to read. */
 const nameOf = (names: Map<string, string>, id: string | null) => id && (names.get(id) ?? "someone");
 
-/** What the people doing `cards` are called, asked for only when somebody is. */
-async function namesOn(context: AgentContext, cards: FoundCard[]): Promise<Map<string, string>> {
-  if (cards.every((card) => card.assigneeId === null)) return new Map();
-  return namesById((await listBoardPeople(context.db)).people);
+/** The people the cards could belong to, asked for only when a card is somebody's. */
+async function peopleFor(context: AgentContext, cards: FoundCard[]): Promise<BoardPerson[]> {
+  if (cards.every((card) => card.assigneeId === null)) return [];
+  return (await listBoardPeople(context.db)).people;
 }
 
 /** A card in a list: enough to choose it and to say it to the person. */
@@ -84,9 +84,11 @@ export const getToday = tool({
       findCards(context.db, { ids: [...new Set([...picks.day, ...picks.evening, ...leftIds])], limit: 100 }),
       unreadForMe(context),
     ]);
-    const names = await namesOn(context, [...open.cards, ...picked.cards]);
+    const people = await peopleFor(context, [...open.cards, ...picked.cards]);
+    const names = namesById(people);
     const list = (cards: FoundCard[]) => cards.map((card) => brief(card, today, names));
-    const sections = todaySections(open.cards, new Date());
+    // As on Home: what somebody else is doing or waiting on is theirs to follow.
+    const sections = todaySections(open.cards, new Date(), people.find((person) => person.isMe)?.id);
     const planned = new Set([...picks.day, ...picks.evening]);
 
     return {
@@ -223,7 +225,7 @@ export const searchCards = tool({
       dueTo: input.due_to ?? (ahead === undefined ? undefined : addDays(today, ahead)),
       limit: input.limit,
     });
-    const names = await namesOn(context, cards);
+    const names = namesById(await peopleFor(context, cards));
     return { found: cards.length, more_than_shown: more || undefined, cards: cards.map((card) => brief(card, today, names)) };
   },
 });

@@ -7,6 +7,7 @@ import { boardCodeFromSlug, boardPath } from "@/lib/boards/board-link";
 import type { ColumnType } from "@/lib/boards/column-types";
 import { todayIn } from "@/lib/calendar/calendar";
 import type { Db } from "@/lib/supabase/db";
+import { isUuid } from "@/lib/uuid";
 import { type Board, type BoardSummary, type Column, getBoard, listMyBoards } from "@/server/boards";
 import { ensureMyWorkspace, type WorkspaceSummary } from "@/server/workspaces";
 
@@ -119,12 +120,11 @@ export function cardRef(boardCode: string, number: number): string {
   return `${boardCode}#${number}`;
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CARD_REF = /^([0-9a-f]{8})\s*#\s*([1-9]\d{0,8})$/i;
 
 export function parseCardRef(ref: string): { id: string } | { code: string; number: number } | null {
   const text = ref.trim();
-  if (UUID.test(text)) return { id: text.toLowerCase() };
+  if (isUuid(text)) return { id: text.toLowerCase() };
   const match = CARD_REF.exec(text);
   return match ? { code: match[1].toLowerCase(), number: Number(match[2]) } : null;
 }

@@ -10,6 +10,11 @@ export function boardPath(board: { name: string; code: string }): string {
   return `/b/${name ? `${name}-${board.code}` : board.code}`;
 }
 
+/** The path that opens a card: its board, with the card's panel open. */
+export function cardPath(board: { name: string; code: string }, cardId: string): string {
+  return `${boardPath(board)}?card=${cardId}`;
+}
+
 /** The board code in a link's last segment, or null when the segment can't hold one. */
 export function boardCodeFromSlug(slug: string): string | null {
   const code = slug.slice(slug.lastIndexOf("-") + 1);

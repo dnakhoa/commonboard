@@ -8,6 +8,7 @@ import type { Db } from "@/lib/supabase/db";
 import { addDays, todayIn } from "@/lib/calendar/calendar";
 import { LAST_DONE_DAYS } from "@/lib/cards/repeats";
 import { bringBackRepeatingCards, type Card, CARD_FIELDS, listDoneDays, toCard } from "./cards";
+import { everyRow } from "./every-row";
 import { BOARD_FIELD_COLUMNS, toBoardFields } from "./fields";
 
 export type BoardSummary = {
@@ -141,14 +142,16 @@ export async function getBoard(db: Db, code: string): Promise<Board | null> {
   // Repeating cards whose day has come go back before the board is read.
   await bringBackRepeatingCards(db, data.workspace_id, data.id);
 
-  const { data: cards, error: cardsError } = await db
-    .from("cards")
-    .select(CARD_FIELDS)
-    .eq("board_id", data.id)
-    .is("archived_at", null)
-    .order("position")
-    .order("id");
-  if (cardsError) throw cardsError;
+  const cards = await everyRow((from, to) =>
+    db
+      .from("cards")
+      .select(CARD_FIELDS)
+      .eq("board_id", data.id)
+      .is("archived_at", null)
+      .order("position")
+      .order("id")
+      .range(from, to),
+  );
 
   const doneColumnIds = data.board_columns.filter((c) => c.type === "done").map((c) => c.id);
   // Two weeks of done days for the dots; an "after" card shows its last few, however long ago.

@@ -5,10 +5,11 @@ import { X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { NEW_CARD_EVENT } from "@/lib/new-card-event";
+import { useSearchKey } from "@/lib/search/search-key";
 
-const ANYWHERE: [string, string[]][] = [
+const anywhere = (searchKey: string): [string, string[]][] => [
   ["New card", ["N"]],
-  ["Search, or say what to do", ["/", "⌘K"]],
+  ["Search, or say what to do", ["/", searchKey]],
   ["Go to Home", ["G", "H"]],
   ["Go to Calendar", ["G", "C"]],
   ["Go to List", ["G", "L"]],
@@ -33,6 +34,7 @@ const ON_A_CARD: [string, string[]][] = [
 export function Shortcuts({ onSearch }: { onSearch: () => void }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const searchKey = useSearchKey();
   const pendingG = useRef(0);
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
@@ -82,7 +84,7 @@ export function Shortcuts({ onSearch }: { onSearch: () => void }) {
             </Dialog.Close>
           </div>
           <div className="grid gap-x-8 gap-y-1 px-6 pt-2 pb-6 md:grid-cols-2">
-            <Group title="Anywhere" rows={ANYWHERE} />
+            <Group title="Anywhere" rows={anywhere(searchKey)} />
             <Group title="On a card" rows={ON_A_CARD} />
           </div>
         </Dialog.Popup>
