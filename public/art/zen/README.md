@@ -32,18 +32,26 @@ per colour, `shape-rendering="crispEdges"`.
 |---|---|---|
 | `garden/far.svg` | 480×80 | Far mountains with snow: the scene's back layer |
 | `garden/hills.svg` | 480×80 | Green hills, in front of the mist |
-| `garden/front.svg` | 480×80 | The ground: sand, the pond, pine, cherry, lantern and rocks |
+| `garden/front.svg` | 480×80 | The ground: sand, the pond, pine, cherry, lantern and rocks (the landing page) |
+| `garden/ground.svg` | 480×80 | The same ground without its cherry, for Home |
+| `garden/tree-*.svg` | 68×53 | Home's tree: cherry in spring, pōhutukawa in summer, maple in autumn, bare in winter |
+| `garden/frost.svg` | 480×80 | Frost over the ground, the pine and the shrubs, for a winter morning |
+| `garden/sand.svg` | 480×80 | Where the ground is open sand: the mask a raked ripple is cut to |
 | `garden/grove.svg` | 44×64 | The bamboo grove; Home clips it into three bands that lean in the wind |
 | `garden/sun.svg` | 42×42 | The sun, morning and day (low at dusk) |
-| `garden/moon.svg` | 16×16 | The moon, in the sun's place at night and in the dark theme |
+| `garden/moon.svg`, `-half`, `-gibbous`, `-full` | 16×16 | The moon, in the sun's place at night and in the dark theme; Home shows tonight's phase |
+| `garden/tui*.svg`, `heron*.svg`, `hedgehog*.svg`, `dragonfly*.svg` | small | Home's visitors, two drawings or more each |
+| `garden/lantern-row.svg`, `matariki.svg`, `pumpkin.svg`, `pohutukawa-small.svg` | small | What stands in Home's garden on a few days a year; `-lights` is laid over two of them after dark |
+| `garden/path-ground.svg`, `path-stones.svg`, `path-stones-down.svg` | tiles | Look back's path: its ground, and its stones across and down |
 | `garden/koi-a.svg`, `garden/koi-b.svg` | 6×3 | Two small koi that cross the pond |
-| `garden/lantern.svg` | 10×17 | A stone lantern on its own (not placed yet) |
+| `garden/lantern.svg` | 10×17 | A stone lantern on its own: Tuesday, on Look back's path |
 | `garden/vignette.svg` | 96×40 | Three stepping stones, for My Day with nothing picked |
 | `garden/pond-water.svg` | 86×112 | The koi pond's water, fading out at its rim; the koi swim over it |
 | `garden/pond-bank.svg` | 86×112 | The pond's banks, lily pads and blossom branch, drawn over the koi |
 
 The three 480×80 layers stack into one scene; everything else is placed on it in art pixels by
-[`home-garden.tsx`](../../../../src/app/(workspace)/home-garden.tsx). One art pixel is 2px on a
+[`garden-scene.tsx`](../../../../src/components/pixel-art/garden-scene.tsx) and, on Home,
+[`living-garden.tsx`](../../../../src/app/(workspace)/living-garden.tsx). One art pixel is 2px on a
 phone and 3px from `md` up, so every edge stays sharp. The scene is static files, so it stays out
 of the page's HTML and the JavaScript bundle.
 
@@ -64,6 +72,7 @@ whole number of pixels per art pixel: 2 inside the window, 3 on the sky.
 | `icons/feel-*.svg` | 16×16 | The five feelings: calm, good, tired, meh, stressed |
 | `icons/lantern-small.svg`, `-lit.svg` | 7×8 | My Day's lanterns, one per card picked |
 | `icons/raked-sand.svg` | 40×12 | Nothing in progress and nothing waiting |
+| `icons/bamboo-small.svg`, `pine-small.svg`, `cairn-small.svg` | 16×16 | Thursday, Saturday and Sunday on Look back's path |
 | `icons/spout-up/-mid/-down.svg` | 40×28 | The bamboo spout that tips on Close the day |
 
 Day closed draws the 32×32 `tea.svg` at 3px, and Close the day the garden's `moon.svg`.
