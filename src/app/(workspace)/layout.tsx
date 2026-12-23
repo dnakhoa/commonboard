@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { FocusProvider } from "@/components/focus/focus-provider";
 import { OfflineNotice } from "@/components/offline-notice";
 import { PageAnnouncer } from "@/components/page-announcer";
+import { MAIN_ID, SkipLink } from "@/components/skip-link";
 import { SkyShell } from "@/components/sky-shell";
 import { lightFor } from "@/lib/theme/sky";
 import { HeadOnHome } from "./head-on-home";
@@ -36,11 +37,12 @@ async function WorkspaceShell({ head, children }: { head: React.ReactNode; child
 
   return (
     <SkyShell light={light} timeZone={workspace.timeZone} className="group/shell relative flex min-h-screen flex-col md:flex-row">
+      <SkipLink />
       {/* The navigation reads the person's boards, so it streams in behind its own boundary. */}
       <Suspense fallback={<SidebarPlaceholder />}>
         <Sidebar />
       </Suspense>
-      <main className="flex min-w-0 flex-1 flex-col md:py-[14px] md:pr-[14px]">
+      <main id={MAIN_ID} className="flex min-w-0 flex-1 flex-col outline-none md:py-[14px] md:pr-[14px]">
         <HeadOnHome>{head}</HeadOnHome>
         {/* On a phone the page ends clear of the tab bar, and of the focus pill above it while
             one shows, so the last card never sits under them. Each page sets its own padding.
