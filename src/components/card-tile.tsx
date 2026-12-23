@@ -3,11 +3,14 @@
 import { Menu } from "@base-ui/react/menu";
 import { Archive, MoreHorizontal } from "lucide-react";
 import { DoneRipple } from "@/components/done-ripple";
+import { Face } from "@/components/face";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { MENU_ITEM, MENU_LABEL, MENU_POPUP } from "@/components/ui/styles";
 import { BOARD_COLOUR_CLASSES, type BoardColour } from "@/lib/boards/colours";
 import { COLUMN_TYPES, type ColumnType } from "@/lib/boards/column-types";
 import type { CardFace } from "@/lib/cards/card-face";
 import type { RepeatDot } from "@/lib/cards/repeats";
+import type { OnBoard } from "@/lib/people/on-board";
 
 export type MoveChoice = { columnId: string; name: string; type: ColumnType };
 
@@ -48,6 +51,8 @@ export function CardTile({
   onFocus,
   onArchive,
   labels,
+  who,
+  letter = false,
   sun,
   lift = false,
 }: {
@@ -87,6 +92,10 @@ export function CardTile({
   onArchive?: () => void;
   /** The board labels the card wears, shown after its due date. */
   labels?: { id: string; name: string; colour: BoardColour }[];
+  /** Who has the card: their face, at the end of its details. */
+  who?: OnBoard;
+  /** A letter about the card is waiting for the person looking. */
+  letter?: boolean;
   /** A ☀ button in the corner that puts the card on My Day or takes it off; `full` when it holds three. */
   sun?: { picked: boolean; full: boolean; onToggle: () => void };
   /** Lifts a little under the pointer (Home's cards). */
@@ -165,7 +174,7 @@ export function CardTile({
         </h3>
       </div>
 
-      {(showDoneLabel || metaLine || where || focusing || checklist || repeat || (labels?.length ?? 0) > 0) && (
+      {(showDoneLabel || metaLine || where || focusing || checklist || repeat || who || letter || (labels?.length ?? 0) > 0) && (
         <div
           className={`flex flex-wrap items-center text-[12px] leading-4 font-medium text-ink-muted ${board ? "gap-[6px]" : "gap-x-[10px] gap-y-1"}`}
         >
@@ -223,6 +232,18 @@ export function CardTile({
             >
               {where.icon && <span aria-hidden="true">{where.icon}</span>}
               <span className="truncate">{where.label}</span>
+            </span>
+          )}
+          {(who || letter) && (
+            // On a phone the corner belongs to the ⋯ button, so the face follows the rest.
+            <span className="flex h-[26px] flex-none items-center gap-2 md:ml-auto">
+              {letter && <PixelIcon name="letter-mini" scale={2} label="A letter for you is about this card" />}
+              {who && (
+                <span title={who.isMe ? "You have this" : `${who.name} has this`} className="flex">
+                  <span className="sr-only">{who.isMe ? "You have this" : `${who.name} has this`}</span>
+                  <Face id={who.id} label={who.name} size={22} />
+                </span>
+              )}
             </span>
           )}
         </div>

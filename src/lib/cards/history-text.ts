@@ -52,6 +52,59 @@ function fieldText({ field, fieldName, oldValue, newValue }: HistoryEntry): stri
   }
 }
 
+type Actor = { actorId: string | null; appName: string | null };
+
+/**
+ * A history line with who did it: "Tom moved this from To do to Doing", or "Claude moved this ...,
+ * for you" when an app did it for them. `whoIs` gives what to call someone ("You", "Tom"), or null
+ * for a person who has come off the board. Time spent on a card is said without a name: nothing
+ * here measures a person.
+ */
+export function historyLine(entry: HistoryEntry & Actor, whoIs: (personId: string) => string | null): string {
+  if (entry.event === "focused") return historyText(entry);
+  const person = (entry.actorId && whoIs(entry.actorId)) || "Someone";
+  if (!entry.appName) return `${person} ${didText(entry)}`;
+  return `${entry.appName} ${didText(entry)}, for ${person === "You" ? "you" : person === "Someone" ? "someone" : person}`;
+}
+
+function didText(entry: HistoryEntry): string {
+  switch (entry.event) {
+    case "created":
+      return entry.toColumn ? `added this to ${entry.toColumn}` : "added this";
+    case "moved":
+      return `moved this from ${entry.fromColumn ?? "another column"} to ${entry.toColumn ?? "another column"}`;
+    case "move_undone":
+      return `undid a move: back in ${entry.toColumn ?? "its column"}`;
+    case "moved_board":
+      return `moved this here from ${entry.oldValue ?? "another board"}, to ${entry.toColumn ?? "another column"}`;
+    case "archived":
+      return "archived this";
+    case "restored":
+      return "brought this back";
+    case "focused":
+      return `focused for ${entry.newValue ?? "?"} min`;
+    case "field_changed":
+      return changedText(entry);
+  }
+}
+
+function changedText({ field, fieldName, oldValue, newValue }: HistoryEntry): string {
+  switch (field) {
+    case "due_on":
+      return newValue ? `set it due ${shortDay(newValue)}` : "took the due date off";
+    case "start_on":
+      return newValue ? `set it to start ${shortDay(newValue)}` : "took the start date off";
+    case "assignee":
+      return newValue ? `gave this to ${newValue}` : oldValue ? `took this off ${oldValue}` : "gave this to nobody";
+    case "custom":
+      return newValue ? `set ${fieldName ?? "a field"} to ${newValue}` : `cleared ${fieldName ?? "a field"}`;
+    case "title":
+      return oldValue ? `renamed this from “${oldValue}”` : "renamed this";
+    default:
+      return "changed this";
+  }
+}
+
 /** "9 Dec, 14:05" for an instant, in `timeZone`. */
 export function historyWhen(instant: string, timeZone: string): string {
   const parts = new Intl.DateTimeFormat("en-GB", {

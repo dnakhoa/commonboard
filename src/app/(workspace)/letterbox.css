@@ -1,0 +1,57 @@
+/*
+ * The letterbox in Home's garden. It stands on the garden's own grid (one art pixel is --u, as in
+ * .zs), but outside the scene, which nothing can be pressed in. Its moves are whole art pixels.
+ */
+.lb-place {
+  --u: 2px;
+  position: absolute;
+  z-index: 2;
+  right: calc(var(--u) * 158 - 6px);
+  bottom: calc(var(--u) * 9 - 24px);
+}
+.lb-box {
+  display: block;
+  padding: 6px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.18s steps(2);
+}
+.lb-box:hover {
+  transform: translateY(-2px);
+}
+.lb-box:active {
+  transform: none;
+}
+.lb-box:focus-visible {
+  outline: 2px solid var(--color-on-sky);
+  outline-offset: 0;
+}
+@media (min-width: 768px) {
+  .lb-place {
+    --u: 3px;
+  }
+  .lb-box {
+    transition: transform 0.18s steps(1);
+  }
+  .lb-box:hover {
+    transform: translateY(-3px);
+  }
+}
+/* A letter that came while the page was open: the box hops twice as it drops in. Once. */
+.lb-arrived {
+  animation: lb-arrived 0.9s steps(1) 1;
+}
+@keyframes lb-arrived {
+  0%, 30%, 55%, 100% { transform: none; }
+  12% { transform: translateY(calc(var(--u) * -2)); }
+  20% { transform: translateY(calc(var(--u) * -1)); }
+  42% { transform: translateY(calc(var(--u) * -1)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lb-box {
+    transition: none;
+  }
+  .lb-arrived {
+    animation: none;
+  }
+}

@@ -68,4 +68,26 @@ describe("today's sections", () => {
     // Newest first, and only the last seven days.
     expect(sections.doneThisWeek.map((c) => c.title)).toEqual(["Yesterday's win", "Monday's win"]);
   });
+
+  it("leave out what somebody else is doing, and keep what nobody has", () => {
+    const now = new Date("2026-12-24T00:00:00Z");
+    const card = (id: string, type: "doing" | "waiting" | "todo", assigneeId: string | null) => ({
+      id,
+      finishedAt: null,
+      assigneeId,
+      column: { type },
+    });
+    const cards = [
+      card("mine", "doing", "me"),
+      card("toms", "doing", "tom"),
+      card("nobodys", "doing", null),
+      card("ines-waits", "waiting", "ines"),
+      card("toms-next", "todo", "tom"),
+    ];
+    const sections = todaySections(cards, now, "me");
+    expect(sections.doing.map(({ id }) => id)).toEqual(["mine", "nobodys"]);
+    expect(sections.waiting).toEqual([]);
+    expect(sections.upNext.map(({ id }) => id)).toEqual(["toms-next"]);
+    expect(todaySections(cards, now).doing).toHaveLength(3);
+  });
 });

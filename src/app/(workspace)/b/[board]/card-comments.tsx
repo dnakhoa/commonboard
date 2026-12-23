@@ -1,0 +1,320 @@
+"use client";
+
+import "./card-people.css";
+import { startTransition, useEffect, useOptimistic, useState } from "react";
+import { toast } from "sonner";
+import { FIELD } from "@/components/drawer";
+import { Face } from "@/components/face";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
+import { answered } from "@/lib/answered";
+import { historyWhen } from "@/lib/cards/history-text";
+import { commentParts, mentionedIn } from "@/lib/cards/mentions";
+import type { OnBoard } from "@/lib/people/on-board";
+import type { Card } from "@/server/cards";
+import type { Comment, CommentThread } from "@/server/comments";
+import {
+  addCommentAction,
+  cardCommentsAction,
+  deleteCommentAction,
+  editCommentAction,
+  readLettersAboutAction,
+} from "../../card-actions";
+import { CommentBox } from "./comment-box";
+
+type Change =
+  | { kind: "add"; comment: Comment; replyTo?: string }
+  | { kind: "edit"; id: string; body: string }
+  | { kind: "remove"; id: string };
+
+/** Which comment is being answered, changed or about to be removed. One at a time. */
+type Doing = { kind: "reply" | "edit" | "remove"; id: string } | null;
+
+/**
+ * A card's comments, in threads one level deep. Everyone who can open the board may write, viewers
+ * too; each person changes and removes their own, and the board's owner may remove any. A change
+ * shows at once and is taken back, with the reason, if it is refused. What a letter was about is
+ * marked as new, this once.
+ */
+export function CardComments({
+  card,
+  people,
+  isOwner,
+  hasLetter,
+  timeZone,
+}: {
+  card: Card;
+  people: OnBoard[];
+  isOwner: boolean;
+  /** A letter about this card is waiting; reading the card here puts it away. */
+  hasLetter: boolean;
+  timeZone: string;
+}) {
+  const [read, setRead] = useState<CommentThread[] | "failed" | null>(null);
+  const [fresh, setFresh] = useState<string[]>([]);
+  const [doing, setDoing] = useState<Doing>(null);
+  const [threads, show] = useOptimistic(read, (current, change: Change) =>
+    Array.isArray(current) ? changed(current, change) : current,
+  );
+  const me = people.find((person) => person.isMe);
+  const others = people.filter((person) => !person.isMe);
+
+  // `card` is a new object each time the board is read again, so comments from elsewhere come in too.
+  useEffect(() => {
+    let stale = false;
+    cardCommentsAction(card.id).then(
+      (found) => !stale && setRead(found),
+      () => !stale && setRead((current) => current ?? "failed"),
+    );
+    return () => {
+      stale = true;
+    };
+  }, [card]);
+
+  useEffect(() => {
+    if (!hasLetter) return;
+    readLettersAboutAction(card.id).then(
+      ({ commentIds }) => setFresh((current) => [...current, ...commentIds]),
+      () => {},
+    );
+  }, [card.id, hasLetter]);
+
+  async function readAgain() {
+    const found = await cardCommentsAction(card.id).catch(() => null);
+    startTransition(() => setRead((current) => found ?? current ?? "failed"));
+  }
+
+  /** Shows a change, sends it, and reads the comments again. True when it went through. */
+  function send(change: Change, action: () => Promise<{ reason: string | null }>): Promise<boolean> {
+    return new Promise((resolve) => {
+      startTransition(async () => {
+        show(change);
+        const { reason } = await answered(action());
+        if (reason) toast.error(reason);
+        await readAgain();
+        resolve(!reason);
+      });
+    });
+  }
+
+  function add(body: string, replyTo?: string) {
+    const comment: Comment = {
+      id: `new-${body.length}-${replyTo ?? "thread"}`,
+      author: me ? { id: me.id, name: me.name } : null,
+      isMine: true,
+      body,
+      mentions: people.filter((person) => mentionedIn(body, others).includes(person.id)),
+      createdAt: "",
+      editedAt: null,
+    };
+    if (replyTo) setDoing(null);
+    return send({ kind: "add", comment, replyTo }, () =>
+      addCommentAction(card.id, body, { replyTo, mentions: mentionedIn(body, others) }),
+    );
+  }
+
+  const one = (comment: Comment, threadId: string | null) => (
+    <OneComment
+      key={comment.id}
+      comment={comment}
+      isFresh={fresh.includes(comment.id)}
+      canRemove={comment.isMine || isOwner}
+      timeZone={timeZone}
+      doing={doing?.id === comment.id ? doing.kind : null}
+      onDoing={(kind) => setDoing(kind && { kind, id: comment.id })}
+      canReply={threadId === null}
+      onRemove={() => {
+        setDoing(null);
+        void send({ kind: "remove", id: comment.id }, () => deleteCommentAction(comment.id));
+      }}
+      editBox={
+        <CommentBox
+          label="Change your comment"
+          draftKey={`edit-${comment.id}`}
+          initial={comment.body}
+          people={others}
+          sendLabel="Save"
+          focusFirst
+          onCancel={() => setDoing(null)}
+          onSend={(body) => {
+            setDoing(null);
+            return send({ kind: "edit", id: comment.id, body }, () =>
+              editCommentAction(comment.id, body, mentionedIn(body, others)),
+            );
+          }}
+        />
+      }
+    />
+  );
+
+  return (
+    <section aria-label="Comments" className="flex flex-col gap-3">
+      <h3 className={`m-0 ${FIELD.label}`}>Comments</h3>
+      {threads === null && <p className="m-0 text-[13px] text-ink-muted">Loading…</p>}
+      {threads === "failed" && (
+        <p className="m-0 flex flex-wrap items-center gap-x-3 text-[13px] text-ink-muted">
+          Couldn&rsquo;t load the comments.
+          <button type="button" onClick={() => void readAgain()} className={`${FIELD.ghost} px-0 font-semibold`}>
+            Try again
+          </button>
+        </p>
+      )}
+      {Array.isArray(threads) &&
+        threads.map((thread) => (
+          <div key={thread.id} className="flex flex-col gap-2">
+            {thread.isDeleted ? (
+              <p className="m-0 pl-[34px] text-[13px] leading-5 text-ink-muted italic">This comment was removed.</p>
+            ) : (
+              one(thread, null)
+            )}
+            {(thread.replies.length > 0 || (doing?.kind === "reply" && doing.id === thread.id)) && (
+              <div className="ml-[34px] flex flex-col gap-2">
+                {thread.replies.map((reply) => one(reply, thread.id))}
+                {doing?.kind === "reply" && doing.id === thread.id && (
+                  <CommentBox
+                    label={thread.author && !thread.isMine ? `Reply to ${thread.author.name}` : "Reply"}
+                    draftKey={`reply-${thread.id}`}
+                    people={others}
+                    sendLabel="Reply"
+                    focusFirst
+                    onCancel={() => setDoing(null)}
+                    onSend={(body) => add(body, thread.id)}
+                  />
+                )}
+              </div>
+            )}
+          </div>
+        ))}
+      {Array.isArray(threads) && (
+        <CommentBox
+          key={card.id}
+          label={others.length > 0 ? "Write a comment. @ mentions someone." : "Write a comment"}
+          draftKey={`card-${card.id}`}
+          people={others}
+          sendLabel="Comment"
+          onSend={(body) => add(body)}
+        />
+      )}
+    </section>
+  );
+}
+
+const LINK = "min-h-11 text-[13px] font-semibold text-ink-muted hover:text-ink md:pointer-fine:min-h-7";
+
+function OneComment({
+  comment,
+  isFresh,
+  canReply,
+  canRemove,
+  timeZone,
+  doing,
+  onDoing,
+  onRemove,
+  editBox,
+}: {
+  comment: Comment;
+  isFresh: boolean;
+  canReply: boolean;
+  canRemove: boolean;
+  timeZone: string;
+  doing: NonNullable<Doing>["kind"] | null;
+  onDoing: (kind: NonNullable<Doing>["kind"] | null) => void;
+  onRemove: () => void;
+  editBox: React.ReactNode;
+}) {
+  const sending = comment.createdAt === "";
+  const name = comment.isMine ? "You" : (comment.author?.name ?? "Someone who has left");
+  return (
+    <article aria-label={`${name}, ${sending ? "just now" : historyWhen(comment.createdAt, timeZone)}`} className="cp-arrive flex items-start gap-[10px]">
+      {comment.author ? (
+        <Face id={comment.author.id} label={comment.author.name} size={24} />
+      ) : (
+        <span aria-hidden="true" className="size-6 flex-none rounded-full bg-field-line" />
+      )}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex min-h-6 flex-wrap items-center gap-x-2">
+          <span className="text-[13px] font-semibold text-ink">{name}</span>
+          <span className="text-[12px] text-ink-muted tabular-nums">
+            {sending ? "Just now" : <time dateTime={comment.createdAt}>{historyWhen(comment.createdAt, timeZone)}</time>}
+            {comment.editedAt && !sending && " · edited"}
+          </span>
+          {isFresh && <PixelIcon name="letter-mini" scale={2} label="New to you" className="cp-letter" />}
+        </div>
+        {doing === "edit" ? (
+          <div className="pt-1">{editBox}</div>
+        ) : (
+          <>
+            <p className={`m-0 text-[14px] leading-5 font-normal [overflow-wrap:anywhere] whitespace-pre-wrap text-ink ${sending ? "opacity-60" : ""}`}>
+              {commentParts(comment.body, comment.mentions).map((part, i) =>
+                part.kind === "mention" ? (
+                  <span key={i} className="rounded-[6px] bg-accent-soft px-1 font-medium text-accent-ink">
+                    {part.text}
+                  </span>
+                ) : part.kind === "link" ? (
+                  <a key={i} href={part.text} target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline underline-offset-2">
+                    {part.text}
+                  </a>
+                ) : (
+                  part.text
+                ),
+              )}
+            </p>
+            {!sending &&
+              (doing === "remove" ? (
+                <div role="group" aria-label="Remove this comment?" className="flex flex-wrap items-center gap-x-[14px]">
+                  <span className="text-[13px] text-ink-soft">Remove this comment?</span>
+                  <button type="button" autoFocus onClick={onRemove} className={`${LINK} text-danger hover:text-danger`}>
+                    Remove
+                  </button>
+                  <button type="button" onClick={() => onDoing(null)} className={LINK}>
+                    Keep
+                  </button>
+                </div>
+              ) : (
+                <div className="flex gap-[14px]">
+                  {canReply && (
+                    <button type="button" onClick={() => onDoing("reply")} className={LINK}>
+                      Reply
+                    </button>
+                  )}
+                  {comment.isMine && (
+                    <button type="button" onClick={() => onDoing("edit")} className={LINK}>
+                      Edit
+                    </button>
+                  )}
+                  {canRemove && (
+                    <button type="button" onClick={() => onDoing("remove")} className={LINK}>
+                      Remove
+                    </button>
+                  )}
+                </div>
+              ))}
+          </>
+        )}
+      </div>
+    </article>
+  );
+}
+
+/** The threads as they will be once `change` has gone through. */
+export function changed(threads: CommentThread[], change: Change): CommentThread[] {
+  switch (change.kind) {
+    case "add":
+      if (!change.replyTo) {
+        return [...threads, { ...change.comment, isDeleted: false, resolved: null, replies: [] }];
+      }
+      return threads.map((thread) =>
+        thread.id === change.replyTo ? { ...thread, replies: [...thread.replies, change.comment] } : thread,
+      );
+    case "edit": {
+      const edited = <T extends Comment>(comment: T): T =>
+        comment.id === change.id ? { ...comment, body: change.body } : comment;
+      return threads.map((thread) => ({ ...edited(thread), replies: thread.replies.map(edited) }));
+    }
+    case "remove":
+      return threads.flatMap((thread) => {
+        // A comment with replies leaves its place, so the replies still make sense.
+        if (thread.id === change.id) return thread.replies.length > 0 ? [{ ...thread, isDeleted: true, body: "" }] : [];
+        return [{ ...thread, replies: thread.replies.filter((reply) => reply.id !== change.id) }];
+      });
+  }
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type HistoryEntry, historyText, historyWhen } from "./history-text";
+import { historyLine, historyText, historyWhen, type HistoryEntry } from "./history-text";
 
 const none = { fromColumn: null, toColumn: null, field: null, oldValue: null, newValue: null };
 const entry = (overrides: Partial<HistoryEntry>): HistoryEntry => ({ event: "created", ...none, ...overrides });
@@ -30,5 +30,47 @@ describe("a card's history, in words", () => {
 
   it("says when, in the workspace's time zone", () => {
     expect(historyWhen("2026-12-09T03:05:00Z", "Australia/Sydney")).toBe("9 Dec, 14:05");
+  });
+});
+
+describe("a history line with who did it", () => {
+  const names: Record<string, string> = { me: "You", tom: "Tom" };
+  const line = (entry: Partial<Parameters<typeof historyLine>[0]>) =>
+    historyLine(
+      {
+        event: "moved",
+        fromColumn: "To do",
+        toColumn: "Doing",
+        field: null,
+        oldValue: null,
+        newValue: null,
+        actorId: "tom",
+        appName: null,
+        ...entry,
+      },
+      (id) => names[id] ?? null,
+    );
+
+  it("names the person", () => {
+    expect(line({})).toBe("Tom moved this from To do to Doing");
+    expect(line({ actorId: "me", event: "created" })).toBe("You added this to Doing");
+    expect(line({ event: "field_changed", field: "due_on", newValue: "2026-12-24" })).toBe("Tom set it due Thu 24 Dec");
+    expect(line({ event: "field_changed", field: "assignee", newValue: "Ines Duarte" })).toBe("Tom gave this to Ines Duarte");
+    expect(line({ event: "field_changed", field: "assignee", oldValue: "Ines Duarte" })).toBe("Tom took this off Ines Duarte");
+    expect(line({ event: "field_changed", field: "custom", fieldName: "Cost", newValue: "120" })).toBe("Tom set Cost to 120");
+  });
+
+  it("names the app, and whom it did it for", () => {
+    expect(line({ appName: "Claude" })).toBe("Claude moved this from To do to Doing, for Tom");
+    expect(line({ appName: "Claude", actorId: "me" })).toBe("Claude moved this from To do to Doing, for you");
+  });
+
+  it("says someone when they have come off the board", () => {
+    expect(line({ actorId: "gone" })).toBe("Someone moved this from To do to Doing");
+    expect(line({ actorId: null, appName: "Claude" })).toBe("Claude moved this from To do to Doing, for someone");
+  });
+
+  it("puts nobody's name on time spent", () => {
+    expect(line({ event: "focused", newValue: "25" })).toBe("Focused for 25 min");
   });
 });
