@@ -1,7 +1,7 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
-import { Archive, MoreHorizontal, SquareCheck } from "lucide-react";
+import { Archive, Copy, MoreHorizontal, Send, SquareCheck } from "lucide-react";
 import { BoardMark } from "@/components/board-mark";
 import { DoneRipple } from "@/components/done-ripple";
 import { Face } from "@/components/face";
@@ -51,6 +51,8 @@ export function CardTile({
   dueTo,
   myDay,
   onFocus,
+  onOtherBoard,
+  onDuplicate,
   onArchive,
   onSelect,
   foot,
@@ -93,6 +95,10 @@ export function CardTile({
   dueTo?: { choices: DueChoice[]; onPick: (day: string | null) => void };
   myDay?: { picked: boolean; onToggle: () => void };
   onFocus?: () => void;
+  /** Given, Move to ends with "Another board…". */
+  onOtherBoard?: () => void;
+  /** Given, the menu makes a copy of the card. */
+  onDuplicate?: () => void;
   /** Given, the menu ends with Archive, which takes the card off its board. */
   onArchive?: () => void;
   /** Given, the menu starts with Select, for changing several cards together. */
@@ -116,7 +122,7 @@ export function CardTile({
   const metaLine = pending ? "Adding…" : face.meta && !done ? face.meta.label : null;
   const moves = moveTo && moveTo.choices.length > 0 ? moveTo : null;
   const dues = dueTo && dueTo.choices.length > 0 ? dueTo : null;
-  const hasMenu = Boolean(moves || dues || myDay || onFocus || onArchive || onSelect);
+  const hasMenu = Boolean(moves || dues || myDay || onFocus || onOtherBoard || onDuplicate || onArchive || onSelect);
   const hasCorner = hasMenu || Boolean(sun);
   const showDoneMark = done && !onCheck;
   const showDoneLabel = done && !(repeat && onCheck);
@@ -339,10 +345,10 @@ export function CardTile({
                     )}
                   </Menu.Group>
                 )}
-                {moves && (
+                {(moves || onOtherBoard) && (
                   <Menu.Group>
                     <Menu.GroupLabel className={MENU_LABEL}>Move to</Menu.GroupLabel>
-                    {moves.choices.map((choice) => (
+                    {moves?.choices.map((choice) => (
                       <Menu.Item
                         key={choice.columnId}
                         className={`${MENU_ITEM} pointer-coarse:h-11`}
@@ -356,6 +362,12 @@ export function CardTile({
                         <span className="truncate">{choice.name}</span>
                       </Menu.Item>
                     ))}
+                    {onOtherBoard && (
+                      <Menu.Item className={`${MENU_ITEM} pointer-coarse:h-11`} onClick={onOtherBoard}>
+                        <Send size={15} aria-hidden="true" className="-mx-[3.5px]" />
+                        <span className="truncate">Another board…</span>
+                      </Menu.Item>
+                    )}
                   </Menu.Group>
                 )}
                 {dues && (
@@ -373,16 +385,20 @@ export function CardTile({
                     ))}
                   </Menu.Group>
                 )}
+                {(onDuplicate || onArchive) && (myDay || onFocus || moves || onOtherBoard || dues) && (
+                  <Menu.Separator className="mx-[6px] my-[6px] h-px bg-line" />
+                )}
+                {onDuplicate && (
+                  <Menu.Item className={`${MENU_ITEM} pointer-coarse:h-11`} onClick={onDuplicate}>
+                    <Copy size={15} aria-hidden="true" />
+                    <span className="flex-1 truncate">Duplicate</span>
+                  </Menu.Item>
+                )}
                 {onArchive && (
-                  <>
-                    {(myDay || onFocus || moves || dues) && (
-                      <Menu.Separator className="mx-[6px] my-[6px] h-px bg-line" />
-                    )}
-                    <Menu.Item className={`${MENU_ITEM} pointer-coarse:h-11`} onClick={onArchive}>
-                      <Archive size={15} aria-hidden="true" />
-                      <span className="flex-1 truncate">Archive</span>
-                    </Menu.Item>
-                  </>
+                  <Menu.Item className={`${MENU_ITEM} pointer-coarse:h-11`} onClick={onArchive}>
+                    <Archive size={15} aria-hidden="true" />
+                    <span className="flex-1 truncate">Archive</span>
+                  </Menu.Item>
                 )}
               </Menu.Popup>
             </Menu.Positioner>

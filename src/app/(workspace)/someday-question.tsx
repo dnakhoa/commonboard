@@ -155,7 +155,7 @@ export function SomedayQuestion({
           <Dialog.Close
             aria-label="Keep it where it is"
             disabled={pending}
-            className="mx-auto -mt-[6px] mb-1 flex h-11 w-20 items-center justify-center md:hidden"
+            className="mx-auto -mt-[6px] mb-1 flex h-11 w-20 rounded-xl items-center justify-center md:hidden"
           >
             <span aria-hidden="true" className="h-[5px] w-10 rounded-full bg-field-line" />
           </Dialog.Close>

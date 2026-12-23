@@ -1,7 +1,7 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { Users } from "lucide-react";
+import { FileDown, Users } from "lucide-react";
 import { type FormEvent, useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { BottomSheet } from "@/components/bottom-sheet";
@@ -61,7 +61,16 @@ export function Faces({ people, invites = [], size = 24 }: { people: BoardPerson
  * The board header's Share button, with the faces of the people on the board when it's shared.
  * It opens the Share box: under the button on a wide screen, as a sheet from the bottom on a phone.
  */
-export function ShareButton({ sharing, boardName }: { sharing: BoardSharing; boardName: string }) {
+export function ShareButton({
+  sharing,
+  boardName,
+  sheetHref,
+}: {
+  sharing: BoardSharing;
+  boardName: string;
+  /** Where the board is a spreadsheet to download. */
+  sheetHref: string;
+}) {
   const [open, setOpen] = useState(false);
   const wide = useWide();
   const shared = sharing.people.length > 1 || sharing.invites.length > 0;
@@ -83,7 +92,7 @@ export function ShareButton({ sharing, boardName }: { sharing: BoardSharing; boa
           {inside}
         </button>
         <BottomSheet open={open} onOpenChange={setOpen} title={`Share ${boardName}`}>
-          <SharePanel sharing={sharing} />
+          <SharePanel sharing={sharing} sheetHref={sheetHref} />
         </BottomSheet>
       </>
     );
@@ -98,7 +107,7 @@ export function ShareButton({ sharing, boardName }: { sharing: BoardSharing; boa
         <Popover.Positioner side="bottom" align="end" sideOffset={8} className="z-40">
           <Popover.Popup className="w-[420px] max-w-[calc(100vw-32px)] origin-[var(--transform-origin)] rounded-2xl border border-line bg-surface p-[18px] text-ink shadow-[0_18px_50px_rgba(30,40,55,0.18)] outline-none transition-[opacity,scale] duration-150 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 motion-reduce:transition-none">
             <Popover.Title className="m-0 text-[17px] leading-6 font-semibold">Share {boardName}</Popover.Title>
-            <SharePanel sharing={sharing} />
+            <SharePanel sharing={sharing} sheetHref={sheetHref} />
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
@@ -106,8 +115,8 @@ export function ShareButton({ sharing, boardName }: { sharing: BoardSharing; boa
   );
 }
 
-/** What the Share box holds: the invite form, the people on the board and the unused invites. */
-function SharePanel({ sharing }: { sharing: BoardSharing }) {
+/** What the Share box holds: the invite form, the people on the board, the unused invites, and the board as a file. */
+function SharePanel({ sharing, sheetHref }: { sharing: BoardSharing; sheetHref: string }) {
   const { boardId, people, invites, myRole } = sharing;
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<BoardRole>("editor");
@@ -213,6 +222,20 @@ function SharePanel({ sharing }: { sharing: BoardSharing }) {
           </li>
         ))}
       </ul>
+      <div className="flex flex-col items-start gap-2 border-t border-line pt-[14px]">
+        {/* A plain link: the browser saves the file, and anyone signed out by now is asked to sign in. */}
+        <a
+          href={sheetHref}
+          className="flex h-11 items-center gap-2 rounded-[12px] bg-surface px-3 text-[14px] font-semibold text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-soft"
+        >
+          <FileDown size={16} aria-hidden="true" />
+          Download as a spreadsheet
+        </a>
+        <p className="m-0 text-[13px] leading-5 text-ink-muted">
+          Every card that isn&rsquo;t archived, with its notes, checklist and fields. Comments, links and files aren&rsquo;t in
+          it. It opens in Excel, Numbers and Google Sheets.
+        </p>
+      </div>
     </div>
   );
 }

@@ -44,7 +44,7 @@ function fieldText({ field, fieldName, oldValue, newValue }: HistoryEntry): stri
     case "assignee":
       return newValue ? `Assigned to ${newValue}` : "Assigned to nobody";
     case "custom":
-      return newValue ? `${fieldName ?? "A field"}: ${newValue}` : `${fieldName ?? "A field"} cleared`;
+      return newValue ? `${fieldName ?? "A field"}: ${newValue}` : `${fieldName ?? "A field"} cleared${was(oldValue)}`;
     case "title":
       return oldValue ? `Renamed from “${oldValue}”` : "Renamed";
     default:
@@ -97,7 +97,7 @@ function changedText({ field, fieldName, oldValue, newValue }: HistoryEntry): st
     case "assignee":
       return newValue ? `gave this to ${newValue}` : oldValue ? `took this off ${oldValue}` : "gave this to nobody";
     case "custom":
-      return newValue ? `set ${fieldName ?? "a field"} to ${newValue}` : `cleared ${fieldName ?? "a field"}`;
+      return newValue ? `set ${fieldName ?? "a field"} to ${newValue}` : `cleared ${fieldName ?? "a field"}${was(oldValue)}`;
     case "title":
       return oldValue ? `renamed this from “${oldValue}”` : "renamed this";
     default:
@@ -117,4 +117,9 @@ export function historyWhen(instant: string, timeZone: string): string {
   }).formatToParts(new Date(instant));
   const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
   return `${part("day")} ${part("month")}, ${part("hour")}:${part("minute")}`;
+}
+
+/** What a cleared field said, so clearing it, or moving to a board without it, loses nothing. */
+function was(oldValue: string | null): string {
+  return oldValue ? `, which said ${oldValue}` : "";
 }

@@ -6,7 +6,10 @@ import { CardTile } from "@/components/card-tile";
 import { answered } from "@/lib/answered";
 import type { CardFace } from "@/lib/cards/card-face";
 import { isEnter } from "@/lib/keys";
+import type { CardTemplate } from "@/server/templates";
 import { quickAddCardAction } from "./actions";
+import { type BoardTemplates, TemplatePick } from "./template-pick";
+import { addFromTemplateAction } from "./travel-actions";
 
 /** A card still being added: its title, and "Adding…" where the meta line goes. */
 const ADDING_FACE: CardFace = { muted: false, meta: null };
@@ -19,7 +22,7 @@ type Adding = { key: number; title: string };
  * which is why the field's open state belongs to the board. Enter adds the card and keeps the
  * field open for the next one; Esc closes it. On touch, Add and Close buttons stand in for the
  * keys. Each new card shows faded until the server confirms it; a refused title goes back into
- * the field with the reason. The drag measures the list and opens a gap at its end by the two data
+ * the field with the reason. On a board with templates the card can start from one of them. The drag measures the list and opens a gap at its end by the two data
  * attributes here.
  */
 export function ColumnCards({
@@ -28,6 +31,7 @@ export function ColumnCards({
   open,
   onOpenChange,
   readOnly = false,
+  templates,
   empty,
   children,
 }: {
@@ -37,6 +41,8 @@ export function ColumnCards({
   onOpenChange: (open: boolean) => void;
   /** Someone who can only view the board gets no Add a card row. */
   readOnly?: boolean;
+  /** What a new card can start from. */
+  templates: BoardTemplates;
   /** Shown while the column has no cards. */
   empty?: ReactNode;
   /** The cards, each with `data-card-id`. */
@@ -44,23 +50,34 @@ export function ColumnCards({
 }) {
   const [draft, setDraft] = useState("");
   const [reason, setReason] = useState<string | null>(null);
+  const [template, setTemplate] = useState<CardTemplate | null>(null);
   const [adding, addAdding] = useOptimistic<Adding[], Adding>([], (list, card) => [...list, card]);
   const [, startTransition] = useTransition();
   const nextKey = useRef(0);
   const inputId = `quick-add-${columnId}`;
+  const input = useRef<HTMLInputElement>(null);
+  // While the list of templates is open the focus is there, and the new card isn't being left.
+  const isPicking = useRef(false);
 
   function add() {
-    const title = draft.trim();
-    if (!title) return;
+    const title = draft.trim() || template?.title;
+    if (!title) {
+      if (template) setReason("Give the card a title.");
+      return;
+    }
     setDraft("");
     setReason(null);
+    setTemplate(null);
     const key = nextKey.current++;
     startTransition(async () => {
       addAdding({ key, title });
-      const result = await answered(quickAddCardAction(columnId, title));
+      const result = await answered(
+        template ? addFromTemplateAction(template.id, columnId, title) : quickAddCardAction(columnId, title),
+      );
       if (result.reason) {
         setReason(result.reason);
         setDraft((current) => (current.trim() ? current : title));
+        setTemplate((current) => current ?? template);
         onOpenChange(true);
       }
     });
@@ -69,6 +86,14 @@ export function ColumnCards({
   function close() {
     onOpenChange(false);
     setDraft("");
+    setReason(null);
+    setTemplate(null);
+  }
+
+  /** Starts the card from a template, or from nothing again. A title the person typed stays. */
+  function pick(next: CardTemplate | null) {
+    if (!draft.trim() || draft === template?.title) setDraft(next?.title ?? "");
+    setTemplate(next);
     setReason(null);
   }
 
@@ -81,11 +106,18 @@ export function ColumnCards({
         <CardTile key={card.key} variant="board" title={card.title} face={ADDING_FACE} pending />
       ))}
       {open ? (
-        <div className="flex flex-col gap-[6px] rounded-tile border border-accent bg-surface px-[14px] py-3 shadow-[0_0_0_3px_var(--color-accent-glow)]">
+        <div
+          onBlur={(event) => {
+            if (isPicking.current || event.currentTarget.contains(event.relatedTarget)) return;
+            if (!draft.trim() && !reason && !template) close();
+          }}
+          className="flex flex-col gap-[6px] rounded-tile border border-accent bg-surface px-[14px] py-3 shadow-[0_0_0_3px_var(--color-accent-glow)]"
+        >
           <label htmlFor={inputId} className="sr-only">
             New card title for {columnName}
           </label>
           <input
+            ref={input}
             id={inputId}
             autoFocus
             autoComplete="off"
@@ -101,9 +133,6 @@ export function ColumnCards({
                 event.preventDefault();
                 close();
               }
-            }}
-            onBlur={() => {
-              if (!draft.trim() && !reason) close();
             }}
             aria-invalid={reason ? true : undefined}
             aria-describedby={reason ? `${inputId}-reason` : `${inputId}-hint`}
@@ -136,6 +165,13 @@ export function ColumnCards({
               Close
             </button>
           </div>
+          <TemplatePick
+            templates={templates}
+            picked={template}
+            onPick={pick}
+            field={input}
+            onPicking={(picking) => (isPicking.current = picking)}
+          />
         </div>
       ) : readOnly ? null : (
         <button

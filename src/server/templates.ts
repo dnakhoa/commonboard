@@ -5,8 +5,6 @@ import type { FieldValues, NewFieldValue } from "@/lib/boards/fields";
 import type { Db } from "@/lib/supabase/db";
 import { type Card, readCard } from "./cards";
 
-export const MAX_TEMPLATES = 30;
-
 export type CardTemplate = {
   id: string;
   /** What the template is called in a list. */

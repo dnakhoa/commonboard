@@ -14,12 +14,13 @@ import {
   useState,
 } from "react";
 import { Check } from "lucide-react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { CardTile, type MoveChoice, type RepeatLine } from "@/components/card-tile";
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { useFocus } from "@/components/focus/focus-timer";
-import { answered } from "@/lib/answered";
+import { answered, NO_ANSWER } from "@/lib/answered";
+import { boardPath } from "@/lib/boards/board-link";
 import {
   type CardGroup,
   chosenGrouping,
@@ -30,6 +31,7 @@ import {
   sortCards,
   withGroupId,
 } from "@/lib/boards/board-view";
+import { templateLine } from "@/lib/boards/card-template";
 import { COLUMN_TYPES, columnTypeNote } from "@/lib/boards/column-types";
 import { fieldFacts } from "@/lib/boards/fields";
 import { chosenLabels, showsUnder } from "@/lib/boards/labels";
@@ -39,11 +41,13 @@ import { NEW_CARD_EVENT } from "@/lib/new-card-event";
 import { rememberCard } from "@/lib/search/last-card";
 import { cardFace } from "@/lib/cards/card-face";
 import { cardsText, type MoveTarget, movedText, withCardsMoved } from "@/lib/cards/card-moves";
+import type { MoveTargetBoard } from "@/lib/cards/move-preview";
 import { backText, repeatDots, repeatText } from "@/lib/cards/repeats";
 import { onBoard } from "@/lib/people/on-board";
 import type { Board, Column, Label } from "@/server/boards";
 import type { Card } from "@/server/cards";
 import type { SavedView } from "@/server/saved-views";
+import type { CardTemplate } from "@/server/templates";
 import { pickForMyDayAction, unpickFromMyDayAction } from "../../card-actions";
 import {
   archiveCardsAction,
@@ -63,9 +67,12 @@ import { ColumnCards } from "./column-cards";
 import { ColumnTabs } from "./column-tabs";
 import { LaneGroup } from "./lane-group";
 import { EditBoard } from "./edit-board";
+import { MoveBoardDialog, type MoveFrom } from "./move-board-dialog";
 import { SelectionBar } from "./selection-bar";
 import { type BoardSharing, WelcomeStrip } from "./share-board";
+import type { BoardTemplates } from "./template-pick";
 import { Timeline } from "./timeline";
+import { duplicateCardAction, moveToBoardAction } from "./travel-actions";
 import { useCardDrag } from "./use-card-drag";
 import { useCranes } from "./use-cranes";
 
@@ -78,7 +85,8 @@ type Problem = { reason: string; target: MoveTarget };
 type Change =
   | { kind: "move"; ids: string[]; target: MoveTarget }
   | { kind: "edit"; ids: string[]; edit: (card: Card) => Card }
-  | { kind: "archive"; ids: string[] };
+  /** Off this board: archived, or on its way to another. */
+  | { kind: "leave"; ids: string[] };
 
 type View = { cards: Card[]; busy: string[] };
 
@@ -89,7 +97,7 @@ function withChange(view: View, change: Change): View {
       return { cards: withCardsMoved(view.cards, change.ids, change.target) ?? view.cards, busy };
     case "edit":
       return { cards: view.cards.map((card) => (change.ids.includes(card.id) ? change.edit(card) : card)), busy };
-    case "archive":
+    case "leave":
       return { cards: view.cards.filter((card) => !change.ids.includes(card.id)), busy };
   }
 }
@@ -114,6 +122,7 @@ export function BoardColumns({
   sharing,
   letters,
   views,
+  templates,
 }: {
   board: Board;
   today: string;
@@ -123,12 +132,15 @@ export function BoardColumns({
   letters: string[];
   /** The views of this board the person can choose by name. */
   views: SavedView[];
+  /** What a new card here can start from. */
+  templates: CardTemplate[];
 }) {
   const { name, icon, colour, columns, cards, timeZone, labels, fields } = board;
   // The owner changes the board itself; an editor its cards; a viewer only reads.
   const canEdit = sharing.myRole !== "viewer";
   const canManage = sharing.myRole === "owner";
   const query = useSearchParams();
+  const router = useRouter();
   const people = useMemo(() => sharing.people.map(onBoard), [sharing.people]);
   const openCardId = query.get("card");
   const chosen = chosenLabels(query.get("label"), labels);
@@ -139,6 +151,10 @@ export function BoardColumns({
   const timelineFrom = fromParam && isDay(fromParam) ? fromParam : null;
   const focus = useFocus();
   const [editOpen, setEditOpen] = useState(false);
+  const [editFirst, setEditFirst] = useState<"templates" | null>(null);
+  // The card whose menu asked for another board, and the copy that was just made.
+  const [leaving, setLeaving] = useState<Card | null>(null);
+  const [copyId, setCopyId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selection, setSelection] = useState<string[]>([]);
   // The cards just finished, for their ring and petals. On a phone they fall from the column's tab.
@@ -402,12 +418,56 @@ export function BoardColumns({
     const ids = gone.map((card) => card.id);
     if (openCardId && ids.includes(openCardId)) setQuery({ card: null });
     changeCards(
-      { kind: "archive", ids },
+      { kind: "leave", ids },
       `Archived ${cardsText(gone.map((card) => card.title))}`,
       () => archiveCardsAction(ids),
       () => restoreCardsAction(ids),
     );
   }
+
+  /** Makes a copy of a card, just below it. Undo archives the copy. */
+  function duplicate(card: Card) {
+    dismissToast();
+    startTransition(async () => {
+      const { reason, copyId: made } = await answered(duplicateCardAction(card.id), { copyId: null });
+      startTransition(() => {
+        if (!made) return void toast.error(reason ?? NO_ANSWER);
+        setCopyId(made);
+        sayWithUndo(`Made a copy of ${card.title}, just below it`, () => archiveCardsAction([made]));
+      });
+    });
+  }
+
+  /** Sends a card to another board. There is no Undo, so the toast offers to go and see it. */
+  function moveToBoard(card: Card, to: MoveTargetBoard) {
+    setLeaving(null);
+    setSelection([]);
+    dismissToast();
+    if (openCardId === card.id) setQuery({ card: null });
+    startTransition(async () => {
+      show({ kind: "leave", ids: [card.id] });
+      const { reason, moved } = await answered(moveToBoardAction(card.id, to.id), { moved: null });
+      startTransition(() => {
+        if (!moved) return void toast.error(reason ?? NO_ANSWER);
+        toast(`Moved to ${to.name}, in ${moved.columnName}`, {
+          duration: TOAST_MS,
+          action: { label: "Open it", onClick: () => router.push(`${boardPath(to)}?card=${card.id}`) },
+        });
+      });
+    });
+  }
+
+  function editBoard(first: "templates" | null) {
+    setEditFirst(first);
+    setEditOpen(true);
+  }
+
+  const moveFrom: MoveFrom = { id: board.id, columns, labels, fields, people };
+  const cardTemplates: BoardTemplates = {
+    all: templates,
+    line: (template) => templateLine(template, moveFrom),
+    onChange: canManage ? () => editBoard("templates") : undefined,
+  };
 
   function labelAll(label: Label, on: boolean) {
     const ids = selected.filter((card) => card.labelIds.includes(label.id) !== on).map((card) => card.id);
@@ -624,6 +684,9 @@ export function BoardColumns({
       <div
         key={card.id}
         data-card-id={card.id}
+        data-copied={copyId === card.id || undefined}
+        // Once out, it is a card like any other: it shouldn't slide out again in the next column.
+        onAnimationEnd={copyId === card.id ? () => setCopyId(null) : undefined}
         onPointerDown={canEdit ? (event) => drag.start(event, card.id) : undefined}
         onClickCapture={(event) => selectOnClick(event, card)}
         // A held finger lifts the card; it shouldn't also open the long-press menu.
@@ -667,6 +730,8 @@ export function BoardColumns({
               : undefined
           }
           onFocus={canEdit ? () => startFocus(card) : undefined}
+          onOtherBoard={canEdit ? () => setLeaving(card) : undefined}
+          onDuplicate={canEdit ? () => duplicate(card) : undefined}
           onArchive={canEdit ? () => archive([card]) : undefined}
           onSelect={canEdit && !isSelected ? () => toggleSelected(card.id) : undefined}
           foot={
@@ -712,7 +777,7 @@ export function BoardColumns({
         look={{ labels: chosen, grouping, sorting }}
         views={views}
         onLook={setQuery}
-        onEdit={canManage ? () => setEditOpen(true) : undefined}
+        onEdit={canManage ? () => editBoard(null) : undefined}
         onNewCard={canEdit && firstOpenColumn && mode === "board" ? startNewCard : undefined}
       />
 
@@ -795,6 +860,7 @@ export function BoardColumns({
                         setAddingIn(open ? column.id : null)
                       }
                       readOnly={!canEdit}
+                      templates={cardTemplates}
                       empty={shown.length === 0 && !(groups && held) && <EmptyColumn type={column.type} filtered={count > 0} />}
                     >
                       {grouping && groups
@@ -841,7 +907,7 @@ export function BoardColumns({
       <CardPanel
         card={openCard}
         columns={columns}
-        board={{ name, icon, colour }}
+        board={{ id: board.id, name, icon, colour }}
         timeZone={timeZone}
         myDay={{
           picked: Boolean(openCard && picks.includes(openCard.id)),
@@ -849,6 +915,8 @@ export function BoardColumns({
         }}
         onMove={(columnId) => openCard && move([openCard.id], { columnId })}
         onFocus={() => openCard && startFocus(openCard)}
+        onDuplicate={() => openCard && duplicate(openCard)}
+        onMoveBoard={moveToBoard}
         onArchive={() => openCard && archive([openCard])}
         labels={labels}
         fields={fields}
@@ -866,8 +934,13 @@ export function BoardColumns({
         labels={labels}
         fields={fields}
         cards={cards}
+        templates={templates}
+        people={people}
+        first={editFirst}
         timeZone={timeZone}
       />
+
+      <MoveBoardDialog card={leaving} from={moveFrom} onMove={moveToBoard} onClose={() => setLeaving(null)} />
     </div>
   );
 }

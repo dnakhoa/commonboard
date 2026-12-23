@@ -3,7 +3,7 @@
 // be shared, comes back on reload, and can be saved under a name.
 
 import type { BoardColour } from "./colours";
-import type { BoardField, FieldValues } from "./fields";
+import { type BoardField, type FieldValues, withFieldValue } from "./fields";
 import { labelSlug } from "./labels";
 
 type Viewed = { assigneeId: string | null; dueOn: string | null; fields: FieldValues };
@@ -62,9 +62,9 @@ export function groupIdOf(card: Viewed, { field }: Grouping): string {
 
 /** The card as it would be in the group. */
 export function withGroupId<T extends Viewed>(card: T, { field }: Grouping, groupId: string): T {
-  if (!field) return { ...card, assigneeId: groupId || null };
-  const { [field.id]: _was, ...rest } = card.fields;
-  return { ...card, fields: groupId ? { ...rest, [field.id]: groupId } : rest };
+  return field
+    ? { ...card, fields: withFieldValue(card.fields, field.id, groupId) }
+    : { ...card, assigneeId: groupId || null };
 }
 
 /**
