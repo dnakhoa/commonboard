@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
+import { answered } from "@/lib/answered";
 import { addSharedCardAction, type ShareResult } from "./actions";
 import { FORM_ID, LinkPreview, linkBadge, readableAddress, ShareSheet, siteOf } from "./sheet";
 import { MAX_TITLE } from "./shared";
@@ -63,7 +64,8 @@ export function ShareForm({
     }
     startTransition(async () => {
       // On success the action opens the card, so only a refusal comes back.
-      setResult(await addSharedCardAction({ columnId, title, note, link: link ?? "", linkTitle }));
+      const adding = addSharedCardAction({ columnId, title, note, link: link ?? "", linkTitle });
+      setResult(await answered(adding, { cardHref: null }));
     });
   }
 
@@ -136,7 +138,7 @@ export function ShareForm({
                 id="share-board"
                 value={board.id}
                 onChange={(event) => pickBoard(event.target.value)}
-                className="h-11 max-w-full min-w-0 truncate rounded-[10px] bg-transparent px-1 text-right text-[15px] font-medium text-ink hover:bg-ghost-hover"
+                className="h-11 max-w-full min-w-0 truncate rounded-[10px] bg-transparent px-1 text-right text-[16px] font-medium text-ink hover:bg-ghost-hover md:text-[15px]"
               >
                 {boards.map((each) => (
                   <option key={each.id} value={each.id}>
@@ -155,7 +157,7 @@ export function ShareForm({
                 id="share-column"
                 value={columnId}
                 onChange={(event) => setColumnId(event.target.value)}
-                className="h-11 max-w-full min-w-0 truncate rounded-[10px] bg-transparent px-1 text-right text-[15px] font-medium text-ink hover:bg-ghost-hover"
+                className="h-11 max-w-full min-w-0 truncate rounded-[10px] bg-transparent px-1 text-right text-[16px] font-medium text-ink hover:bg-ghost-hover md:text-[15px]"
               >
                 {board.columns.map((column) => (
                   <option key={column.id} value={column.id}>

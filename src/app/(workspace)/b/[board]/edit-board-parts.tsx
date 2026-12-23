@@ -9,7 +9,10 @@ import { useRouter } from "next/navigation";
 import { startTransition, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { FIELD } from "@/components/drawer";
+import { trimmed, useDraft } from "@/components/use-draft";
+import { answered } from "@/lib/answered";
 import { BOARD_COLOUR_CLASSES, BOARD_COLOURS, type BoardColour } from "@/lib/boards/colours";
+import { isEnter } from "@/lib/keys";
 import type { Label } from "@/server/boards";
 import type { ArchivedCard } from "@/server/cards";
 import { restoreCardAction } from "../../card-actions";
@@ -24,6 +27,14 @@ import {
 } from "./board-edit-actions";
 
 type Save = (change: () => Promise<EditResult>, after?: () => void) => void;
+
+/** A limit as it would be saved: "" for none, a whole number from 1 to 999, or null for neither. */
+function tidyLimit(typed: string): string | null {
+  const clean = typed.trim();
+  if (clean === "") return "";
+  const value = Number(clean);
+  return Number.isInteger(value) && value >= 1 && value <= 999 ? String(value) : null;
+}
 
 /**
  * How many cards a column should hold. Empty is no limit. Saves when the field is left; anything
@@ -40,22 +51,11 @@ export function LimitField({
   limit: number | null;
   onSave: (limit: number | null) => void;
 }) {
-  const [draft, setDraft] = useState(limit === null ? "" : String(limit));
-
-  function commit() {
-    const clean = draft.trim();
-    if (clean === "") {
-      if (limit !== null) onSave(null);
-      return;
-    }
-    const value = Number(clean);
-    if (!Number.isInteger(value) || value < 1 || value > 999) {
-      toast.error("A limit is a whole number from 1 to 999.");
-      setDraft(limit === null ? "" : String(limit));
-      return;
-    }
-    if (value !== limit) onSave(value);
-  }
+  const { draft, setDraft, commit } = useDraft(
+    limit === null ? "" : String(limit),
+    (text) => onSave(text === "" ? null : Number(text)),
+    tidyLimit,
+  );
 
   return (
     <span className="flex h-11 w-[84px] flex-none items-center gap-1 rounded-[12px] bg-surface pl-[10px] shadow-[inset_0_0_0_1px_var(--color-line)] focus-within:shadow-[inset_0_0_0_1px_var(--color-accent),0_0_0_3px_var(--color-accent-ring)] md:w-[72px] md:pointer-fine:h-9">
@@ -71,8 +71,11 @@ export function LimitField({
         value={draft}
         maxLength={3}
         onChange={(event) => setDraft(event.target.value.replace(/\D/g, ""))}
-        onBlur={commit}
-        onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
+        onBlur={() => {
+          if (tidyLimit(draft) === null) toast.error("A limit is a whole number from 1 to 999.");
+          commit();
+        }}
+        onKeyDown={(event) => isEnter(event) && event.currentTarget.blur()}
         className="h-full w-full min-w-0 bg-transparent pr-2 text-[16px] font-semibold text-ink tabular-nums outline-none placeholder:font-normal placeholder:text-ink-faint md:text-[13px]"
       />
     </span>
@@ -96,13 +99,12 @@ export function BoardLabels({
   save: Save;
 }) {
   const [adding, setAdding] = useState(false);
-  const [draft, setDraft] = useState("");
+  const { draft, setDraft, commit } = useDraft("", (name) => save(() => addLabelAction(boardId, name)), trimmed);
 
   function add() {
-    const name = draft.trim();
+    commit();
     setDraft("");
     setAdding(false);
-    if (name) save(() => addLabelAction(boardId, name));
   }
 
   return (
@@ -127,7 +129,7 @@ export function BoardLabels({
             onChange={(event) => setDraft(event.target.value)}
             onBlur={add}
             onKeyDown={(event) => {
-              if (event.key === "Enter") event.currentTarget.blur();
+              if (isEnter(event)) event.currentTarget.blur();
               if (event.key === "Escape") {
                 event.stopPropagation();
                 setDraft("");
@@ -185,7 +187,7 @@ function LabelEditor({ label, worn, save }: { label: Label; worn: number; save: 
               value={name}
               maxLength={40}
               onChange={(event) => setName(event.target.value)}
-              onKeyDown={(event) => event.key === "Enter" && rename()}
+              onKeyDown={(event) => isEnter(event) && rename()}
               className="h-11 w-full rounded-lg border border-field-line bg-surface px-3 text-[16px] outline-none focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-ring)] md:h-9 md:text-[14px]"
             />
             <fieldset className="m-0 min-w-0 border-0 p-0">
@@ -241,7 +243,10 @@ export function ArchivedCards({ boardId, open, timeZone }: { boardId: string; op
   useEffect(() => {
     if (!open) return;
     let stale = false;
-    archivedCardsAction(boardId).then((found) => !stale && setCards(found));
+    archivedCardsAction(boardId).then(
+      (found) => !stale && setCards(found),
+      () => !stale && toast.error("Couldn't load the archived cards. Close this and try again."),
+    );
     return () => {
       stale = true;
     };
@@ -250,7 +255,7 @@ export function ArchivedCards({ boardId, open, timeZone }: { boardId: string; op
   function restore(card: ArchivedCard) {
     setCards((current) => current?.filter((each) => each.id !== card.id) ?? null);
     startTransition(async () => {
-      const { reason } = await restoreCardAction(card.id);
+      const { reason } = await answered(restoreCardAction(card.id));
       if (reason) toast.error(reason);
       else toast(`Restored “${card.title}” to ${card.columnName}`);
       setVersion((v) => v + 1);
@@ -300,7 +305,7 @@ export function ArchiveBoard({ board }: { board: { id: string; name: string } })
 
   function archive() {
     startTransition(async () => {
-      const { reason } = await archiveBoardAction(board.id);
+      const { reason } = await answered(archiveBoardAction(board.id));
       if (reason) {
         toast.error(reason);
         return;
@@ -312,7 +317,7 @@ export function ArchiveBoard({ board }: { board: { id: string; name: string } })
           label: "Undo",
           onClick: () =>
             startTransition(async () => {
-              const result = await restoreBoardAction(board.id);
+              const result = await answered(restoreBoardAction(board.id));
               if (result.reason) toast.error(result.reason);
             }),
         },
