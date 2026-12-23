@@ -1,6 +1,8 @@
 // Mentions in a comment. A comment is plain text: "@Tom Baxter" is typed or picked into it, and the
 // people it names are worked out from the text when it is sent, so deleting a name un-mentions them.
 
+import { WEB_LINK } from "@/lib/web-link";
+
 export type Mentionable = { id: string; name: string };
 
 export type CommentPart = { kind: "text" | "mention" | "link"; text: string };
@@ -55,11 +57,10 @@ export function commentParts(text: string, people: Mentionable[]): CommentPart[]
     .filter(Boolean)
     .toSorted((a, b) => b.length - a.length)
     .map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  const link = String.raw`https?:\/\/[^\s<>"]*[^\s<>".,;:!?)\]'’”]`;
   const mention = names.length > 0 ? String.raw`|(?<![\p{L}\p{N}])@(?:${names.join("|")})(?![\p{L}\p{N}])` : "";
   const parts: CommentPart[] = [];
   let at = 0;
-  for (const found of text.matchAll(new RegExp(`${link}${mention}`, "giu"))) {
+  for (const found of text.matchAll(new RegExp(`${WEB_LINK}${mention}`, "giu"))) {
     if (found.index > at) parts.push({ kind: "text", text: text.slice(at, found.index) });
     parts.push({ kind: found[0].startsWith("@") ? "mention" : "link", text: found[0] });
     at = found.index + found[0].length;

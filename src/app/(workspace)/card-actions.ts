@@ -72,8 +72,14 @@ export async function setCardRepeatAction(cardId: string, rule: CardRepeat | nul
   return run("change how the card repeats", (db) => setCardRepeat(db, cardId, rule, days));
 }
 
-export async function addChecklistItemAction(cardId: string, text: string) {
-  return run("add the item", (db) => addChecklistItem(db, cardId, text));
+/** Adds items to the foot of a card's checklist, in order; ticked already, when putting one back. */
+export async function addChecklistItemsAction(cardId: string, texts: string[], done = false) {
+  return run("add to the checklist", async (db) => {
+    for (const text of texts) {
+      const id = await addChecklistItem(db, cardId, text);
+      if (done) await setChecklistItemDone(db, id, true);
+    }
+  });
 }
 
 export async function setChecklistItemDoneAction(itemId: string, done: boolean) {

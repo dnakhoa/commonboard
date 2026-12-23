@@ -47,14 +47,17 @@ export function useDraft(
     [],
   );
 
-  /** Saves what's typed, if it differs from what's saved. */
-  function commit() {
-    const text = tidy(draft);
+  /** Puts a text in the field and saves it, if it differs from what's saved. */
+  function save(typed: string) {
+    const text = tidy(typed);
     setDraft(text ?? saved);
     if (text === null || text === saved) return;
     sent.current = text;
     onSave(text);
   }
 
-  return { draft, setDraft, commit };
+  /** Saves what's typed. */
+  const commit = () => save(draft);
+
+  return { draft, setDraft, commit, save };
 }

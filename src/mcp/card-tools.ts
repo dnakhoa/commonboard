@@ -37,6 +37,8 @@ import { tool } from "./tool";
 
 const TITLE = z.string().min(1).max(200);
 const NOTES = z.string().max(20_000);
+const NOTES_READ_AS =
+  "Light Markdown: # headings, - lists, - [ ] to-dos, **bold**, `code`, > quotes and [links](https://…). No tables, pictures or HTML.";
 const ITEM = z.string().min(1).max(200);
 const LABEL = z.string().min(1).max(80);
 const PERSON = z.string().min(1).max(320);
@@ -101,7 +103,7 @@ export const addCard = tool({
     board: BOARD,
     title: TITLE.describe('What to do, short and in the person\'s words: "Order potting mix".'),
     column: z.string().max(80).optional().describe("The column's name, or a type like doing."),
-    notes: NOTES.optional().describe("Plain text."),
+    notes: NOTES.optional().describe(NOTES_READ_AS),
     due: DAY.optional().describe('The last day it can be done, like "2026-12-24". "Before Sunday" is Saturday.'),
     starts: DAY.optional().describe("The day work on it starts."),
     checklist: z.array(ITEM).max(50).optional(),
@@ -163,7 +165,7 @@ export const updateCard = tool({
   input: z.object({
     card: CARD,
     title: TITLE.optional(),
-    notes: NOTES.optional().describe("Replaces all the notes."),
+    notes: NOTES.optional().describe(`Replaces all the notes. ${NOTES_READ_AS}`),
     add_to_notes: NOTES.optional().describe("Added on a new line under the notes already there."),
     due: DAY.nullable().optional(),
     starts: DAY.nullable().optional(),

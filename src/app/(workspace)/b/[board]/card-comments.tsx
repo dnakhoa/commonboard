@@ -149,7 +149,7 @@ export function CardComments({
       {threads === "failed" && (
         <p className="m-0 flex flex-wrap items-center gap-x-3 text-[13px] text-ink-muted">
           Couldn&rsquo;t load the comments.
-          <button type="button" onClick={() => void readAgain()} className={`${FIELD.ghost} px-0 font-semibold`}>
+          <button type="button" onClick={() => void readAgain()} className={`${FIELD.ghost} -ml-[10px] font-semibold`}>
             Try again
           </button>
         </p>
