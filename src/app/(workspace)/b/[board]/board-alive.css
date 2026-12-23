@@ -284,12 +284,13 @@
   }
 }
 
-/* A toast with Undo stands clear of the bar for several cards. */
-body:has(.al-bar) [data-sonner-toaster][data-y-position="bottom"] {
+/* A toast with Undo stands clear of the bar for several cards, on the board in view: one just left
+   stays in the document, hidden. */
+body:has(.glass-window > :not([style*="display: none"]) .al-bar) [data-sonner-toaster][data-y-position="bottom"] {
   translate: 0 -76px;
 }
 @media (max-width: 767px) {
-  body:has(.al-bar) [data-sonner-toaster][data-y-position="bottom"] {
+  body:has(.glass-window > :not([style*="display: none"]) .al-bar) [data-sonner-toaster][data-y-position="bottom"] {
     translate: 0 -116px;
   }
 }

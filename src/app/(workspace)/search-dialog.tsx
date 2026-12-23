@@ -21,7 +21,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { startTransition, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { BoardMark } from "@/components/board-mark";
-import { useFocus } from "@/components/focus/focus-timer";
+import { rememberPlace } from "@/components/focus/focus-place";
+import { useFocus } from "@/components/focus/focus-provider";
 import { useWorkspaceTimeZone } from "@/components/sky-shell";
 import { answered } from "@/lib/answered";
 import { boardPath, cardPath } from "@/lib/boards/board-link";
@@ -113,12 +114,18 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
     });
   }
 
+  function hrefOf(card: SearchCard): string | undefined {
+    const board = index?.boards.find((each) => each.id === card.boardId);
+    return board && cardPath(board, card.id);
+  }
+
   function run(act: Act) {
     onOpenChange(false);
     setText("");
     if ("card" in act) rememberCard(act.card.id);
     switch (act.does) {
       case "go":
+        if (act.href === "/focus") rememberPlace();
         return startTransition(() => router.push(act.href));
       case "move":
         return startTransition(async () => {
@@ -161,7 +168,7 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
           () => unpickFromMyDayAction(act.card.id),
         );
       case "focus":
-        return focus.start({ id: act.card.id, title: act.card.title });
+        return focus.start({ id: act.card.id, title: act.card.title, href: hrefOf(act.card) });
       case "add":
         return startTransition(async () => {
           const { reason, captured } = await answered(captureCardAction(act.columnId, act.capture), { captured: null });
@@ -285,6 +292,7 @@ const PICTURES = {
   "page-calendar": CalendarDays,
   "page-list": List,
   "page-new-board": Plus,
+  "page-focus": Timer,
   "page-close": Moon,
   "page-you": UserRound,
   board: LayoutGrid,

@@ -58,7 +58,7 @@ export function WorkspaceNav({ boards, person, targets }: { boards: NavBoard[]; 
       {/* Wide screens: the sidebar, on the sky. */}
       <nav
         aria-label="Workspace"
-        className="sticky top-0 hidden h-screen w-[248px] shrink-0 flex-col gap-[18px] px-3 py-[18px] md:flex"
+        className="steps-aside sticky top-0 hidden h-screen w-[248px] shrink-0 flex-col gap-[18px] px-3 py-[18px] md:flex"
       >
         <Link href="/" className="flex items-center gap-[10px] rounded-lg px-2 py-[2px]">
           <LogoMark />
@@ -135,7 +135,7 @@ export function WorkspaceNav({ boards, person, targets }: { boards: NavBoard[]; 
       </nav>
 
       {/* Phones: the top bar, in a band of sky that blurs the page scrolling under it. */}
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-[6px] bg-sky-band pr-1 pl-4 text-on-sky backdrop-blur-xl md:hidden">
+      <header className="steps-aside sticky top-0 z-30 flex h-14 items-center gap-[6px] bg-sky-band pr-1 pl-4 text-on-sky backdrop-blur-xl md:hidden">
         {current ? (
           <BoardIcon icon={current.icon} colour={current.colour} />
         ) : (
@@ -163,7 +163,7 @@ export function WorkspaceNav({ boards, person, targets }: { boards: NavBoard[]; 
       {/* Phones: the tab bar, with + in the middle. */}
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-30 grid h-16 grid-cols-5 border-t border-line-soft bg-tab-bar pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+        className="steps-aside fixed inset-x-0 bottom-0 z-30 grid h-16 grid-cols-5 border-t border-line-soft bg-tab-bar pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
       >
         <TabLink href="/" label="Home" current={pathname === "/"}>
           <Home size={22} strokeWidth={2} aria-hidden="true" />

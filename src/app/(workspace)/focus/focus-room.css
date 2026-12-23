@@ -1,0 +1,229 @@
+/*
+ * The focus room (focus-room.tsx): the page stands on the sky with the garden along the bottom of
+ * the screen, the whole of it on a wide one and the lantern's end of it on a phone.
+ */
+.fr {
+  --fr-on-ink: var(--color-canvas);
+  position: relative;
+  display: flex;
+  min-height: calc(100dvh - 28px);
+  flex-direction: column;
+  padding: 12px 12px calc(24px + env(safe-area-inset-bottom));
+  color: var(--color-on-sky);
+}
+[data-sky="dusk"] .fr,
+[data-sky="night"] .fr,
+html.dark .fr {
+  --fr-on-ink: #172338;
+}
+/* The window that held the page is not here, so neither is the room it left for the tab bar. */
+.glass-window:has([data-focus-room]:not([style*="display: none"])) {
+  padding-bottom: 0;
+}
+.fr > header,
+.fr-middle {
+  position: relative;
+  z-index: 1;
+}
+.fr-middle {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 16px 8px 120px;
+}
+@media (min-width: 768px) {
+  .fr {
+    padding: 6px 8px 0 14px;
+  }
+  .fr-middle {
+    padding-bottom: 150px;
+  }
+}
+
+/* The garden, on its own pixel: the largest whole one that still fills the width. */
+.fr-garden {
+  --u: 2px;
+  --cx: 372;
+  position: fixed;
+  inset: auto 0 0;
+  height: calc(var(--u) * 80);
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .fr-garden {
+    --u: 3px;
+    --cx: 240;
+  }
+}
+@media (min-width: 1441px) {
+  .fr-garden {
+    --u: 4px;
+  }
+}
+@media (min-width: 1921px) {
+  .fr-garden {
+    --u: 5px;
+  }
+}
+@media (min-width: 2401px) {
+  .fr-garden {
+    --u: 6px;
+  }
+}
+.fr-garden .zs {
+  --u: inherit;
+  inset: 0;
+  border-radius: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.fr-garden .zs-stage {
+  right: auto;
+  left: calc(50% - var(--u) * var(--cx));
+}
+
+/* With the wind up, the bamboo leans more often and the petals fly. */
+.fr-windy .zs-top,
+.fr-windy .zs-mid {
+  animation-duration: 3s;
+}
+.fr-windy .zs-petal {
+  animation-duration: 5s !important;
+}
+
+/* The time as one brush stroke: the whole of it faint, and over it as much as has gone by. The
+   stroke lands low on the left and goes round with the clock. */
+@property --drawn {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+.fr-enso {
+  position: relative;
+  display: grid;
+  width: 256px;
+  height: 256px;
+  flex: none;
+  place-items: center;
+}
+@media (min-width: 768px) and (min-height: 760px) {
+  .fr-enso {
+    width: 320px;
+    height: 320px;
+  }
+}
+.fr-enso > i {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  -webkit-mask: url("/art/zen/icons/enso-room.svg") center / 100% 100% no-repeat;
+  mask: url("/art/zen/icons/enso-room.svg") center / 100% 100% no-repeat;
+}
+.fr-track {
+  opacity: 0.14;
+}
+.fr-enso > .fr-ink {
+  --drawn: 0;
+  -webkit-mask-image: conic-gradient(from 208deg, #000 calc(var(--drawn) * 339deg), transparent 0), url("/art/zen/icons/enso-room.svg");
+  mask-image: conic-gradient(from 208deg, #000 calc(var(--drawn) * 339deg), transparent 0), url("/art/zen/icons/enso-room.svg");
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  transition: --drawn 1s linear;
+}
+.fr-enso.fr-break > .fr-ink {
+  opacity: 0.7;
+}
+
+/* The spout stands at the edge of the screen, where a phone has the lantern instead. It brings its
+   own strip of sand, which is cut off: the garden's sand is there already, in its own light. */
+.fr-spout {
+  position: absolute;
+  top: calc(var(--u) * 44);
+  left: 0;
+  display: none;
+  width: calc(var(--u) * 40);
+  height: calc(var(--u) * 28);
+  clip-path: inset(0 0 calc(var(--u) * 2) 0);
+}
+@media (min-width: 768px) {
+  .fr-spout {
+    display: block;
+  }
+}
+/* It is drawn for the day, and dims with the garden round it. */
+[data-light="dusk"] .fr-spout {
+  filter: brightness(0.78) saturate(0.8);
+}
+[data-light="night"] .fr-spout,
+html.dark .fr-spout {
+  filter: brightness(0.55) saturate(0.6);
+}
+/* The spout tips once in the stream's loop, on the knock (room-spout.tsx says when that is). */
+.fr-spout .spout-up { animation: fr-spout-up 24s step-end var(--fr-knock, 0s) infinite; }
+.fr-spout .spout-mid { animation: fr-spout-mid 24s step-end var(--fr-knock, 0s) infinite; }
+.fr-spout .spout-down { animation: fr-spout-down 24s step-end var(--fr-knock, 0s) infinite; }
+@keyframes fr-spout-up {
+  0% { opacity: 0; }
+  5% { opacity: 1; }
+  99.4%, 100% { opacity: 0; }
+}
+@keyframes fr-spout-mid {
+  0% { opacity: 0; }
+  4.4% { opacity: 1; }
+  5% { opacity: 0; }
+  99.4%, 100% { opacity: 1; }
+}
+@keyframes fr-spout-down {
+  0% { opacity: 1; }
+  4.4%, 100% { opacity: 0; }
+}
+
+/* A sound that is on breathes a little. */
+.fr-sounding {
+  animation: fr-breathe 3.2s steps(2) infinite;
+}
+@keyframes fr-breathe {
+  50% { transform: translateY(-2px); }
+}
+
+.fr-volume {
+  height: 44px;
+  appearance: none;
+  background: transparent;
+}
+.fr-volume::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-on-sky-faint);
+}
+.fr-volume::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-on-sky-faint);
+}
+.fr-volume::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  appearance: none;
+  border-radius: 50%;
+  background: var(--color-on-sky);
+}
+.fr-volume::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-on-sky);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fr-ink { transition: none; }
+  .fr-sounding,
+  .fr-spout .spout-up,
+  .fr-spout .spout-mid,
+  .fr-spout .spout-down { animation: none; }
+}

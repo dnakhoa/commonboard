@@ -4,6 +4,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { isDialogOpen } from "@/lib/dialogs";
 import { NEW_CARD_EVENT } from "@/lib/new-card-event";
 import { useSearchKey } from "@/lib/search/search-key";
 
@@ -41,7 +42,7 @@ export function Shortcuts({ onSearch }: { onSearch: () => void }) {
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
     const target = event.target;
     if (target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
-    if (document.querySelector('[role="dialog"]')) return;
+    if (isDialogOpen()) return;
 
     const key = event.key;
     if (Date.now() - pendingG.current < 1200) {

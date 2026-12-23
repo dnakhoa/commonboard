@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { FocusProvider } from "@/components/focus/focus-timer";
+import { FocusProvider } from "@/components/focus/focus-provider";
 import { OfflineNotice } from "@/components/offline-notice";
 import { SkyShell } from "@/components/sky-shell";
 import { lightFor } from "@/lib/theme/sky";

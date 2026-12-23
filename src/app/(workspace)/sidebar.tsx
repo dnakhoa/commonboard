@@ -38,8 +38,8 @@ export async function Sidebar() {
 export function SidebarPlaceholder() {
   return (
     <>
-      <div className="hidden h-screen w-[248px] shrink-0 md:block" />
-      <div className="h-14 md:hidden" />
+      <div className="steps-aside hidden h-screen w-[248px] shrink-0 md:block" />
+      <div className="steps-aside h-14 md:hidden" />
     </>
   );
 }
