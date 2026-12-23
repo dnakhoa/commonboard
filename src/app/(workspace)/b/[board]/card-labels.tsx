@@ -69,14 +69,14 @@ export function CardLabels({ cardId, labelIds, labels }: { cardId: string; label
                 type="button"
                 onClick={() => toggle(label)}
                 aria-label={`Take off ${label.name}`}
-                className="flex size-6 flex-none items-center justify-center rounded-full opacity-70 hover:bg-black/5 hover:opacity-100"
+                className="relative flex size-6 flex-none items-center justify-center rounded-full opacity-70 after:absolute after:-inset-[10px] after:content-[''] hover:bg-black/5 hover:opacity-100"
               >
                 <X size={12} strokeWidth={2.4} aria-hidden="true" />
               </button>
             </span>
           ))}
         <Popover.Root onOpenChange={(open) => !open && setTyped("")}>
-          <Popover.Trigger className="inline-flex h-9 items-center gap-[6px] rounded-full border border-dashed border-field-line px-3 text-[13px] font-medium text-ink-muted hover:bg-ghost-hover hover:text-ink">
+          <Popover.Trigger className="relative inline-flex h-9 items-center after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] gap-[6px] rounded-full border border-dashed border-field-line px-3 text-[13px] font-medium text-ink-muted hover:bg-ghost-hover hover:text-ink">
             <Plus size={14} strokeWidth={2.4} aria-hidden="true" />
             Add a label
           </Popover.Trigger>

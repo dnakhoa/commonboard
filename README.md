@@ -58,9 +58,9 @@ done carefully underneath: how a card moves, what counts as done, and what the b
   finger. Select several cards with Shift-click or X to move, label, date or archive them together.
 - What an agent changes while a board is open says so on the card, with undo for a move.
 - Board, List, Calendar and Timeline views of the same cards.
-- Home: My Day, This evening, Someday, and Close the day. If you skip closing a day, Home offers
-  that day's unfinished picks back for a week: bring them to today, send them to Someday or let
-  them go.
+- Home: My Day, This evening, Someday, and Close the day, which copies as text for a message. If you
+  skip closing a day, Home offers that day's unfinished picks back for a week: bring them to today,
+  send them to Someday or let them go.
 - A garden on Home that follows the season where you are, with visitors and a little weather.
 - Cards that repeat every day, weekday or week, or come back a set number of days after you finish
   them.
