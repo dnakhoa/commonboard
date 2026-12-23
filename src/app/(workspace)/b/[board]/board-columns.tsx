@@ -49,6 +49,10 @@ import { EditBoard } from "./edit-board";
 import { type BoardSharing, ShareButton, WelcomeStrip } from "./share-board";
 import { Timeline } from "./timeline";
 
+// With labels the header has a filter too. A phone under 412 px then has no room for the view
+// buttons' icons beside their words.
+const NARROW_VIEW_BUTTON = "max-[411px]:px-2 max-[411px]:[&>svg]:hidden";
+
 /** How long the toast after a move stays up. */
 const TOAST_MS = 10_000;
 
@@ -567,7 +571,7 @@ export function BoardColumns({
               onClick={() =>
                 setQuery({ view: each === "board" ? null : each, from: null })
               }
-              className={`flex h-11 items-center gap-[6px] rounded-[10px] px-3 text-[13px] font-semibold md:pointer-fine:h-[34px] ${mode === each ? "bg-surface text-ink shadow-segment-on" : "text-ink-muted hover:text-ink"}`}
+              className={`flex h-11 items-center gap-[6px] rounded-[10px] px-3 text-[13px] font-semibold md:pointer-fine:h-[34px] ${labels.length > 0 ? NARROW_VIEW_BUTTON : ""} ${mode === each ? "bg-surface text-ink shadow-segment-on" : "text-ink-muted hover:text-ink"}`}
             >
               {each === "board" ? (
                 <LayoutGrid size={15} strokeWidth={2} aria-hidden="true" />
