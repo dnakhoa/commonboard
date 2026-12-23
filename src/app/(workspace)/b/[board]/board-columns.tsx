@@ -396,6 +396,12 @@ export function BoardColumns({
         ?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 
+  // What the board shows: the cards not just archived, and under a label filter only those
+  // wearing a chosen label.
+  const showing = view.cards.filter(
+    (card) => !archived.includes(card.id) && showsUnder(card.labelIds, chosen),
+  );
+
   /** Keys on a picked card: arrows pick, Enter opens, 1–9 move, D due, T My Day, F focus. */
   const onCardKey = useEffectEvent((event: KeyboardEvent) => {
     if (
@@ -475,7 +481,6 @@ export function BoardColumns({
     }
   });
 
-
   const onNewCard = useEffectEvent(() => {
     if (!canEdit || mode !== "board" || !firstOpenColumn) return;
     setAddingIn(firstOpenColumn.id);
@@ -516,11 +521,6 @@ export function BoardColumns({
   }, []);
 
   const over = ghost?.over ?? null;
-  // What the board shows: the cards not just archived, and under a label filter only those
-  // wearing a chosen label.
-  const showing = view.cards.filter(
-    (card) => !archived.includes(card.id) && showsUnder(card.labelIds, chosen),
-  );
   const labelsOf = (card: Card) =>
     labels.filter((label) => card.labelIds.includes(label.id));
   const openCard =

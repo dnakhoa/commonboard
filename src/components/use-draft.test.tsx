@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { act } from "react";
+import { act, useLayoutEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { trimmed, useDraft } from "./use-draft";
@@ -11,8 +11,11 @@ let root: Root;
 let field: ReturnType<typeof useDraft>;
 
 function Field({ saved, tidy }: { saved: string; tidy?: (typed: string) => string | null }) {
-  field = useDraft(saved, onSave, tidy);
-  return <input value={field.draft} readOnly />;
+  const shown = useDraft(saved, onSave, tidy);
+  useLayoutEffect(() => {
+    field = shown;
+  });
+  return <input value={shown.draft} readOnly />;
 }
 
 const show = (saved: string, tidy?: (typed: string) => string | null) =>
