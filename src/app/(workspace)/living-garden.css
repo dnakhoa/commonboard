@@ -1,0 +1,316 @@
+/*
+ * Home's garden through the year (living-garden.tsx), on top of the garden in globals.css ("The
+ * garden across Home's head"). The same rules hold: one art pixel is --u, and every place and every
+ * step is a whole number of them, so nothing here ever blurs.
+ */
+
+/* While nobody can see the garden (another tab, scrolled away) every animation in it stops, the
+   ones it has always had included. */
+.zs[data-resting] *,
+.zs[data-resting] *::after {
+  animation-play-state: paused !important;
+}
+
+/* What comes and goes fades in, and fades out before it is taken away. */
+.lg-passing {
+  animation: lg-come 1.2s ease-out backwards;
+}
+.lg-going {
+  animation: lg-go 1.2s ease-in forwards;
+}
+@keyframes lg-come {
+  from { opacity: 0; }
+}
+@keyframes lg-go {
+  to { opacity: 0; }
+}
+
+/* What falls from the tree is its season's: blossom in spring (as globals.css has it), the
+   pōhutukawa's red threads in summer, leaves in autumn that turn over as they go. In winter it is
+   bare. */
+.zs.lg-summer .zs-petal {
+  background: #c75b4e;
+}
+.zs.lg-autumn .zs-petal {
+  background: #de9568;
+}
+.zs.lg-autumn .zs-petal::after {
+  content: "";
+  position: absolute;
+  left: var(--u);
+  top: 0;
+  width: var(--u);
+  height: var(--u);
+  background: inherit;
+  animation: lg-leaf 1.4s steps(1) infinite;
+}
+@keyframes lg-leaf {
+  0% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.zs.lg-winter .zs-petal {
+  display: none;
+}
+/* A breezy day: the bamboo leans more often, and what falls crosses sooner. */
+.zs.lg-breeze .zs-top,
+.zs.lg-breeze .zs-mid {
+  animation-duration: 2.6s;
+}
+.zs.lg-breeze .zs-petal {
+  animation-duration: 5s !important;
+}
+
+/* A visitor's two drawings, one at a time. */
+.lg-frames > .zs-lit {
+  position: absolute;
+  inset: 0;
+}
+.lg-tui > *,
+.lg-hedgehog > * {
+  position: absolute;
+}
+.lg-a {
+  animation: lg-a 0.44s step-end infinite;
+}
+.lg-b {
+  opacity: 0;
+  animation: lg-b 0.44s step-end infinite;
+}
+@keyframes lg-a {
+  0% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+@keyframes lg-b {
+  0% { opacity: 0; }
+  50%, 100% { opacity: 1; }
+}
+
+/* The tūī gives the page a moment to settle, comes down out of the sky to the top of the tree,
+   sings twice, and is off over the garden. 25 seconds, once; its wings stop with it. */
+.lg-tui {
+  --wait: 4s;
+  animation: lg-tui 25s linear var(--wait) both;
+}
+@keyframes lg-tui {
+  0% {
+    transform: translate(calc(var(--u) * 60), calc(var(--u) * -30));
+    animation-timing-function: steps(30);
+  }
+  11.2% { transform: none; }
+  85% {
+    transform: none;
+    animation-timing-function: steps(36);
+  }
+  100% { transform: translate(calc(var(--u) * -144), calc(var(--u) * -36)); }
+}
+.lg-flying {
+  animation: lg-flying 25s step-end var(--wait) both;
+}
+@keyframes lg-flying {
+  0% { opacity: 1; }
+  11.2% { opacity: 0; }
+  85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.lg-flying > * {
+  animation-delay: var(--wait);
+  animation-iteration-count: 57;
+}
+.lg-perched {
+  animation: lg-perched 25s step-end var(--wait) both;
+}
+@keyframes lg-perched {
+  0% { opacity: 0; }
+  11.2% { opacity: 1; }
+  85%, 100% { opacity: 0; }
+}
+/* Its song: a short call and a longer one, then a rest. */
+.lg-perched > .lg-a {
+  animation: lg-song-a 9s step-end calc(var(--wait) + 3s) 2;
+}
+.lg-perched > .lg-b {
+  animation: lg-song-b 9s step-end calc(var(--wait) + 3s) 2;
+}
+@keyframes lg-song-a {
+  0% { opacity: 1; }
+  30% { opacity: 0; }
+  38% { opacity: 1; }
+  42% { opacity: 0; }
+  56%, 100% { opacity: 1; }
+}
+@keyframes lg-song-b {
+  0% { opacity: 0; }
+  30% { opacity: 1; }
+  38% { opacity: 0; }
+  42% { opacity: 1; }
+  56%, 100% { opacity: 0; }
+}
+
+/* The hedgehog crosses a pixel at a time from the garden's right-hand edge, stands a moment by the
+   lantern, and goes on to the reeds by the pond. 75 seconds, once. */
+.lg-hedgehog {
+  animation: lg-hedgehog 75s linear both;
+}
+@keyframes lg-hedgehog {
+  0% {
+    opacity: 1;
+    transform: translateX(calc(var(--u) * 150));
+    animation-timing-function: steps(150);
+  }
+  62% {
+    opacity: 1;
+    transform: none;
+  }
+  70% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: steps(60);
+  }
+  96% {
+    opacity: 1;
+    transform: translateX(calc(var(--u) * -60));
+  }
+  98%, 100% {
+    opacity: 0;
+    transform: translateX(calc(var(--u) * -60));
+  }
+}
+.lg-walking {
+  animation: lg-walking 75s step-end both;
+}
+.lg-walking > * {
+  animation-duration: 0.9s;
+  animation-iteration-count: 84;
+}
+.lg-stopped {
+  opacity: 0;
+  animation: lg-stopped 75s step-end both;
+}
+@keyframes lg-walking {
+  0% { opacity: 1; }
+  62% { opacity: 0; }
+  70%, 100% { opacity: 1; }
+}
+@keyframes lg-stopped {
+  0% { opacity: 0; }
+  62% { opacity: 1; }
+  70%, 100% { opacity: 0; }
+}
+
+/* The heron stands, and now and then puts its beak in the water. */
+.lg-heron > .lg-a {
+  animation: lg-stand 14s step-end infinite;
+}
+.lg-heron > .lg-b {
+  animation: lg-fish 14s step-end infinite;
+}
+@keyframes lg-stand {
+  0% { opacity: 1; }
+  62% { opacity: 0; }
+  74%, 100% { opacity: 1; }
+}
+@keyframes lg-fish {
+  0% { opacity: 0; }
+  62% { opacity: 1; }
+  74%, 100% { opacity: 0; }
+}
+
+/* The dragonfly hangs still, then darts: four steps to each new place, its wings always going. */
+.lg-dragonfly {
+  animation: lg-dart 18s steps(4) infinite;
+}
+.lg-dragonfly > * {
+  animation-duration: 0.2s;
+}
+@keyframes lg-dart {
+  0%, 14% { transform: none; }
+  18%, 38% { transform: translate(calc(var(--u) * 16), calc(var(--u) * -4)); }
+  43%, 60% { transform: translate(calc(var(--u) * 28), 0); }
+  66%, 86% { transform: translate(calc(var(--u) * -12), calc(var(--u) * -4)); }
+  92%, 100% { transform: none; }
+}
+
+/* A shower. Each sheet of it falls its own height, which is where it began, and falls again: rain
+   three pixels a step, snow one. */
+.lg-sheet {
+  color: #8fb3c7;
+  opacity: 0.75;
+}
+.lg-sheet > svg {
+  animation: lg-fall 1.1s steps(28) infinite;
+}
+@keyframes lg-fall {
+  to { transform: translateY(calc(var(--u) * 84)); }
+}
+.lg-snow > .lg-sheet {
+  color: #ffffff;
+  opacity: 0.9;
+  animation: lg-sway 9s steps(1) infinite;
+}
+.lg-snow > .lg-sheet:nth-child(2) {
+  animation-duration: 13s;
+}
+.lg-snow > .lg-sheet > svg {
+  animation-timing-function: steps(84);
+}
+@keyframes lg-sway {
+  0%, 100% { transform: none; }
+  25%, 75% { transform: translateX(var(--u)); }
+  50% { transform: translateX(calc(var(--u) * 2)); }
+}
+/* The sky over the whole page greys a little with it: laid straight over the sky (globals.css,
+   .sky-backdrop), behind everything else. */
+.lg-grey {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: #8b95a2;
+  opacity: 0.2;
+  animation-duration: 4s;
+}
+[data-light="night"] .lg-grey,
+html.dark .lg-grey {
+  opacity: 0.1;
+}
+[data-light="night"] .lg-sheet,
+html.dark .lg-sheet {
+  opacity: 0.5;
+}
+
+/* A misty morning's own lines, thicker than the mist that always lies under the hills. */
+.zs-mist.lg-mist-line {
+  background: repeating-linear-gradient(
+    90deg,
+    rgb(255 255 255 / 0.69) 0 calc(var(--u) * 70),
+    transparent calc(var(--u) * 70) calc(var(--u) * 96),
+    rgb(255 255 255 / 0.5) calc(var(--u) * 96) calc(var(--u) * 140),
+    transparent calc(var(--u) * 140) calc(var(--u) * 160)
+  );
+}
+
+/* Less motion: a visitor sits still in its place, and there is no weather. */
+@media (prefers-reduced-motion: reduce) {
+  .lg-passing,
+  .lg-tui,
+  .lg-perched,
+  .lg-hedgehog,
+  .lg-stopped,
+  .lg-dragonfly,
+  .lg-frames > .lg-a,
+  .lg-frames > .lg-b {
+    animation: none;
+  }
+  .lg-stopped {
+    opacity: 1;
+  }
+  .lg-going,
+  .lg-flying,
+  .lg-walking,
+  .lg-rain,
+  .lg-snow,
+  .lg-grey,
+  .zs-mist.lg-mist-line {
+    display: none;
+  }
+}
