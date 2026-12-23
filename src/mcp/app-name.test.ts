@@ -12,13 +12,13 @@ describe("a request from an agent on this computer", () => {
 
   it("carries the agent's name beside its own headers, once the agent has said it", async () => {
     vi.stubGlobal("fetch", sent);
-    let name: string | undefined;
-    const ask = fetchAs(() => name);
+    const agent: { name?: string } = {};
+    const ask = fetchAs(() => agent.name);
 
     await ask("https://commonboard.example/rest/v1/cards", { headers: { apikey: "key" } });
     expect(headersOf(0).has("x-app-name")).toBe(false);
 
-    name = "Claude Code";
+    agent.name = "Claude Code";
     await ask("https://commonboard.example/rest/v1/cards", { headers: { apikey: "key" } });
     expect(headersOf(1).get("x-app-name")).toBe("Claude Code");
     expect(headersOf(1).get("apikey")).toBe("key");
