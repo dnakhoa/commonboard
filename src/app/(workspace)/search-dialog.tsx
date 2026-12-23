@@ -30,7 +30,7 @@ import { COLUMN_TYPES } from "@/lib/boards/column-types";
 import { dueText, todayIn } from "@/lib/calendar/calendar";
 import { movedText } from "@/lib/cards/card-moves";
 import { CARD_FINISHED_EVENT, type CardFinished } from "@/lib/cards/finished-event";
-import { type Act, type Answer, answersFor, type SearchIndex } from "@/lib/search/answers";
+import { type Act, type Answer, answersFor, type SearchCard, type SearchIndex } from "@/lib/search/answers";
 import { lastCard, rememberCard } from "@/lib/search/last-card";
 import { searchIndexAction } from "./actions";
 import { moveCardsAction, undoMovesAction } from "./b/[board]/actions";
