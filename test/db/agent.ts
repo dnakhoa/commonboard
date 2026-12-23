@@ -5,6 +5,7 @@ import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport } from "@modelcontextprotocol/server";
 import { AgentContext } from "@/mcp/context";
 import { createAgentServer } from "@/mcp/server";
+import { allowedAppDb } from "./allowed-app";
 import type { Person } from "./harness";
 
 export const SITE = "https://commonboard.example";
@@ -40,9 +41,9 @@ export function agentOver(client: Client): Agent {
   };
 }
 
-/** An agent working as `person`, in this process. */
+/** An agent working as `person`, in this process, with the token an app they allowed is given. */
 export async function agentFor(person: Person, options: { readOnly?: boolean } = {}): Promise<Agent> {
-  const server = createAgentServer(new AgentContext(person.db, SITE), options);
+  const server = createAgentServer(new AgentContext(await allowedAppDb(person), SITE), options);
   const [mine, theirs] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: "test-agent", version: "1.0.0" });
   await Promise.all([server.connect(theirs), client.connect(mine)]);
