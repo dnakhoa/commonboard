@@ -1,7 +1,8 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { FileDown, Users } from "lucide-react";
+import { FileDown, FileUp, Users } from "lucide-react";
+import Link from "next/link";
 import { type FormEvent, useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { BottomSheet } from "@/components/bottom-sheet";
@@ -29,6 +30,9 @@ export type BoardSharing = {
   /** Who added the signed-in person, while they haven't dismissed the note saying so. */
   addedBy: string | null;
 };
+
+const SHEET_BUTTON =
+  "flex h-11 items-center gap-2 rounded-[12px] bg-surface px-3 text-[14px] font-semibold text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-soft";
 
 const ROLE_WORDS: Record<BoardRole, string> = { editor: "Can edit", viewer: "Can view" };
 
@@ -64,12 +68,12 @@ export function Faces({ people, invites = [], size = 24 }: { people: BoardPerson
 export function ShareButton({
   sharing,
   boardName,
-  sheetHref,
+  path,
 }: {
   sharing: BoardSharing;
   boardName: string;
-  /** Where the board is a spreadsheet to download. */
-  sheetHref: string;
+  /** The board's own link. */
+  path: string;
 }) {
   const [open, setOpen] = useState(false);
   const wide = useWide();
@@ -92,7 +96,7 @@ export function ShareButton({
           {inside}
         </button>
         <BottomSheet open={open} onOpenChange={setOpen} title={`Share ${boardName}`}>
-          <SharePanel sharing={sharing} sheetHref={sheetHref} />
+          <SharePanel sharing={sharing} path={path} />
         </BottomSheet>
       </>
     );
@@ -107,7 +111,7 @@ export function ShareButton({
         <Popover.Positioner side="bottom" align="end" sideOffset={8} className="z-40">
           <Popover.Popup className="w-[420px] max-w-[calc(100vw-32px)] origin-[var(--transform-origin)] rounded-2xl border border-line bg-surface p-[18px] text-ink shadow-[0_18px_50px_rgba(30,40,55,0.18)] outline-none transition-[opacity,scale] duration-150 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 motion-reduce:transition-none">
             <Popover.Title className="m-0 text-[17px] leading-6 font-semibold">Share {boardName}</Popover.Title>
-            <SharePanel sharing={sharing} sheetHref={sheetHref} />
+            <SharePanel sharing={sharing} path={path} />
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
@@ -116,7 +120,7 @@ export function ShareButton({
 }
 
 /** What the Share box holds: the invite form, the people on the board, the unused invites, and the board as a file. */
-function SharePanel({ sharing, sheetHref }: { sharing: BoardSharing; sheetHref: string }) {
+function SharePanel({ sharing, path }: { sharing: BoardSharing; path: string }) {
   const { boardId, people, invites, myRole } = sharing;
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<BoardRole>("editor");
@@ -231,16 +235,21 @@ function SharePanel({ sharing, sheetHref }: { sharing: BoardSharing; sheetHref: 
       )}
       <div className="flex flex-col items-start gap-2 border-t border-line pt-[14px]">
         {/* A plain link: the browser saves the file, and anyone signed out by now is asked to sign in. */}
-        <a
-          href={sheetHref}
-          className="flex h-11 items-center gap-2 rounded-[12px] bg-surface px-3 text-[14px] font-semibold text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-soft"
-        >
-          <FileDown size={16} aria-hidden="true" />
-          Download as a spreadsheet
-        </a>
+        <div className="flex flex-wrap gap-2">
+          <a href={`${path}/spreadsheet`} className={SHEET_BUTTON}>
+            <FileDown size={16} aria-hidden="true" />
+            Download as a spreadsheet
+          </a>
+          {canShare && (
+            <Link href={`${path}/bring-in`} className={SHEET_BUTTON}>
+              <FileUp size={16} aria-hidden="true" />
+              Bring cards in
+            </Link>
+          )}
+        </div>
         <p className="m-0 text-[13px] leading-5 text-ink-muted">
-          Every card that isn&rsquo;t archived, with its notes, checklist and fields. Comments, links and files aren&rsquo;t in
-          it. It opens in Excel, Numbers and Google Sheets.
+          The file has every card that isn&rsquo;t archived, with its notes, checklist and fields, but not its comments, links or files.
+          {canShare && " Cards come in from Excel or CSV: you can also drop a file on the board, or paste cells."}
         </p>
       </div>
     </div>

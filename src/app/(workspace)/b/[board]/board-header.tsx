@@ -100,7 +100,7 @@ export function BoardHeader({
           className="ml-auto flex h-11 min-w-11 flex-none items-center justify-center gap-2 rounded-[13px] px-3 text-[13px] font-semibold shadow-[inset_0_0_0_1px_var(--color-line)] md:ml-0 md:pointer-fine:h-10 md:pointer-fine:min-w-10"
           wordsClassName={`max-md:sr-only ${WORDS_MIDDLE}`}
         />
-        <ShareButton sharing={sharing} boardName={name} sheetHref={`${boardPath(board)}/spreadsheet`} />
+        <ShareButton sharing={sharing} boardName={name} path={boardPath(board)} />
         {onEdit && (
           <button
             type="button"

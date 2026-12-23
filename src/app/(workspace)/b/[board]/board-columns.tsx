@@ -20,7 +20,7 @@ import { CardTile, type MoveChoice, type RepeatLine } from "@/components/card-ti
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { useFocus } from "@/components/focus/focus-provider";
 import { answered, NO_ANSWER } from "@/lib/answered";
-import { cardPath } from "@/lib/boards/board-link";
+import { boardPath, cardPath } from "@/lib/boards/board-link";
 import {
   type CardGroup,
   chosenGrouping,
@@ -71,6 +71,7 @@ import { LaneGroup } from "./lane-group";
 import { EditBoard } from "./edit-board";
 import { MoveBoardDialog, type MoveFrom } from "./move-board-dialog";
 import { SelectionBar } from "./selection-bar";
+import { SheetDrop } from "./sheet-drop";
 import { type BoardSharing, WelcomeStrip } from "./share-board";
 import type { BoardTemplates } from "./template-pick";
 import { Timeline } from "./timeline";
@@ -822,7 +823,7 @@ export function BoardColumns({
           onDays={setDays}
         />
       ) : (
-        <>
+        <SheetDrop boardId={board.id} boardName={name} path={boardPath(board)} canEdit={canEdit}>
           <ColumnTabs
             columns={columns}
             cards={cards}
@@ -913,7 +914,7 @@ export function BoardColumns({
               })}
             </div>
           </CardGlide>
-        </>
+        </SheetDrop>
       )}
 
       {canEdit && mode === "board" && selected.length > 0 && !held && (

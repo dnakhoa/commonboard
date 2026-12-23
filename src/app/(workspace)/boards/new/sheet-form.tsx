@@ -6,10 +6,12 @@ import { toast } from "sonner";
 import { RowSelect } from "@/components/drawer";
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { answered } from "@/lib/answered";
+import { CellsInNotes, count, dayFirstHere, firstRow, isTooMuch, Section, SheetColumn, SheetQuestions } from "@/components/sheet/parts";
+import { FirstCard, SmallBoard } from "@/components/sheet/preview";
+import { BOARD_COLOURS } from "@/lib/boards/colours";
 import { COLUMN_TYPE_ORDER, COLUMN_TYPES, type ColumnType } from "@/lib/boards/column-types";
-import { shortDay } from "@/lib/calendar/calendar";
+import type { BoardField } from "@/lib/boards/fields";
 import {
-  askDayOrder,
   boardFromSheet,
   canBe,
   fieldFor,
@@ -21,11 +23,8 @@ import {
   type SheetPlan,
   valuesIn,
 } from "@/lib/csv/sheet-plan";
-import { readDayText } from "@/lib/csv/sheet-values";
 import { archiveBoardAction } from "../../b/[board]/board-edit-actions";
 import { type MadeFromSheet, makeSheetBoardAction } from "./sheet-actions";
-import { FirstCard, SmallBoard } from "./sheet-preview";
-import "./sheet.css";
 
 const PARTS: [Role, string][] = [
   ["title", "Card title"],
@@ -45,14 +44,7 @@ const NEW_FIELDS: [Role, string][] = [
   ["checkbox", "New field: checkbox"],
 ];
 
-/** The most one request can carry, with room to spare. */
-const MOST_BYTES = 3_500_000;
-
-/** Whether people here write the day before the month: 24/12, not 12/24. */
-function dayFirstHere(): boolean {
-  const parts = new Intl.DateTimeFormat().formatToParts(new Date()).map((part) => part.type);
-  return parts.indexOf("day") < parts.indexOf("month");
-}
+const isDays = (role: Role) => role === "due" || role === "start" || role === "date";
 
 /**
  * A spreadsheet, checked before it becomes a board: what each of its columns turns into, what each
@@ -81,8 +73,8 @@ export function SheetForm({
 
   const titleAt = plan.roles.indexOf("title");
   const statusAt = plan.roles.indexOf("column");
-  const unclearDay = plan.roles.some((role) => role === "due" || role === "start" || role === "date") ? askDayOrder(sheet) : null;
-  const questions = Number(unclearDay !== null) + Number(titleAt >= 0 && board.untitled.length > 0);
+  const firstToDo = Math.max(0, board.columns.findIndex((column) => column.type === "todo"));
+  const landsIn = (card: (typeof board.cards)[number]) => card.column ?? firstToDo;
   const problem =
     titleAt < 0
       ? "Choose which column is the card title first."
@@ -106,7 +98,7 @@ export function SheetForm({
   function make() {
     const { columns, fields, cards } = board;
     const input = { name, icon: "🗂️", columns, fields, cards };
-    if (new Blob([JSON.stringify(input)]).size > MOST_BYTES) {
+    if (isTooMuch(input)) {
       setReason("That's more writing than one board can take in at once. Leave out the longest column and try again.");
       return;
     }
@@ -172,10 +164,22 @@ export function SheetForm({
         </div>
       </div>
 
-      <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-12">
+      <div className="grid grid-cols-1 gap-7 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-12">
         <div className={`flex flex-col gap-7 lg:sticky lg:top-6 lg:order-2 ${making ? "sheet-making" : ""}`}>
-          <SmallBoard board={board} />
-          {board.cards.length > 0 && <FirstCard board={board} row={firstRow(sheet, plan)} />}
+          <SmallBoard
+            heading="The board it makes"
+            columns={board.columns}
+            counts={board.columns.map((_, i) => board.cards.filter((card) => landsIn(card) === i).length)}
+          />
+          {board.cards.length > 0 && (
+            <FirstCard
+              card={board.cards[0]}
+              column={board.columns[landsIn(board.cards[0])]}
+              row={firstRow(sheet, board, plan)}
+              fields={board.fields.map(asField)}
+              values={board.cards[0].fields ?? {}}
+            />
+          )}
         </div>
 
         <div className="flex min-w-0 flex-col gap-7">
@@ -194,40 +198,26 @@ export function SheetForm({
             />
           </div>
 
-          {questions > 0 && (
-            <div className="flex flex-col gap-4 rounded-2xl bg-sun-soft p-4">
-              <h2 className="text-[15px] leading-5 font-semibold text-sun-ink">{questions === 1 ? "One thing to check" : "Two things to check"}</h2>
-              {unclearDay && (
-                <Question
-                  asks={`Some days could be read two ways. What is ${unclearDay}?`}
-                  answers={[longDay(unclearDay, true), longDay(unclearDay, false)]}
-                  first={plan.dayFirst}
-                  onAnswer={(first) => setPlan({ ...plan, dayFirst: first })}
-                />
-              )}
-              {titleAt >= 0 && board.untitled.length > 0 && (
-                <Question
-                  asks={`${rowsText(board.untitled)} no “${sheet.headings[titleAt]}”.`}
-                  answers={board.untitled.length === 1 ? ["Leave it out", "Bring it in as “No title”"] : ["Leave them out", "Bring them in as “No title”"]}
-                  first={!plan.keepUntitled}
-                  onAnswer={(first) => setPlan({ ...plan, keepUntitled: !first })}
-                />
-              )}
-            </div>
-          )}
+          <SheetQuestions
+            sheet={sheet}
+            plan={plan}
+            read={board}
+            readsDays={plan.roles.some(isDays)}
+            onAnswer={(answer) => setPlan({ ...plan, ...answer })}
+          />
 
           <Section title="What each column becomes" hint="A guess from the headings and what is in them. Change any of them.">
             {sheet.headings.map((heading, at) => {
               const role = plan.roles[at];
               return (
-                <div
+                <SheetColumn
                   key={at}
-                  className="grid items-center gap-x-3 gap-y-1 border-t border-line-soft py-[10px] sm:grid-cols-[minmax(0,1fr)_200px]"
+                  heading={heading}
+                  examples={examples[at]}
+                  days={isDays(role)}
+                  dayFirst={plan.dayFirst}
+                  leftOut={role === "skip"}
                 >
-                  <span className={`flex min-w-0 flex-col transition-opacity duration-150 motion-reduce:transition-none ${role === "skip" ? "opacity-55" : ""}`}>
-                    <span className="truncate text-[14px] leading-5 font-semibold">{heading}</span>
-                    <span className="truncate text-[13px] leading-[18px] text-ink-muted">{examples[at].slice(0, 3).map((cell) => shown(cell, role, plan.dayFirst)).join(" · ") || "Empty"}</span>
-                  </span>
                   <RowSelect
                     aria-label={`What ${heading} becomes`}
                     value={role}
@@ -241,7 +231,7 @@ export function SheetForm({
                     ))}
                     <option value="skip">Leave it out</option>
                   </RowSelect>
-                </div>
+                </SheetColumn>
               );
             })}
           </Section>
@@ -280,22 +270,7 @@ export function SheetForm({
             </Section>
           )}
 
-          {board.inNotes.length > 0 && (
-            <div className="flex flex-col gap-1 text-[13px] leading-[18px] text-ink-muted">
-              <p>
-                {board.inNotes.length === 1 ? "One cell doesn't" : `${board.inNotes.length} cells don't`} fit what {board.inNotes.length === 1 ? "its" : "their"} column
-                becomes, so {board.inNotes.length === 1 ? "it goes" : "they go"} in the card&rsquo;s notes:
-              </p>
-              <ul className="flex flex-col">
-                {board.inNotes.slice(0, 4).map((cell) => (
-                  <li key={`${cell.row}-${cell.heading}`} className="truncate">
-                    Row {cell.row}, {cell.heading}: “{cell.text}”
-                  </li>
-                ))}
-                {board.inNotes.length > 4 && <li>and {board.inNotes.length - 4} more</li>}
-              </ul>
-            </div>
-          )}
+          <CellsInNotes cells={board.inNotes} />
 
           <div className="flex flex-col gap-3">
             {board.left > 0 && (
@@ -333,74 +308,8 @@ export function SheetForm({
   );
 }
 
-function Section({ title, hint, children }: { title: string; hint: string; children: React.ReactNode }) {
-  return (
-    <section className="flex flex-col">
-      <h2 className="text-[15px] leading-5 font-semibold">{title}</h2>
-      <p className="pt-[2px] pb-[10px] text-[13px] leading-[18px] text-ink-muted">{hint}</p>
-      {children}
-    </section>
-  );
-}
-
-/** A question with two answers, one of them already picked. */
-function Question({
-  asks,
-  answers,
-  first,
-  onAnswer,
-}: {
-  asks: string;
-  answers: [string, string];
-  first: boolean;
-  onAnswer: (first: boolean) => void;
-}) {
-  return (
-    <fieldset className="flex flex-col">
-      <legend className="mb-2 text-[14px] leading-5">{asks}</legend>
-      <div className="flex flex-wrap gap-2">
-        {answers.map((answer, i) => {
-          const picked = first === (i === 0);
-          return (
-            <label
-              key={answer}
-              className={`inline-flex h-11 cursor-pointer items-center rounded-full px-4 text-[13px] font-medium transition-[background-color,box-shadow] duration-150 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-accent motion-reduce:transition-none md:pointer-fine:h-9 ${picked ? "bg-surface shadow-[inset_0_0_0_2px_var(--color-accent)]" : "shadow-[inset_0_0_0_1px_var(--color-field-line)] hover:bg-surface/60"}`}
-            >
-              <input type="radio" name={asks} checked={picked} onChange={() => onAnswer(i === 0)} className="sr-only" />
-              {answer}
-            </label>
-          );
-        })}
-      </div>
-    </fieldset>
-  );
-}
-
-const count = (n: number, thing: string) => `${n.toLocaleString("en-GB")} ${thing}${n === 1 ? "" : "s"}`;
-
-/** "Row 17 has", "Rows 17 and 32 have", "Rows 3, 4 and 9 more have". */
-function rowsText(rows: number[]): string {
-  if (rows.length === 1) return `Row ${rows[0]} has`;
-  if (rows.length === 2) return `Rows ${rows[0]} and ${rows[1]} have`;
-  if (rows.length === 3) return `Rows ${rows[0]}, ${rows[1]} and ${rows[2]} have`;
-  return `Rows ${rows[0]}, ${rows[1]} and ${rows.length - 2} more have`;
-}
-
-/** A cell as the board would show it: a day as "Thu 24 Dec". */
-function shown(cell: string, role: Role, dayFirst: boolean): string {
-  const day = role === "due" || role === "start" || role === "date" ? readDayText(cell, dayFirst) : null;
-  return day ? shortDay(day) : cell;
-}
-
-/** "8 January", read whichever way round. */
-function longDay(text: string, dayFirst: boolean): string {
-  const day = readDayText(text, dayFirst);
-  if (!day) return text;
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
-}
-
-/** The row the first card comes from. */
-function firstRow(sheet: Sheet, plan: SheetPlan): number {
-  const at = plan.roles.indexOf("title");
-  return (sheet.rows.find(({ cells }) => plan.keepUntitled || cells[at]) ?? sheet.rows[0]).number;
+/** One of the new board's fields as a field, for drawing a card with it. Its place and its options' names do for ids. */
+function asField(field: { name: string; type: BoardField["type"]; options: string[] }, place: number): BoardField {
+  const options = field.options.map((name, i) => ({ id: name, name, colour: BOARD_COLOURS[i % BOARD_COLOURS.length] }));
+  return { id: String(place), name: field.name, type: field.type, options };
 }

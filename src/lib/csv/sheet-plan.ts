@@ -51,16 +51,22 @@ export type SheetCard = {
   fields?: Record<string, FieldValue>;
 };
 
-export type SheetBoard = {
-  columns: { name: string; type: ColumnType }[];
-  fields: { name: string; type: SheetFieldType; options: string[] }[];
-  cards: SheetCard[];
+/** What the rows of a file came to. */
+export type SheetCards<Card> = {
+  cards: Card[];
   /** The cells that didn't fit what their column became. Each is in its card's notes instead. */
   inNotes: { row: number; heading: string; text: string }[];
   /** The rows with no title. */
   untitled: number[];
+  /** The rows whose title a card on the board has already. */
+  repeated: number[];
   /** How many rows are past the most one file can bring in. */
   left: number;
+};
+
+export type SheetBoard = SheetCards<SheetCard> & {
+  columns: { name: string; type: ColumnType }[];
+  fields: { name: string; type: SheetFieldType; options: string[] }[];
 };
 
 const MOST = { columns: 20, fields: 20, options: 50, labels: 50, items: 50, name: 40, title: 200, text: 500, notes: 20_000 };
@@ -119,9 +125,14 @@ export function askDayOrder(sheet: Sheet): string | null {
   return dayOrder(sheet.rows.flatMap(({ cells }) => cells)).example;
 }
 
+/** Whether the file writes the day before the month; null when nothing in it says. */
+export function readsDayFirst(sheet: Sheet): boolean | null {
+  return dayOrder(sheet.rows.flatMap(({ cells }) => cells)).dayFirst;
+}
+
 /** The first plan: what each column looks like, from its heading and what is in it. */
 export function guessPlan(sheet: Sheet, dayFirstHere = true): SheetPlan {
-  const dayFirst = dayOrder(sheet.rows.flatMap(({ cells }) => cells)).dayFirst ?? dayFirstHere;
+  const dayFirst = readsDayFirst(sheet) ?? dayFirstHere;
   const looks = sheet.headings.map((_, at) => fieldFor(sheet, at));
   const roles: Role[] = sheet.headings.map(() => "skip");
   const free = new Set(roles.keys());
@@ -145,9 +156,7 @@ export function guessPlan(sheet: Sheet, dayFirstHere = true): SheetPlan {
     if (at !== undefined) take(at, "column");
   }
   if (!roles.includes("title")) {
-    const words = [...free].filter((i) => looks[i] === "text" || looks[i] === "choice");
-    const most = Math.max(0, ...words.map((i) => valuesIn(sheet, i).length));
-    const at = words.find((i) => valuesIn(sheet, i).length >= most * 0.9) ?? [...free][0];
+    const at = likeTitles(sheet, [...free]);
     if (at !== undefined) take(at, "title");
   }
   let fields = 0;
@@ -160,6 +169,13 @@ export function guessPlan(sheet: Sheet, dayFirstHere = true): SheetPlan {
 
   const statusAt = roles.indexOf("column");
   return { roles, statuses: statusAt < 0 ? {} : guessStatuses(sheet, statusAt), dayFirst, keepUntitled: false };
+}
+
+/** Which of the columns `among` reads most like titles: words, and hardly any of them twice. */
+export function likeTitles(sheet: Sheet, among: number[]): number | undefined {
+  const words = among.filter((at) => ["text", "choice"].includes(fieldFor(sheet, at)));
+  const most = Math.max(0, ...words.map((at) => valuesIn(sheet, at).length));
+  return words.find((at) => valuesIn(sheet, at).length >= most * 0.9) ?? among[0];
 }
 
 /** What each thing a column says would mean as a board's column. */
@@ -177,10 +193,10 @@ const STATUS_WORDS: [ColumnType, RegExp][] = [
 ];
 
 const statusType = (status: string) => STATUS_WORDS.find(([, words]) => words.test(status))?.[0];
-const isKnownStatus = (status: string) => statusType(status) !== undefined;
+export const isKnownStatus = (status: string) => statusType(status) !== undefined;
 
 /** Whether at least `share` of what a column says are days, whichever way round. */
-function hasDays(sheet: Sheet, at: number, share: number): boolean {
+export function hasDays(sheet: Sheet, at: number, share: number): boolean {
   const cells = sheet.rows.map((row) => row.cells[at]).filter((cell) => !isBlankCell(cell));
   const days = cells.filter((cell) => readDayText(cell, true) ?? readDayText(cell, false));
   return days.length > 0 && days.length >= cells.length * share;
@@ -219,62 +235,99 @@ export function boardFromSheet(sheet: Sheet, plan: SheetPlan): SheetBoard {
     fields.push({ name, type: role, options: options.slice(0, MOST.options) });
   });
 
-  const board: SheetBoard = { columns: columns.map(({ name, type }) => ({ name, type })), fields, cards: [], inNotes: [], untitled: [], left: 0 };
-  const commas = sheet.headings.map((_, i) => usesCommaDecimals(sheet.rows.map((row) => row.cells[i])));
-  const labels = new Set<string>();
+  const commas = commaColumns(sheet);
+  const cards = readCards<SheetCard>(sheet, plan, { labels: [], titles: [] }, (card, i, cell) => {
+    const role = plan.roles[i];
+    if (role === "column") {
+      card.column = columns.findIndex((column) => column.status === lower(cell));
+      return true;
+    }
+    if (!isField(role)) return true;
+    const place = fieldAt.get(i)!;
+    const value = fieldValue(role, cell, plan.dayFirst, commas[i], fields[place].options);
+    if (value === undefined) return false;
+    if (value !== null) (card.fields ??= {})[place] = value;
+    return true;
+  });
+  return { columns: columns.map(({ name, type }) => ({ name, type })), fields, ...cards };
+}
+
+/** Whether each column of the file writes 1.234,50 for a thousand and something. */
+export function commaColumns(sheet: Sheet): boolean[] {
+  return sheet.headings.map((_, i) => usesCommaDecimals(sheet.rows.map((row) => row.cells[i])));
+}
+
+/**
+ * The file's rows as cards. The parts every card has are read here; `put` gives a cell of any other
+ * column its place on the card, and says false when it doesn't fit there, which sends it to the
+ * card's notes. `there` is what the board has already: its labels, and the titles of its cards.
+ */
+export function readCards<Card extends Pick<SheetCard, "title" | "notes" | "startOn" | "dueOn" | "labels" | "checklist">>(
+  sheet: Sheet,
+  plan: { roles: readonly string[]; dayFirst: boolean; keepUntitled: boolean; keepRepeated?: boolean },
+  there: { labels: readonly string[]; titles: readonly string[] },
+  put: (card: Card, at: number, cell: string) => boolean,
+): SheetCards<Card> {
+  const read: SheetCards<Card> = { cards: [], inNotes: [], untitled: [], repeated: [], left: 0 };
+  const titleAt = plan.roles.indexOf("title");
+  const labels = new Set(there.labels.map(lower));
+  const titles = new Set(there.titles.map(lower));
 
   for (const row of sheet.rows) {
-    const title = at("title") < 0 ? "" : row.cells[at("title")].replace(/\s+/g, " ");
+    const title = titleAt < 0 ? "" : row.cells[titleAt].replace(/\s+/g, " ");
     if (title === "") {
-      board.untitled.push(row.number);
+      read.untitled.push(row.number);
       if (!plan.keepUntitled) continue;
+    } else if (titles.has(lower(short(title, MOST.title)))) {
+      read.repeated.push(row.number);
+      if (!plan.keepRepeated) continue;
     }
-    if (board.cards.length === MAX_IMPORT_CARDS) {
-      board.left++;
+    if (read.cards.length === MAX_IMPORT_CARDS) {
+      read.left++;
       continue;
     }
 
-    const card: SheetCard = { title: short(title || "No title", MOST.title) };
+    const card = { title: short(title || "No title", MOST.title) } as Card;
     const notes: string[] = [];
     if (card.title !== title && title) notes.push(title);
-    const values: Record<string, FieldValue> = {};
 
     row.cells.forEach((cell, i) => {
       const role = plan.roles[i];
       if (role === "skip" || role === "title" || cell === "") return;
       if (role === "notes") return void notes.unshift(cell);
       if (isBlankCell(cell)) return;
-      const misfit = () => {
-        notes.push(`${sheet.headings[i]}: ${cell}`);
-        board.inNotes.push({ row: row.number, heading: sheet.headings[i], text: cell });
-      };
-      if (role === "column") {
-        card.column = columns.findIndex((column) => column.status === lower(cell));
-      } else if (role === "due" || role === "start") {
-        const day = readDayText(cell, plan.dayFirst);
-        if (!day) misfit();
-        else if (role === "due") card.dueOn = day;
-        else card.startOn = day;
-      } else if (role === "labels") {
-        const names = readList(cell);
-        for (const name of names) labels.add(lower(name));
-        if (labels.size > MOST.labels || names.some((name) => [...name].length > MOST.name)) misfit();
-        else card.labels = [...new Set([...(card.labels ?? []), ...names])];
-      } else if (role === "checklist") {
-        const items = readChecklist(cell);
-        if (items.length > MOST.items) misfit();
-        else card.checklist = items.map((item) => ({ ...item, text: short(item.text, MOST.title) }));
-      } else {
-        const value = fieldValue(role, cell, plan.dayFirst, commas[i], fields[fieldAt.get(i)!].options);
-        if (value === undefined) misfit();
-        else if (value !== null) values[fieldAt.get(i)!] = value;
+      const line = `${sheet.headings[i]}: ${cell}`;
+      if (role === "aside") return void notes.push(line);
+      if (!putPart(card, role, cell, plan.dayFirst, labels) || !put(card, i, cell)) {
+        notes.push(line);
+        read.inNotes.push({ row: row.number, heading: sheet.headings[i], text: cell });
       }
     });
     if (notes.length > 0) card.notes = short(notes.join("\n\n"), MOST.notes);
-    if (Object.keys(values).length > 0) card.fields = values;
-    board.cards.push(card);
+    read.cards.push(card);
   }
-  return board;
+  return read;
+}
+
+/** Gives a cell to the part of the card it is for. False when it doesn't fit; true for any other role. */
+function putPart(card: Partial<SheetCard>, role: string, cell: string, dayFirst: boolean, labels: Set<string>): boolean {
+  if (role === "due" || role === "start") {
+    const day = readDayText(cell, dayFirst);
+    if (!day) return false;
+    card[role === "due" ? "dueOn" : "startOn"] = day;
+  } else if (role === "labels") {
+    const names = readList(cell);
+    if (names.some((name) => [...name].length > MOST.name)) return false;
+    const all = new Set([...labels, ...names.map(lower)]);
+    if (all.size > MOST.labels) return false;
+    for (const name of all) labels.add(name);
+    card.labels = [...new Set([...(card.labels ?? []), ...names])];
+  } else if (role === "checklist") {
+    const items = readChecklist(cell);
+    if (items.length > MOST.items) return false;
+    card.checklist = items.map((item) => ({ ...item, text: short(item.text, MOST.title) }));
+  }
+  return true;
 }
 
 /** The board's columns, from what is not started on the left to what is finished on the right. */
@@ -302,7 +355,7 @@ function columnsFor(sheet: Sheet, plan: SheetPlan, statuses: string[]) {
 }
 
 /** A cell as a field's value; null for an unticked box, undefined when it doesn't fit. */
-function fieldValue(
+export function fieldValue(
   type: SheetFieldType,
   cell: string,
   dayFirst: boolean,

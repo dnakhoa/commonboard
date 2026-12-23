@@ -9,12 +9,15 @@ import { everyRow } from "./every-row";
 import { BOARD_FIELD_COLUMNS, toBoardFields } from "./fields";
 import { listBoardPeople } from "./sharing";
 
-/** What `readCardsCsv` and `boardToCsv` need of a board, or null when it is out of reach. */
-export async function getCsvBoard(db: Db, boardId: string): Promise<(CsvBoard & { timeZone: string }) | null> {
+/** What a board gives a spreadsheet its meaning by, or null when it is out of reach. */
+export async function getCsvBoard(
+  db: Db,
+  boardId: string,
+): Promise<(CsvBoard & { timeZone: string; canEdit: boolean }) | null> {
   const { data, error } = await db
     .from("boards")
     .select(
-      `id, workspaces(time_zone), board_columns(id, name), board_labels(id, name), board_fields(${BOARD_FIELD_COLUMNS})`,
+      `id, workspaces(time_zone), board_columns(id, name, type), board_labels(id, name, colour), board_fields(${BOARD_FIELD_COLUMNS})`,
     )
     .eq("id", boardId)
     .order("position", { referencedTable: "board_columns" })
@@ -30,7 +33,29 @@ export async function getCsvBoard(db: Db, boardId: string): Promise<(CsvBoard & 
     fields: toBoardFields(data.board_fields),
     people: people.map(({ id, name, email }) => ({ id, name, email })),
     timeZone: data.workspaces.time_zone,
+    // A workspace admin who isn't on the board's list owns it all the same.
+    canEdit: people.find((person) => person.isMe)?.role !== "viewer",
   };
+}
+
+/** A board for a spreadsheet's cards to go on, by the code in its link, or null when it is out of reach. */
+export async function getSheetTarget(db: Db, code: string) {
+  const { data: board, error } = await db
+    .from("boards")
+    .select("id, code, name, icon, archived_at")
+    .eq("code", code)
+    .maybeSingle();
+  if (error) throw error;
+  if (!board) return null;
+  const [target, cards] = await Promise.all([
+    getCsvBoard(db, board.id),
+    everyRow((from, to) =>
+      db.from("cards").select("title").eq("board_id", board.id).is("archived_at", null).order("id").range(from, to),
+    ),
+  ]);
+  if (!target) return null;
+  const { id, name, icon, archived_at } = board;
+  return { ...target, id, code: board.code, name, icon, isArchived: archived_at !== null, titles: cards.map((card) => card.title) };
 }
 
 /**

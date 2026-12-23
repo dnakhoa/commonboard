@@ -1,24 +1,25 @@
 import { CardTile } from "@/components/card-tile";
-import { BOARD_COLOURS } from "@/lib/boards/colours";
-import { COLUMN_TYPES } from "@/lib/boards/column-types";
-import { type BoardField, fieldFacts } from "@/lib/boards/fields";
+import { BOARD_COLOURS, type BoardColour } from "@/lib/boards/colours";
+import { COLUMN_TYPES, type ColumnType } from "@/lib/boards/column-types";
+import { type BoardField, type FieldValues, fieldFacts } from "@/lib/boards/fields";
 import { cardFace } from "@/lib/cards/card-face";
-import type { SheetBoard } from "@/lib/csv/sheet-plan";
+import type { SheetCard } from "@/lib/csv/sheet-plan";
+import "./sheet.css";
 
 /** The most cards a small column draws; the number beside its name has them all. */
 const MOST_DRAWN = 7;
 
-/** The board a spreadsheet would make, small: its columns, and how many cards land in each. */
-export function SmallBoard({ board }: { board: SheetBoard }) {
-  const firstToDo = Math.max(0, board.columns.findIndex((column) => column.type === "todo"));
-  const counts = board.columns.map((_, i) => board.cards.filter((card) => (card.column ?? firstToDo) === i).length);
+type SmallColumn = { name: string; type: ColumnType };
+
+/** A board drawn small: its columns, and how many of the file's cards land in each. */
+export function SmallBoard({ heading, columns, counts }: { heading: string; columns: SmallColumn[]; counts: number[] }) {
   return (
     <section className="flex min-w-0 flex-col gap-2">
-      <h2 className="text-[15px] leading-5 font-semibold">The board it makes</h2>
+      <h2 className="text-[15px] leading-5 font-semibold">{heading}</h2>
       <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
-        {board.columns.map((column, i) => (
+        {columns.map((column, i) => (
           <li
-            key={column.name}
+            key={i}
             className="flex min-h-[112px] w-[108px] flex-none flex-col gap-2 rounded-[14px] bg-lane p-2 shadow-[inset_0_0_0_1px_var(--color-lane-line)]"
           >
             <span className="flex items-center gap-[6px] px-[2px] pt-[2px]">
@@ -50,15 +51,24 @@ export function SmallBoard({ board }: { board: SheetBoard }) {
 }
 
 /** The first card as it will look on the board. */
-export function FirstCard({ board, row }: { board: SheetBoard; row: number }) {
-  const [card] = board.cards;
-  const column = board.columns[card.column ?? 0] ?? board.columns[0];
-  const fields: BoardField[] = board.fields.map((field, i) => ({
-    id: String(i),
-    name: field.name,
-    type: field.type,
-    options: field.options.map((name, n) => ({ id: name, name, colour: BOARD_COLOURS[n % BOARD_COLOURS.length] })),
-  }));
+export function FirstCard({
+  card,
+  column,
+  row,
+  fields,
+  values,
+  colourOf = () => undefined,
+  nameOf = () => undefined,
+}: {
+  card: Omit<SheetCard, "column" | "fields">;
+  column: SmallColumn;
+  row: number;
+  fields: BoardField[];
+  values: FieldValues;
+  /** The colour a label has on the board already. */
+  colourOf?: (label: string) => BoardColour | undefined;
+  nameOf?: (personId: string) => string | undefined;
+}) {
   return (
     <section className="flex flex-col gap-2">
       <h2 className="text-[15px] leading-5 font-semibold">Your first card</h2>
@@ -72,14 +82,12 @@ export function FirstCard({ board, row }: { board: SheetBoard; row: number }) {
           variant="board"
           title={card.title}
           face={cardFace({ finishedAt: null, dueOn: card.dueOn ?? null }, column, "UTC")}
-          labels={card.labels?.map((name, i) => ({ id: name, name, colour: BOARD_COLOURS[i % BOARD_COLOURS.length] }))}
-          facts={fieldFacts(fields, card.fields ?? {}, () => undefined)}
+          labels={card.labels?.map((name, i) => ({ id: name, name, colour: colourOf(name) ?? BOARD_COLOURS[i % BOARD_COLOURS.length] }))}
+          facts={fieldFacts(fields, values, nameOf)}
           checklist={card.checklist && { done: card.checklist.filter((item) => item.done).length, total: card.checklist.length }}
         />
       </div>
-      {card.notes && (
-        <p className="line-clamp-2 text-[13px] leading-[18px] text-ink-muted">Its notes will say “{card.notes}”.</p>
-      )}
+      {card.notes && <p className="line-clamp-2 text-[13px] leading-[18px] text-ink-muted">Its notes will say “{card.notes}”.</p>}
     </section>
   );
 }
