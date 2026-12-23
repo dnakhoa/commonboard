@@ -99,10 +99,10 @@ export const addCard = tool({
     "Adds one card to a board, with anything known about it. It goes to the foot of the board's first to-do column unless a column is named. Search first if the card may already exist.",
   input: z.object({
     board: BOARD,
-    title: TITLE.describe("What will be true when it's done, in the person's words."),
+    title: TITLE.describe('What to do, short and in the person\'s words: "Order potting mix".'),
     column: z.string().max(80).optional().describe("The column's name, or a type like doing."),
     notes: NOTES.optional().describe("Plain text."),
-    due: DAY.optional(),
+    due: DAY.optional().describe('The last day it can be done, like "2026-12-24". "Before Sunday" is Saturday.'),
     starts: DAY.optional().describe("The day work on it starts."),
     checklist: z.array(ITEM).max(50).optional(),
     links: z.array(z.string().max(2000)).max(30).optional().describe("Web addresses or DOIs."),
