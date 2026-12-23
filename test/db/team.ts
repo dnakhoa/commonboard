@@ -1,6 +1,7 @@
 // Ready-made boards and people for database tests that start from "a team with a board".
 
 import { type Board, createBoard, getBoard } from "../../src/server/boards";
+import { shareBoard } from "../../src/server/sharing";
 import { ensureMyWorkspace } from "../../src/server/workspaces";
 import { seedPerson, seedWorkspaceMember } from "./harness";
 
@@ -20,6 +21,16 @@ export async function boardWithTeam() {
   const created = await createBoard(member.db, workspace.id, "Open day");
   const board = (await getBoard(member.db, created.code)) as Board;
   return { admin, member, otherMember, stranger, workspace, board };
+}
+
+/** That board with its maker as `owner`, an `editor` and a `viewer` on it, and everyone kept off it. */
+export async function sharedBoard() {
+  const { member: owner, otherMember: editor, admin, stranger, workspace, board } = await boardWithTeam();
+  const viewer = await seedPerson("viewer");
+  await ensureMyWorkspace(viewer.db);
+  await shareBoard(owner.db, board.id, editor.email, "editor");
+  await shareBoard(owner.db, board.id, viewer.email, "viewer");
+  return { owner, editor, viewer, admin, stranger, workspace, board };
 }
 
 /** The refusal's message, or undefined when the call went through. */

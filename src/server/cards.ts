@@ -142,6 +142,17 @@ export async function setCardDue(db: Db, cardId: string, due: string | null): Pr
 }
 
 /**
+ * Gives a card to `personId`, or to nobody when it's null. They must be on the card's board, as an
+ * editor or a viewer; the owner and editors may assign. Throws someone who isn't on the board or a
+ * card out of reach (P0002), written for people. The person is told, unless they did it themselves.
+ */
+export async function setCardAssignee(db: Db, cardId: string, personId: string | null): Promise<void> {
+  // The generated type has no null for an argument; the function takes one and clears the person.
+  const { error } = await db.rpc("set_card_assignee", { target_card: cardId, person: personId as string });
+  if (error) throw error;
+}
+
+/**
  * Puts a card back where its last move took it from. Given `moveId`, undoes only that move.
  * Throws a refusal written for people (55000) when the card has moved since, its old column
  * has been removed, or it hasn't been moved.
@@ -160,7 +171,10 @@ export type CardHistoryEntry = {
   fromColumn: string | null;
   /** The column the card was made in or went to, as it was named then. */
   toColumn: string | null;
-  /** For a change of field or a focus: which field ("due_on", "start_on", "title", "minutes"). */
+  /**
+   * For a change of field or a focus: which field ("due_on", "start_on", "title", "assignee",
+   * "minutes"). An assignee's values are the person's name as it was then, null for nobody.
+   */
   field: string | null;
   oldValue: string | null;
   newValue: string | null;
