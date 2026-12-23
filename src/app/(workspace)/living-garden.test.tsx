@@ -3,7 +3,9 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type Garden, gardenAt } from "@/lib/home/garden-life";
+import { moonFace } from "@/lib/home/moon";
 import { LivingGarden } from "./living-garden";
+import { RAKED_MS } from "./raked-sand";
 
 vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -93,6 +95,56 @@ describe("LivingGarden", () => {
     await fadeOut();
     expect(has(".lg-rain")).toBe(false);
     expect(has(".lg-grey")).toBe(false);
+  });
+
+  it("has frost on the ground on a frosty morning only", async () => {
+    await open(find(WINTER, ({ frost }) => frost));
+    expect(has('img[src$="/frost.svg"]')).toBe(true);
+    await open(SUMMER);
+    await fadeOut();
+    expect(has('img[src$="/frost.svg"]')).toBe(false);
+  });
+
+  it("hangs tonight's moon, turned the way it is seen from there", async () => {
+    const moon = () => page.querySelector(".zs-moon");
+    await open(Date.parse("2026-12-24T09:00:00Z"));
+    expect(moon()?.getAttribute("src")).toContain("/moon-full.svg");
+    // A half moon that is growing: lit on the left in Auckland, on the right in London.
+    const growing = Date.parse("2026-12-16T09:00:00Z");
+    expect(moonFace(gardenAt(new Date(growing), ZONE).moon)).toBe("half");
+    await open(growing);
+    expect(moon()?.classList.contains("lg-turned")).toBe(false);
+    await act(async () => root.render(<LivingGarden served={growing} timeZone="Europe/London" />));
+    expect(moon()?.classList.contains("lg-turned")).toBe(true);
+    // And none at all when it is new.
+    await open(Date.parse("2026-12-09T01:00:00Z"));
+    expect(moon()).toBeNull();
+  });
+
+  it("stands something in the garden on its few days", async () => {
+    await open(Date.parse("2026-12-24T00:00:00Z"));
+    expect(has('img[src$="/pohutukawa-small.svg"]')).toBe(true);
+    await open(Date.parse("2027-01-04T00:00:00Z"));
+    expect(has('img[src*="pohutukawa-small"]')).toBe(false);
+  });
+
+  it("rakes a ripple in the sand where it is clicked, which goes by itself", async () => {
+    await open(SUMMER);
+    const sand = page.querySelector<HTMLElement>(".lg-sand")!;
+    // The stage at three screen pixels per art pixel.
+    vi.spyOn(sand, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 1440, 69));
+    const click = (clientX: number, clientY: number) =>
+      act(async () => sand.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX, clientY })));
+    const ripples = () => page.querySelectorAll(".lg-raked > svg");
+
+    await click(900, 30);
+    expect(ripples()).toHaveLength(1);
+    // Its middle, thirteen art pixels in from its left edge, is on art pixel 300.
+    expect((ripples()[0] as unknown as HTMLElement).style.left).toContain("287");
+    for (let n = 0; n < 9; n++) await click(600 + n * 30, 30);
+    expect(ripples().length).toBeLessThanOrEqual(5);
+    await pass(RAKED_MS);
+    expect(ripples()).toHaveLength(0);
   });
 
   it("rests while the tab is hidden: nothing moves and no timer runs", async () => {

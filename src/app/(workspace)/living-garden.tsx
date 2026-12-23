@@ -1,14 +1,26 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { at, GardenScene, Lit } from "@/components/pixel-art/garden-scene";
+import { Art, at, GardenScene, Lit } from "@/components/pixel-art/garden-scene";
 import { useShowing } from "@/components/use-showing";
 import { type Falling, gardenAt, nextQuarter } from "@/lib/home/garden-life";
+import { type Moon, moonFace } from "@/lib/home/moon";
+import { GARDEN_DAYS } from "./garden-days";
 import { VISITORS } from "./garden-visitors";
 import { Mist, Shower } from "./garden-weather";
+import { RakedSand } from "./raked-sand";
 import "./living-garden.css";
 
 const FALLING: Falling[] = ["rain", "snow"];
+
+/** On a summer night more fireflies join the scene's own four: where each starts, and its delay. */
+const FIREFLIES: [x: number, y: number, delay: string][] = [
+  [280, 54, "-3.1s"],
+  [312, 45, "-7.4s"],
+  [350, 55, "-1.3s"],
+  [388, 50, "-5.6s"],
+  [431, 52, "-8.7s"],
+];
 
 /**
  * Home's garden through the year: its tree is the season's, somebody may be visiting, and the day
@@ -58,9 +70,11 @@ export function LivingGarden({
         className={`zs lg-${garden.season} lg-${garden.air}`}
       >
         <GardenScene
+          moon={<TonightsMoon moon={garden.moon} south={garden.south} />}
           ground={
             <>
               <Lit name="ground" width={480} height={80} className="zs-in inset-0" style={{ animationDelay: "0.2s" }} />
+              <RakedSand />
               <Lit
                 name={`tree-${garden.season}`}
                 width={68}
@@ -68,15 +82,23 @@ export function LivingGarden({
                 className="zs-in"
                 style={{ ...at(394, 13, 68, 53), animationDelay: "0.2s" }}
               />
+              <Passing here={garden.frost}>
+                <Lit name="frost" width={480} height={80} className="inset-0" />
+              </Passing>
             </>
           }
         >
+          {garden.day && <span className="zs-group">{GARDEN_DAYS[garden.day]}</span>}
           {VISITORS.map(({ name, brief, drawing }) => (
             <Passing key={name} here={garden.visitor === name} turn={brief ? garden.quarter : undefined}>
               {drawing}
             </Passing>
           ))}
           {children}
+          {garden.season === "summer" &&
+            FIREFLIES.map(([x, y, animationDelay]) => (
+              <span key={x} className="zs-fly" style={{ ...at(x, y, 1, 1), animationDelay }} />
+            ))}
           <Passing here={garden.air === "mist"}>
             <Mist />
           </Passing>
@@ -88,6 +110,26 @@ export function LivingGarden({
         </GardenScene>
       </div>
     </>
+  );
+}
+
+/**
+ * The moon as it is tonight, in the sun's place. It is drawn lit from the left, as a growing moon
+ * is from the south of the world and a shrinking one from the north; otherwise it is turned
+ * round. A full moon has no lit side to turn, only its seas, so those keep to the hemisphere.
+ */
+function TonightsMoon({ moon, south }: { moon: Moon; south: boolean }) {
+  const face = moonFace(moon);
+  if (!face) return null;
+  const turned = face === "full" ? !south : moon.waxing !== south;
+  return (
+    <Art
+      name={face === "crescent" ? "garden/moon" : `garden/moon-${face}`}
+      width={16}
+      height={16}
+      className={`zs-moon ${turned ? "lg-turned" : ""}`}
+      style={at(381, 16, 16, 16)}
+    />
   );
 }
 

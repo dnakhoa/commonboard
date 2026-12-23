@@ -60,6 +60,80 @@
   animation-duration: 5s !important;
 }
 
+/* Fireflies are for summer nights. */
+.zs.lg-spring .zs-fly,
+.zs.lg-autumn .zs-fly,
+.zs.lg-winter .zs-fly {
+  display: none;
+}
+.lg-turned {
+  transform: scaleX(-1);
+}
+/* Matariki's nine stars, out only when it is dark, brighter and fainter as stars are. */
+.lg-matariki {
+  display: none;
+  animation: lg-twinkle 7s steps(1) infinite;
+}
+[data-light="night"] .lg-matariki,
+html.dark .lg-matariki {
+  display: block;
+}
+@keyframes lg-twinkle {
+  0%, 60% { opacity: 1; }
+  61%, 74% { opacity: 0.7; }
+  75%, 100% { opacity: 1; }
+}
+
+/* The sand can be raked: a click leaves three rings round it, which spread, hold and fade
+   (raked-sand.tsx). They are cut to the open sand, so they run behind the rocks and the lantern
+   and stop at the pond. Everything else in the garden lets a click through. */
+.lg-sand {
+  pointer-events: auto;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.lg-raked {
+  --sand: #e9e1ce;
+  --line: #d2c6a8;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask-size: calc(var(--u) * 480) calc(var(--u) * 80);
+  mask-size: calc(var(--u) * 480) calc(var(--u) * 80);
+  -webkit-mask-position: 0 calc(var(--u) * -57);
+  mask-position: 0 calc(var(--u) * -57);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+/* The sand's two colours at each time, as scripts/pixel-art.mjs works them out. */
+[data-light="dawn"] .lg-raked {
+  --sand: #ebdccb;
+  --line: #d7c6ab;
+}
+[data-light="dusk"] .lg-raked {
+  --sand: #a89595;
+  --line: #9c8782;
+}
+[data-light="night"] .lg-raked,
+html.dark .lg-raked {
+  --sand: #747982;
+  --line: #696d73;
+}
+.lg-raked > svg {
+  position: absolute;
+  animation: lg-raked 5s linear forwards;
+}
+.lg-raked g {
+  animation: lg-ring 0.1s steps(1) backwards;
+}
+@keyframes lg-raked {
+  0%, 55% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes lg-ring {
+  from { opacity: 0; }
+}
+
 /* A visitor's two drawings, one at a time. */
 .lg-frames > .zs-lit {
   position: absolute;
@@ -289,7 +363,8 @@ html.dark .lg-sheet {
   );
 }
 
-/* Less motion: a visitor sits still in its place, and there is no weather. */
+/* Less motion: a visitor sits still in its place, there is no weather, and raked sand is simply
+   raked, then not. */
 @media (prefers-reduced-motion: reduce) {
   .lg-passing,
   .lg-tui,
@@ -298,7 +373,10 @@ html.dark .lg-sheet {
   .lg-stopped,
   .lg-dragonfly,
   .lg-frames > .lg-a,
-  .lg-frames > .lg-b {
+  .lg-frames > .lg-b,
+  .lg-matariki,
+  .lg-raked > svg,
+  .lg-raked g {
     animation: none;
   }
   .lg-stopped {
