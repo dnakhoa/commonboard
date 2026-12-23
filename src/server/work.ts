@@ -6,6 +6,7 @@ import type { BoardColour } from "@/lib/boards/colours";
 import type { ColumnType } from "@/lib/boards/column-types";
 import type { Db } from "@/lib/supabase/db";
 import { bringBackRepeatingCards, type CardRepeat } from "./cards";
+import { listBoardPeople } from "./sharing";
 
 export type WorkCard = {
   id: string;
@@ -97,15 +98,21 @@ export type AddTarget = {
 
 /**
  * Where a card added from Home can go: for each board the person can open, oldest first, its
- * leftmost to-do column, or its leftmost column when it has no to-do column.
+ * leftmost to-do column, or its leftmost column when it has no to-do column. Archived boards and
+ * boards the person only reads take no cards, so they are left out.
  */
 export async function listAddTargets(db: Db): Promise<AddTarget[]> {
-  const { data, error } = await db
-    .from("board_columns")
-    .select("id, name, type, position, boards!inner(id, code, name, icon, colour, created_at)");
+  const [{ data, error }, { people }] = await Promise.all([
+    db
+      .from("board_columns")
+      .select("id, name, type, position, boards!inner(id, code, name, icon, colour, created_at, archived_at)")
+      .is("boards.archived_at", null),
+    listBoardPeople(db),
+  ]);
   if (error) throw error;
 
-  const ordered = data.toSorted(
+  const onlyRead = new Set(people.filter((one) => one.isMe && one.role === "viewer").map((one) => one.boardId));
+  const ordered = data.filter((column) => !onlyRead.has(column.boards.id)).toSorted(
     (a, b) =>
       compare(a.boards.created_at, b.boards.created_at) ||
       compare(a.boards.id, b.boards.id) ||

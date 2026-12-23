@@ -3,14 +3,14 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { boardPath } from "@/lib/boards/board-link";
-import type { ColumnType } from "@/lib/boards/column-types";
 import { BOARD_TEMPLATES, boardTemplate } from "@/lib/boards/templates";
 import { cleanName } from "@/lib/people/person";
+import type { SearchIndex } from "@/lib/search/answers";
 import type { Db } from "@/lib/supabase/db";
 import { createRequestDb } from "@/lib/supabase/server";
 import { createBoard } from "@/server/boards";
+import { readSearchIndex } from "@/server/search";
 import { signOut } from "@/server/sign-in";
-import { listMyWork } from "@/server/work";
 import { ensureMyWorkspace } from "@/server/workspaces";
 
 export async function signOutAction() {
@@ -71,45 +71,7 @@ export async function startFirstBoardAction(_previous: FirstRunState, form: Form
   redirect(boardPath(board));
 }
 
-export type SearchEntry = {
-  kind: "board" | "card";
-  label: string;
-  href: string;
-  /** The board's icon for a board; for a card, its column's type colours its dot. */
-  icon: string | null;
-  columnType: ColumnType | null;
-  /** Where it is: "Board" or "PhD Year 1 · Doing". */
-  where: string;
-};
-
-/** Every board and card the person can open, shared ones too, for the search box to filter. */
-export async function searchIndexAction(): Promise<SearchEntry[]> {
-  const db = await createRequestDb();
-  const workspace = await ensureMyWorkspace(db);
-  const work = await listMyWork(db, workspace.id);
-  const { data: boards, error } = await db
-    .from("boards")
-    .select("code, name, icon")
-    .is("archived_at", null)
-    .order("created_at");
-  if (error) throw error;
-
-  return [
-    ...boards.map((board) => ({
-      kind: "board" as const,
-      label: board.name,
-      href: boardPath(board),
-      icon: board.icon,
-      columnType: null,
-      where: "Board",
-    })),
-    ...work.map((card) => ({
-      kind: "card" as const,
-      label: card.title,
-      href: boardPath(card.board),
-      icon: card.board.icon,
-      columnType: card.column.type,
-      where: `${card.board.name} · ${card.column.name}`,
-    })),
-  ];
+/** Every board and card the person can open, shared ones too, for Search to answer from. */
+export async function searchIndexAction(): Promise<SearchIndex> {
+  return readSearchIndex(await createRequestDb());
 }

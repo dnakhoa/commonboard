@@ -37,13 +37,16 @@ done carefully underneath: how a card moves, what counts as done, and what the b
 - Labels on cards, and a board filter by label that you can share as a link.
 - Archive a card or a whole board, and restore it later.
 - A card limit on any column, shown as a warning when the column goes over.
-- Drag and drop, with undo.
+- Drag and drop, with undo. Select several cards with Shift-click or X to move, label, date or
+  archive them together.
+- What an agent changes while a board is open says so on the card, with undo for a move.
 - Board, List, Calendar and Timeline views of the same cards.
 - Home: My Day, This evening, Someday, and Close the day. If you skip closing a day, Home offers
   that day's unfinished picks back for a week: bring them to today, send them to Someday or let
   them go.
 - Cards that come back a set number of days after you finish them.
-- Search across cards and boards, and a few keyboard shortcuts.
+- Search that finds cards and boards, and does things to them: type "movers done", "carpet friday"
+  or "lease my day". Whatever you type can also become a card. And a few keyboard shortcuts.
 - An open page keeps up by itself with what other people, your other screens and agents change.
 - Sharing a board by email. People can edit it or only view it, see only that board, and can
   leave it. Its maker changes its columns and decides who's on it.

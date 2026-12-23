@@ -189,6 +189,9 @@ function PanelBody({
   const [readAt, setReadAt] = useState(() => new Date(0));
   const [version, setVersion] = useState(0);
 
+  // Search then offers what comes next for this one.
+  useEffect(() => rememberCard(card.id), [card.id]);
+
   // Read again whenever the card changes here or elsewhere, so the history stays true.
   useEffect(() => {
     let stale = false;

@@ -22,7 +22,9 @@ import { answered } from "@/lib/answered";
 import { COLUMN_TYPES, columnTypeNote } from "@/lib/boards/column-types";
 import { chosenLabels, labelParam, showsUnder } from "@/lib/boards/labels";
 import { isDay, shortDay, todayIn } from "@/lib/calendar/calendar";
+import { CARD_FINISHED_EVENT, type CardFinished } from "@/lib/cards/finished-event";
 import { NEW_CARD_EVENT } from "@/lib/new-card-event";
+import { rememberCard } from "@/lib/search/last-card";
 import { cardFace } from "@/lib/cards/card-face";
 import { cardsText, type MoveTarget, movedText, withCardsMoved } from "@/lib/cards/card-moves";
 import { backText, repeatDots, repeatText } from "@/lib/cards/repeats";
@@ -140,7 +142,7 @@ export function BoardColumns({
   const selected = showing.filter((card) => selection.includes(card.id));
   // The cards the last drop finishes. They are celebrated when they land.
   const arriving = useRef<string[]>([]);
-  const drag = useCardDrag({
+  const { held, cardRef, ...drag } = useCardDrag({
     lanes,
     heldWith: (cardId) =>
       selection.includes(cardId) ? selected.map((card) => card.id) : [cardId],
@@ -271,6 +273,7 @@ export function BoardColumns({
     setProblems((current) => without(current, ids));
     setSelection([]);
     cranes.leave(ids);
+    if (ids.length === 1) rememberCard(ids[0]);
     dismissToast();
     startTransition(async () => {
       show({ kind: "move", ids, target });
@@ -464,6 +467,11 @@ export function BoardColumns({
     }
   });
 
+  const onFinished = useEffectEvent((event: Event) => {
+    const { cardId, columnId } = (event as CustomEvent<CardFinished>).detail;
+    celebrate([cardId], columnId);
+  });
+
   const onNewCard = useEffectEvent(() => {
     if (canEdit && mode === "board") startNewCard();
   });
@@ -481,10 +489,13 @@ export function BoardColumns({
   useEffect(() => {
     window.addEventListener("keydown", onKeyDown);
     const newCard = () => onNewCard();
+    const cardFinished = (event: Event) => onFinished(event);
     window.addEventListener(NEW_CARD_EVENT, newCard);
+    window.addEventListener(CARD_FINISHED_EVENT, cardFinished);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener(NEW_CARD_EVENT, newCard);
+      window.removeEventListener(CARD_FINISHED_EVENT, cardFinished);
     };
   }, []);
 
@@ -708,7 +719,7 @@ export function BoardColumns({
         </>
       )}
 
-      {canEdit && mode === "board" && selected.length > 0 && !drag.held && (
+      {canEdit && mode === "board" && selected.length > 0 && !held && (
         <SelectionBar
           cards={selected}
           columns={columns}
@@ -722,9 +733,9 @@ export function BoardColumns({
         />
       )}
 
-      {drag.held && (
-        <CardHand ref={drag.cardRef} held={drag.held}>
-          {tileInHand(drag.held.id)}
+      {held && (
+        <CardHand ref={cardRef} held={held}>
+          {tileInHand(held.id)}
         </CardHand>
       )}
 

@@ -8,7 +8,7 @@ import { NEW_CARD_EVENT } from "@/lib/new-card-event";
 
 const ANYWHERE: [string, string[]][] = [
   ["New card", ["N"]],
-  ["Search", ["/", "⌘K"]],
+  ["Search, or say what to do", ["/", "⌘K"]],
   ["Go to Home", ["G", "H"]],
   ["Go to Calendar", ["G", "C"]],
   ["Go to List", ["G", "L"]],
@@ -22,6 +22,8 @@ const ON_A_CARD: [string, string[]][] = [
   ["Due date", ["D"]],
   ["Add to My Day", ["T"]],
   ["Start a 25-min focus", ["F"]],
+  ["Select it, and others", ["X"]],
+  ["Select with the mouse", ["⇧", "Click"]],
 ];
 
 /**
