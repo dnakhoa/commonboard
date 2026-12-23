@@ -6,6 +6,7 @@ import type { BoardColour } from "@/lib/boards/colours";
 import type { ColumnType } from "@/lib/boards/column-types";
 import type { Db } from "@/lib/supabase/db";
 import { bringBackRepeatingCards, type CardRepeat } from "./cards";
+import { everyRow } from "./every-row";
 import { listBoardPeople } from "./sharing";
 
 export type WorkCard = {
@@ -39,16 +40,19 @@ export type WorkCard = {
 export async function listMyWork(db: Db, workspaceId: string): Promise<WorkCard[]> {
   // Repeating cards whose day has come go back before the work is read.
   await bringBackRepeatingCards(db, workspaceId);
-  const { data, error } = await db
-    .from("cards")
-    .select(
-      "id, title, finished_at, due_on, start_on, assignee_id, repeats, repeat_days, comes_back_on, position, card_checklist_items(done), board_columns!cards_column_id_board_id_fkey!inner(id, name, type, position), boards!inner(id, code, name, icon, colour, created_at)",
-    )
-    .is("boards.archived_at", null)
-    .is("archived_at", null);
-  if (error) throw error;
+  const rows = await everyRow((from, to) =>
+    db
+      .from("cards")
+      .select(
+        "id, title, finished_at, due_on, start_on, assignee_id, repeats, repeat_days, comes_back_on, position, card_checklist_items(done), board_columns!cards_column_id_board_id_fkey!inner(id, name, type, position), boards!inner(id, code, name, icon, colour, created_at)",
+      )
+      .is("boards.archived_at", null)
+      .is("archived_at", null)
+      .order("id")
+      .range(from, to),
+  );
 
-  return data
+  return rows
     .toSorted(
       (a, b) =>
         compare(a.boards.created_at, b.boards.created_at) ||

@@ -4,6 +4,7 @@
 
 import type { SearchIndex } from "@/lib/search/answers";
 import type { Db } from "@/lib/supabase/db";
+import { everyRow } from "./every-row";
 import { listBoardPeople } from "./sharing";
 
 export async function readSearchIndex(db: Db): Promise<SearchIndex> {
@@ -14,16 +15,19 @@ export async function readSearchIndex(db: Db): Promise<SearchIndex> {
       .is("archived_at", null)
       .order("created_at")
       .order("position", { referencedTable: "board_columns" }),
-    db
-      .from("cards")
-      .select("id, title, board_id, column_id, due_on, assignee_id, boards!inner(archived_at)")
-      .is("archived_at", null)
-      .is("boards.archived_at", null)
-      .order("position"),
+    everyRow((from, to) =>
+      db
+        .from("cards")
+        .select("id, title, board_id, column_id, due_on, assignee_id, boards!inner(archived_at)")
+        .is("archived_at", null)
+        .is("boards.archived_at", null)
+        .order("position")
+        .order("id")
+        .range(from, to),
+    ),
     listBoardPeople(db),
   ]);
   if (boards.error) throw boards.error;
-  if (cards.error) throw cards.error;
 
   return {
     boards: boards.data.map(({ id, code, name, icon, board_columns }) => {
@@ -38,7 +42,7 @@ export async function readSearchIndex(db: Db): Promise<SearchIndex> {
         people: on.map((person) => ({ id: person.id, name: person.name ?? person.email, isMe: person.isMe })),
       };
     }),
-    cards: cards.data.map((card) => ({
+    cards: cards.map((card) => ({
       id: card.id,
       title: card.title,
       boardId: card.board_id,

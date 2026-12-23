@@ -8,7 +8,7 @@ import {
   signedOutDb,
   uniqueEmail,
 } from "../../test/db/harness";
-import { confirmSignIn, sendSignInLink, signInWithCode, signOut } from "./sign-in";
+import { confirmSignIn, sendSignInLink, signInWithCode, signOut, signOutEverywhere } from "./sign-in";
 import { ensureMyWorkspace } from "./workspaces";
 
 const APP = "http://localhost:3000";
@@ -175,6 +175,33 @@ describe("signing out", () => {
     await signOut(mai.db);
 
     await expect(ensureMyWorkspace(mai.db)).rejects.toThrow();
+  });
+
+  /** The same person, signed in on a second device. */
+  async function onAnotherDevice(email: string) {
+    const link = await seedDb().auth.admin.generateLink({ type: "magiclink", email });
+    if (link.error) throw link.error;
+    const device = signedOutDb();
+    await device.auth.verifyOtp({ type: "magiclink", token_hash: link.data.properties.hashed_token });
+    return device;
+  }
+
+  it("leaves the person's other devices signed in", async () => {
+    const mai = await seedPerson("two-devices");
+    const phone = await onAnotherDevice(mai.email);
+
+    await signOut(mai.db);
+
+    expect((await phone.auth.refreshSession()).error).toBeNull();
+  });
+
+  it("ends every session when asked to", async () => {
+    const mai = await seedPerson("lost-phone");
+    const phone = await onAnotherDevice(mai.email);
+
+    await signOutEverywhere(mai.db);
+
+    expect((await phone.auth.refreshSession()).error).not.toBeNull();
   });
 });
 

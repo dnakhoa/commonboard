@@ -5,7 +5,7 @@ import { personFromClaims } from "@/lib/people/person";
 import { createRequestDb } from "@/lib/supabase/server";
 import { readMySettings } from "@/server/settings";
 import { ensureMyWorkspace } from "@/server/workspaces";
-import { signOutAction } from "../actions";
+import { signOutAction, signOutEverywhereAction } from "../actions";
 import { NameForm } from "../name-form";
 import { NudgePicker } from "../nudge-picker";
 import { Agents } from "./agents";
@@ -41,13 +41,24 @@ export default async function YouPage() {
       <Suspense>
         <Agents db={db} timeZone={workspace.timeZone} />
       </Suspense>
-      <form action={signOutAction}>
+      <form className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <button
           type="submit"
+          formAction={signOutAction}
           className="flex h-11 items-center rounded-[10px] border border-field-line bg-surface px-4 text-[14px] font-medium hover:bg-soft"
         >
           Sign out
         </button>
+        <button
+          type="submit"
+          formAction={signOutEverywhereAction}
+          className="flex h-11 items-center rounded-[10px] px-4 text-[14px] text-ink-muted hover:bg-soft hover:text-ink"
+        >
+          Sign out everywhere
+        </button>
+        <p className="m-0 basis-full text-[13px] leading-5 text-ink-muted">
+          Everywhere is every device you signed in on, and any agent you connected.
+        </p>
       </form>
     </div>
   );

@@ -5,6 +5,7 @@ import { todayIn } from "@/lib/calendar/calendar";
 import { boardToCsv, type CsvBoard, type CsvCard, type ImportCard } from "@/lib/csv/board-csv";
 import type { Db } from "@/lib/supabase/db";
 import { CARD_FIELDS, toCard } from "./cards";
+import { everyRow } from "./every-row";
 import { BOARD_FIELD_COLUMNS, toBoardFields } from "./fields";
 import { listBoardPeople } from "./sharing";
 
@@ -32,9 +33,6 @@ export async function getCsvBoard(db: Db, boardId: string): Promise<(CsvBoard & 
   };
 }
 
-// The Data API gives at most this many rows at a time.
-const PAGE = 1000;
-
 /**
  * A board as a CSV file that spreadsheets open: every card that isn't archived, column by column and
  * top to bottom, with its custom fields. Cells that a spreadsheet would run as a formula are written
@@ -44,9 +42,8 @@ export async function exportBoardCsv(db: Db, boardId: string): Promise<string | 
   const board = await getCsvBoard(db, boardId);
   if (!board) return null;
 
-  const cards: CsvCard[] = [];
-  for (let from = 0; ; from += PAGE) {
-    const { data, error } = await db
+  const rows = await everyRow((from, to) =>
+    db
       .from("cards")
       .select(`${CARD_FIELDS}, description, items:card_checklist_items(id, text, done, position)`)
       .eq("board_id", boardId)
@@ -54,28 +51,26 @@ export async function exportBoardCsv(db: Db, boardId: string): Promise<string | 
       .order("column_id")
       .order("position")
       .order("id")
-      .range(from, from + PAGE - 1);
-    if (error) throw error;
-    for (const row of data) {
-      const card = toCard(row);
-      cards.push({
-        number: card.number,
-        title: card.title,
-        columnId: card.columnId,
-        notes: row.description,
-        assigneeId: card.assigneeId,
-        startOn: card.startOn,
-        dueOn: card.dueOn,
-        finishedOn: card.finishedAt && todayIn(new Date(card.finishedAt), board.timeZone),
-        labelIds: card.labelIds,
-        checklist: row.items
-          .toSorted((a, b) => a.position - b.position || a.id.localeCompare(b.id))
-          .map(({ text, done }) => ({ text, done })),
-        fields: card.fields,
-      });
-    }
-    if (data.length < PAGE) break;
-  }
+      .range(from, to),
+  );
+  const cards = rows.map((row): CsvCard => {
+    const card = toCard(row);
+    return {
+      number: card.number,
+      title: card.title,
+      columnId: card.columnId,
+      notes: row.description,
+      assigneeId: card.assigneeId,
+      startOn: card.startOn,
+      dueOn: card.dueOn,
+      finishedOn: card.finishedAt && todayIn(new Date(card.finishedAt), board.timeZone),
+      labelIds: card.labelIds,
+      checklist: row.items
+        .toSorted((a, b) => a.position - b.position || a.id.localeCompare(b.id))
+        .map(({ text, done }) => ({ text, done })),
+      fields: card.fields,
+    };
+  });
   return boardToCsv(
     board,
     board.columns.flatMap((column) => cards.filter((card) => card.columnId === column.id)),

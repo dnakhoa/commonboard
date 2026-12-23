@@ -9,12 +9,17 @@ import type { SearchIndex } from "@/lib/search/answers";
 import type { Db } from "@/lib/supabase/db";
 import { createRequestDb } from "@/lib/supabase/server";
 import { readSearchIndex } from "@/server/search";
-import { signOut } from "@/server/sign-in";
+import { signOut, signOutEverywhere } from "@/server/sign-in";
 import { startBoard } from "@/server/start-board";
 import { ensureMyWorkspace } from "@/server/workspaces";
 
 export async function signOutAction() {
   await signOut(await createRequestDb());
+  redirect("/sign-in");
+}
+
+export async function signOutEverywhereAction() {
+  await signOutEverywhere(await createRequestDb());
   redirect("/sign-in");
 }
 
