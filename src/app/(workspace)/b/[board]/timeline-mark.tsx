@@ -13,7 +13,7 @@ import {
   timelineMark,
 } from "@/lib/timeline/timeline";
 import type { Card } from "@/server/cards";
-import { followPointer } from "./follow-pointer";
+import { followPointer } from "@/components/drag/follow-pointer";
 
 const BAR: Record<ColumnType, { bg: string; ink: string; edge: string }> = {
   todo: { bg: "var(--color-bar-todo)", ink: "var(--color-ink-soft)", edge: "var(--color-line)" },

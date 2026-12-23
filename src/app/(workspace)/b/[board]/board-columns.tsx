@@ -61,8 +61,8 @@ import {
 } from "./actions";
 import { BoardHeader } from "./board-header";
 import { CraneLine, EmptyColumn, Petals, PETALS_MS } from "./board-life";
-import { CardGlide } from "./card-glide";
-import { CardHand } from "./card-hand";
+import { CardGlide } from "@/components/drag/card-glide";
+import { CardHand } from "@/components/drag/card-hand";
 import { CardNotHere, type MissingCard } from "./card-not-here";
 import { CardPanel } from "./card-panel";
 import { ColumnCards } from "./column-cards";
@@ -831,7 +831,7 @@ export function BoardColumns({
             petalsId={finished.tab}
           />
 
-          <CardGlide lanes={lanes} isPaused={drag.isBusy}>
+          <CardGlide root={lanes} isPaused={drag.isBusy}>
             {/* Positioned, so it also clips the headings' screen-reader notes, which are. */}
             <div
               ref={lanes}
@@ -931,7 +931,7 @@ export function BoardColumns({
       )}
 
       {held && (
-        <CardHand ref={cardRef} held={held}>
+        <CardHand ref={cardRef} width={held.width} count={held.ids.length}>
           {tileInHand(held.id)}
         </CardHand>
       )}

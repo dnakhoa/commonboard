@@ -9,7 +9,7 @@ import { addDays, mondayOf, shortDay } from "@/lib/calendar/calendar";
 import { type CardDays, TIMELINE_DAYS, timelineDays, timelineMark } from "@/lib/timeline/timeline";
 import type { Column } from "@/server/boards";
 import type { Card } from "@/server/cards";
-import { followPointer } from "./follow-pointer";
+import { followPointer } from "@/components/drag/follow-pointer";
 import { across, TimelineCard } from "./timeline-mark";
 
 const WEEKDAY_LETTERS = ["S", "M", "T", "W", "T", "F", "S"];

@@ -11,10 +11,11 @@ import {
   useRef,
   useState,
 } from "react";
+import { cardBoxes, glideFrom, isCalm } from "@/components/drag/card-glide";
+import { swallowClick } from "@/components/drag/follow-pointer";
+import { type Pace, paceAt, placeHand, type Press, pressOn, settleDown } from "@/components/drag/press";
 import { HOLD_TO_DRAG_MS, type MoveTarget, pressState } from "@/lib/cards/card-moves";
-import { CARD_GAP, edgeScroll, gapAt, homeOf, type Lane, landingAt, leanAt } from "@/lib/cards/drag-layout";
-import { cardBoxes, glideFrom, isCalm } from "./card-glide";
-import { swallowClick } from "./follow-pointer";
+import { CARD_GAP, edgeScroll, gapAt, homeOf, type Lane, landingAt } from "@/lib/cards/drag-layout";
 
 /** The cards in the hand: the one under the pointer, everything held with it, and its width. */
 export type Held = { id: string; ids: string[]; width: number };
@@ -23,25 +24,6 @@ export type Held = { id: string; ids: string[]; width: number };
 const TAB_HOLD_MS = 450;
 /** How long a dropped card waits for the board to be drawn with it in its new place. */
 const DRAWN_MS = 800;
-
-type Press = {
-  id: string;
-  /** "mouse" drags at once; a finger or pen drags after a press-and-hold. */
-  pointerType: string;
-  startedAt: number;
-  startX: number;
-  startY: number;
-  /** Where the pointer is now. */
-  x: number;
-  y: number;
-  /** Where on the card it was grabbed, so the card stays under the pointer at that spot. */
-  offsetX: number;
-  offsetY: number;
-  width: number;
-  height: number;
-  /** Lifts the card when a finger has held it long enough. */
-  holdTimer?: number;
-};
 
 type Drag = {
   press: Press;
@@ -52,9 +34,8 @@ type Drag = {
   /** Where it would land now; null when no lane is near, so it goes home. */
   over: MoveTarget | null;
   frame: number;
-  /** For the lean: where the pointer was a frame ago, and how fast it goes. */
-  was: { x: number; at: number };
-  speed: number;
+  /** For the lean. */
+  pace: Pace;
   /** The tab a finger is resting on, and since when. */
   tab: { columnId: string; since: number } | null;
   /** Let go: the card is on its way to where it lands. */
@@ -104,20 +85,7 @@ export function useCardDrag({
     if (control && !control.matches("[data-card-open]")) return;
     if (drag.current) finish(drag.current);
     endPress();
-    const box = event.currentTarget.getBoundingClientRect();
-    const pressed: Press = {
-      id: cardId,
-      pointerType: event.pointerType,
-      startedAt: event.timeStamp,
-      startX: event.clientX,
-      startY: event.clientY,
-      x: event.clientX,
-      y: event.clientY,
-      offsetX: event.clientX - box.left,
-      offsetY: event.clientY - box.top,
-      width: box.width,
-      height: box.height,
-    };
+    const pressed = pressOn(event, cardId);
     press.current = pressed;
     if (pressed.pointerType !== "mouse") {
       pressed.holdTimer = window.setTimeout(() => {
@@ -144,8 +112,7 @@ export function useCardDrag({
       home,
       over: home,
       frame: 0,
-      was: { x: pressed.x, at: performance.now() },
-      speed: 0,
+      pace: { x: pressed.x, at: performance.now(), speed: 0 },
       tab: null,
       landing: false,
     };
@@ -169,9 +136,7 @@ export function useCardDrag({
     const down = edgeScroll(y, 0, window.innerHeight);
     if (down) window.scrollBy(0, down);
 
-    const passed = Math.max(1, at - now.was.at);
-    now.speed = now.speed * 0.8 + ((x - now.was.x) / passed) * 1000 * 0.2;
-    now.was = { x, at };
+    now.pace = paceAt(now.pace, x, at);
     place(now);
     aim(now, root);
     restOnTab(now, at);
@@ -179,12 +144,7 @@ export function useCardDrag({
   }
 
   function place(now: Drag) {
-    const card = cardRef.current;
-    if (!card || now.landing) return;
-    const { x, y, offsetX, offsetY } = now.press;
-    const lean = isCalm() ? 0 : leanAt(now.speed);
-    card.style.transformOrigin = `${offsetX}px ${offsetY}px`;
-    card.style.transform = `translate(${x - offsetX}px, ${y - offsetY}px) rotate(${lean.toFixed(2)}deg)`;
+    if (cardRef.current && !now.landing) placeHand(cardRef.current, now.press, now.pace.speed);
   }
 
   /** Opens the gap where the card would land, when that has changed. */
@@ -278,11 +238,9 @@ export function useCardDrag({
     delete root.dataset.dragging;
     // Several cards were held as one; the rest of them open out from under it.
     glideFrom(root, before, now.ids);
-    if (isCalm()) return;
     for (const id of now.ids) {
-      root
-        .querySelector(`[data-card-id="${id}"]`)
-        ?.animate([{ scale: 1.02 }, { scale: 0.992, offset: 0.55 }, { scale: 1 }], { duration: 300, easing: "ease-out" });
+      const card = root.querySelector(`[data-card-id="${id}"]`);
+      if (card) settleDown(card);
     }
   }
 

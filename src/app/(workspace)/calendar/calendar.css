@@ -1,0 +1,86 @@
+/*
+ * The calendar's days and the cards on them (use-day-drag.ts). The drag sets data-over on the day
+ * or the arrow under a held card, and data-held on the card where it lies: a shade of it stays
+ * until it is let go, and nothing while it glides to its new day.
+ */
+
+.cal-card {
+  position: relative;
+  cursor: grab;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.cal-card[data-held] {
+  opacity: 0.35;
+}
+.cal-card[data-held="landing"] {
+  visibility: hidden;
+}
+
+.cal-day {
+  transition: background-color 0.15s ease-out, box-shadow 0.15s ease-out;
+}
+.cal-day[data-over] {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-hover);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+/* An arrow under a held card fills while it waits to turn the calendar. */
+[data-turn] {
+  position: relative;
+  overflow: hidden;
+}
+[data-turn] > svg {
+  position: relative;
+}
+[data-turn][data-over]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-accent-soft);
+  transform-origin: left;
+  animation: cal-fill 0.55s linear both;
+}
+[data-turn="earlier"][data-over]::before {
+  transform-origin: right;
+}
+@keyframes cal-fill {
+  from { transform: scaleX(0); }
+}
+
+/* The day a held card would land on, said over it. */
+.cal-note {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: var(--color-ink);
+  color: var(--color-canvas);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cal-note:empty,
+[data-landing] .cal-note {
+  display: none;
+}
+
+.cal-add {
+  animation: cal-open 0.16s ease-out;
+}
+@keyframes cal-open {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cal-day {
+    transition: none;
+  }
+  .cal-add,
+  [data-turn][data-over]::before {
+    animation: none;
+  }
+}
