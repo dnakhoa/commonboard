@@ -3,9 +3,11 @@
 import { Popover } from "@base-ui/react/popover";
 import { Users } from "lucide-react";
 import { type FormEvent, useEffect, useState, useTransition } from "react";
+import { toast } from "sonner";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { Face } from "@/components/face";
 import { FIELD, RowSelect } from "@/components/drawer";
+import { answered } from "@/lib/answered";
 import type { BoardInvite, BoardPerson, BoardRole } from "@/server/sharing";
 import {
   cancelInviteAction,
@@ -114,7 +116,7 @@ function SharePanel({ sharing }: { sharing: BoardSharing }) {
   const canShare = myRole !== "viewer";
 
   function act(change: () => Promise<ShareResult>) {
-    startTransition(async () => setSaid(await change()));
+    startTransition(async () => setSaid(await answered(change(), { note: null })));
   }
 
   function invite(event: FormEvent) {
@@ -122,7 +124,7 @@ function SharePanel({ sharing }: { sharing: BoardSharing }) {
     const address = email.trim();
     if (!address) return;
     startTransition(async () => {
-      const result = await shareBoardAction(boardId, address, role);
+      const result = await answered(shareBoardAction(boardId, address, role), { note: null });
       setSaid(result);
       if (!result.reason) setEmail("");
     });
@@ -279,7 +281,8 @@ export function WelcomeStrip({ sharing }: { sharing: BoardSharing }) {
           disabled={pending}
           onClick={() => {
             setHidden(true);
-            startTransition(() => dismissWelcomeAction(sharing.boardId));
+            // Not worth interrupting anyone over: if it fails, the note is back on the next visit.
+            startTransition(() => dismissWelcomeAction(sharing.boardId).catch(() => {}));
           }}
           className="h-11 rounded-[10px] bg-surface px-3 text-[13px] font-semibold text-ink shadow-[inset_0_0_0_1px_var(--color-line)] md:h-8"
         >
@@ -288,7 +291,12 @@ export function WelcomeStrip({ sharing }: { sharing: BoardSharing }) {
         <button
           type="button"
           disabled={pending}
-          onClick={() => startTransition(async () => void (await leaveBoardAction(sharing.boardId)))}
+          onClick={() =>
+            startTransition(async () => {
+              const { reason } = await answered(leaveBoardAction(sharing.boardId), { note: null });
+              if (reason) toast.error(reason);
+            })
+          }
           className={FIELD.ghost}
         >
           Leave board

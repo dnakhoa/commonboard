@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { FocusProvider } from "@/components/focus/focus-timer";
+import { OfflineNotice } from "@/components/offline-notice";
 import { SkyShell } from "@/components/sky-shell";
 import { lightFor } from "@/lib/theme/sky";
 import { HeadOnHome } from "./head-on-home";
@@ -15,6 +16,7 @@ import { readSignedIn } from "./signed-in";
 export default function WorkspaceLayout({ children, head }: LayoutProps<"/">) {
   return (
     <FocusProvider>
+      <OfflineNotice />
       {/* The sky depends on the workspace's clock, so the shell waits for it rather than paint
           a sky that might be wrong. Meanwhile its outline shows, with no sky. */}
       <Suspense fallback={<ShellLoading />}>
