@@ -111,6 +111,7 @@ These settle any argument about how a feature should behave.
 | Track something new on one board's cards | a field, in Edit board; no code |
 | Let an AI agent work the board | [AI agents](#ai-agents), then the tools in `src/mcp/` |
 | Draw the garden or the icons | the text grids in `scripts/pixel-art/`, then `node scripts/pixel-art.mjs` |
+| Change the weave a board colour wears | `scripts/weaves.mjs`, then run it with `node` |
 
 A card's history is written by the database, so it stays correct whether a change comes from the
 app, a script or an agent.

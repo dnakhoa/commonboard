@@ -1262,6 +1262,19 @@ html.dark .zl-sky {
  * Home's right rail: the boards settle in after the page, their bars grow from the left, and
  * the week's dots pop into place. Delays are set inline.
  */
+/* A board's weave (src/components/board-cloth.tsx): a tile that repeats, cut out of the board's
+   stronger colour. Under the pointer the cloth is straightened a little. */
+.weave {
+  opacity: 0.32;
+  mask: var(--weave) repeat;
+  transition: mask-position 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+html.dark .weave {
+  opacity: 0.4;
+}
+.group\/cloth:hover .weave {
+  mask-position: 9px 5px;
+}
 .zr-in {
   animation: zr-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
@@ -1439,6 +1452,7 @@ html.dark .zk {
   .zs-petal, .zs-ring, .zs-glint, .zs-fly, .zen-fly, .zen-carry { display: none !important; }
   .zs-lit > img, .zs-glow-lamp { transition: none; }
   .zl-lamp { animation: none; }
-  .zen-lift { transition: none; }
+  .zen-lift, .weave { transition: none; }
+  .group\/cloth:hover .weave { mask-position: 0 0; }
   .zen-lift:hover { transform: none; }
 }
