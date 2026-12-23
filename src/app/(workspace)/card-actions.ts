@@ -7,6 +7,7 @@
 import { refresh } from "next/cache";
 import { createRequestDb } from "@/lib/supabase/server";
 import type { NewFieldValue } from "@/lib/boards/fields";
+import type { CardDays } from "@/lib/timeline/timeline";
 import { setCardField } from "@/server/fields";
 import { type ChangeResult, runChange as run } from "./run-change";
 import {
@@ -57,6 +58,14 @@ export async function setCardDueAction(cardId: string, due: string | null) {
 
 export async function setCardStartAction(cardId: string, start: string | null) {
   return run("change the start date", (db) => setCardStart(db, cardId, start));
+}
+
+/** Sets the day a card starts and the day it is due together, as the timeline moves them. */
+export async function setCardDaysAction(cardId: string, { startOn, dueOn }: CardDays) {
+  return run("change the dates", async (db) => {
+    await setCardStart(db, cardId, startOn);
+    await setCardDue(db, cardId, dueOn);
+  });
 }
 
 export async function setCardRepeatAction(cardId: string, rule: CardRepeat | null, days?: number) {

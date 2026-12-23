@@ -1,7 +1,7 @@
 // A board's timeline: four weeks of days, each card a bar from its start day to its due day, a
 // diamond on the day when it has only a due day, and a list of the cards with neither.
 
-import { addDays } from "@/lib/calendar/calendar";
+import { addDays, shortDay } from "@/lib/calendar/calendar";
 
 export const TIMELINE_DAYS = 28;
 
@@ -19,7 +19,7 @@ function between(from: string, to: string): number {
 }
 
 /** Where a card with `startOn` and `dueOn` sits in the window that begins on `windowStart`. */
-export function timelineMark(card: { startOn: string | null; dueOn: string | null }, windowStart: string): TimelineMark | null {
+export function timelineMark(card: CardDays, windowStart: string): TimelineMark | null {
   const { startOn, dueOn } = card;
   if (!startOn && !dueOn) return null;
   if (!startOn) {
@@ -37,6 +37,39 @@ export function timelineMark(card: { startOn: string | null; dueOn: string | nul
     cutStart: first < 0,
     cutEnd: last >= TIMELINE_DAYS,
   };
+}
+
+/** The days a card starts and is due. */
+export type CardDays = { startOn: string | null; dueOn: string | null };
+
+/** What is held of a card on the timeline: all of it, or one of its ends. */
+export type Grip = "all" | "start" | "due";
+
+/**
+ * The days a card has once `grip` has gone `by` days along. Neither end passes the other. A card
+ * with only one of its days gets the other by having that end pulled out from it.
+ */
+export function daysAfter({ startOn, dueOn }: CardDays, grip: Grip, by: number): CardDays {
+  const go = (day: string | null) => day && addDays(day, by);
+  if (grip === "all") return { startOn: go(startOn), dueOn: go(dueOn) };
+  if (grip === "start") {
+    const to = go(startOn ?? dueOn);
+    if (!to || !dueOn || to < dueOn) return { startOn: to, dueOn };
+    return { startOn: startOn && dueOn, dueOn };
+  }
+  const to = go(dueOn ?? startOn);
+  if (!to || !startOn || to > startOn) return { startOn, dueOn: to };
+  return { startOn, dueOn: dueOn && startOn };
+}
+
+export function sameDays(a: CardDays, b: CardDays): boolean {
+  return a.startOn === b.startOn && a.dueOn === b.dueOn;
+}
+
+/** "Mon 4 Jan to Fri 8 Jan", "Due Fri 8 Jan" or "Starts Mon 4 Jan". */
+export function daysText({ startOn, dueOn }: CardDays): string {
+  if (startOn && dueOn) return startOn === dueOn ? `On ${shortDay(dueOn)}` : `${shortDay(startOn)} to ${shortDay(dueOn)}`;
+  return dueOn ? `Due ${shortDay(dueOn)}` : startOn ? `Starts ${shortDay(startOn)}` : "No dates";
 }
 
 /** The window's days, first to last. */
