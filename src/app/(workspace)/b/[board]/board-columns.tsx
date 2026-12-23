@@ -946,6 +946,7 @@ export function BoardColumns({
           onToggle: () => openCard && toggleMyDay(openCard),
         }}
         onMove={(columnId) => openCard && move([openCard.id], { columnId })}
+        onFace={(face) => openCard && show({ kind: "edit", ids: [openCard.id], edit: (card) => ({ ...card, ...face }) })}
         onFocus={() => openCard && startFocus(openCard)}
         onDuplicate={() => openCard && duplicate(openCard)}
         onMoveBoard={moveToBoard}

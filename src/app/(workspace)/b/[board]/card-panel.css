@@ -1,0 +1,115 @@
+/* The open card's own parts: its notes as they read, a new checklist item, and the wait before
+   they come. */
+
+.note {
+  overflow-wrap: anywhere;
+}
+.note > * { margin: 0; }
+.note > * + * { margin-top: 10px; }
+.note h4 {
+  font-family: var(--font-display);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.note h4[data-level="1"] { font-size: 18px; line-height: 26px; }
+.note h4[data-level="2"] { font-size: 16px; line-height: 24px; }
+.note > * + h4 { margin-top: 16px; }
+.note > h4 + * { margin-top: 4px; }
+.note strong { font-weight: 650; }
+.note a {
+  color: var(--color-accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.note code {
+  border-radius: 6px;
+  background: var(--color-surface);
+  padding: 1px 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.92em;
+}
+.note pre {
+  overflow-x: auto;
+  border-radius: 10px;
+  background: var(--color-surface);
+  padding: 10px 12px;
+  line-height: 20px;
+}
+.note pre code { background: none; padding: 0; overflow-wrap: normal; }
+.note blockquote {
+  border-left: 3px solid var(--color-field-line);
+  padding-left: 12px;
+  color: var(--color-ink-soft);
+}
+.note hr { border: 0; border-top: 1px solid var(--color-field-line); }
+.note ul { display: flex; flex-direction: column; gap: 3px; list-style: none; padding: 0; }
+.note li { display: flex; align-items: flex-start; gap: 8px; }
+.note-mark {
+  flex: none;
+  min-width: 14px;
+  color: var(--color-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+/* A small box in a big enough target. */
+.note-box {
+  position: relative;
+  display: flex;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+  border: 1.5px solid var(--color-ink-faint);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: transparent;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.note-box::after { content: ""; position: absolute; inset: -5px -8px; }
+.note-box:hover { border-color: var(--color-done-fill); }
+[data-done] > .note-box {
+  border-color: var(--color-done-fill);
+  background: var(--color-done-fill);
+  color: var(--color-surface);
+}
+.note li[data-done] > .note-box ~ span { color: var(--color-ink-muted); text-decoration: line-through; }
+.note[data-folded] {
+  max-height: 400px;
+  overflow: hidden;
+  mask-image: linear-gradient(#000 62%, transparent 96%);
+}
+
+.cl-new { animation: cl-new 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes cl-new {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+
+/* Where the notes and lists will be, breathing slowly until they are. It waits a moment first: a
+   card that comes at once never shows it. */
+.cp-wait { animation: cp-wait-in 0.2s 0.15s backwards; }
+.cp-wait i {
+  display: block;
+  border-radius: 14px;
+  background: var(--color-panel-field);
+  animation: cp-wait 1.8s ease-in-out infinite;
+}
+.cp-wait i:nth-of-type(2n) { animation-delay: 0.25s; }
+@keyframes cp-wait-in {
+  from { opacity: 0; }
+}
+@keyframes cp-wait {
+  50% { opacity: 0.45; }
+}
+
+@media (pointer: coarse) {
+  .note-box { width: 22px; height: 22px; margin-top: 1px; }
+  .note-box::after { inset: -11px; }
+  .note ul:has(.note-box) { gap: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cl-new, .cp-wait, .cp-wait i { animation: none; }
+}
