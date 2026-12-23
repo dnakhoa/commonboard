@@ -153,6 +153,19 @@ describe("parseCapture", () => {
     expect(parseCapture("water plants every week", TODAY)).toEqual({ ...NOTHING, title: "Water plants", repeats: "weekly" });
     expect(parseCapture("stretch every day", TODAY).repeats).toBe("daily");
     expect(parseCapture("standup every weekday", TODAY).repeats).toBe("weekdays");
+  });
+
+  it("reads a weekday to repeat on: weekly, due on the first one there is", () => {
+    // TODAY is a Wednesday.
+    expect(parseCapture("bins out every friday", TODAY)).toEqual({
+      ...NOTHING,
+      title: "Bins out",
+      repeats: "weekly",
+      due: "2026-12-11",
+    });
+    expect(parseCapture("team lunch every wed", TODAY)).toMatchObject({ title: "Team lunch", repeats: "weekly", due: TODAY });
+    expect(parseCapture("every friday lunch menu", TODAY)).toMatchObject({ title: "Lunch menu", repeats: "weekly", due: "2026-12-11" });
+    expect(parseCapture("every fri lunch menu", TODAY)).toMatchObject({ title: "Every fri lunch menu", repeats: null });
     expect(parseCapture("stretch daily, tomorrow", TODAY)).toMatchObject({ title: "Stretch", repeats: "daily", due: "2026-12-10" });
     expect(parseCapture("daily report", TODAY)).toMatchObject({ title: "Daily report", repeats: null });
     expect(parseCapture("thank every week lead", TODAY)).toMatchObject({ title: "Thank every week lead", repeats: null });

@@ -42,10 +42,10 @@ describe("The public schema", () => {
   it("is only read directly: every change goes through a function", () => {
     const writable = psqlRows(`
       select c.oid::regclass || ' ' || r.role || ' ' || w.may
-      from pg_class c, unnest(array['anon', 'authenticated']) r(role), unnest(array['INSERT', 'UPDATE', 'DELETE']) w(may)
+      from pg_class c, unnest(array['anon', 'authenticated']) r(role), unnest(array['INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER']) w(may)
       where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p', 'v')
         and (has_table_privilege(r.role, c.oid, w.may)
-          or (w.may <> 'DELETE' and has_any_column_privilege(r.role, c.oid, w.may)))
+          or (w.may in ('INSERT', 'UPDATE') and has_any_column_privilege(r.role, c.oid, w.may)))
       order by 1;
     `);
     expect(writable).toEqual([]);

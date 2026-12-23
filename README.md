@@ -58,8 +58,8 @@ done carefully underneath: how a card moves, what counts as done, and what the b
 - A garden on Home that follows the season where you are, with visitors and a little weather.
 - Cards that repeat every day, weekday or week, or come back a set number of days after you finish
   them.
-- A quick add that reads whole phrases: "send the invites by 3 jan every week #website" makes a card
-  on that board, with its date and its repeat.
+- A quick add that reads whole phrases: "put the bins out every friday #home" makes a card on that
+  board, due on Friday, and due again each Friday after it's done.
 - A focus room: one card, 25 minutes, and the sounds of a garden if you want them.
 - Search that finds cards and boards, and does things to them: type "movers done", "carpet friday"
   or "lease my day". Whatever you type can also become a card.

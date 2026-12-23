@@ -176,7 +176,7 @@ export const updateCard = tool({
       ])
       .nullable()
       .optional()
-      .describe("How the card comes back once it is done."),
+      .describe("How the card comes back once it is done. Its due day moves on each time: weekly with a Friday due day is every Friday."),
     add_labels: z.array(LABEL).max(20).optional(),
     remove_labels: z.array(LABEL).max(20).optional(),
     assign_to: PERSON.nullable().optional().describe('Who does it: "me", or the name or email of someone on the board, who is told.'),

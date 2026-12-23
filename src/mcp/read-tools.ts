@@ -52,7 +52,7 @@ function brief(card: FoundCard, today: string, names: Map<string, string>) {
     overdue: isOverdue(card, today) || undefined,
     starts: card.startOn,
     assigned_to: nameOf(names, card.assigneeId),
-    repeats: card.repeats && repeatText(card.repeats, card.repeatDays),
+    repeats: card.repeats && repeatText(card.repeats, card.repeatDays, card.dueOn),
     checklist: card.checklist && `${card.checklist.done} of ${card.checklist.total} done`,
     labels: card.labels,
   };
@@ -180,7 +180,7 @@ export const readBoard = tool({
             overdue: isOverdue({ dueOn: card.dueOn, column }, today) || undefined,
             starts: card.startOn,
             assigned_to: nameOf(names, card.assigneeId),
-            repeats: card.repeats && repeatText(card.repeats, card.repeatDays),
+            repeats: card.repeats && repeatText(card.repeats, card.repeatDays, card.dueOn),
             checklist: card.checklist && `${card.checklist.done} of ${card.checklist.total} done`,
             labels: card.labelIds.flatMap((id) => labelNames.get(id) ?? []),
             fields: describeValues(board.fields, card.fields, names),

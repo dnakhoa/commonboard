@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { addDays, todayIn } from "@/lib/calendar/calendar";
-import { backdateLatestHistory, seedDb } from "../../test/db/harness";
+import { backdateLatestHistory, psqlRows, seedDb } from "../../test/db/harness";
 import { boardWithTeam, column, refusal } from "../../test/db/team";
 import { type Board, getBoard } from "./boards";
-import { createCard, moveCard, setCardRepeat } from "./cards";
+import { createCard, moveCard, setCardDue, setCardRepeat, setCardStart } from "./cards";
 import { listMyWork } from "./work";
 
 describe("repeating cards", () => {
@@ -92,6 +92,50 @@ describe("repeating cards", () => {
 
     const read = ((await getBoard(member.db, board.code)) as Board).cards[0];
     expect(read.doneDays).toEqual([addDays(today, -40)]);
+  });
+
+  it("comes back due on its next day, its start day moved with it", async () => {
+    const { member, board, workspace } = await boardWithTeam();
+    const today = todayIn(new Date(), board.timeZone);
+    const card = await createCard(member.db, column(board, "To do").id, "Bins out");
+    await setCardRepeat(member.db, card.id, "weekly");
+    // Due four days ago, and started the day before that.
+    await setCardDue(member.db, card.id, addDays(today, -4));
+    await setCardStart(member.db, card.id, addDays(today, -5));
+    await moveCard(member.db, card.id, { columnId: column(board, "Done").id });
+
+    const read = async () => ((await getBoard(member.db, board.code)) as Board).cards[0];
+    // Back by the next such weekday, three days on, and not a week after it was done late.
+    expect(await read()).toMatchObject({ comesBackOn: addDays(today, 3), dueOn: addDays(today, -4) });
+
+    const { error } = await seedDb().from("cards").update({ comes_back_on: today }).eq("id", card.id);
+    if (error) throw error;
+    await listMyWork(member.db, workspace.id);
+    expect(await read()).toMatchObject({ state: "open", dueOn: addDays(today, 3), startOn: addDays(today, 2) });
+  });
+
+  it("comes back with no due day when it had none", async () => {
+    const { member, board, workspace } = await boardWithTeam();
+    const today = todayIn(new Date(), board.timeZone);
+    const card = await createCard(member.db, column(board, "To do").id, "Stretch");
+    await setCardRepeat(member.db, card.id, "daily");
+    await moveCard(member.db, card.id, { columnId: column(board, "Done").id });
+    const { error } = await seedDb().from("cards").update({ comes_back_on: today }).eq("id", card.id);
+    if (error) throw error;
+    await listMyWork(member.db, workspace.id);
+    expect(((await getBoard(member.db, board.code)) as Board).cards[0]).toMatchObject({ state: "open", dueOn: null });
+  });
+
+  it("finds the next due day by each rule", () => {
+    const next = (rule: string, due: string, back: string, days = "null") =>
+      psqlRows(`select private.next_due('${rule}', '${due}', '${back}', ${days});`)[0];
+    // Friday 1 January 2027.
+    expect(next("weekly", "2027-01-01", "2027-01-08")).toBe("2027-01-08");
+    expect(next("weekly", "2027-01-01", "2027-01-25")).toBe("2027-01-29");
+    expect(next("daily", "2027-01-01", "2027-01-09")).toBe("2027-01-09");
+    expect(next("weekdays", "2027-01-01", "2027-01-04")).toBe("2027-01-04");
+    expect(next("weekdays", "2027-01-01", "2027-01-09")).toBe("2027-01-11"); // looked at on a Saturday
+    expect(next("after", "2027-01-01", "2027-01-19", "14")).toBe("2027-01-19");
   });
 
   it("stays done once it stops repeating", async () => {

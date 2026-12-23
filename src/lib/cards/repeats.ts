@@ -28,8 +28,14 @@ export const AFTER_QUICK_PICKS = [
 
 const AFTER_NAMES: Record<number, string> = { 1: "A day", 7: "A week", 14: "Two weeks", 30: "A month" };
 
-/** "Every weekday", or for an "after" card "5 days after done" / "A week after done". */
-export function repeatText(rule: RepeatRule, days: number | null): string {
+const WEEKDAY_NAME = new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: "UTC" });
+
+/**
+ * "Every weekday", or for an "after" card "5 days after done" / "A week after done". A weekly card
+ * that is due on a day says which: "Every Friday".
+ */
+export function repeatText(rule: RepeatRule, days: number | null, due: string | null = null): string {
+  if (rule === "weekly" && due) return `Every ${WEEKDAY_NAME.format(new Date(`${due}T00:00:00Z`))}`;
   if (rule !== "after") return REPEAT_LABELS[rule];
   const n = days ?? AFTER_DAYS.first;
   return `${AFTER_NAMES[n] ?? `${n} days`} after done`;
