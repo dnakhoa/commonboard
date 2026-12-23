@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 7" width="40" height="7" shape-rendering="crispEdges">
+<title>path-stones</title>
+<path fill="#3A3F4A" d="M27 0h6v1h-6zM26 1h1v1h-1zM33 1h1v1h-1zM25 2h1v1h-1zM34 2h1v1h-1zM7 3h6v1h-6zM26 3h8v1h-8zM6 4h1v1h-1zM13 4h1v1h-1zM5 5h1v1h-1zM14 5h1v1h-1zM6 6h8v1h-8z"/>
+<path fill="#CBD2DA" d="M27 1h5v1h-5zM26 2h3v1h-3zM7 4h5v1h-5zM6 5h3v1h-3z"/>
+<path fill="#9AA5B1" d="M32 1h1v1h-1zM29 2h4v1h-4zM12 4h1v1h-1zM9 5h4v1h-4z"/>
+<path fill="#6E7683" d="M33 2h1v1h-1zM13 5h1v1h-1z"/>
+</svg>

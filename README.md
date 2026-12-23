@@ -42,6 +42,7 @@ done carefully underneath: how a card moves, what counts as done, and what the b
 - Home: My Day, This evening, Someday, and Close the day. If you skip closing a day, Home offers
   that day's unfinished picks back for a week: bring them to today, send them to Someday or let
   them go.
+- A garden on Home that follows the season where you are, with visitors and a little weather.
 - Cards that come back a set number of days after you finish them.
 - Search across cards and boards, and a few keyboard shortcuts.
 - An open page keeps up by itself with what other people, your other screens and agents change.

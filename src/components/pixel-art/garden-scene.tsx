@@ -109,16 +109,22 @@ const PETALS: [x: number, y: number, delay: string, duration: string][] = [
  * sun (the moon at night), two koi and petals, all on one 480 × 80 stage drawn at --u pixels per
  * art pixel. It keeps time: the nearest `data-light` (dawn, day, dusk, night) picks its palette,
  * and after dark the lantern is lit, the pond glints and fireflies come out. `sun` is where the
- * sun stands (the moon takes its place at night); `children` stand on the ground, in front of
- * the grove. It is decoration: hidden from screen readers and never in the pointer's way.
+ * sun stands (the moon takes its place at night). Home's garden brings its own `moon` and its own
+ * `ground` with what grows on it; without them the moon is a crescent and the cherry is in
+ * blossom. `children` stand on the ground, in front of the grove. It is decoration: hidden from
+ * screen readers and never in the pointer's way.
  */
 export function GardenScene({
   sun: [sunX, sunY] = [368, 13],
   className = "",
+  moon = <Art name="garden/moon" width={16} height={16} className="zs-moon" style={at(sunX + 13, sunY + 3, 16, 16)} />,
+  ground = <Lit name="front" width={480} height={80} className="zs-in inset-0" style={{ animationDelay: "0.2s" }} />,
   children,
 }: {
   sun?: readonly [x: number, y: number];
   className?: string;
+  moon?: React.ReactNode;
+  ground?: React.ReactNode;
   children?: React.ReactNode;
 }) {
   return (
@@ -129,13 +135,13 @@ export function GardenScene({
           <Art name="garden/sun" width={42} height={42} className="block size-full" />
         </span>
       </span>
-      <Art name="garden/moon" width={16} height={16} className="zs-moon" style={at(sunX + 13, sunY + 3, 16, 16)} />
+      {moon}
       <span className="zs-land zs-group">
         <Lit name="far" width={480} height={80} className="zs-in inset-0" />
         <span className="zs-mist" style={{ top: "calc(var(--u) * 50)" }} />
         <span className="zs-mist" style={{ top: "calc(var(--u) * 53)", animationDuration: "170s", animationDelay: "-60s" }} />
         <Lit name="hills" width={480} height={80} className="zs-in inset-0" style={{ animationDelay: "0.1s" }} />
-        <Lit name="front" width={480} height={80} className="zs-in inset-0" style={{ animationDelay: "0.2s" }} />
+        {ground}
         <span className="zs-glow-lamp" style={at(335, 51, 20, 13)}>
           <Art name="garden/lantern-glow" width={20} height={13} className="block size-full" />
         </span>

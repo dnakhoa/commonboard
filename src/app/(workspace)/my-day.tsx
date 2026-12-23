@@ -15,6 +15,7 @@ import { cardFace } from "@/lib/cards/card-face";
 import type { PlanPart } from "@/lib/home/evening";
 import type { WorkCard } from "@/server/work";
 import { finishCardAction, pickForMyDayAction, unpickFromMyDayAction } from "./card-actions";
+import { WeekPath } from "./week-path";
 
 const SIZE: Record<PlanPart, number> = { day: 3, evening: 2 };
 // The line a full part shows under its heading. A refusal to pick into a full part is the
@@ -577,26 +578,8 @@ export function WeekLookBack({
       {days.length === 0 ? (
         <p className="m-0 text-[14px] text-ink-soft">Nothing finished yet this week.</p>
       ) : (
-        <div>
-          {days.map((day) => (
-            <div key={day.day} className="grid gap-x-3 gap-y-1 border-t border-accent/15 py-2 md:grid-cols-[120px_1fr]">
-              <span className="pt-[2px] text-[13px] font-semibold text-accent-ink">{day.name}</span>
-              <ul className="m-0 flex list-none flex-col gap-[6px] p-0">
-                {day.cards.map((card) => (
-                  <li key={card.id} className="flex items-start gap-2 text-[14px] leading-5 font-medium">
-                    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" className="mt-[2px] flex-none">
-                      <circle cx="12" cy="12" r="10" className="fill-done-fill" />
-                      <path d="M7.5 12.5l3 3 6-6.5" fill="none" className="stroke-surface" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                    <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                      {card.title} <span className="font-normal whitespace-nowrap text-ink-muted">{card.board.name}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
+        // A day more to look back on is a new path to walk.
+        <WeekPath key={days.map(({ day }) => day).join()} days={days} />
       )}
     </section>
   );

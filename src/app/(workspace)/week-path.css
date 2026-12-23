@@ -1,0 +1,230 @@
+/*
+ * Look back's path (week-path.tsx), drawn at two screen pixels per art pixel. In a narrow space it
+ * runs down the side of the days, one under the other; in a wide one it runs across above them.
+ *
+ * Wide enough means every day gets a column of 132px or more, and there may be up to seven days, but
+ * a container query can only ask about a width. So the box it asks about (.wp-measure) is as
+ * wide as four of the days would be, and what is in it (.wp) is stretched back to the full width.
+ */
+.wp-measure {
+  container-type: inline-size;
+  width: calc(100% * 4 / max(var(--n), 4));
+}
+.wp {
+  width: calc(100% * max(var(--n), 4) / 4);
+}
+.wp img {
+  max-width: none;
+  image-rendering: pixelated;
+}
+
+/* The paper crane: one drawing of it at a time. It is drawn facing left. */
+.wp-hop {
+  position: absolute;
+  inset: 0;
+}
+.wp-hop > img {
+  position: absolute;
+  inset: 0;
+}
+.wp-hop > img + img {
+  opacity: 0;
+}
+
+/* Narrow: each day's place and the stones on to the next one stand beside it. */
+.wp-scene {
+  display: none;
+}
+.wp-days {
+  margin: 0;
+  padding: 4px 0 0;
+  list-style: none;
+}
+.wp-day {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 8px;
+  min-height: 84px;
+  padding-bottom: 14px;
+}
+.wp-day:last-child {
+  min-height: 74px;
+  padding-bottom: 4px;
+}
+.wp-side {
+  position: relative;
+  margin-bottom: -14px;
+}
+.wp-side > .wp-lantern {
+  margin-left: 6px;
+}
+/* Whole stones only: one every 20px, from under the place down to the next one's. */
+.wp-side-stones {
+  position: absolute;
+  left: 4px;
+  top: 44px;
+  width: 28px;
+  height: round(down, 100% - 44px, 20px);
+  background-size: 28px 40px;
+  background-repeat: repeat-y;
+}
+/* The crane comes down at the day it is on. */
+.wp-landed {
+  position: absolute;
+  left: 4px;
+  top: 38px;
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  animation: wp-land 0.5s steps(6) backwards;
+}
+@keyframes wp-land {
+  from { transform: translateY(-24px); opacity: 0; }
+}
+.wp-name {
+  display: flex;
+  align-items: center;
+  min-width: 44px;
+  height: 44px;
+  margin: -6px 0 -8px -6px;
+  padding: 0 6px;
+}
+
+@container (min-width: 528px) {
+  .wp {
+    /* A day's column, in whole art pixels so nothing standing on the path blurs. */
+    --col: round(down, 100% / var(--n), 2px);
+  }
+  .wp-scene {
+    position: relative;
+    display: block;
+    height: 126px;
+    margin-bottom: 14px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+  }
+  .wp-scene > * {
+    position: absolute;
+  }
+  .wp-hills {
+    inset: auto 0 -6px;
+    height: 160px;
+    background-size: 960px 160px;
+    background-repeat: repeat-x;
+    opacity: 0.8;
+  }
+  .wp-ground {
+    inset: auto 0 0;
+    height: 44px;
+    background-size: 960px 44px;
+    background-repeat: repeat-x;
+  }
+  .wp-place {
+    left: calc(var(--col) * var(--i) + 16px);
+    bottom: 30px;
+  }
+  .wp-place > img {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+  }
+  .wp-place > .wp-lantern {
+    left: 6px;
+  }
+  .wp-place > .wp-tree {
+    left: 44px;
+    bottom: -8px;
+  }
+  /* From the first place to the last. */
+  .wp-stones {
+    left: 0;
+    bottom: 8px;
+    width: calc(var(--col) * (var(--n) - 1) + 30px);
+    height: 14px;
+    background-size: 80px 14px;
+    background-repeat: repeat-x;
+  }
+  /* It is as wide as a column, so a day further along is its own width further along. */
+  .wp-crane {
+    left: 48px;
+    bottom: 12px;
+    width: var(--col);
+    height: 32px;
+    transform: translateX(calc(var(--at) * 100%));
+    transition: transform 1.6s steps(32);
+  }
+  .wp-crane > .wp-hop {
+    width: 32px;
+    transform: scaleX(-1);
+  }
+  .wp-crane.wp-back > .wp-hop {
+    transform: none;
+  }
+  .wp-walking > .wp-hop {
+    animation: wp-hop 0.4s steps(4) infinite;
+  }
+  .wp-walking.wp-back > .wp-hop {
+    animation-name: wp-hop-back;
+  }
+  .wp-walking img {
+    animation: wp-wings-up 0.4s step-end infinite;
+  }
+  .wp-walking img + img {
+    animation-name: wp-wings-down;
+  }
+  .wp-days {
+    display: grid;
+    grid-template-columns: repeat(var(--n), var(--col));
+    padding: 0;
+  }
+  .wp-day,
+  .wp-day:last-child {
+    display: block;
+    min-height: 0;
+    padding: 0 16px 0 0;
+  }
+  .wp-side {
+    display: none;
+  }
+  .wp-name {
+    min-width: 0;
+    height: auto;
+    margin: 0 0 4px -6px;
+    padding: 4px 6px;
+  }
+}
+@keyframes wp-hop {
+  0%, 100% { transform: scaleX(-1); }
+  50% { transform: translateY(-8px) scaleX(-1); }
+}
+@keyframes wp-hop-back {
+  0%, 100% { transform: none; }
+  50% { transform: translateY(-8px); }
+}
+@keyframes wp-wings-up {
+  0% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+@keyframes wp-wings-down {
+  0% { opacity: 0; }
+  50%, 100% { opacity: 1; }
+}
+
+/* In the dark theme the path dims with the rest, as the koi pond does. */
+html.dark .wp-scene,
+html.dark .wp-side {
+  filter: brightness(0.62) saturate(0.85);
+}
+
+/* Less motion: the crane is simply where it is going. */
+@media (prefers-reduced-motion: reduce) {
+  .wp-crane {
+    transition: none;
+  }
+  .wp-landed,
+  .wp-walking > .wp-hop,
+  .wp-walking img {
+    animation: none;
+  }
+}
