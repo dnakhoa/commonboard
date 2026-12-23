@@ -1,23 +1,26 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { personFromClaims } from "@/lib/people/person";
 import { createRequestDb } from "@/lib/supabase/server";
 import { readMySettings } from "@/server/settings";
+import { ensureMyWorkspace } from "@/server/workspaces";
 import { signOutAction } from "../actions";
 import { NameForm } from "../name-form";
 import { NudgePicker } from "../nudge-picker";
+import { Agents } from "./agents";
 import { ThemePicker } from "./theme-picker";
 
 export const metadata: Metadata = { title: "You · CommonBoard" };
 
 // The signed-in person: the name the app calls them, their email, how the app looks, when Home
-// nudges them to close the day, and signing out.
+// nudges them to close the day, the agents that may work as them, and signing out.
 export default async function YouPage() {
   const db = await createRequestDb();
   const { data } = await db.auth.getClaims();
   if (!data?.claims.email) redirect("/sign-in");
   const person = personFromClaims(data.claims);
-  const { nudgeAt } = await readMySettings(db);
+  const [{ nudgeAt }, workspace] = await Promise.all([readMySettings(db), ensureMyWorkspace(db)]);
 
   return (
     <div className="flex w-full max-w-[520px] flex-col gap-6 px-4 pt-5 pb-10 md:px-12 md:pt-10">
@@ -35,6 +38,9 @@ export default async function YouPage() {
           <NudgePicker nudgeAt={nudgeAt} look="row" />
         </div>
       </section>
+      <Suspense>
+        <Agents db={db} timeZone={workspace.timeZone} />
+      </Suspense>
       <form action={signOutAction}>
         <button
           type="submit"
