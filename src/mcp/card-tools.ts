@@ -109,7 +109,7 @@ export const addCard = tool({
     labels: z.array(LABEL).max(20).optional().describe("Label names. A name the board doesn't have yet is made."),
     assign_to: PERSON.optional().describe('Who does it: "me", or the name or email of someone on the board.'),
     fields: FIELD_VALUES.optional().describe("Custom fields by name. A choice or a person goes by name."),
-    template: z.string().min(1).max(80).optional().describe("Start from the board's card template of this name. What else is given is added to it."),
+    template: z.string().min(1).max(80).optional().describe("Start from the board's card template of this name. What else is given is added to it. When read_board gives the template a card_title, build the title on it."),
     plan_for: z.enum(["my_day", "this_evening"]).optional().describe("Also put it in today's plan."),
   }),
   async run(context, input) {

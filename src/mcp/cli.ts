@@ -4,7 +4,6 @@
 // nothing else, so everything said to a person goes to stderr.
 
 import { createInterface } from "node:readline/promises";
-import type { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
@@ -159,20 +158,17 @@ function serve(readOnly: boolean): void {
     process.exitCode = 1;
     return;
   }
-  // The agent says what it is called as it connects, which is after this client is made.
-  let server: McpServer | undefined;
-  const db = dbFrom(path, saved, () => {
-    const app = server?.server.getClientVersion();
-    return app?.title ?? app?.name;
-  });
+  // One agent runs this, and says what it is called once it asks for something.
+  let appName: string | undefined;
+  const db = dbFrom(path, saved, () => appName);
   const signedIn = async () => {
     const { data, error } = await db.auth.getSession();
     // No answer from the site is not the same as being signed out.
     if (error?.name === "AuthRetryableFetchError") throw error;
     return data.session !== null;
   };
-  const context = new AgentContext(db, saved.site, { signedIn });
-  serveStdio(() => (server = createAgentServer(context, { readOnly })), {
+  const context = new AgentContext(db, saved.site, { signedIn, hearAppName: (name) => (appName = name) });
+  serveStdio(() => createAgentServer(context, { readOnly }), {
     onerror: (error) => say(`commonboard: ${error.message}`),
   });
 }

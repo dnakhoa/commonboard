@@ -24,13 +24,23 @@ export class AgentContext {
   /** Where the app is ("https://…", no trailing slash), for links back to it. */
   readonly siteUrl: string;
   readonly #signedIn: () => Promise<boolean>;
+  /** Told what the app that is asking calls itself, before each thing it asks for. */
+  readonly hearAppName: (appName: string | undefined) => void;
   #workspace: Promise<WorkspaceSummary> | undefined;
 
   /** `signedIn` says whether the session still stands; a caller that checks each request leaves it out. */
-  constructor(db: Db, siteUrl: string, { signedIn = async () => true }: { signedIn?: () => Promise<boolean> } = {}) {
+  constructor(
+    db: Db,
+    siteUrl: string,
+    {
+      signedIn = async () => true,
+      hearAppName = () => {},
+    }: { signedIn?: () => Promise<boolean>; hearAppName?: (appName: string | undefined) => void } = {},
+  ) {
     this.db = db;
     this.siteUrl = siteUrl.replace(/\/+$/, "");
     this.#signedIn = signedIn;
+    this.hearAppName = hearAppName;
   }
 
   /** Refuses when the sign-in has run out, before anything is read as nobody. */
