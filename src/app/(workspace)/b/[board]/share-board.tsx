@@ -121,6 +121,7 @@ function SharePanel({ sharing, sheetHref }: { sharing: BoardSharing; sheetHref: 
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<BoardRole>("editor");
   const [said, setSaid] = useState<{ reason: string | null; note: string | null }>({ reason: null, note: null });
+  const [leaving, setLeaving] = useState(false);
   const [pending, startTransition] = useTransition();
   const canShare = myRole !== "viewer";
 
@@ -197,7 +198,7 @@ function SharePanel({ sharing, sheetHref }: { sharing: BoardSharing; sheetHref: 
               </span>
               {person.name && <span className="block truncate text-[12px] text-ink-muted">{person.email}</span>}
             </span>
-            <PersonControl person={person} sharing={sharing} pending={pending} act={act} />
+            <PersonControl person={person} sharing={sharing} pending={pending} act={act} onLeave={() => setLeaving(true)} />
           </li>
         ))}
         {invites.map((one) => (
@@ -222,6 +223,12 @@ function SharePanel({ sharing, sheetHref }: { sharing: BoardSharing; sheetHref: 
           </li>
         ))}
       </ul>
+      {leaving && (
+        <div className="flex flex-col gap-[10px] rounded-[14px] bg-danger-soft p-3">
+          <p className="m-0 text-[13px] leading-[18px] text-ink">{LEAVE_QUESTION}</p>
+          <LeaveOrStay pending={pending} onLeave={() => act(() => leaveBoardAction(boardId))} onStay={() => setLeaving(false)} />
+        </div>
+      )}
       <div className="flex flex-col items-start gap-2 border-t border-line pt-[14px]">
         {/* A plain link: the browser saves the file, and anyone signed out by now is asked to sign in. */}
         <a
@@ -246,11 +253,13 @@ function PersonControl({
   sharing,
   pending,
   act,
+  onLeave,
 }: {
   person: BoardPerson;
   sharing: BoardSharing;
   pending: boolean;
   act: (change: () => Promise<ShareResult>) => void;
+  onLeave: () => void;
 }) {
   const { boardId, myRole } = sharing;
   if (person.role === "owner") return <span className="flex-none text-[13px] text-ink-muted">Owner</span>;
@@ -258,7 +267,7 @@ function PersonControl({
     return (
       <span className="flex flex-none items-center gap-1">
         <span className="text-[13px] text-ink-muted">{ROLE_WORDS[person.role]}</span>
-        <button type="button" disabled={pending} onClick={() => act(() => leaveBoardAction(boardId))} className={FIELD.ghost}>
+        <button type="button" disabled={pending} onClick={onLeave} className={FIELD.ghost}>
           Leave
         </button>
       </span>
@@ -284,6 +293,30 @@ function PersonControl({
   );
 }
 
+/** Leaving is asked about first, not undone after: once off the board, a person can't put themselves back. */
+const LEAVE_QUESTION = "Leave this board? To come back, you’d need someone on it to invite you again.";
+
+function LeaveOrStay({ pending, onLeave, onStay }: { pending: boolean; onLeave: () => void; onStay: () => void }) {
+  return (
+    <span className="flex flex-none items-center gap-2">
+      <button
+        type="button"
+        disabled={pending}
+        onClick={onLeave}
+        className="h-11 rounded-[12px] bg-danger px-3 text-[13px] font-semibold text-surface disabled:opacity-50 md:pointer-fine:h-9"
+      >
+        Leave board
+      </button>
+      <button type="button" autoFocus disabled={pending} onClick={onStay} className={FIELD.ghost}>
+        Stay
+      </button>
+    </span>
+  );
+}
+
+const STRIP =
+  "mx-4 mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[14px] bg-accent-soft px-[14px] py-[10px] text-[14px] text-accent-ink md:mx-8 md:mt-6";
+
 /**
  * Shown on a shared board until dismissed: who added the signed-in person and what they can do,
  * with a way to leave.
@@ -291,10 +324,26 @@ function PersonControl({
 export function WelcomeStrip({ sharing }: { sharing: BoardSharing }) {
   const [pending, startTransition] = useTransition();
   const [hidden, setHidden] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   if (!sharing.addedBy || hidden) return null;
+
+  function leave() {
+    startTransition(async () => {
+      const { reason } = await answered(leaveBoardAction(sharing.boardId), { note: null });
+      if (reason) toast.error(reason);
+    });
+  }
+
+  if (leaving)
+    return (
+      <div className={STRIP}>
+        <span className="min-w-0 flex-1">{LEAVE_QUESTION}</span>
+        <LeaveOrStay pending={pending} onLeave={leave} onStay={() => setLeaving(false)} />
+      </div>
+    );
   const can = sharing.myRole === "viewer" ? "You can view its cards." : "You can add and move cards.";
   return (
-    <div role="status" className="mx-4 mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[14px] bg-accent-soft px-[14px] py-[10px] text-[14px] text-accent-ink md:mx-8 md:mt-6">
+    <div role="status" className={STRIP}>
       <span className="min-w-0 flex-1">
         <b className="font-semibold">{sharing.addedBy} added you to this board.</b> {can} It&rsquo;s in your Boards list now.
       </span>
@@ -314,12 +363,7 @@ export function WelcomeStrip({ sharing }: { sharing: BoardSharing }) {
         <button
           type="button"
           disabled={pending}
-          onClick={() =>
-            startTransition(async () => {
-              const { reason } = await answered(leaveBoardAction(sharing.boardId), { note: null });
-              if (reason) toast.error(reason);
-            })
-          }
+          onClick={() => setLeaving(true)}
           className={FIELD.ghost}
         >
           Leave board

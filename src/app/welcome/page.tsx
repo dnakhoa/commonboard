@@ -51,7 +51,9 @@ const MOMENTS = [
 
 const FEATURES = [
   ["Your own columns", "To do, doing, waiting, done, set aside: name them your way."],
-  ["Calendar, List, Timeline", "Other ways to look at the same cards."],
+  ["Calendar, List, Timeline", "Other ways to look at the same cards. Drag one to another day."],
+  ["Share a board", "Add someone by email. They see that board, and nothing else of yours."],
+  ["Bring an agent", "Connect Claude and it can read and work your boards as you, until you disconnect it."],
 ] as const;
 
 const RULES = [
@@ -221,8 +223,8 @@ export default function WelcomePage() {
           <div className="flex flex-col gap-4">
             <h2 className={H2}>Fork it.</h2>
             <p className="m-0 text-[16px] leading-relaxed opacity-[0.78]">
-              MIT licensed. It’s a typed Next.js app on Supabase and Postgres, and the whole thing runs on your laptop with
-              three commands.
+              MIT licensed. It’s a typed Next.js app on Supabase and Postgres, and the whole thing runs on your laptop.
+              You’ll need Docker, Node and the Supabase CLI.
             </p>
             <div className="flex flex-wrap gap-2 text-[13px] font-medium">
               {STACK.map((item) => (
@@ -240,7 +242,8 @@ export default function WelcomePage() {
               {REPO.replace("https://", "")}
               {"\n"}cd commonboard<span className="max-sm:hidden"> && </span>
               <br className="sm:hidden" />
-              npm install{"\n"}supabase start<span className="max-sm:hidden"> && </span>
+              npm install{"\n"}cp .env.example .env.local
+              {"\n"}supabase start<span className="max-sm:hidden"> && </span>
               <br className="sm:hidden" />
               npm run dev
             </pre>
