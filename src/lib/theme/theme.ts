@@ -5,8 +5,12 @@ export type ThemeChoice = "light" | "dark" | "system";
 
 export const THEME_KEY = "commonboard:theme";
 
-/** Runs in the head, before paint: puts "dark" on the html element when it should be dark. */
-export const THEME_SCRIPT = `(function(){try{var c=localStorage.getItem("${THEME_KEY}");var d=c==="dark"||(c!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d)}catch(e){}})()`;
+/**
+ * Runs in the head, before paint: puts "dark" on the html element when it should be dark. It stays
+ * listening, so an open page follows the device as it turns dark for the night, and a choice made
+ * in another tab.
+ */
+export const THEME_SCRIPT = `(function(){try{var m=matchMedia("(prefers-color-scheme: dark)");var a=function(){var c=localStorage.getItem("${THEME_KEY}");document.documentElement.classList.toggle("dark",c==="dark"||(c!=="light"&&m.matches))};a();m.addEventListener("change",a);addEventListener("storage",function(e){if(e.key==="${THEME_KEY}"||e.key===null)a()})}catch(e){}})()`;
 
 export function readTheme(): ThemeChoice {
   const stored = window.localStorage.getItem(THEME_KEY);
