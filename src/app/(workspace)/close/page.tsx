@@ -33,11 +33,11 @@ async function CloseTheDayView() {
   const { now, day, closing } = await readMyClosing();
   if (closing) return <DayClosed closing={closing} />;
 
-  const { db, workspace } = await readSignedIn();
+  const { db, me, workspace } = await readSignedIn();
   const [work, picks, done, { nudgeAt }] = await Promise.all([
     listMyWork(db, workspace.id),
     listMyDayByPart(db, day),
-    listDoneToday(db, workspace.id, day),
+    listDoneToday(db, workspace.id, day, me),
     readMySettings(db),
   ]);
   const open = stillOpen(work, picks).map(({ card, part, meta }) => ({

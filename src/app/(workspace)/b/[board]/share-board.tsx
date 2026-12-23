@@ -9,6 +9,7 @@ import { BottomSheet } from "@/components/bottom-sheet";
 import { Face } from "@/components/face";
 import { FIELD, RowSelect } from "@/components/drawer";
 import { answered } from "@/lib/answered";
+import { copyText } from "@/lib/copy-text";
 import type { BoardInvite, BoardPerson, BoardRole } from "@/server/sharing";
 import {
   cancelInviteAction,
@@ -136,15 +137,6 @@ function SharePanel({ sharing, path, asText }: { sharing: BoardSharing; path: st
     startTransition(async () => setSaid(await answered(change(), { note: null })));
   }
 
-  async function copyAsText() {
-    try {
-      await navigator.clipboard.writeText(asText(`${window.location.origin}${path}`));
-      toast("Copied. Paste it in a message or an email.");
-    } catch {
-      toast.error("Couldn't copy it. Try again.");
-    }
-  }
-
   function invite(event: FormEvent) {
     event.preventDefault();
     const address = email.trim();
@@ -258,7 +250,7 @@ function SharePanel({ sharing, path, asText }: { sharing: BoardSharing; path: st
               Bring cards in
             </Link>
           )}
-          <button type="button" onClick={copyAsText} className={SHEET_BUTTON}>
+          <button type="button" onClick={() => void copyText(asText(`${window.location.origin}${path}`))} className={SHEET_BUTTON}>
             <ClipboardList size={16} aria-hidden="true" />
             Copy as text
           </button>
