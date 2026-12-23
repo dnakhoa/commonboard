@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { CardTile, SunIcon } from "@/components/card-tile";
 import { DoneRipple } from "@/components/done-ripple";
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
+import { answered } from "@/lib/answered";
 import { boardPath } from "@/lib/boards/board-link";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
 import { cardFace } from "@/lib/cards/card-face";
@@ -56,7 +57,7 @@ export function MyDayProvider({ picked, children }: { picked: Picks; children: R
     const full = part !== null && picks[part].length >= SIZE[part];
     startTransition(async () => {
       if (!full) showPick({ cardId: card.id, part });
-      const { reason } = await (part ? pickForMyDayAction(card.id, part) : unpickFromMyDayAction(card.id));
+      const { reason } = await answered(part ? pickForMyDayAction(card.id, part) : unpickFromMyDayAction(card.id));
       if (!reason) return;
       if (full) toast(reason);
       else toast.error(reason);
@@ -91,7 +92,7 @@ function useFinish() {
       window.setTimeout(() => setBurst((current) => (current === card.id ? null : current)), 1200);
     }
     startTransition(async () => {
-      const { reason } = await finishCardAction(card.id, done);
+      const { reason } = await answered(finishCardAction(card.id, done));
       if (reason) toast.error(reason);
     });
   }
@@ -134,7 +135,7 @@ export function MyDaySection({ work, timeZone }: { work: WorkCard[]; timeZone: s
         </span>
         <Lanterns lit={cards.length} />
       </div>
-      <div className="flex snap-x gap-[10px] overflow-x-auto pb-1 md:grid md:grid-cols-3 md:gap-[14px] md:overflow-visible md:pb-0">
+      <div className="relative flex snap-x gap-[10px] overflow-x-auto pb-1 md:grid md:grid-cols-3 md:gap-[14px] md:overflow-visible md:pb-0">
         {cards.map((card) => (
           <MyDayCard
             key={card.id}

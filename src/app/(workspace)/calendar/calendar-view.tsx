@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { type DragEvent, startTransition, useOptimistic, useState } from "react";
 import { toast } from "sonner";
 import { CardTile, type DueChoice } from "@/components/card-tile";
+import { answered } from "@/lib/answered";
 import { COLUMN_TYPES } from "@/lib/boards/column-types";
 import {
   addDays,
@@ -98,7 +99,7 @@ export function CalendarView({
     setChanging((current) => [...current, card.id]);
     startTransition(async () => {
       change({ kind: "due", cardId: card.id, due });
-      const { reason } = await setDueAction(card.id, due);
+      const { reason } = await answered(setDueAction(card.id, due));
       startTransition(() => {
         setChanging((current) => current.filter((id) => id !== card.id));
         if (reason) {
@@ -140,7 +141,7 @@ export function CalendarView({
     setAddReason(null);
     startTransition(async () => {
       change({ kind: "add", card });
-      const { reason } = await addDueCardAction(target.columnId, title, day);
+      const { reason } = await answered(addDueCardAction(target.columnId, title, day));
       startTransition(() => {
         if (reason) {
           setAddReason(reason);

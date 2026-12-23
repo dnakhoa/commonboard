@@ -3,7 +3,9 @@
 import { Plus } from "lucide-react";
 import { type ReactNode, useOptimistic, useRef, useState, useTransition } from "react";
 import { CardTile } from "@/components/card-tile";
+import { answered } from "@/lib/answered";
 import type { CardFace } from "@/lib/cards/card-face";
+import { isEnter } from "@/lib/keys";
 import { quickAddCardAction } from "./actions";
 
 /** A card still being added: its title, and "Adding…" where the meta line goes. */
@@ -50,7 +52,7 @@ export function ColumnCards({
     const key = nextKey.current++;
     startTransition(async () => {
       addAdding({ key, title });
-      const result = await quickAddCardAction(columnId, title);
+      const result = await answered(quickAddCardAction(columnId, title));
       if (result.reason) {
         setReason(result.reason);
         setDraft((current) => (current.trim() ? current : title));
@@ -85,7 +87,7 @@ export function ColumnCards({
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+              if (isEnter(event)) {
                 event.preventDefault();
                 add();
               } else if (event.key === "Escape") {

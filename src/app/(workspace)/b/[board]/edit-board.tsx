@@ -4,9 +4,12 @@ import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
 import { startTransition, useState } from "react";
 import { toast } from "sonner";
 import { Drawer, FIELD, RowSelect } from "@/components/drawer";
+import { trimmed, useDraft } from "@/components/use-draft";
+import { answered } from "@/lib/answered";
 import { BOARD_COLOUR_CLASSES, BOARD_COLOURS, type BoardColour } from "@/lib/boards/colours";
 import { COLUMN_TYPE_HELP, COLUMN_TYPES, type ColumnType } from "@/lib/boards/column-types";
 import { BOARD_ICON_NAMES, BOARD_ICONS } from "@/lib/boards/templates";
+import { isEnter } from "@/lib/keys";
 import type { Column, Label } from "@/server/boards";
 import {
   addColumnAction,
@@ -53,7 +56,7 @@ export function EditBoard({
 
   function save(change: () => Promise<EditResult>, after?: () => void) {
     startTransition(async () => {
-      const { reason } = await change();
+      const { reason } = await answered(change());
       if (reason) toast.error(reason);
       else after?.();
     });
@@ -89,7 +92,7 @@ export function EditBoard({
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange} label="Edit board">
-      <BoardName key={board.name} board={board} onSave={(name) => save(() => updateBoardAction(board.id, name, board.icon))} />
+      <BoardName board={board} onSave={(name) => save(() => updateBoardAction(board.id, name, board.icon))} />
 
       <BoardColourChoice
         colour={board.colour}
@@ -173,12 +176,7 @@ export function EditBoard({
 }
 
 function BoardName({ board, onSave }: { board: { name: string }; onSave: (name: string) => void }) {
-  const [draft, setDraft] = useState(board.name);
-  function commit() {
-    const name = draft.trim();
-    if (!name) setDraft(board.name);
-    else if (name !== board.name) onSave(name);
-  }
+  const { draft, setDraft, commit } = useDraft(board.name, onSave, trimmed);
   return (
     <div className="flex flex-col gap-2">
       <label className={FIELD.label} htmlFor="board-name">
@@ -191,7 +189,7 @@ function BoardName({ board, onSave }: { board: { name: string }; onSave: (name: 
         maxLength={80}
         onChange={(event) => setDraft(event.target.value)}
         onBlur={commit}
-        onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
+        onKeyDown={(event) => isEnter(event) && event.currentTarget.blur()}
       />
     </div>
   );
@@ -287,16 +285,12 @@ function ColumnRow({
   onConfirm: (moveTo: string) => void;
   onCancel: () => void;
 }) {
-  const [draft, setDraft] = useState(column.name);
-  const [moveTo, setMoveTo] = useState(others[0]?.id ?? "");
+  const { draft, setDraft, commit } = useDraft(column.name, onRename, trimmed);
+  const [picked, setPicked] = useState<string | null>(null);
+  // The column picked may have been removed since.
+  const moveTo = (others.find((other) => other.id === picked) ?? others[0])?.id ?? "";
   const nameId = `column-name-${column.id}`;
   const typeId = `column-type-${column.id}`;
-
-  function commit() {
-    const name = draft.trim();
-    if (!name) setDraft(column.name);
-    else if (name !== column.name) onRename(name);
-  }
 
   return (
     <div
@@ -322,13 +316,12 @@ function ColumnRow({
           maxLength={40}
           onChange={(event) => setDraft(event.target.value)}
           onBlur={commit}
-          onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
+          onKeyDown={(event) => isEnter(event) && event.currentTarget.blur()}
           className="h-11 min-w-0 flex-1 rounded-[12px] border border-transparent bg-transparent px-2 text-[16px] font-semibold text-ink outline-none hover:bg-surface/60 focus:border-accent focus:bg-surface focus:shadow-[0_0_0_3px_var(--color-accent-ring)] md:text-[14px] md:pointer-fine:h-9"
         />
         {/* On a phone the limit and the type share a second line, under the name. */}
         <div className="flex flex-none gap-[6px] max-md:order-last max-md:w-full">
           <LimitField
-            key={column.limit ?? "none"}
             id={`column-limit-${column.id}`}
             columnName={column.name}
             limit={column.limit}
@@ -368,7 +361,7 @@ function ColumnRow({
             <RowSelect
               id={`move-to-${column.id}`}
               value={moveTo}
-              onChange={(event) => setMoveTo(event.target.value)}
+              onChange={(event) => setPicked(event.target.value)}
               className="min-w-0 flex-1"
             >
               {others.map((other) => (

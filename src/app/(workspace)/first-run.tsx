@@ -31,7 +31,7 @@ export function FirstRun({ defaultName }: { defaultName: string }) {
           maxLength={40}
           aria-invalid={state.reason ? true : undefined}
           aria-describedby={state.reason ? "your-name-error" : undefined}
-          className="h-11 rounded-[10px] border border-field-line bg-surface px-3 text-[15px] placeholder:text-ink-faint"
+          className="h-11 rounded-[10px] border border-field-line bg-surface px-3 text-[16px] placeholder:text-ink-faint md:text-[15px]"
         />
         {state.reason && (
           <p id="your-name-error" role="alert" className="text-[13px] font-medium text-danger">
