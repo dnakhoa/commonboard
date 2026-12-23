@@ -9,7 +9,7 @@ import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import type { Db } from "@/lib/supabase/db";
-import { confirmSignIn, sendSignInLink, signInWithCode, signOut } from "@/server/sign-in";
+import { NOT_INVITED, confirmSignIn, sendSignInLink, signInWithCode, signOut } from "@/server/sign-in";
 import { fetchAs } from "./app-name";
 import { AgentContext } from "./context";
 import { createAgentServer } from "./server";
@@ -78,7 +78,13 @@ async function login(options: Map<string, string>): Promise<void> {
     const email = options.get("email") ?? (await ask.question("Your email: "));
     // Never makes an account: an agent joins someone who already uses the site.
     const sent = await sendSignInLink(db, email, { appOrigin: site, inviteOnly: true });
-    if (!sent.ok) throw new Error(sent.reason);
+    if (!sent.ok) {
+      throw new Error(
+        sent.reason === NOT_INVITED
+          ? `Nobody at ${site} has that email yet. Sign in there in a browser first, then run login again.`
+          : sent.reason,
+      );
+    }
     say("We emailed you. Type the 6-digit code, or copy the email's link without opening it and paste it here.");
 
     const answer = readSignInAnswer(await ask.question("Code or link: "));
