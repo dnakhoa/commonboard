@@ -1,16 +1,14 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
-import { Activity, useEffect, useRef, useState } from "react";
+import { Activity, useRef, useState } from "react";
 import { DropOverlay, useDropZone } from "@/components/drawer";
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
-import { CsvError } from "@/lib/csv/csv";
-import { boardNameFrom, readRows, rowsOfText, SHEET_FILES } from "@/lib/csv/read-file";
-import { readSheet, type Sheet } from "@/lib/csv/sheet-plan";
+import { useSheetFile } from "@/components/sheet/use-sheet-file";
+import { boardNameFrom, SHEET_FILES } from "@/lib/csv/read-file";
+import type { Sheet } from "@/lib/csv/sheet-plan";
 import { NewBoardForm } from "./new-board-form";
 import { SheetForm } from "./sheet-form";
-
-const NOTHING_THERE = "There are no rows under the headings, so there's nothing to make cards of.";
 
 /**
  * New board: from a starting point, or from a spreadsheet, which can be picked, dropped anywhere on
@@ -19,53 +17,18 @@ const NOTHING_THERE = "There are no rows under the headings, so there's nothing 
 export function NewBoard() {
   const [picked, setPicked] = useState<{ sheet: Sheet; fileName: string | null } | null>(null);
   const [reason, setReason] = useState<string | null>(null);
-  const [reading, setReading] = useState(false);
   const chooser = useRef<HTMLInputElement>(null);
-
-  function show(rows: string[][], fileName: string | null) {
-    const sheet = readSheet(rows);
-    if (!sheet) return setReason(NOTHING_THERE);
-    setReason(null);
-    setPicked({ sheet, fileName });
-    window.scrollTo({ top: 0 });
-  }
-
-  async function open(file: File | undefined) {
-    if (!file) return;
-    setReading(true);
-    try {
-      show(await readRows(file), file.name);
-    } catch (error) {
-      if (!(error instanceof CsvError)) console.error("reading a spreadsheet failed", error);
-      setReason(error instanceof CsvError ? error.message : "That file couldn't be read. Try an .xlsx or .csv file.");
-    } finally {
-      setReading(false);
-    }
-  }
+  const { reading, open } = useSheetFile({
+    onSheet(sheet, fileName) {
+      setReason(null);
+      setPicked({ sheet, fileName });
+      window.scrollTo({ top: 0 });
+    },
+    onReason: setReason,
+  });
 
   const drop = { label: "Drop it to start a board", hint: "Excel or CSV", onFiles: (files: File[]) => void open(files[0]) };
   const dropZone = useDropZone(drop);
-
-  // Cells copied from a spreadsheet arrive as lines of text with tabs between them.
-  const paste = useRef(show);
-  useEffect(() => {
-    paste.current = show;
-  });
-  useEffect(() => {
-    function onPaste(event: ClipboardEvent) {
-      if ((event.target as Element | null)?.closest?.("input, textarea, select, [contenteditable]")) return;
-      const text = event.clipboardData?.getData("text/plain") ?? "";
-      if (!/\t/.test(text) || !/[\r\n]\s*\S/.test(text)) return;
-      event.preventDefault();
-      try {
-        paste.current(rowsOfText(text), null);
-      } catch {
-        setReason("Those cells couldn't be read. Copy them again, headings included.");
-      }
-    }
-    document.addEventListener("paste", onPaste);
-    return () => document.removeEventListener("paste", onPaste);
-  }, []);
 
   return (
     <div {...dropZone.handlers} className="relative w-full flex-1">

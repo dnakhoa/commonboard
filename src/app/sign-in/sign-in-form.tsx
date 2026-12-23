@@ -6,6 +6,7 @@ import { type FormEvent, useActionState, useCallback, useEffect, useRef, useStat
 import { toast } from "sonner";
 import { PixelSprite } from "@/components/pixel-art/pixel-sprite";
 import { bird } from "@/components/pixel-art/sprites";
+import { NO_ANSWER } from "@/lib/answered";
 import { isSignInMessage, SIGN_IN_CHANNEL, type SignInMessage } from "@/lib/auth/sign-in-channel";
 import { isSignedInAction, requestSignInLink, type SignInState, signInWithCodeAction } from "./actions";
 
@@ -16,8 +17,18 @@ const CODE_LENGTH = 6;
 
 const H1 = "text-[28px] leading-[34px] font-semibold tracking-[-0.02em]";
 
+/** Asks for the email, and says so on the form when the site gives no answer. */
+async function sendLink(previous: SignInState, form: FormData): Promise<SignInState> {
+  try {
+    return await requestSignInLink(previous, form);
+  } catch (error) {
+    console.error("No answer from the site", error);
+    return { status: "error", email: String(form.get("email") ?? ""), reason: NO_ANSWER };
+  }
+}
+
 export function SignInForm({ next, linkFailed }: { next: string; linkFailed: boolean }) {
-  const [state, formAction, pending] = useActionState<SignInState, FormData>(requestSignInLink, {
+  const [state, formAction, pending] = useActionState<SignInState, FormData>(sendLink, {
     status: "idle",
   });
   const [startOver, setStartOver] = useState(false);
@@ -128,7 +139,9 @@ function WaitForLink({
     // The link may have been opened in a way the channel can't reach (another window of the app,
     // say): look again whenever the person comes back here.
     const look = async () => {
-      if (document.visibilityState === "visible" && !finished.current && (await isSignedInAction())) finish();
+      if (document.visibilityState !== "visible" || finished.current) return;
+      // No answer is no news: the code and the link still work, and coming back asks again.
+      if (await isSignedInAction().catch(() => false)) finish();
     };
     window.addEventListener("focus", look);
     document.addEventListener("visibilitychange", look);
@@ -199,7 +212,7 @@ function CodeField({ email, onSignedIn }: { email: string; onSignedIn: () => voi
 
   function check(value: string) {
     startChecking(async () => {
-      const result = await signInWithCodeAction(email, value);
+      const result = await signInWithCodeAction(email, value).catch(() => ({ ok: false, reason: NO_ANSWER }) as const);
       if (result.ok) {
         setSignedIn(true);
         onSignedIn();

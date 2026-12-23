@@ -66,22 +66,24 @@ export function isRepeatDay(rule: RepeatRule, day: string, anchor: string): bool
 
 /**
  * The last fourteen days of a repeating card, oldest first, ending today. `doneDays` are the days
- * it went into a done column; `anchor` is the day it was made, which a weekly card repeats on.
+ * it went into a done column. A weekly card repeats on the weekday it is due, or was made on when
+ * it has no due day, and doing it in the week before that day counts: it was early, not missed.
  */
 export function repeatDots(
   rule: RepeatRule,
   doneDays: string[],
   today: string,
-  anchor: string,
+  card: { made: string; due: string | null },
   doneToday: boolean,
 ): RepeatDot[] {
   const done = new Set(doneDays);
+  const early = (day: string) => rule === "weekly" && doneDays.some((each) => each < day && each > addDays(day, -7));
   return Array.from({ length: 14 }, (_, i) => {
     const day = addDays(today, i - 13);
     let kind: RepeatDot["kind"];
     if (day === today) kind = doneToday || done.has(day) ? "done" : "now";
     else if (done.has(day)) kind = "done";
-    else if (day < anchor || !isRepeatDay(rule, day, anchor)) kind = "off";
+    else if (day < card.made || !isRepeatDay(rule, day, card.due ?? card.made) || early(day)) kind = "off";
     else kind = "miss";
     const said = { done: "done", miss: "not done", off: "not due", now: "today" }[kind];
     return { day, kind, label: `${shortDay(day)}: ${said}` };

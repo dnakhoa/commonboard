@@ -369,6 +369,7 @@ function PanelBody({
         card={card}
         people={people}
         isOwner={canManage}
+        canEdit={!readOnly}
         hasLetter={hasLetter}
         timeZone={timeZone}
       />

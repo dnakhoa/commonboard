@@ -134,7 +134,7 @@ export function noteSpans(text: string): Span[] {
 
 /** The notes with the to-do on one line ticked, or not. */
 export function withTodo(notes: string, line: number, done: boolean): string {
-  const lines = notes.split("\n");
+  const lines = notes.split(/\r?\n/);
   const text = lines[line];
   if (text === undefined || !ITEM.test(text)) return notes;
   lines[line] = text.replace(/\[[ xX]\]/, done ? "[x]" : "[ ]");
@@ -160,11 +160,13 @@ export function nextItem(text: string, caret: number): FieldEdit | null {
   return { from: caret, to: caret, text: `\n${indent}${mark} ${todo ? "[ ] " : ""}` };
 }
 
-/** Puts `mark` on both sides of what is selected, or takes it off when it is there already. */
+/** Puts `mark`, "*" or "**", on both sides of what is selected, or takes it off when it is there already. */
 export function wrapped(text: string, from: number, to: number, mark: string): FieldEdit {
   const inside = text.slice(from, to);
   const size = mark.length;
-  if (text.slice(from - size, from) === mark && text.slice(to, to + size) === mark) {
+  // One star is italic, two are bold and three are both.
+  const stars = Math.min(/\**$/.exec(text.slice(0, from))![0].length, /^\**/.exec(text.slice(to))![0].length);
+  if (mark === "*" ? stars % 2 === 1 : stars >= size) {
     return { from: from - size, to: to + size, text: inside, select: [from - size, to - size] };
   }
   return { from, to, text: `${mark}${inside}${mark}`, select: [from + size, to + size] };

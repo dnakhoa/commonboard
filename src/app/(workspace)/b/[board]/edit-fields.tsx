@@ -21,7 +21,15 @@ import { toast } from "sonner";
 import { CardGlide } from "@/components/drag/card-glide";
 import { FIELD } from "@/components/drawer";
 import { trimmed, useDraft } from "@/components/use-draft";
-import { type BoardField, FIELD_TYPE_LABELS, FIELD_TYPES, type FieldType } from "@/lib/boards/fields";
+import {
+  type BoardField,
+  FIELD_TYPE_LABELS,
+  FIELD_TYPES,
+  type FieldOption,
+  type FieldType,
+  MAX_FIELD_OPTIONS,
+  MAX_FIELDS,
+} from "@/lib/boards/fields";
 import { freeName } from "@/lib/boards/free-name";
 import { type ListChange, withListChange } from "@/lib/boards/list-change";
 import { isEnter } from "@/lib/keys";
@@ -29,6 +37,7 @@ import {
   addFieldAction,
   addFieldOptionAction,
   moveFieldAction,
+  moveFieldOptionAction,
   removeFieldAction,
   removeFieldOptionAction,
   renameFieldAction,
@@ -45,9 +54,6 @@ const TYPE_ICONS: Record<FieldType, LucideIcon> = {
   link: Link2,
   checkbox: SquareCheck,
 };
-
-/** The most fields a board keeps (the database refuses more). */
-const MOST_FIELDS = 20;
 
 /**
  * The board's fields: add one by picking its type and naming it, rename, reorder, set a choice
@@ -158,8 +164,8 @@ export function BoardFields({
             Cancel
           </button>
         </div>
-      ) : fields.length >= MOST_FIELDS ? (
-        <p className={`m-0 ${FIELD.hint}`}>A board keeps up to {MOST_FIELDS} fields.</p>
+      ) : fields.length >= MAX_FIELDS ? (
+        <p className={`m-0 ${FIELD.hint}`}>A board keeps up to {MAX_FIELDS} fields.</p>
       ) : (
         <button
           type="button"
@@ -208,6 +214,14 @@ function FieldRow({
   const rename = (name: string) => save(() => renameFieldAction(field.id, name), { show: () => show({ name }) });
   const { draft, setDraft, commit } = useDraft(field.name, rename, trimmed);
   const Icon = TYPE_ICONS[field.type];
+  const pills = useRef<HTMLDivElement>(null);
+
+  function moveOption({ id }: FieldOption, before: string | null) {
+    save(() => moveFieldOptionAction(id, before), {
+      show: () => show({ options: withListChange(field.options, { id, before }) }),
+    });
+  }
+
   return (
     <div
       data-row={field.id}
@@ -240,28 +254,37 @@ function FieldRow({
         </button>
       </div>
       {field.type === "choice" && (
-        <div role="group" aria-label={`Choices for ${field.name}`} className="flex flex-wrap items-center gap-2">
-          {field.options.map((option) => (
-            <PillEditor
-              key={option.id}
-              pill={option}
-              what="choice"
-              worn={chosen[option.id] ?? 0}
-              onSave={(name, colour) =>
-                save(() => updateFieldOptionAction(option.id, name, colour), {
-                  show: () => show({ options: withListChange(field.options, { id: option.id, set: { name, colour } }) }),
-                })
-              }
-              onRemove={() =>
-                save(() => removeFieldOptionAction(option.id), {
-                  show: () => show({ options: withListChange(field.options, { id: option.id, gone: true }) }),
-                  after: () => toast(`Removed the choice “${option.name}”`),
-                })
-              }
-            />
-          ))}
-          <AddPill what="choice" onAdd={(name) => save(() => addFieldOptionAction(field.id, name))} />
-        </div>
+        // Their order is the order a card offers them in, and the order the board's groups stand in.
+        <CardGlide root={pills} of="data-pill">
+          <div ref={pills} role="group" aria-label={`Choices for ${field.name}`} className="flex flex-wrap items-center gap-2">
+            {field.options.map((option, index) => (
+              <PillEditor
+                key={option.id}
+                pill={option}
+                what="choice"
+                worn={chosen[option.id] ?? 0}
+                move={{
+                  earlier: index > 0 ? () => moveOption(option, field.options[index - 1].id) : null,
+                  later: index < field.options.length - 1 ? () => moveOption(option, field.options[index + 2]?.id ?? null) : null,
+                }}
+                onSave={(name, colour) =>
+                  save(() => updateFieldOptionAction(option.id, name, colour), {
+                    show: () => show({ options: withListChange(field.options, { id: option.id, set: { name, colour } }) }),
+                  })
+                }
+                onRemove={() =>
+                  save(() => removeFieldOptionAction(option.id), {
+                    show: () => show({ options: withListChange(field.options, { id: option.id, gone: true }) }),
+                    after: () => toast(`Removed the choice “${option.name}”`),
+                  })
+                }
+              />
+            ))}
+            {field.options.length < MAX_FIELD_OPTIONS && (
+              <AddPill what="choice" onAdd={(name) => save(() => addFieldOptionAction(field.id, name))} />
+            )}
+          </div>
+        </CardGlide>
       )}
       {confirming && (
         <div className="arrive-soft flex flex-col gap-[10px] rounded-[14px] bg-danger-soft p-3">

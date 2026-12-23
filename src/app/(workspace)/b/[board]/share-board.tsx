@@ -1,7 +1,8 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { FileDown, Users } from "lucide-react";
+import { FileDown, FileUp, Users } from "lucide-react";
+import Link from "next/link";
 import { type FormEvent, useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { BottomSheet } from "@/components/bottom-sheet";
@@ -29,6 +30,9 @@ export type BoardSharing = {
   /** Who added the signed-in person, while they haven't dismissed the note saying so. */
   addedBy: string | null;
 };
+
+const SHEET_BUTTON =
+  "flex h-11 items-center gap-2 rounded-[12px] bg-surface px-3 text-[14px] font-semibold text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-soft";
 
 const ROLE_WORDS: Record<BoardRole, string> = { editor: "Can edit", viewer: "Can view" };
 
@@ -64,12 +68,12 @@ export function Faces({ people, invites = [], size = 24 }: { people: BoardPerson
 export function ShareButton({
   sharing,
   boardName,
-  sheetHref,
+  path,
 }: {
   sharing: BoardSharing;
   boardName: string;
-  /** Where the board is a spreadsheet to download. */
-  sheetHref: string;
+  /** The board's own link. */
+  path: string;
 }) {
   const [open, setOpen] = useState(false);
   const wide = useWide();
@@ -92,7 +96,7 @@ export function ShareButton({
           {inside}
         </button>
         <BottomSheet open={open} onOpenChange={setOpen} title={`Share ${boardName}`}>
-          <SharePanel sharing={sharing} sheetHref={sheetHref} />
+          <SharePanel sharing={sharing} path={path} />
         </BottomSheet>
       </>
     );
@@ -107,7 +111,7 @@ export function ShareButton({
         <Popover.Positioner side="bottom" align="end" sideOffset={8} className="z-40">
           <Popover.Popup className="w-[420px] max-w-[calc(100vw-32px)] origin-[var(--transform-origin)] rounded-2xl border border-line bg-surface p-[18px] text-ink shadow-[0_18px_50px_rgba(30,40,55,0.18)] outline-none transition-[opacity,scale] duration-150 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 motion-reduce:transition-none">
             <Popover.Title className="m-0 text-[17px] leading-6 font-semibold">Share {boardName}</Popover.Title>
-            <SharePanel sharing={sharing} sheetHref={sheetHref} />
+            <SharePanel sharing={sharing} path={path} />
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
@@ -116,11 +120,12 @@ export function ShareButton({
 }
 
 /** What the Share box holds: the invite form, the people on the board, the unused invites, and the board as a file. */
-function SharePanel({ sharing, sheetHref }: { sharing: BoardSharing; sheetHref: string }) {
+function SharePanel({ sharing, path }: { sharing: BoardSharing; path: string }) {
   const { boardId, people, invites, myRole } = sharing;
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<BoardRole>("editor");
   const [said, setSaid] = useState<{ reason: string | null; note: string | null }>({ reason: null, note: null });
+  const [leaving, setLeaving] = useState(false);
   const [pending, startTransition] = useTransition();
   const canShare = myRole !== "viewer";
 
@@ -197,7 +202,7 @@ function SharePanel({ sharing, sheetHref }: { sharing: BoardSharing; sheetHref: 
               </span>
               {person.name && <span className="block truncate text-[12px] text-ink-muted">{person.email}</span>}
             </span>
-            <PersonControl person={person} sharing={sharing} pending={pending} act={act} />
+            <PersonControl person={person} sharing={sharing} pending={pending} act={act} onLeave={() => setLeaving(true)} />
           </li>
         ))}
         {invites.map((one) => (
@@ -222,18 +227,29 @@ function SharePanel({ sharing, sheetHref }: { sharing: BoardSharing; sheetHref: 
           </li>
         ))}
       </ul>
+      {leaving && (
+        <div className="flex flex-col gap-[10px] rounded-[14px] bg-danger-soft p-3">
+          <p className="m-0 text-[13px] leading-[18px] text-ink">{LEAVE_QUESTION}</p>
+          <LeaveOrStay pending={pending} onLeave={() => act(() => leaveBoardAction(boardId))} onStay={() => setLeaving(false)} />
+        </div>
+      )}
       <div className="flex flex-col items-start gap-2 border-t border-line pt-[14px]">
         {/* A plain link: the browser saves the file, and anyone signed out by now is asked to sign in. */}
-        <a
-          href={sheetHref}
-          className="flex h-11 items-center gap-2 rounded-[12px] bg-surface px-3 text-[14px] font-semibold text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-soft"
-        >
-          <FileDown size={16} aria-hidden="true" />
-          Download as a spreadsheet
-        </a>
+        <div className="flex flex-wrap gap-2">
+          <a href={`${path}/spreadsheet`} className={SHEET_BUTTON}>
+            <FileDown size={16} aria-hidden="true" />
+            Download as a spreadsheet
+          </a>
+          {canShare && (
+            <Link href={`${path}/bring-in`} className={SHEET_BUTTON}>
+              <FileUp size={16} aria-hidden="true" />
+              Bring cards in
+            </Link>
+          )}
+        </div>
         <p className="m-0 text-[13px] leading-5 text-ink-muted">
-          Every card that isn&rsquo;t archived, with its notes, checklist and fields. Comments, links and files aren&rsquo;t in
-          it. It opens in Excel, Numbers and Google Sheets.
+          The file has every card that isn&rsquo;t archived, with its notes, checklist and fields, but not its comments, links or files.
+          {canShare && " Cards come in from Excel or CSV: you can also drop a file on the board, or paste cells."}
         </p>
       </div>
     </div>
@@ -246,11 +262,13 @@ function PersonControl({
   sharing,
   pending,
   act,
+  onLeave,
 }: {
   person: BoardPerson;
   sharing: BoardSharing;
   pending: boolean;
   act: (change: () => Promise<ShareResult>) => void;
+  onLeave: () => void;
 }) {
   const { boardId, myRole } = sharing;
   if (person.role === "owner") return <span className="flex-none text-[13px] text-ink-muted">Owner</span>;
@@ -258,7 +276,7 @@ function PersonControl({
     return (
       <span className="flex flex-none items-center gap-1">
         <span className="text-[13px] text-ink-muted">{ROLE_WORDS[person.role]}</span>
-        <button type="button" disabled={pending} onClick={() => act(() => leaveBoardAction(boardId))} className={FIELD.ghost}>
+        <button type="button" disabled={pending} onClick={onLeave} className={FIELD.ghost}>
           Leave
         </button>
       </span>
@@ -284,6 +302,30 @@ function PersonControl({
   );
 }
 
+/** Leaving is asked about first, not undone after: once off the board, a person can't put themselves back. */
+const LEAVE_QUESTION = "Leave this board? To come back, you’d need someone on it to invite you again.";
+
+function LeaveOrStay({ pending, onLeave, onStay }: { pending: boolean; onLeave: () => void; onStay: () => void }) {
+  return (
+    <span className="flex flex-none items-center gap-2">
+      <button
+        type="button"
+        disabled={pending}
+        onClick={onLeave}
+        className="h-11 rounded-[12px] bg-danger px-3 text-[13px] font-semibold text-surface disabled:opacity-50 md:pointer-fine:h-9"
+      >
+        Leave board
+      </button>
+      <button type="button" autoFocus disabled={pending} onClick={onStay} className={FIELD.ghost}>
+        Stay
+      </button>
+    </span>
+  );
+}
+
+const STRIP =
+  "mx-4 mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[14px] bg-accent-soft px-[14px] py-[10px] text-[14px] text-accent-ink md:mx-8 md:mt-6";
+
 /**
  * Shown on a shared board until dismissed: who added the signed-in person and what they can do,
  * with a way to leave.
@@ -291,10 +333,26 @@ function PersonControl({
 export function WelcomeStrip({ sharing }: { sharing: BoardSharing }) {
   const [pending, startTransition] = useTransition();
   const [hidden, setHidden] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   if (!sharing.addedBy || hidden) return null;
+
+  function leave() {
+    startTransition(async () => {
+      const { reason } = await answered(leaveBoardAction(sharing.boardId), { note: null });
+      if (reason) toast.error(reason);
+    });
+  }
+
+  if (leaving)
+    return (
+      <div className={STRIP}>
+        <span className="min-w-0 flex-1">{LEAVE_QUESTION}</span>
+        <LeaveOrStay pending={pending} onLeave={leave} onStay={() => setLeaving(false)} />
+      </div>
+    );
   const can = sharing.myRole === "viewer" ? "You can view its cards." : "You can add and move cards.";
   return (
-    <div role="status" className="mx-4 mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[14px] bg-accent-soft px-[14px] py-[10px] text-[14px] text-accent-ink md:mx-8 md:mt-6">
+    <div role="status" className={STRIP}>
       <span className="min-w-0 flex-1">
         <b className="font-semibold">{sharing.addedBy} added you to this board.</b> {can} It&rsquo;s in your Boards list now.
       </span>
@@ -314,12 +372,7 @@ export function WelcomeStrip({ sharing }: { sharing: BoardSharing }) {
         <button
           type="button"
           disabled={pending}
-          onClick={() =>
-            startTransition(async () => {
-              const { reason } = await answered(leaveBoardAction(sharing.boardId), { note: null });
-              if (reason) toast.error(reason);
-            })
-          }
+          onClick={() => setLeaving(true)}
           className={FIELD.ghost}
         >
           Leave board

@@ -22,6 +22,14 @@ function Frames({
 }
 
 /**
+ * The kōtuku, a white heron so seldom seen that a Māori saying gives a rare visitor its name: he
+ * kōtuku rerenga tahi, a white heron of a single flight. It crosses the new year's first sun, once.
+ */
+export function Kotuku() {
+  return <Frames names={["kotuku-up", "kotuku-down"]} size={[24, 15]} className="lg-kotuku" style={at(300, 12, 24, 15)} />;
+}
+
+/**
  * Home's garden visitors, each in its own place on the stage. The tūī flies to the top of the
  * tree, sings twice and leaves, and the hedgehog comes in past the bamboo, stops by the lantern for
  * a look round and goes on to the reeds: those two visits are `brief`. The heron stands fishing in

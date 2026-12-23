@@ -51,7 +51,9 @@ const MOMENTS = [
 
 const FEATURES = [
   ["Your own columns", "To do, doing, waiting, done, set aside: name them your way."],
-  ["Calendar, List, Timeline", "Other ways to look at the same cards."],
+  ["Calendar, List, Timeline", "Other ways to look at the same cards. Drag one to another day."],
+  ["Share a board", "Add someone by email. They see that board, and nothing else of yours."],
+  ["Bring an agent", "Connect Claude and it can read and work your boards as you, until you disconnect it."],
 ] as const;
 
 const RULES = [
@@ -73,7 +75,7 @@ function MainAction({ askUrl, night = false }: { askUrl: string | null; night?: 
   const className = `inline-flex h-12 items-center rounded-[14px] px-[22px] text-[15px] font-semibold ${
     night
       ? "bg-[#f5f6f8] text-[#26303b] shadow-[0_0_0_6px_rgb(246_207_115/0.12)] hover:bg-white"
-      : "bg-accent text-white shadow-[0_8px_24px_var(--color-accent-ring)] hover:bg-accent-hover"
+      : "bg-accent text-on-accent shadow-[0_8px_24px_var(--color-accent-ring)] hover:bg-accent-hover"
   }`;
   return askUrl ? (
     <a href={askUrl} className={className}>
@@ -221,8 +223,8 @@ export default function WelcomePage() {
           <div className="flex flex-col gap-4">
             <h2 className={H2}>Fork it.</h2>
             <p className="m-0 text-[16px] leading-relaxed opacity-[0.78]">
-              MIT licensed. It’s a typed Next.js app on Supabase and Postgres, and the whole thing runs on your laptop with
-              three commands.
+              MIT licensed. It’s a typed Next.js app on Supabase and Postgres, and the whole thing runs on your laptop.
+              You’ll need Docker, Node and the Supabase CLI.
             </p>
             <div className="flex flex-wrap gap-2 text-[13px] font-medium">
               {STACK.map((item) => (
@@ -240,7 +242,8 @@ export default function WelcomePage() {
               {REPO.replace("https://", "")}
               {"\n"}cd commonboard<span className="max-sm:hidden"> && </span>
               <br className="sm:hidden" />
-              npm install{"\n"}supabase start<span className="max-sm:hidden"> && </span>
+              npm install{"\n"}cp .env.example .env.local
+              {"\n"}supabase start<span className="max-sm:hidden"> && </span>
               <br className="sm:hidden" />
               npm run dev
             </pre>
@@ -295,7 +298,7 @@ export default function WelcomePage() {
         </div>
       </section>
 
-      <footer className="zl-ground relative flex flex-wrap items-center justify-between gap-x-[18px] gap-y-[6px] px-6 pb-[30px] text-[13px] text-[#f5f6f8]/72 sm:px-[max(24px,calc((100%-1112px)/2))]">
+      <footer className="zl-ground relative flex flex-wrap items-center justify-between gap-x-[18px] gap-y-[6px] px-6 pb-[30px] text-[13px] text-[#f5f6f8] sm:px-[max(24px,calc((100%-1112px)/2))]">
         <span className="inline-flex min-h-11 items-center">© 2026 Khoa Doan · MIT licence</span>
         <span className="flex items-center gap-[18px]">
           <a href={LINKEDIN} className="inline-flex min-h-11 items-center hover:text-[#f5f6f8]">

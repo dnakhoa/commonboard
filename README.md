@@ -43,22 +43,29 @@ done carefully underneath: how a card moves, what counts as done, and what the b
 - Card templates: what a kind of card starts with, picked as you add one. Save a good card as a
   template, or make a copy of it.
 - Move a card to another board, seeing first where it lands, what stays behind and who will see it.
+- Bring cards into a board you already have from a spreadsheet: its columns, fields and people are
+  matched by name, rows already there are left out, and you check it all before anything is added.
 - Download a board as a spreadsheet.
 - A View menu: show only some labels, group cards by who has them or by a field, sort by a date or a
   number. The link carries it all, and you can keep a view under a name.
 - Archive a card or a whole board, and restore it later.
 - A card limit on any column, shown as a warning when the column goes over.
-- Drag and drop, with undo. Select several cards with Shift-click or X to move, label, date or
-  archive them together.
+- Drag and drop, with undo, on the board and from day to day on the calendar, with a mouse or a
+  finger. Select several cards with Shift-click or X to move, label, date or archive them together.
 - What an agent changes while a board is open says so on the card, with undo for a move.
 - Board, List, Calendar and Timeline views of the same cards.
 - Home: My Day, This evening, Someday, and Close the day. If you skip closing a day, Home offers
   that day's unfinished picks back for a week: bring them to today, send them to Someday or let
   them go.
 - A garden on Home that follows the season where you are, with visitors and a little weather.
-- Cards that come back a set number of days after you finish them.
+- Cards that repeat every day, weekday or week, or come back a set number of days after you finish
+  them.
+- A quick add that reads whole phrases: "send the invites by 3 jan every week #website" makes a card
+  on that board, with its date and its repeat.
+- A focus room: one card, 25 minutes, and the sounds of a garden if you want them.
 - Search that finds cards and boards, and does things to them: type "movers done", "carpet friday"
-  or "lease my day". Whatever you type can also become a card. And a few keyboard shortcuts.
+  or "lease my day". Whatever you type can also become a card.
+- Keyboard shortcuts, listed when you press ?, and ⌘Z or Ctrl Z to undo the last thing you did.
 - An open page keeps up by itself with what other people, your other screens and agents change.
 - Sharing a board by email. People can edit it or only view it, see only that board, and can
   leave it. Its maker changes its columns and decides who's on it.
@@ -101,6 +108,7 @@ These settle any argument about how a feature should behave.
 | Add a workflow step | a new column with the right column type |
 | Track something new on one board's cards | a field, in Edit board; no code |
 | Let an AI agent work the board | [AI agents](#ai-agents), then the tools in `src/mcp/` |
+| Draw the garden or the icons | the text grids in `scripts/pixel-art/`, then `node scripts/pixel-art.mjs` |
 
 A card's history is written by the database, so it stays correct whether a change comes from the
 app, a script or an agent.
@@ -128,7 +136,7 @@ npm run dev
 Then open <http://localhost:3000> and sign in with any email address. The sign-in link lands in
 the local mail catcher at <http://127.0.0.1:54324>.
 
-Checks (nothing runs them on push; CI runs lint, typecheck and tests on every pull request):
+Checks (nothing runs them on push; CI runs them on every pull request, and builds the site):
 
 ```bash
 npm run lint
@@ -137,7 +145,15 @@ npm test                     # unit tests
 npm run test:db              # database tests, against the local stack
 supabase db reset            # re-apply the migrations after changing them
 npm run db:types             # regenerate the database types after changing the schema
+npm run build                # then `node scripts/function-size.mjs` says how big the functions are
 ```
+
+### Hosting it on Vercel
+
+Vercel keeps the functions of every deployment it keeps, and they count towards the plan's storage.
+So `vercel.json` gives branches named `claude/*` no preview, and CI fails when the functions grow
+past 4 MB. Under Settings, Build and Deployment, the Deployment Retention Policy decides how long old
+deployments stay.
 
 ### AI agents
 

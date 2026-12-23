@@ -122,6 +122,8 @@ export function CardTile({
   /** Lifts a little under the pointer (Home's cards). */
   lift?: boolean;
 }) {
+  // On the board a finished card sinks back into its lane: no shadow, and the lane shows through.
+  // Its words keep their full strength, so it is quiet and still easy to read.
   const done = face.meta?.kind === "finished";
   const metaLine = pending ? "Adding…" : face.meta && !done ? face.meta.label : null;
   const moves = moveTo && moveTo.choices.length > 0 ? moveTo : null;
@@ -142,10 +144,10 @@ export function CardTile({
   return (
     <article
       aria-busy={pending || moving || undefined}
-      className={`group relative flex flex-col bg-surface transition-[border-color,box-shadow,opacity] duration-150 motion-reduce:transition-none ${lift ? "zen-lift" : ""} ${
+      className={`group relative flex flex-col transition-[border-color,box-shadow,opacity,background-color] duration-150 motion-reduce:transition-none ${lift ? "zen-lift" : ""} ${
         board
-          ? `rounded-tile gap-[10px] p-[14px] ${problem ? "shadow-[0_0_0_2px_var(--color-danger)]" : selected ? "shadow-tile-picked" : focusing ? "shadow-[0_0_0_2px_var(--color-accent),var(--shadow-tile)]" : "shadow-tile hover:shadow-tile-hover"} ${pending || moving ? "opacity-60" : done ? "opacity-[0.78]" : ""}`
-          : `rounded-xl border shadow-[0_1px_2px_rgba(16,24,40,0.04)] hover:border-card-line-hover hover:shadow-[0_4px_14px_rgba(16,24,40,0.08)] ${compact ? "gap-[6px] px-3 py-[10px]" : "gap-2 px-[14px] py-3"} ${problem ? "border-danger" : selected ? "border-accent shadow-[0_0_0_3px_var(--color-accent-ring)]" : focusing ? "border-accent" : "border-card-line"} ${pending || moving ? "opacity-60" : ""}`
+          ? `rounded-tile gap-[10px] p-[14px] ${problem ? "shadow-[0_0_0_2px_var(--color-danger)]" : selected ? "shadow-tile-picked" : focusing ? "shadow-[0_0_0_2px_var(--color-accent),var(--shadow-tile)]" : done ? "hover:shadow-tile" : "shadow-tile hover:shadow-tile-hover"} ${done ? "bg-surface/55 hover:bg-surface" : "bg-surface"} ${pending || moving ? "opacity-60" : ""}`
+          : `rounded-xl border bg-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)] hover:border-card-line-hover hover:shadow-[0_4px_14px_rgba(16,24,40,0.08)] ${compact ? "gap-[6px] px-3 py-[10px]" : "gap-2 px-[14px] py-3"} ${problem ? "border-danger" : selected ? "border-accent shadow-[0_0_0_3px_var(--color-accent-ring)]" : focusing ? "border-accent" : "border-card-line"} ${pending || moving ? "opacity-60" : ""}`
       }`}
     >
       <div className="flex items-start gap-2">
@@ -205,7 +207,7 @@ export function CardTile({
             </span>
           )}
           {showDoneLabel && (
-            <span className={`text-done tabular-nums ${pill} ${board ? "inline-flex items-center bg-bar-done" : ""}`}>
+            <span className={`tabular-nums ${pill} ${board ? "inline-flex items-center bg-done-chip text-done-chip-ink" : "text-done"}`}>
               {face.meta!.label}
             </span>
           )}

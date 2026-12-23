@@ -7,9 +7,7 @@ const BASE = "http://commonboard.invalid";
  * the sign-in pages themselves, lands at home.
  */
 export function safeNextPath(raw: string | null | undefined): string {
-  if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) {
-    return HOME;
-  }
+  if (!raw?.startsWith("/")) return HOME;
 
   let url: URL;
   try {
@@ -19,8 +17,10 @@ export function safeNextPath(raw: string | null | undefined): string {
   }
   if (url.origin !== BASE) return HOME;
 
+  // Asked of the path as it will be used, not as it came: "/.//evil.example" has turned into
+  // "//evil.example" by now, which a browser takes for another site.
   const path = url.pathname;
-  if (isSignInFlow(path)) return HOME;
+  if (path.startsWith("//") || isSignInFlow(path)) return HOME;
   return `${path}${url.search}`;
 }
 

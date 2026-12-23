@@ -145,6 +145,7 @@ describe("parseCapture", () => {
     expect(parseCapture("plan trip next friday", TODAY).due).toBe("2026-12-18");
     expect(parseCapture("plan trip next sun", TODAY).due).toBe("2026-12-20");
     expect(parseCapture("mow lawn this weekend", TODAY)).toMatchObject({ title: "Mow lawn", due: "2026-12-12" });
+    expect(parseCapture("mow lawn this weekend", "2026-12-13").due).toBe("2026-12-13"); // a Sunday: not the day before
     expect(parseCapture("weekend bag", TODAY)).toMatchObject({ title: "Weekend bag", due: null });
     expect(parseCapture("what comes next", TODAY).title).toBe("What comes next");
   });

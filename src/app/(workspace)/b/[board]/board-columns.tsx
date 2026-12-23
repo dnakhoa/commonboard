@@ -20,7 +20,7 @@ import { CardTile, type MoveChoice, type RepeatLine } from "@/components/card-ti
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { useFocus } from "@/components/focus/focus-provider";
 import { answered, NO_ANSWER } from "@/lib/answered";
-import { cardPath } from "@/lib/boards/board-link";
+import { boardPath, cardPath } from "@/lib/boards/board-link";
 import {
   type CardGroup,
   chosenGrouping,
@@ -71,6 +71,7 @@ import { LaneGroup } from "./lane-group";
 import { EditBoard } from "./edit-board";
 import { MoveBoardDialog, type MoveFrom } from "./move-board-dialog";
 import { SelectionBar } from "./selection-bar";
+import { SheetDrop } from "./sheet-drop";
 import { type BoardSharing, WelcomeStrip } from "./share-board";
 import type { BoardTemplates } from "./template-pick";
 import { Timeline } from "./timeline";
@@ -286,7 +287,7 @@ export function BoardColumns({
   ): RepeatLine | null {
     if (!card.repeats) return null;
     const done = columnType === "done";
-    const created = todayIn(new Date(card.createdAt), timeZone);
+    const made = todayIn(new Date(card.createdAt), timeZone);
     return {
       label:
         done && card.comesBackOn
@@ -296,7 +297,7 @@ export function BoardColumns({
       dots:
         card.repeats === "after"
           ? null
-          : repeatDots(card.repeats, card.doneDays, today, created, done),
+          : repeatDots(card.repeats, card.doneDays, today, { made, due: card.dueOn }, done),
     };
   }
 
@@ -438,7 +439,7 @@ export function BoardColumns({
       startTransition(() => {
         if (!made) return void toast.error(reason ?? NO_ANSWER);
         setCopyId(made);
-        sayWithUndo(`Made a copy of ${card.title}, just below it`, () => archiveCardsAction([made]));
+        sayWithUndo(`Copied ${cardsText([card.title])}, just below it`, () => archiveCardsAction([made]));
       });
     });
   }
@@ -477,7 +478,7 @@ export function BoardColumns({
   /** A board showing only some labels doesn't show a new card, unless its template put one on it. */
   function sayHidden(title: string, template: CardTemplate | null) {
     if (template && showsUnder(template.labelIds, chosen)) return;
-    toast(`Added ${title}. It has none of the labels showing here.`, {
+    toast(`Added ${cardsText([title])}, which this view hides`, {
       duration: TOAST_MS,
       action: { label: "Show every card", onClick: () => setQuery({ label: null }) },
     });
@@ -822,7 +823,7 @@ export function BoardColumns({
           onDays={setDays}
         />
       ) : (
-        <>
+        <SheetDrop boardId={board.id} boardName={name} path={boardPath(board)} canEdit={canEdit}>
           <ColumnTabs
             columns={columns}
             cards={cards}
@@ -913,7 +914,7 @@ export function BoardColumns({
               })}
             </div>
           </CardGlide>
-        </>
+        </SheetDrop>
       )}
 
       {canEdit && mode === "board" && selected.length > 0 && !held && (

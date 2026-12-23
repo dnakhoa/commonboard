@@ -23,6 +23,7 @@ import {
   addField,
   addFieldOption,
   moveField,
+  moveFieldOption,
   removeField,
   removeFieldOption,
   renameField,
@@ -103,6 +104,10 @@ export async function addFieldOptionAction(fieldId: string, name: string) {
 
 export async function updateFieldOptionAction(optionId: string, name: string, colour: BoardColour) {
   return run("save the choice", (db) => updateFieldOption(db, optionId, { name, colour }));
+}
+
+export async function moveFieldOptionAction(optionId: string, beforeOptionId: string | null) {
+  return run("move the choice", (db) => moveFieldOption(db, optionId, beforeOptionId));
 }
 
 export async function removeFieldOptionAction(optionId: string) {

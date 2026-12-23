@@ -5,7 +5,9 @@ import type { Comment, CommentThread } from "@/server/comments";
 export type CommentChange =
   | { kind: "add"; comment: Comment; replyTo?: string }
   | { kind: "edit"; id: string; body: string }
-  | { kind: "remove"; id: string };
+  | { kind: "remove"; id: string }
+  /** The thread `id` starts is resolved, or open again with null. */
+  | { kind: "resolve"; id: string; resolved: CommentThread["resolved"] };
 
 /** The threads as they will be once `change` has gone through. */
 export function withCommentChanged(threads: CommentThread[], change: CommentChange): CommentThread[] {
@@ -22,6 +24,8 @@ export function withCommentChanged(threads: CommentThread[], change: CommentChan
         comment.id === change.id ? { ...comment, body: change.body } : comment;
       return threads.map((thread) => ({ ...edited(thread), replies: thread.replies.map(edited) }));
     }
+    case "resolve":
+      return threads.map((thread) => (thread.id === change.id ? { ...thread, resolved: change.resolved } : thread));
     case "remove":
       return threads.flatMap((thread) => {
         const replies = thread.replies.filter((reply) => reply.id !== change.id);

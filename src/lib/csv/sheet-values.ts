@@ -55,25 +55,43 @@ export function dayOrder(cells: readonly string[]): DayOrder {
   return { dayFirst: null, example };
 }
 
-const SIGNS = /[\s\u00a0'’]|[$€£¥₹₫₱฿]|^(?:nzd|aud|usd|vnd|eur|gbp)|(?:nzd|aud|usd|vnd|eur|gbp|đ)$/gi;
+const MONEY = /[$€£¥₹₫₱฿]|^(?:nzd|aud|usd|vnd|eur|gbp)|(?:nzd|aud|usd|vnd|eur|gbp|đ)$/gi;
+/** The most digits a number keeps exactly. */
+const MOST_DIGITS = 15;
+
+/** A number without its currency, or the spaces and apostrophes some people put between thousands. */
+function bare(text: string): string {
+  return text
+    .replace(MONEY, "")
+    .trim()
+    .replace(/^([+-])\s+/, "$1")
+    .replace(/(\d)[\s'’](?=\d{3}(?!\d))/g, "$1");
+}
 
 /**
  * Whether a column writes a thousand and a half as 1.000,5 rather than 1,000.5. Only a number that
  * can't be read the other way says so.
  */
 export function usesCommaDecimals(cells: readonly string[]): boolean {
-  return cells.some((cell) => /^[+-]?(?:\d{1,3}(?:\.\d{3}){2,}|\d{1,3}(?:\.\d{3})+,\d+|\d+,(?:\d{1,2}|\d{4,}))$/.test(cell.replace(SIGNS, "")));
+  return cells.some((cell) => /^[+-]?(?:\d{1,3}(?:\.\d{3}){2,}|\d{1,3}(?:\.\d{3})+,\d+|\d+,(?:\d{1,2}|\d{4,}))$/.test(bare(cell)));
 }
 
-/** "$2,400", "2 400" or "(12.50)" as a number; null when it isn't one. A percentage is left as text. */
+/**
+ * "$2,400", "2 400" or "(12.50)" as a number; null when it isn't one. Text a number would change is
+ * no number either: a phone number or a postcode that starts with 0, or a reference too long to keep
+ * every digit of. A percentage is left as text.
+ */
 export function readNumberText(text: string, commaDecimals: boolean): number | null {
-  const bare = text.replace(SIGNS, "");
-  const owed = /^\((.+)\)$/.exec(bare);
-  const clean = owed ? `-${owed[1]}` : bare;
+  const owed = /^\((.+)\)$/.exec(bare(text));
+  const clean = owed ? `-${owed[1]}` : bare(text);
   const plain = commaDecimals
     ? /^[+-]?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?$/.test(clean) && clean.replaceAll(".", "").replace(",", ".")
     : /^[+-]?(?:\d{1,3}(?:,\d{3})+|\d*)(?:\.\d+)?$/.test(clean) && clean.replaceAll(",", "");
-  if (!plain || !/\d/.test(plain)) return null;
-  const value = Number(plain);
-  return Number.isFinite(value) ? value : null;
+  if (!plain || !/\d/.test(plain) || /^[+-]?0\d/.test(plain)) return null;
+  return plain.replace(/\D/g, "").length > MOST_DIGITS ? null : Number(plain);
+}
+
+/** Digits that stand for something, like a phone number, and don't count anything. */
+export function isCode(cell: string): boolean {
+  return /^\+?[\d\s]+$/.test(cell) && readNumberText(cell, false) === null;
 }
