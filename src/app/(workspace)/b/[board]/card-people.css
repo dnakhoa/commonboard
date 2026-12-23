@@ -1,6 +1,6 @@
 /*
- * A card's comments in its panel. A comment just written, or just arrived, settles in; everything
- * else stands still.
+ * A card's comments in its panel. A comment just written, or just arrived, settles in; a thread
+ * just resolved draws its ensō. Everything else stands still.
  */
 .cp-arrive {
   animation: cp-arrive 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
@@ -16,8 +16,19 @@
 @keyframes cp-letter {
   50% { transform: translateY(-4px); }
 }
+/* The brush starts slowly, runs round, and lifts off. */
+.cp-enso {
+  stroke-dasharray: 1;
+  animation: cp-enso 0.7s cubic-bezier(0.55, 0, 0.2, 1) 0.1s backwards;
+}
+@keyframes cp-enso {
+  from { stroke-dashoffset: 1; stroke-width: 0.8; }
+  60% { stroke-width: 3; }
+  to { stroke-dashoffset: 0; }
+}
 @media (prefers-reduced-motion: reduce) {
   .cp-arrive,
+  .cp-enso,
   .cp-letter {
     animation: none;
   }

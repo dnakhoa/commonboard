@@ -104,8 +104,3 @@ export async function listBoardInvites(db: Db, boardId: string): Promise<BoardIn
   if (error) throw error;
   return data.map((row) => ({ email: row.email, role: row.role, invitedAt: row.created_at }));
 }
-
-/** What a person is called on a shared board: their name, or their email until they give one. */
-export function personLabel(person: { name: string | null; email: string }): string {
-  return person.name ?? person.email;
-}

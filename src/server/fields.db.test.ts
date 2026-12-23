@@ -9,7 +9,6 @@ import {
   addField,
   addFieldOption,
   listFields,
-  MAX_FIELDS,
   moveField,
   moveFieldOption,
   removeField,
@@ -19,6 +18,7 @@ import {
   updateFieldOption,
 } from "./fields";
 import { removeFromBoard } from "./sharing";
+import { MAX_FIELDS } from "@/lib/boards/fields";
 
 async function sharedCard() {
   const team = await sharedBoard();

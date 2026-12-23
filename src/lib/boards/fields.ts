@@ -20,6 +20,10 @@ export const FIELD_TYPE_LABELS: Record<FieldType, string> = {
   checkbox: "Checkbox",
 };
 
+/** The most fields a board keeps, and the most choices a field has (the database refuses more). */
+export const MAX_FIELDS = 20;
+export const MAX_FIELD_OPTIONS = 50;
+
 /** One thing a choice field can be set to. */
 export type FieldOption = { id: string; name: string; colour: BoardColour };
 

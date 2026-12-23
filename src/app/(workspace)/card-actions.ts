@@ -13,7 +13,6 @@ import { type ChangeResult, runChange as run } from "./run-change";
 import {
   addCardLink,
   addChecklistItem,
-  archiveCard,
   type CardDetails,
   type CardRepeat,
   finishCard,
@@ -33,7 +32,14 @@ import {
 import { addCardFile, discardCardFileUpload, removeCardFile, startCardFileUpload } from "@/server/card-files";
 import { type MyDayPart, pickForMyDay, unpickFromMyDay } from "@/server/my-day";
 import { addCardLabel, removeCardLabel } from "@/server/labels";
-import { addComment, type CommentThread, deleteComment, editComment, listCardComments } from "@/server/comments";
+import {
+  addComment,
+  type CommentThread,
+  deleteComment,
+  editComment,
+  listCardComments,
+  setThreadResolved,
+} from "@/server/comments";
 import { markAllNotificationsRead, markNotificationRead, readLettersAbout } from "@/server/notifications";
 import { isRefusal } from "@/lib/supabase/refusal";
 
@@ -156,10 +162,6 @@ export async function unpickFromMyDayAction(cardId: string) {
   return run("take the card off My Day", (db) => unpickFromMyDay(db, cardId));
 }
 
-export async function archiveCardAction(cardId: string) {
-  return run("archive the card", (db) => archiveCard(db, cardId));
-}
-
 export async function restoreCardAction(cardId: string) {
   return run("restore the card", (db) => restoreCard(db, cardId));
 }
@@ -199,6 +201,11 @@ export async function editCommentAction(commentId: string, body: string, mention
 
 export async function deleteCommentAction(commentId: string) {
   return run("remove the comment", (db) => deleteComment(db, commentId));
+}
+
+/** Resolves a thread of comments, or opens it again. */
+export async function resolveThreadAction(threadId: string, resolved: boolean) {
+  return run(resolved ? "resolve the thread" : "open the thread again", (db) => setThreadResolved(db, threadId, resolved));
 }
 
 /**

@@ -4,16 +4,10 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { SkyLife } from "@/components/pixel-art/sky-life";
 import { type Light, lightFor, type Sky, skyOf } from "@/lib/theme/sky";
 
-const SkyContext = createContext<Sky>("morning");
 const TimeZoneContext = createContext("UTC");
 
 /** The skies, painted in this order so the night layer covers when dark mode forces it. */
 const SKIES: Sky[] = ["morning", "dusk", "night"];
-
-/** The sky showing now (morning, dusk or night), for a client component that changes with it. */
-export function useSky(): Sky {
-  return useContext(SkyContext);
-}
 
 /** The workspace's time zone ("Australia/Melbourne"), for a client component that needs its day. */
 export function useWorkspaceTimeZone(): string {
@@ -44,7 +38,6 @@ export function SkyShell({
     setLastServed(served);
     setLight(served);
   }
-  const sky = skyOf(light);
 
   useEffect(() => {
     const check = () => setLight(lightFor(new Date(), timeZone));
@@ -60,14 +53,12 @@ export function SkyShell({
   }, [timeZone]);
 
   return (
-    <SkyContext value={sky}>
-      <TimeZoneContext value={timeZone}>
-        <div data-sky={sky} data-light={light} className={className}>
-          <SkyBackdrop />
-          {children}
-        </div>
-      </TimeZoneContext>
-    </SkyContext>
+    <TimeZoneContext value={timeZone}>
+      <div data-sky={skyOf(light)} data-light={light} className={className}>
+        <SkyBackdrop />
+        {children}
+      </div>
+    </TimeZoneContext>
   );
 }
 
