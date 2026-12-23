@@ -37,6 +37,8 @@ function fieldText({ field, oldValue, newValue }: HistoryEntry): string {
       return newValue ? `Due ${shortDay(newValue)}` : "Due date taken off";
     case "start_on":
       return newValue ? `Starts ${shortDay(newValue)}` : "Start date taken off";
+    case "assignee":
+      return newValue ? `Assigned to ${newValue}` : "Assigned to nobody";
     case "title":
       return oldValue ? `Renamed from “${oldValue}”` : "Renamed";
     default:

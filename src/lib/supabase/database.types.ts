@@ -245,6 +245,92 @@ export type Database = {
           },
         ]
       }
+      card_comment_mentions: {
+        Row: {
+          board_id: string
+          comment_id: string
+          created_at: string
+          person_id: string
+        }
+        Insert: {
+          board_id: string
+          comment_id: string
+          created_at?: string
+          person_id: string
+        }
+        Update: {
+          board_id?: string
+          comment_id?: string
+          created_at?: string
+          person_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_comment_mentions_comment_id_board_id_fkey"
+            columns: ["comment_id", "board_id"]
+            isOneToOne: false
+            referencedRelation: "card_comments"
+            referencedColumns: ["id", "board_id"]
+          },
+        ]
+      }
+      card_comments: {
+        Row: {
+          author_id: string | null
+          board_id: string
+          body: string
+          card_id: string
+          created_at: string
+          deleted_at: string | null
+          edited_at: string | null
+          id: string
+          parent_id: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+        }
+        Insert: {
+          author_id?: string | null
+          board_id: string
+          body: string
+          card_id: string
+          created_at?: string
+          deleted_at?: string | null
+          edited_at?: string | null
+          id?: string
+          parent_id?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+        }
+        Update: {
+          author_id?: string | null
+          board_id?: string
+          body?: string
+          card_id?: string
+          created_at?: string
+          deleted_at?: string | null
+          edited_at?: string | null
+          id?: string
+          parent_id?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_comments_card_id_board_id_fkey"
+            columns: ["card_id", "board_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id", "board_id"]
+          },
+          {
+            foreignKeyName: "card_comments_parent_id_card_id_fkey"
+            columns: ["parent_id", "card_id"]
+            isOneToOne: false
+            referencedRelation: "card_comments"
+            referencedColumns: ["id", "card_id"]
+          },
+        ]
+      }
       card_files: {
         Row: {
           board_id: string
@@ -607,6 +693,57 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          actor_id: string | null
+          board_id: string
+          card_id: string
+          comment_id: string | null
+          created_at: string
+          id: number
+          kind: Database["public"]["Enums"]["notification_kind"]
+          person_id: string
+          read_at: string | null
+        }
+        Insert: {
+          actor_id?: string | null
+          board_id: string
+          card_id: string
+          comment_id?: string | null
+          created_at?: string
+          id?: never
+          kind: Database["public"]["Enums"]["notification_kind"]
+          person_id: string
+          read_at?: string | null
+        }
+        Update: {
+          actor_id?: string | null
+          board_id?: string
+          card_id?: string
+          comment_id?: string | null
+          created_at?: string
+          id?: never
+          kind?: Database["public"]["Enums"]["notification_kind"]
+          person_id?: string
+          read_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_card_id_board_id_fkey"
+            columns: ["card_id", "board_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id", "board_id"]
+          },
+          {
+            foreignKeyName: "notifications_comment_id_fkey"
+            columns: ["comment_id"]
+            isOneToOne: false
+            referencedRelation: "card_comments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       person_settings: {
         Row: {
           nudge_at: string | null
@@ -728,6 +865,15 @@ export type Database = {
         }
         Returns: string
       }
+      add_comment: {
+        Args: {
+          comment_text: string
+          mentioned?: string[]
+          reply_to?: string
+          target_card: string
+        }
+        Returns: string
+      }
       add_empty_someday_column: {
         Args: { target_card: string }
         Returns: {
@@ -782,6 +928,23 @@ export type Database = {
           did_not_fit: string
         }[]
       }
+      comments_on_card: {
+        Args: { target_card: string }
+        Returns: {
+          author_id: string
+          author_name: string
+          body: string
+          created_at: string
+          edited_at: string
+          id: string
+          is_deleted: boolean
+          is_mine: boolean
+          mentions: Json
+          parent_id: string
+          resolved_at: string
+          resolved_by_name: string
+        }[]
+      }
       create_board: {
         Args: {
           board_icon?: string
@@ -795,13 +958,30 @@ export type Database = {
         Args: { card_title: string; target_column: string }
         Returns: string
       }
+      delete_comment: { Args: { target_comment: string }; Returns: undefined }
       dismiss_board_welcome: {
         Args: { target_board: string }
+        Returns: undefined
+      }
+      edit_comment: {
+        Args: {
+          comment_text: string
+          mentioned?: string[]
+          target_comment: string
+        }
         Returns: undefined
       }
       ensure_my_workspace: { Args: never; Returns: string }
       log_focus: {
         Args: { focus_minutes: number; target_card: string }
+        Returns: undefined
+      }
+      mark_all_notifications_read: {
+        Args: { up_to?: number }
+        Returns: undefined
+      }
+      mark_notification_read: {
+        Args: { target_notification: number }
         Returns: undefined
       }
       move_card: {
@@ -821,6 +1001,27 @@ export type Database = {
         Returns: {
           id: string
           title: string
+        }[]
+      }
+      my_notifications: {
+        Args: { before_id?: number; how_many?: number }
+        Returns: {
+          actor_name: string
+          board_code: string
+          board_colour: Database["public"]["Enums"]["board_colour"]
+          board_icon: string
+          board_id: string
+          board_name: string
+          card_archived: boolean
+          card_id: string
+          card_number: number
+          card_title: string
+          comment_body: string
+          comment_id: string
+          created_at: string
+          id: number
+          kind: Database["public"]["Enums"]["notification_kind"]
+          read_at: string
         }[]
       }
       pick_for_my_day: {
@@ -876,6 +1077,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      set_card_assignee: {
+        Args: { person: string; target_card: string }
+        Returns: undefined
+      }
       set_card_due: {
         Args: { due: string; target_card: string }
         Returns: undefined
@@ -905,6 +1110,10 @@ export type Database = {
         Returns: undefined
       }
       set_nudge_time: { Args: { nudge: string }; Returns: undefined }
+      set_thread_resolved: {
+        Args: { is_resolved: boolean; target_comment: string }
+        Returns: undefined
+      }
       settle_left_open: {
         Args: { choices?: Json }
         Returns: {
@@ -986,6 +1195,7 @@ export type Database = {
       column_type: "todo" | "doing" | "waiting" | "done" | "set_aside"
       day_feeling: "calm" | "good" | "tired" | "meh" | "stressed"
       my_day_part: "day" | "evening"
+      notification_kind: "assigned" | "mentioned" | "replied" | "commented"
       workspace_role: "admin" | "member"
     }
     CompositeTypes: {
@@ -1129,6 +1339,7 @@ export const Constants = {
       column_type: ["todo", "doing", "waiting", "done", "set_aside"],
       day_feeling: ["calm", "good", "tired", "meh", "stressed"],
       my_day_part: ["day", "evening"],
+      notification_kind: ["assigned", "mentioned", "replied", "commented"],
       workspace_role: ["admin", "member"],
     },
   },
