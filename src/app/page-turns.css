@@ -1,0 +1,75 @@
+/*
+ * How a page gives way to the next (React's <ViewTransition>). Links say which way they go: earlier
+ * or later in time, closer in or wider out. What leaves is gone quickly; what arrives takes a
+ * moment longer, so there is time to see where it came from.
+ */
+
+/* What is under the moving pictures can be pressed at once. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.turn-later),
+::view-transition-old(.turn-earlier) {
+  animation: 0.14s ease-in both turn-fade reverse, 0.3s cubic-bezier(0.3, 0, 0.2, 1) both turn-slide reverse;
+}
+::view-transition-new(.turn-later),
+::view-transition-new(.turn-earlier) {
+  animation: 0.2s ease-out 0.08s both turn-fade, 0.3s cubic-bezier(0.3, 0, 0.2, 1) both turn-slide;
+}
+::view-transition-old(.turn-later),
+::view-transition-new(.turn-earlier) {
+  --from: -48px;
+}
+::view-transition-new(.turn-later),
+::view-transition-old(.turn-earlier) {
+  --from: 48px;
+}
+
+::view-transition-old(.turn-closer),
+::view-transition-old(.turn-wider) {
+  animation: 0.14s ease-in both turn-fade reverse, 0.28s ease-out both turn-zoom reverse;
+}
+::view-transition-new(.turn-closer),
+::view-transition-new(.turn-wider) {
+  animation: 0.2s ease-out 0.08s both turn-fade, 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both turn-zoom;
+}
+::view-transition-old(.turn-closer),
+::view-transition-new(.turn-wider) {
+  --from: 1.04;
+}
+::view-transition-new(.turn-closer),
+::view-transition-old(.turn-wider) {
+  --from: 0.96;
+}
+
+@keyframes turn-fade {
+  from { opacity: 0; }
+}
+@keyframes turn-slide {
+  from { translate: var(--from); }
+}
+@keyframes turn-zoom {
+  from { scale: var(--from); }
+}
+
+/* A card in the hand stays in the hand while the days slide past under it. */
+::view-transition-group(card-hand) {
+  animation: none;
+  z-index: 10;
+}
+::view-transition-old(card-hand) {
+  display: none;
+}
+::view-transition-new(card-hand) {
+  animation: none;
+}
+
+/* Without motion, one simply takes the other's place. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

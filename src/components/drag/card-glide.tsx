@@ -53,24 +53,28 @@ export function glideFrom(root: HTMLElement, before: Boxes, except: readonly str
 }
 
 /**
- * The board's row of lanes. When it is drawn again with cards in other places (someone else moved
- * one, a filter changed, an undo) they glide there. It is a class because only a class is asked
- * for a last look at the page right before it changes (getSnapshotBeforeUpdate).
+ * A board's lanes, or the calendar's days. When they are drawn again with cards in other places
+ * (someone else moved one, a filter changed, an undo) the cards glide there. It is a class because
+ * only a class is asked for a last look at the page right before it changes
+ * (getSnapshotBeforeUpdate).
  */
 export class CardGlide extends Component<{
-  lanes: RefObject<HTMLDivElement | null>;
-  /** While a card is in the hand, the drag places the cards itself. */
-  isPaused: () => boolean;
+  /** What the cards are in. */
+  root: RefObject<HTMLDivElement | null>;
+  /** While a card is in the hand, a drag may place the cards itself. */
+  isPaused?: () => boolean;
+  /** The card a drag is putting down, which gets to its place by itself. */
+  except?: () => readonly string[];
   children: ReactNode;
 }> {
   getSnapshotBeforeUpdate(): Boxes | null {
-    const root = this.props.lanes.current;
-    return root && !this.props.isPaused() ? cardBoxes(root) : null;
+    const root = this.props.root.current;
+    return root && !this.props.isPaused?.() ? cardBoxes(root) : null;
   }
 
   componentDidUpdate(_props: unknown, _state: unknown, before: Boxes | null) {
-    const root = this.props.lanes.current;
-    if (root && before) glideFrom(root, before);
+    const root = this.props.root.current;
+    if (root && before) glideFrom(root, before, this.props.except?.());
   }
 
   render() {

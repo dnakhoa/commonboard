@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "sonner";
 import { THEME_SCRIPT } from "@/lib/theme/theme";
 import "./globals.css";
+import "./page-turns.css";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -43,7 +44,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               // The title sits in a wrapper, and the wrapper is what the toast lays out: it has
               // to be the one that shrinks, or a long title runs out of the toast.
               content: "min-w-0 flex-1",
-              title: "truncate font-medium",
+              // Two lines at most: a cut-off toast hides the end, which is where the card went.
+              title: "line-clamp-2 text-pretty font-medium",
               actionButton:
                 "h-9 flex-none rounded-lg bg-canvas/15 px-3 text-[13px] font-semibold text-canvas hover:bg-canvas/25",
               cancelButton: "h-9 flex-none rounded-lg px-3 text-[13px] font-medium text-canvas/70",

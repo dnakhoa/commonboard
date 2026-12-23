@@ -3,6 +3,7 @@
 // depends on where the workspace is. Weeks start on Monday.
 
 import type { ColumnType } from "@/lib/boards/column-types";
+import { cardsText } from "@/lib/cards/card-moves";
 
 export type CalendarView = "week" | "month";
 
@@ -209,5 +210,6 @@ export function undatedCards<T extends { dueOn: string | null; column: { type: C
 
 /** The toast after a card gets another day: "Moved “Pay rent” to Sat 12 Dec", or took it off. */
 export function dueText(title: string, day: string | null): string {
-  return day ? `Moved “${title}” to ${shortDay(day)}` : `Took the date off “${title}”`;
+  const card = cardsText([title]);
+  return day ? `Moved ${card} to ${shortDay(day)}` : `Took the date off ${card}`;
 }
