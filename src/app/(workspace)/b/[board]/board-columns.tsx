@@ -78,6 +78,7 @@ import { Timeline } from "./timeline";
 import { duplicateCardAction, moveToBoardAction } from "./travel-actions";
 import { useCardDrag } from "./use-card-drag";
 import { useCranes } from "./use-cranes";
+import { WhileAway } from "./while-away";
 
 /** How long the toast after a move stays up. */
 const TOAST_MS = 10_000;
@@ -795,6 +796,7 @@ export function BoardColumns({
       className={`flex min-w-0 flex-1 flex-col transition-[padding] duration-200 ease-out motion-reduce:transition-none print:pr-0 ${openCard || editOpen ? "lg:pr-[468px]" : ""}`}
     >
       <WelcomeStrip sharing={sharing} />
+      {people.length > 1 && <WhileAway boardId={board.id} people={people} onOpen={(cardId) => setQuery({ card: cardId })} />}
       {missing && missing.id === openCardId && !openCard && (
         <CardNotHere missing={missing} canEdit={canEdit} onClose={() => setQuery({ card: null })} />
       )}

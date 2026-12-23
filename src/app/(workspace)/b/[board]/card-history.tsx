@@ -34,7 +34,7 @@ export function CardHistory({ history, people, timeZone }: { history: CardHistor
                   <span className="size-[7px] rounded-full bg-field-line" />
                 )}
               </span>
-              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{historyLine(entry, nameOf)}</span>
+              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{historyLine(entry, nameOf, (id) => who(id)?.name ?? null)}</span>
               <time dateTime={entry.at} className="text-[12px] whitespace-nowrap text-ink-muted tabular-nums">
                 {historyWhen(entry.at, timeZone)}
               </time>

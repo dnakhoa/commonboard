@@ -52,17 +52,25 @@ function fieldText({ field, fieldName, oldValue, newValue }: HistoryEntry): stri
   }
 }
 
-type Actor = { actorId: string | null; appName: string | null };
+export type Actor = { actorId: string | null; appName: string | null };
 
 /**
  * A history line with who did it: "Tom moved this from To do to Doing", or "Claude moved this ...,
  * for you" when an app did it for them. `whoIs` gives what to call someone ("You", "Tom"), or null
  * for a person who has come off the board. Time spent on a card is said without a name: nothing
- * here measures a person.
+ * here measures a person. `fullName` tells when the card was given to the one who gave it.
  */
-export function historyLine(entry: HistoryEntry & Actor, whoIs: (personId: string) => string | null): string {
+export function historyLine(
+  entry: HistoryEntry & Actor,
+  whoIs: (personId: string) => string | null,
+  fullName: (personId: string) => string | null = () => null,
+): string {
   if (entry.event === "focused") return historyText(entry);
   const person = (entry.actorId && whoIs(entry.actorId)) || "Someone";
+  if (entry.field === "assignee" && entry.actorId && !entry.appName) {
+    const self = fullName(entry.actorId);
+    if (self && self === (entry.newValue ?? entry.oldValue)) return `${person} ${entry.newValue ? "took this on" : "came off this"}`;
+  }
   if (!entry.appName) return `${person} ${didText(entry)}`;
   return `${entry.appName} ${didText(entry)}, for ${person === "You" ? "you" : person === "Someone" ? "someone" : person}`;
 }
