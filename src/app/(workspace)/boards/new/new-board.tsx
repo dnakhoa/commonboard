@@ -86,7 +86,7 @@ export function NewBoard() {
         <SheetForm
           key={picked.fileName ?? "pasted"}
           sheet={picked.sheet}
-          source={picked.fileName ?? "The cells you pasted"}
+          fileName={picked.fileName}
           startName={picked.fileName ? boardNameFrom(picked.fileName) : "New board"}
           onBack={() => setPicked(null)}
         />
@@ -111,7 +111,8 @@ export function NewBoard() {
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="text-[16px] font-semibold">{reading ? "Reading it…" : "Start from a spreadsheet"}</span>
                 <span className="text-[14px] leading-5 text-ink-muted">
-                  Excel or CSV. Choose a file, drop it here, or paste the cells. You check how it was read before anything is made.
+                  Excel or CSV. <span className="hidden md:inline">Choose a file, drop it here, or paste the cells.</span> You check how it was read
+                  before anything is made.
                 </span>
               </span>
               <ArrowRight

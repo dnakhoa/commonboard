@@ -68,7 +68,6 @@ done carefully underneath: how a card moves, what counts as done, and what the b
 
 - Notifications outside the app, such as email or push.
 - Sprints, for teams that want them. They'll be optional.
-- Import from spreadsheets and CSV.
 - Card templates.
 - Integrations with chat, email and code hosting.
 

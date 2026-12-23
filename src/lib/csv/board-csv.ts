@@ -71,7 +71,7 @@ const ALSO_CALLED: Record<BuiltIn, string[]> = {
   notes: ["description", "card description", "details", "remarks", "comments", "comment"],
   assignee: ["assigned to", "owner"],
   start: ["start date", "starts", "start on"],
-  due: ["due date", "due on", "deadline", "due by", "needed by", "finish by", "end date", "target date"],
+  due: ["due date", "due on", "deadline", "due by", "needed by", "finish by", "end date", "target date", "date", "when", "by when"],
   labels: ["label", "tags", "tag"],
   checklist: ["subtasks"],
 };

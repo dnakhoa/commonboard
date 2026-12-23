@@ -61,13 +61,13 @@ function dayFirstHere(): boolean {
  */
 export function SheetForm({
   sheet,
-  source,
+  fileName,
   startName,
   onBack,
 }: {
   sheet: Sheet;
-  /** Where the rows came from: the file's name, or that they were pasted. */
-  source: string;
+  /** Null for cells that were pasted. */
+  fileName: string | null;
   startName: string;
   onBack: () => void;
 }) {
@@ -166,7 +166,8 @@ export function SheetForm({
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h1 className="text-[24px] leading-[30px] font-semibold tracking-[-0.02em] md:text-[28px] md:leading-[34px]">Start from a spreadsheet</h1>
           <p className="text-[15px] leading-6 text-ink-muted [overflow-wrap:anywhere]">
-            {source}, {count(sheet.rows.length, "row")}. Check how it was read, then make the board. Your file stays as it is.
+            {fileName ?? "The cells you pasted"}, {count(sheet.rows.length, "row")}. Check how {fileName ? "it was" : "they were"} read, then make the
+            board.{fileName && " Your file stays as it is."}
           </p>
         </div>
       </div>

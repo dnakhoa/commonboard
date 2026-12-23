@@ -57,6 +57,11 @@ describe("guessing what the columns are", () => {
     expect(guessPlan(sheet).roles).toEqual<Role[]>(["choice", "title", "column", "checkbox", "link"]);
   });
 
+  it("takes a plain Date as when it is due", () => {
+    const sheet = readSheet([["Job", "When"], ["Tea", "24/12/2026"], ["Milk", "25/12/2026"]])!;
+    expect(guessPlan(sheet).roles).toEqual<Role[]>(["title", "due"]);
+  });
+
   it("asks about a day only when nothing in the file settles it", () => {
     expect(askDayOrder(office())).toBeNull();
     const sheet = readSheet([["Task", "Due"], ["Tea", "08/01/2027"], ["Milk", "09/02/2027"]])!;
