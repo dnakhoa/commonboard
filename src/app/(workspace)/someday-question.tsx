@@ -3,6 +3,7 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { useState } from "react";
 import { toast } from "sonner";
+import { BoardMark } from "@/components/board-mark";
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { answered } from "@/lib/answered";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
@@ -186,9 +187,9 @@ function Question({
         <div className="mb-3 flex items-center gap-2 text-[13px] font-semibold text-ink-soft">
           <span
             aria-hidden="true"
-            className={`flex size-6 flex-none items-center justify-center rounded-[8px] text-[12px] ${ask.board.icon ? colours.fill : colours.mark}`}
+            className={`flex size-6 flex-none items-center justify-center rounded-[8px] ${ask.board.icon ? colours.fill : colours.mark}`}
           >
-            {ask.board.icon}
+            {ask.board.icon && <BoardMark icon={ask.board.icon} />}
           </span>
           <span className="truncate">{ask.board.name}</span>
         </div>

@@ -51,7 +51,7 @@ export type ImportCard = {
 };
 
 const BUILT_IN = ["title", "column", "notes", "assignee", "start", "due", "labels", "checklist"] as const;
-type BuiltIn = (typeof BUILT_IN)[number];
+export type BuiltIn = (typeof BUILT_IN)[number];
 
 const HEADINGS: Record<BuiltIn, string> = {
   title: "Title",
@@ -66,15 +66,20 @@ const HEADINGS: Record<BuiltIn, string> = {
 
 /** What other tools call the same things. */
 const ALSO_CALLED: Record<BuiltIn, string[]> = {
-  title: ["name", "card", "card name", "task", "task name", "summary"],
-  column: ["status", "list", "list name", "stage"],
-  notes: ["description", "card description", "details"],
+  title: ["name", "card", "card name", "task", "task name", "summary", "item", "subject", "action", "what"],
+  column: ["status", "list", "list name", "stage", "state"],
+  notes: ["description", "card description", "details", "remarks", "comments", "comment"],
   assignee: ["assigned to", "owner"],
-  start: ["start date", "starts"],
-  due: ["due date", "due on", "deadline"],
-  labels: ["label", "tags"],
+  start: ["start date", "starts", "start on"],
+  due: ["due date", "due on", "deadline", "due by", "needed by", "finish by", "end date", "target date"],
+  labels: ["label", "tags", "tag"],
   checklist: ["subtasks"],
 };
+
+/** Which of a card's own parts a heading names, whatever tool the file came from. */
+export function builtInCalled(heading: string): BuiltIn | undefined {
+  return BUILT_IN.find((one) => [HEADINGS[one], ...ALSO_CALLED[one]].some((name) => same(name, heading)));
+}
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
@@ -258,7 +263,7 @@ function readPerson(
 }
 
 /** Names split by commas or line breaks, each once, ignoring case. A name in quotes may hold commas. */
-function readList(typed: string): string[] {
+export function readList(typed: string): string[] {
   const seen = new Map<string, string>();
   for (const [, quoted, plain] of typed.matchAll(/\s*(?:"((?:[^"]|"")*)"\s*(?=[,\r\n]|$)|([^,\r\n]*))(?:[,\r\n]|$)/g)) {
     const name = (quoted?.replaceAll('""', '"') ?? plain).trim();
@@ -268,7 +273,7 @@ function readList(typed: string): string[] {
 }
 
 /** One item a line: "[x] Done", "[ ] Not done", or just its text. */
-function readChecklist(typed: string): { text: string; done: boolean }[] {
+export function readChecklist(typed: string): { text: string; done: boolean }[] {
   return typed
     .split(/\r\n|\r|\n/)
     .map((line) => {
@@ -278,8 +283,8 @@ function readChecklist(typed: string): { text: string; done: boolean }[] {
     .filter((item) => item.text !== "");
 }
 
-const TICKED = ["yes", "true", "x", "1", "✓", "✔"];
-const UNTICKED = ["no", "false", "0"];
+export const TICKED = ["yes", "true", "x", "1", "✓", "✔"];
+export const UNTICKED = ["no", "false", "0"];
 
 function readField(
   field: BoardField,

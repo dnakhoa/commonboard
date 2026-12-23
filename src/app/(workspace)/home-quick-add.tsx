@@ -3,6 +3,7 @@
 import { Archive, ChevronDown, Moon, Plus, Sun } from "lucide-react";
 import { type RefObject, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
+import { BoardMark } from "@/components/board-mark";
 import { useWorkspaceTimeZone } from "@/components/sky-shell";
 import { answered } from "@/lib/answered";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
@@ -135,9 +136,9 @@ export function HomeQuickAdd({
         <div className="group relative min-w-0 rounded-[13px] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
           <span
             aria-hidden="true"
-            className={`pointer-events-none absolute top-1/2 left-2 flex size-7 -translate-y-1/2 items-center justify-center rounded-[9px] text-[13px] ${target.board.icon ? colours.fill : colours.mark}`}
+            className={`pointer-events-none absolute top-1/2 left-2 flex size-7 -translate-y-1/2 items-center justify-center rounded-[9px] ${target.board.icon ? colours.fill : colours.mark}`}
           >
-            {target.board.icon}
+            {target.board.icon && <BoardMark icon={target.board.icon} />}
           </span>
           <span
             aria-hidden={targets.length > 1 || undefined}

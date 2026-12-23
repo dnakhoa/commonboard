@@ -20,6 +20,7 @@ import {
 import { usePathname, useRouter } from "next/navigation";
 import { startTransition, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { BoardMark } from "@/components/board-mark";
 import { useFocus } from "@/components/focus/focus-timer";
 import { useWorkspaceTimeZone } from "@/components/sky-shell";
 import { answered } from "@/lib/answered";
@@ -316,7 +317,7 @@ function RowPicture({ answer }: { answer: Answer }) {
   if (icon) {
     return (
       <span aria-hidden="true" className="w-4 flex-none text-center text-[14px]">
-        {icon}
+        <BoardMark icon={icon} />
       </span>
     );
   }

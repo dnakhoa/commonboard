@@ -1,0 +1,54 @@
+/* Start from a spreadsheet: rows drop into their columns, and a sprout comes up when it is made. */
+
+.sheet-start:hover img {
+  animation: sheet-tilt 0.45s ease-out;
+}
+@keyframes sheet-tilt {
+  40% { transform: rotate(-7deg) translateY(-2px); }
+  75% { transform: rotate(4deg); }
+}
+
+.sheet-mini {
+  animation: sheet-drop 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes sheet-drop {
+  from { opacity: 0; transform: translateY(-14px); }
+}
+
+.sheet-making .sheet-mini {
+  animation: sheet-wave 0.9s ease-in-out infinite;
+}
+@keyframes sheet-wave {
+  0%, 60%, 100% { transform: none; }
+  30% { transform: translateY(-5px); }
+}
+
+.sheet-sprout > img {
+  animation: sheet-grow 0.7s steps(5, end) backwards;
+  transform-origin: 50% 100%;
+}
+@keyframes sheet-grow {
+  from { transform: scaleY(0.1); opacity: 0; }
+}
+.sheet-petal {
+  top: -18px;
+  animation: sheet-petal 2.6s linear backwards;
+  opacity: 0;
+}
+@keyframes sheet-petal {
+  0% { opacity: 0; transform: translate(0, -26px); }
+  15% { opacity: 1; }
+  50% { transform: translate(12px, 26px) rotate(90deg); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-6px, 82px) rotate(180deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-start:hover img,
+  .sheet-mini,
+  .sheet-making .sheet-mini,
+  .sheet-sprout > img,
+  .sheet-petal {
+    animation: none;
+  }
+}

@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   experimental: {
     // A change made with no connection waits for it, rather than failing (offline-notice.tsx says so).
     useOffline: true,
+    // A spreadsheet of 500 cards with notes is sent in one go (New board).
+    serverActions: { bodySizeLimit: "4mb" },
   },
   async headers() {
     return [

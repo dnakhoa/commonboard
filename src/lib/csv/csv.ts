@@ -11,8 +11,8 @@ const DELIMITERS = [",", ";", "\t"] as const;
 /**
  * The rows of a CSV file, each a list of cells. A quoted cell may hold the delimiter, line breaks
  * and doubled quotes; lines end in any of the usual ways; a byte order mark is dropped. Cells are
- * split by a comma, a semicolon or a tab, whichever the first line uses most, unless `delimiter`
- * says. A blank line is a row with one empty cell, so that a row's place in the list is its place in
+ * split by a comma, a semicolon or a tab, whichever the first line with one uses most, unless
+ * `delimiter` says. A blank line is a row with one empty cell, so that a row's place in the list is its place in
  * the file. Throws a CsvError when a quote is never closed.
  */
 export function parseCsv(text: string, delimiter?: string): string[][] {
@@ -56,15 +56,19 @@ export function parseCsv(text: string, delimiter?: string): string[][] {
   return rows;
 }
 
-/** The delimiter the first line uses most outside quotes; a comma when it has none. */
+/** The delimiter used most, outside quotes, on the first line that has one; a comma when none does. */
 function delimiterOf(source: string): string {
   const counts = new Map<string, number>(DELIMITERS.map((delimiter) => [delimiter, 0]));
+  let found = false;
   let quoted = false;
   for (const char of source) {
     if (char === '"') quoted = !quoted;
     else if (quoted) continue;
-    else if (char === "\n" || char === "\r") break;
-    else if (counts.has(char)) counts.set(char, (counts.get(char) ?? 0) + 1);
+    else if ((char === "\n" || char === "\r") && found) break;
+    else if (counts.has(char)) {
+      counts.set(char, (counts.get(char) ?? 0) + 1);
+      found = true;
+    }
   }
   return DELIMITERS.reduce((best, one) => ((counts.get(one) ?? 0) > (counts.get(best) ?? 0) ? one : best));
 }

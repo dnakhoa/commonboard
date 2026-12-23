@@ -3,6 +3,7 @@
 import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
 import { startTransition, useState } from "react";
 import { toast } from "sonner";
+import { BoardMark } from "@/components/board-mark";
 import { Drawer, FIELD, RowSelect } from "@/components/drawer";
 import { trimmed, useDraft } from "@/components/use-draft";
 import { answered } from "@/lib/answered";
@@ -115,7 +116,7 @@ export function EditBoard({
               label={BOARD_ICON_NAMES[i]}
               onPick={() => save(() => updateBoardAction(board.id, board.name, icon))}
             >
-              {icon}
+              <BoardMark icon={icon} scale={2} />
             </IconChoice>
           ))}
           <IconChoice
