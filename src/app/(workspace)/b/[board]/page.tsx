@@ -23,7 +23,7 @@ const readBoard = cache(async (slug: string) => {
 
 export async function generateMetadata({ params }: PageProps<"/b/[board]">): Promise<Metadata> {
   const board = await readBoard((await params).board);
-  return board ? { title: `${board.name} · CommonBoard` } : {};
+  return { title: `${board?.name ?? "Board not found"} · CommonBoard` };
 }
 
 // One board, found by the code at the end of its link. A board that doesn't exist and one the
