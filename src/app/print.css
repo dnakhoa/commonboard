@@ -77,8 +77,9 @@
     background: none;
     box-shadow: none;
   }
-  /* An open card, by itself. */
-  body:has([data-print="alone"]) [data-sky] {
+  /* An open card, by itself. A page someone went back from stays in the document, hidden by an
+     inline display: none, with its card still open: that card must not count. */
+  body:has([data-print="alone"]:not([style*="display: none"], [style*="display: none"] *)) [data-sky] {
     display: none;
   }
   [data-print="alone"],
