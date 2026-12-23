@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { FocusProvider } from "@/components/focus/focus-provider";
 import { OfflineNotice } from "@/components/offline-notice";
+import { PageAnnouncer } from "@/components/page-announcer";
 import { SkyShell } from "@/components/sky-shell";
 import { lightFor } from "@/lib/theme/sky";
 import { HeadOnHome } from "./head-on-home";
@@ -49,6 +50,7 @@ async function WorkspaceShell({ head, children }: { head: React.ReactNode; child
           {children}
         </div>
       </main>
+      <PageAnnouncer />
     </SkyShell>
   );
 }
