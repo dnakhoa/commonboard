@@ -26,7 +26,7 @@ export async function readRows(file: Blob): Promise<string[][]> {
 
 /** The rows of text copied out of a spreadsheet, or of a CSV file. */
 export function rowsOfText(text: string): string[][] {
-  return parseCsv(text).map((row) => row.map(unguardFormula));
+  return parseCsv(text).map((row) => row.map((cell) => unguardFormula(cell).replace(/\r\n?/g, "\n")));
 }
 
 /** Excel saves CSV files in the computer's old encoding, not UTF-8, unless it is told otherwise. */
