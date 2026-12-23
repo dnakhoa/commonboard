@@ -3,7 +3,7 @@ import { backdateLatestHistory } from "../../test/db/harness";
 import { boardWithTeam, column, refusal } from "../../test/db/team";
 import { type Board, createBoard, getBoard } from "./boards";
 import { todayIn } from "@/lib/calendar/calendar";
-import { createCard } from "./cards";
+import { createCard, moveCard } from "./cards";
 import { listMyDay, pickForMyDay } from "./my-day";
 import {
   addEmptySomedayColumn,
@@ -12,6 +12,7 @@ import {
   listSomeday,
   removeEmptySomedayColumn,
   sendToSomeday,
+  undoBringToToday,
   undoSomedayColumn,
 } from "./someday";
 
@@ -139,6 +140,32 @@ describe("The sun on a Someday sticker", () => {
     await bringToToday(member.db, card.id);
 
     expect(await titlesIn(member.db, board, "Reading")).toEqual([card.title]);
+  });
+
+  it("is undone: back in its place among the cards set aside, and off My Day", async () => {
+    const { member, board } = await boardWithTeam();
+    const aside = column(board, "Not doing").id;
+    const card = await createCard(member.db, aside, "Learn the cello");
+    await createCard(member.db, aside, "Bake bread");
+
+    const { moveId } = await bringToToday(member.db, card.id);
+    await undoBringToToday(member.db, card.id, moveId!);
+
+    expect(await titlesIn(member.db, board, "Not doing")).toEqual(["Learn the cello", "Bake bread"]);
+    expect(await listMyDay(member.db, todayIn(new Date(), board.timeZone))).toEqual([]);
+  });
+
+  it("isn't undone once the card has moved on, and it stays on My Day", async () => {
+    const { member, board } = await boardWithTeam();
+    const card = await createCard(member.db, column(board, "Not doing").id, "Learn the cello");
+    const { moveId } = await bringToToday(member.db, card.id);
+    await moveCard(member.db, card.id, { columnId: column(board, "Doing").id });
+
+    expect(await refusal(undoBringToToday(member.db, card.id, moveId!))).toBe(
+      "This card has moved since, so that move can't be undone.",
+    );
+    expect(await titlesIn(member.db, board, "Doing")).toEqual([card.title]);
+    expect(await listMyDay(member.db, todayIn(new Date(), board.timeZone))).toEqual([card.id]);
   });
 
   it("leaves the card where it is when My Day is full", async () => {

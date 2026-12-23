@@ -16,6 +16,7 @@ import {
   type SomedayColumnAdded,
   type SomedayColumnMade,
   sendToSomeday,
+  undoBringToToday,
   undoSomedayColumn,
 } from "@/server/someday";
 import { isRefusal } from "@/lib/supabase/refusal";
@@ -84,8 +85,14 @@ export async function removeEmptySomedayColumnAction(cardId: string, columnId: s
   return { reason };
 }
 
-/** The sun on a Someday sticker: into today's My Day and the board's first to-do column. */
-export async function bringToTodayAction(cardId: string): Promise<{ reason: string | null }> {
-  const { reason } = await run("bring the card to today", (db) => bringToToday(db, cardId));
+/** The sun on a Someday sticker: into today's My Day and the board's first to-do column. `moveId` is for Undo. */
+export async function bringToTodayAction(cardId: string): Promise<{ reason: string | null; moveId: number | null }> {
+  const { reason, value } = await run("bring the card to today", (db) => bringToToday(db, cardId));
+  return { reason, moveId: value?.moveId ?? null };
+}
+
+/** Undo for the sun: back among the Someday cards, and off My Day. */
+export async function undoBringToTodayAction(cardId: string, moveId: number): Promise<{ reason: string | null }> {
+  const { reason } = await run("undo that", (db) => undoBringToToday(db, cardId, moveId));
   return { reason };
 }
