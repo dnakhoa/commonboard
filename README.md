@@ -132,6 +132,9 @@ An agent works your boards as you: it sees the boards you can open and changes w
 change, because the same database rules decide. It can't share a board, change who is on it,
 archive a board or remove a column. It never deletes a card, and a move can be undone.
 
+On a board you share, it can give a card to someone and post a comment. Both reach other people under
+your name, so it is told to do them only when you ask.
+
 Sign in once, from this folder, with the address of the site your boards are on:
 
 ```bash

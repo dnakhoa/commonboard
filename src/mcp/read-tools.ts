@@ -6,12 +6,19 @@ import { addDays, isOverdue, longDay } from "@/lib/calendar/calendar";
 import { historyText, historyWhen } from "@/lib/cards/history-text";
 import { repeatText } from "@/lib/cards/repeats";
 import { todaySections } from "@/lib/home/today";
-import { getCardDetails } from "@/server/cards";
+import { getCardDetails, readCard as readOneCard } from "@/server/cards";
 import { listMyBoards } from "@/server/boards";
+import { listCardComments } from "@/server/comments";
 import { readDayClosing } from "@/server/day-closings";
+import { listFields } from "@/server/fields";
 import { findCards, type FoundCard } from "@/server/find-cards";
 import { listLeftOpenPicks, listMyDayByPart } from "@/server/my-day";
+import { listBoardPeople } from "@/server/sharing";
+import { listCardTemplates } from "@/server/templates";
+import { describeComments, unreadForMe } from "./comments";
 import { type AgentContext, cardRef, matchColumn } from "./context";
+import { describeFields, describeValues } from "./fields";
+import { matchPerson, namesById } from "./people";
 import { tool } from "./tool";
 
 export const COLUMN_TYPE = z
@@ -24,8 +31,17 @@ export const CARD = z.string().min(1).max(80).describe('A card, like "3f2a9c1b#1
 
 export const BOARD = z.string().min(1).max(300).describe("A board: its name, its 8-character code, or its link.");
 
+/** Someone's name, or a stand-in for one that isn't there to read. */
+const nameOf = (names: Map<string, string>, id: string | null) => id && (names.get(id) ?? "someone");
+
+/** What the people doing `cards` are called, asked for only when somebody is. */
+async function namesOn(context: AgentContext, cards: FoundCard[]): Promise<Map<string, string>> {
+  if (cards.every((card) => card.assigneeId === null)) return new Map();
+  return namesById((await listBoardPeople(context.db)).people);
+}
+
 /** A card in a list: enough to choose it and to say it to the person. */
-function brief(card: FoundCard, today: string) {
+function brief(card: FoundCard, today: string, names: Map<string, string>) {
   return {
     card: cardRef(card.board.code, card.number),
     title: card.title,
@@ -35,6 +51,7 @@ function brief(card: FoundCard, today: string) {
     due: card.dueOn,
     overdue: isOverdue(card, today) || undefined,
     starts: card.startOn,
+    assigned_to: nameOf(names, card.assigneeId),
     repeats: card.repeats && repeatText(card.repeats, card.repeatDays),
     checklist: card.checklist && `${card.checklist.done} of ${card.checklist.total} done`,
     labels: card.labels,
@@ -51,7 +68,7 @@ export const getToday = tool({
   name: "get_today",
   title: "What's on today",
   description:
-    "What the person has planned and what needs them now, across all their boards: My Day (up to 3 cards), This evening (up to 2), cards left open from earlier days, overdue, due today, in progress, waiting, and the next few to start. Start here when asked what is on, what is next, or to plan the day.",
+    "What the person has planned and what needs them now, across all their boards: My Day (up to 3 cards), This evening (up to 2), cards left open from earlier days, overdue, due today, in progress, waiting, the next few to start, and what others did that the person has not read yet. Start here when asked what is on, what is next, or to plan the day.",
   input: z.object({}),
   reads: true,
   async run(context) {
@@ -62,11 +79,13 @@ export const getToday = tool({
       readDayClosing(context.db, today),
     ]);
     const leftIds = [...new Set(left.map((pick) => pick.cardId))];
-    const [open, picked] = await Promise.all([
+    const [open, picked, unread] = await Promise.all([
       findCards(context.db, { columnTypes: ["todo", "doing", "waiting"], order: "board", limit: 500 }),
       findCards(context.db, { ids: [...new Set([...picks.day, ...picks.evening, ...leftIds])], limit: 100 }),
+      unreadForMe(context),
     ]);
-    const list = (cards: FoundCard[]) => cards.map((card) => brief(card, today));
+    const names = await namesOn(context, [...open.cards, ...picked.cards]);
+    const list = (cards: FoundCard[]) => cards.map((card) => brief(card, today, names));
     const sections = todaySections(open.cards, new Date());
     const planned = new Set([...picks.day, ...picks.evening]);
 
@@ -89,6 +108,7 @@ export const getToday = tool({
       waiting: list(sections.waiting),
       up_next: list(sections.upNext),
       more_to_do_than_shown: sections.toDoCount > sections.upNext.length || undefined,
+      unread_from_others: unread,
     };
   },
 });
@@ -111,7 +131,7 @@ export const readBoard = tool({
   name: "read_board",
   title: "Read a board",
   description:
-    "A board's columns, left to right, and the cards in each, top to bottom. Done and set-aside cards are left out unless asked for. Narrow it to one column on a large board.",
+    "A board's columns, left to right, and the cards in each, top to bottom, with the people on it, its labels, custom fields and card templates. Done and set-aside cards are left out unless asked for. Narrow it to one column on a large board.",
   input: z.object({
     board: BOARD,
     column: z.string().max(80).optional().describe("Only this column: its name, or a type like doing."),
@@ -123,12 +143,24 @@ export const readBoard = tool({
     const [board, today] = await Promise.all([context.openBoard(ref), context.today()]);
     const columns = only ? [matchColumn(board.columns, only)] : board.columns;
     const labelNames = new Map(board.labels.map((label) => [label.id, label.name]));
+    const [{ people }, templates] = await Promise.all([
+      listBoardPeople(context.db, board.id),
+      listCardTemplates(context.db, board.id),
+    ]);
+    const names = namesById(people);
 
     return {
       board: board.name,
       code: board.code,
       link: context.boardUrl(board),
+      // Alone on a board there is nobody to give a card to, so nothing is said.
+      people:
+        people.length > 1
+          ? people.map((person) => ({ name: person.name ?? person.email, role: person.role, you: person.isMe || undefined }))
+          : [],
       labels: board.labels.map((label) => label.name),
+      fields: describeFields(board.fields),
+      templates: templates.map((template) => ({ template: template.name, card_title: template.title })),
       columns: columns.map((column) => {
         const cards = board.cards.filter((card) => card.columnId === column.id);
         const resting = column.type === "done" || column.type === "set_aside";
@@ -145,9 +177,11 @@ export const readBoard = tool({
             due: card.dueOn,
             overdue: isOverdue({ dueOn: card.dueOn, column }, today) || undefined,
             starts: card.startOn,
+            assigned_to: nameOf(names, card.assigneeId),
             repeats: card.repeats && repeatText(card.repeats, card.repeatDays),
             checklist: card.checklist && `${card.checklist.done} of ${card.checklist.total} done`,
             labels: card.labelIds.flatMap((id) => labelNames.get(id) ?? []),
+            fields: describeValues(board.fields, card.fields, names),
           })),
         };
       }),
@@ -159,12 +193,13 @@ export const searchCards = tool({
   name: "search_cards",
   title: "Search cards",
   description:
-    "Finds cards across every board by words in the title or notes, column type, label or due day. Every condition given must match. Soonest due first. With no conditions it lists open cards.",
+    "Finds cards across every board by words in the title or notes, column type, label, person or due day. Every condition given must match. Soonest due first. With no conditions it lists open cards.",
   input: z.object({
     text: z.string().max(200).optional().describe("Words in the card's title or notes, matched as one phrase."),
     board: BOARD.optional(),
     column_types: z.array(COLUMN_TYPE).max(5).optional().describe("Only cards in columns of these types. Open cards (todo, doing, waiting) unless said."),
     label: z.string().max(80).optional().describe("Only cards wearing this label."),
+    assigned_to: z.string().max(320).optional().describe('Only cards this person is doing: "me", a name or an email.'),
     due_from: DAY.optional(),
     due_to: DAY.optional(),
     due_within_days: z.number().int().min(0).max(366).optional().describe("Due from today to this many days ahead."),
@@ -175,16 +210,21 @@ export const searchCards = tool({
     const today = await context.today();
     const board = input.board ? await context.findBoard(input.board) : undefined;
     const ahead = input.due_within_days;
+    const doing = input.assigned_to
+      ? matchPerson((await listBoardPeople(context.db, board?.id)).people, input.assigned_to)
+      : undefined;
     const { cards, more } = await findCards(context.db, {
       text: input.text,
       boardId: board?.id,
       columnTypes: input.column_types?.length ? input.column_types : ["todo", "doing", "waiting"],
       label: input.label,
+      assigneeId: doing?.id,
       dueFrom: input.due_from ?? (ahead === undefined ? undefined : today),
       dueTo: input.due_to ?? (ahead === undefined ? undefined : addDays(today, ahead)),
       limit: input.limit,
     });
-    return { found: cards.length, more_than_shown: more || undefined, cards: cards.map((card) => brief(card, today)) };
+    const names = await namesOn(context, cards);
+    return { found: cards.length, more_than_shown: more || undefined, cards: cards.map((card) => brief(card, today, names)) };
   },
 });
 
@@ -192,7 +232,7 @@ export const readCard = tool({
   name: "read_card",
   title: "Read a card",
   description:
-    "Everything on one card: notes, checklist, links, file names, dates, labels and its history. Checklist items and links carry the ids that update_checklist and update_links take.",
+    "Everything on one card: notes, checklist, links, file names, dates, labels, custom fields, who is doing it, its comments and its history. Checklist items, links and comments carry the ids that update_checklist, update_links and comment_on_card take.",
   input: z.object({ card: CARD }),
   reads: true,
   async run(context, { card: ref }) {
@@ -203,23 +243,33 @@ export const readCard = tool({
 
 /** One card in full, as read_card and the tools that change a card answer. */
 export async function describeCard(context: AgentContext, cardId: string) {
+  const { db } = context;
   const [{ timeZone }, today, found, details] = await Promise.all([
     context.workspace(),
     context.today(),
-    findCards(context.db, { ids: [cardId] }),
-    getCardDetails(context.db, cardId),
+    findCards(db, { ids: [cardId] }),
+    getCardDetails(db, cardId),
   ]);
   const card = found.cards[0];
   if (!card || !details) return { archived: true, note: "This card is archived. Restore it to work on it." };
+  const [{ fields: values }, fields, { people }, threads] = await Promise.all([
+    readOneCard(db, cardId),
+    listFields(db, card.board.id),
+    listBoardPeople(db, card.board.id),
+    listCardComments(db, cardId),
+  ]);
+  const names = namesById(people);
   return {
-    ...brief(card, today),
+    ...brief(card, today, names),
     column_means: COLUMN_TYPES[card.column.type].label,
     finished_at: card.finishedAt && historyWhen(card.finishedAt, timeZone),
     link: context.boardUrl(card.board),
+    fields: describeValues(fields, values, names),
     notes: details.notes,
     checklist: details.checklist.map((item) => ({ id: item.id, text: item.text, done: item.done })),
     links: details.links.map((link) => ({ id: link.id, title: link.title, url: link.url })),
     files: details.files.map((file) => file.name),
+    ...describeComments(threads, timeZone),
     history: details.history.slice(-20).map((entry) => `${historyWhen(entry.at, timeZone)}: ${historyText(entry)}`),
   };
 }

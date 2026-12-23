@@ -5,7 +5,7 @@ import { withoutEmpty } from "./tool";
 describe("what an agent is told", () => {
   it("leaves out what is empty and keeps zeros and falses", () => {
     expect(
-      withoutEmpty({ a: null, b: undefined, c: "", d: [], e: 0, f: false, g: { h: null, i: [{ j: "" }, "k"] } }),
+      withoutEmpty({ a: null, b: undefined, c: "", d: [], e: 0, f: false, g: { h: null, i: [{ j: "" }, "k"] }, l: {}, m: { n: null } }),
     ).toEqual({ e: 0, f: false, g: { i: [{}, "k"] } });
   });
 });

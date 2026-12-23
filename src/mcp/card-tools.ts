@@ -16,6 +16,7 @@ import {
   removeChecklistItem,
   renameCard,
   restoreCard,
+  setCardAssignee,
   setCardDue,
   setCardNotes,
   setCardRepeat,
@@ -23,9 +24,14 @@ import {
   setChecklistItemDone,
   undoLastMove,
 } from "@/server/cards";
+import { listFields } from "@/server/fields";
 import { addCardLabel, removeCardLabel } from "@/server/labels";
 import { pickForMyDay } from "@/server/my-day";
+import { listBoardPeople } from "@/server/sharing";
+import { createCardFromTemplate, listCardTemplates } from "@/server/templates";
 import { type AgentContext, type CardRow, matchColumn, refuse } from "./context";
+import { setFieldByName } from "./fields";
+import { matchPerson } from "./people";
 import { BOARD, CARD, DAY, describeCard } from "./read-tools";
 import { tool } from "./tool";
 
@@ -33,6 +39,11 @@ const TITLE = z.string().min(1).max(200);
 const NOTES = z.string().max(20_000);
 const ITEM = z.string().min(1).max(200);
 const LABEL = z.string().min(1).max(80);
+const PERSON = z.string().min(1).max(320);
+const FIELD_VALUES = z.record(
+  z.string().min(1).max(40),
+  z.union([z.string().max(2000), z.number(), z.boolean(), z.null()]),
+);
 
 /** The board's columns, for finding one by name. */
 async function columnsOf(context: AgentContext, card: CardRow) {
@@ -63,6 +74,24 @@ async function each(steps: { what: string; run: () => Promise<unknown> }[]): Pro
   return notes;
 }
 
+/** Gives a card to the person on its board that `who` names, or to nobody. */
+async function assign(context: AgentContext, card: { id: string; boardId: string }, who: string | null): Promise<void> {
+  const person = who === null ? null : matchPerson((await listBoardPeople(context.db, card.boardId)).people, who);
+  await setCardAssignee(context.db, card.id, person?.id ?? null);
+}
+
+/** Makes a card from the board's template of this name. */
+async function fromTemplate(context: AgentContext, boardId: string, name: string, made: { columnId: string; title: string }) {
+  const templates = await listCardTemplates(context.db, boardId);
+  const template = templates.find((each) => each.name.toLowerCase() === name.trim().toLowerCase());
+  if (template) return createCardFromTemplate(context.db, template.id, made);
+  throw refuse(
+    templates.length === 0
+      ? "The board has no card templates. Its owner makes them in CommonBoard."
+      : `There's no template called "${name}". The templates are: ${templates.map((each) => each.name).join(", ")}.`,
+  );
+}
+
 export const addCard = tool({
   name: "add_card",
   title: "Add a card",
@@ -78,6 +107,9 @@ export const addCard = tool({
     checklist: z.array(ITEM).max(50).optional(),
     links: z.array(z.string().max(2000)).max(30).optional().describe("Web addresses or DOIs."),
     labels: z.array(LABEL).max(20).optional().describe("Label names. A name the board doesn't have yet is made."),
+    assign_to: PERSON.optional().describe('Who does it: "me", or the name or email of someone on the board.'),
+    fields: FIELD_VALUES.optional().describe("Custom fields by name. A choice or a person goes by name."),
+    template: z.string().min(1).max(80).optional().describe("Start from the board's card template of this name. What else is given is added to it. When read_board gives the template a card_title, build the title on it."),
     plan_for: z.enum(["my_day", "this_evening"]).optional().describe("Also put it in today's plan."),
   }),
   async run(context, input) {
@@ -86,9 +118,12 @@ export const addCard = tool({
       ? matchColumn(board.columns, input.column)
       : (board.columns.find((each) => each.type === "todo") ?? board.columns[0]);
     const { db } = context;
-    const card = await createCard(db, column.id, input.title);
+    const card = input.template
+      ? await fromTemplate(context, board.id, input.template, { columnId: column.id, title: input.title })
+      : await createCard(db, column.id, input.title);
+    const made = { id: card.id, boardId: board.id };
 
-    const { notes, due, starts, plan_for } = input;
+    const { notes, due, starts, assign_to, plan_for } = input;
     const could_not = await each([
       ...(notes ? [{ what: "Notes", run: () => setCardNotes(db, card.id, notes) }] : []),
       ...(due ? [{ what: "Due day", run: () => setCardDue(db, card.id, due) }] : []),
@@ -101,6 +136,11 @@ export const addCard = tool({
       ...(input.labels ?? []).map((name) => ({
         what: `Label "${name}"`,
         run: () => addCardLabel(db, card.id, { name }),
+      })),
+      ...(assign_to ? [{ what: "Assigning", run: () => assign(context, made, assign_to) }] : []),
+      ...Object.entries(input.fields ?? {}).map(([name, value]) => ({
+        what: `Field "${name}"`,
+        run: () => setFieldByName(db, made, board.fields, name, value),
       })),
       ...(plan_for
         ? [
@@ -119,7 +159,7 @@ export const updateCard = tool({
   name: "update_card",
   title: "Change a card",
   description:
-    "Changes a card's title, notes, dates, repeat or labels. Only what is given changes; null clears a date or the repeat. Notes are replaced whole, so read the card first and keep what should stay, or use add_to_notes.",
+    "Changes a card's title, notes, dates, repeat, labels, custom fields or who is doing it. Only what is given changes; null clears a date, the repeat, a field or the person. Notes are replaced whole, so read the card first and keep what should stay, or use add_to_notes.",
   input: z.object({
     card: CARD,
     title: TITLE.optional(),
@@ -137,6 +177,8 @@ export const updateCard = tool({
       .describe("How the card comes back once it is done."),
     add_labels: z.array(LABEL).max(20).optional(),
     remove_labels: z.array(LABEL).max(20).optional(),
+    assign_to: PERSON.nullable().optional().describe('Who does it: "me", or the name or email of someone on the board, who is told.'),
+    fields: FIELD_VALUES.optional().describe("Custom fields to set, by name. A choice or a person goes by name."),
   }),
   async run(context, input) {
     const { db } = context;
@@ -144,7 +186,9 @@ export const updateCard = tool({
     if (input.notes !== undefined && input.add_to_notes !== undefined) {
       throw refuse("Give notes to replace them, or add_to_notes to add to them, not both.");
     }
-    const { title, notes, add_to_notes, due, starts, repeats } = input;
+    const { title, notes, add_to_notes, due, starts, repeats, assign_to } = input;
+    const here = { id: card.id, boardId: card.board.id };
+    const boardFields = input.fields ? await listFields(db, card.board.id) : [];
 
     const could_not = await each([
       ...(title !== undefined ? [{ what: "Title", run: () => renameCard(db, card.id, title) }] : []),
@@ -170,6 +214,11 @@ export const updateCard = tool({
       ...(input.remove_labels ?? []).map((name) => ({
         what: `Label "${name}"`,
         run: () => takeOffLabel(context, card, name),
+      })),
+      ...(assign_to !== undefined ? [{ what: "Assigning", run: () => assign(context, here, assign_to) }] : []),
+      ...Object.entries(input.fields ?? {}).map(([name, value]) => ({
+        what: `Field "${name}"`,
+        run: () => setFieldByName(db, here, boardFields, name, value),
       })),
     ]);
     return { now: await describeCard(context, card.id), could_not };
