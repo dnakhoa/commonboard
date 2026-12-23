@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
+import { answered } from "@/lib/answered";
 import { BOARD_COLOUR_CLASSES, type BoardColour } from "@/lib/boards/colours";
 import { type Feeling, FEELINGS, LINE_MAX, lineCount } from "@/lib/home/close-day";
 import type { CloseChoice } from "@/server/day-closings";
@@ -64,7 +65,7 @@ export function CloseTheDay({
     event.preventDefault();
     startClosing(async () => {
       const picked = open.map((card) => ({ card: card.id, choice: choiceFor(card.id) }));
-      const { reason, didNotFit } = await closeDayAction(day, picked, feeling, line);
+      const { reason, didNotFit } = await answered(closeDayAction(day, picked, feeling, line), { didNotFit: [] });
       if (reason) {
         toast.error(reason);
         return;
@@ -157,7 +158,7 @@ export function CloseTheDay({
             aria-label="One line about today"
             aria-describedby={count ? "line-count" : undefined}
             placeholder="One line about today, if you like"
-            className="min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-faint"
+            className="min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-ink-faint md:text-[14px]"
           />
           {count && (
             <span id="line-count" className="flex-none text-[12px] font-medium text-ink-muted tabular-nums">
