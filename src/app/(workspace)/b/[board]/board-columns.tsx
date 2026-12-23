@@ -60,6 +60,7 @@ import {
   restoreCardsAction,
   undoMovesAction,
 } from "./actions";
+import { bringInCardsAction } from "./bring-in/actions";
 import { BoardHeader } from "./board-header";
 import { CraneLine, EmptyColumn, Petals, PETALS_MS } from "./board-life";
 import { CardGlide } from "@/components/drag/card-glide";
@@ -81,6 +82,8 @@ import { useCardDrag } from "./use-card-drag";
 import { useCranes } from "./use-cranes";
 import { WhileAway } from "./while-away";
 
+/** The most lines a pasted list may have. Undo takes them all off again in one go. */
+const MOST_PASTED = 100;
 
 type Problem = { reason: string; target: MoveTarget };
 
@@ -474,6 +477,19 @@ export function BoardColumns({
     line: (template) => templateLine(template, moveFrom),
     onChange: canManage ? () => editBoard("templates") : undefined,
   };
+
+  /** A pasted list: a card for each line, at the foot of the column. */
+  async function addList(columnId: string, titles: string[]): Promise<string | null> {
+    if (titles.length > MOST_PASTED) {
+      return `That's ${titles.length} lines. Paste up to ${MOST_PASTED}, or bring them in as a spreadsheet.`;
+    }
+    const cards = titles.map((title) => ({ title, columnId }));
+    const { cardIds, reason } = await answered(bringInCardsAction(board.id, cards), { cardIds: [] });
+    if (reason) return reason;
+    dismissToast();
+    sayWithUndo(`Added ${cardsText(titles)}${chosen.length > 0 ? ", which this view hides" : ""}`, () => archiveCardsAction(cardIds));
+    return null;
+  }
 
   /** A board showing only some labels doesn't show a new card, unless its template put one on it. */
   function sayHidden(title: string, template: CardTemplate | null) {
@@ -894,6 +910,7 @@ export function BoardColumns({
                       readOnly={!canEdit}
                       templates={cardTemplates}
                       onAdded={chosen.length > 0 ? sayHidden : undefined}
+                      onList={(titles) => addList(column.id, titles)}
                       empty={shown.length === 0 && !(groups && held) && <EmptyColumn type={column.type} filtered={count > 0} />}
                     >
                       {grouping && groups

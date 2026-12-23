@@ -40,6 +40,7 @@ done carefully underneath: how a card moves, what counts as done, and what the b
   hiring, someone new starting, a payroll month.
 - Start a board from a spreadsheet: choose an Excel or CSV file, drop it or paste the cells, check
   what each column becomes, then make the board.
+- Paste a list into a column's Add a card, and each line becomes a card.
 - Card templates: what a kind of card starts with, picked as you add one. Save a good card as a
   template, or make a copy of it.
 - Move a card to another board, seeing first where it lands, what stays behind and who will see it.

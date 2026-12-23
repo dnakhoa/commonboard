@@ -30,13 +30,14 @@ const ON_A_CARD: [string, string[]][] = [
   ["Select with the mouse", ["⇧", "Click"]],
 ];
 
-/** What Home's quick add makes of some words (src/lib/home/capture.ts). */
+/** What Home's quick add makes of some words (src/lib/home/capture.ts), and a column's of a list. */
 const IN_A_NEW_CARD: [string, string[]][] = [
   ["Due that day", ["fri", "3 jan", "in 2 weeks"]],
   ["On My Day, or this evening", ["today", "tonight"]],
   ["Comes back once done", ["every day", "every week"]],
   ["Onto a board", ["#name"]],
   ["For later", ["someday"]],
+  ["A card for each line, on a board", ["paste a list"]],
 ];
 
 /**
