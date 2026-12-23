@@ -1194,7 +1194,7 @@ html.dark .zl-sky {
 }
 /* The ground under the night garden: its sand, in the night palette. */
 .zl-ground {
-  background: #747982;
+  background: linear-gradient(180deg, #747982 0, #545a66 32px);
 }
 /* The skies of the three moments of a day, and the lantern that flickers in the last. */
 .zl-dawn {

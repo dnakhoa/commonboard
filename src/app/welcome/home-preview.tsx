@@ -53,7 +53,7 @@ export function HomePreview() {
           <div className="flex min-w-0 flex-1 flex-col gap-4">
             <div className="flex items-center gap-[10px] rounded-[14px] border border-line bg-surface py-2 pr-2 pl-4">
               <span className="flex-1 truncate text-[14px] text-ink-faint">Add something…</span>
-              <span className="rounded-[10px] bg-accent px-[14px] py-[9px] text-[13px] font-semibold text-white">+ Add</span>
+              <span className="rounded-[10px] bg-accent px-[14px] py-[9px] text-[13px] font-semibold text-on-accent">+ Add</span>
             </div>
             <div className="flex items-baseline gap-[10px]">
               <span className="text-[18px] font-semibold text-ink">My Day</span>
@@ -65,7 +65,7 @@ export function HomePreview() {
                   key={title}
                   className={`${colour} flex min-h-24 min-w-0 flex-1 flex-col gap-2 rounded-2xl px-[14px] py-3 md:min-h-28 ${i === 2 ? "max-md:hidden" : ""}`}
                 >
-                  <span className="self-start truncate rounded-full bg-white px-2 py-[3px] text-[10.5px] font-medium text-ink-soft dark:bg-white/80">
+                  <span className="self-start truncate rounded-full bg-white px-2 py-[3px] text-[10.5px] font-medium text-ink-soft dark:bg-white/12">
                     <span className="max-md:hidden">{board} · </span>
                     {column}
                   </span>
@@ -86,7 +86,7 @@ export function HomePreview() {
               <div className="min-h-24 flex-1 rounded-2xl bg-board-lime px-4 py-[14px] max-md:hidden">
                 <div className="text-[16px] font-semibold text-board-lime-ink">Someday</div>
                 <div className="mt-[2px] text-[12px] text-ink-muted">Set aside on every board.</div>
-                <div className="mt-[10px] inline-flex rounded-full bg-white px-[10px] py-[5px] text-[12px] font-medium text-ink dark:bg-white/80">
+                <div className="mt-[10px] inline-flex rounded-full bg-white px-[10px] py-[5px] text-[12px] font-medium text-ink dark:bg-white/12">
                   Rebuild the intranet
                 </div>
               </div>
