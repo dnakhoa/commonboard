@@ -164,9 +164,10 @@ function readOptions(args: string[]): Map<string, string> {
   const options = new Map<string, string>();
   for (let i = 0; i < args.length; i++) {
     if (!args[i].startsWith("--")) throw new Error(`Unknown: ${args[i]}\n\n${HELP}`);
-    const [name, inline] = args[i].slice(2).split(/=(.*)/s, 2);
+    const equals = args[i].indexOf("=");
+    const name = equals === -1 ? args[i].slice(2) : args[i].slice(2, equals);
     const next = args[i + 1];
-    if (inline !== undefined) options.set(name, inline);
+    if (equals !== -1) options.set(name, args[i].slice(equals + 1));
     else if (next !== undefined && !next.startsWith("--")) {
       options.set(name, next);
       i++;

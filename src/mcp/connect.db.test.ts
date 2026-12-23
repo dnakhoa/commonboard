@@ -135,11 +135,12 @@ describe("the hosted server", () => {
 /** Registers an app with local Supabase Auth, has `person` allow it, and returns its access token. */
 async function allowApp(person: Person): Promise<string> {
   const { url } = inject("supabase");
-  const metadata = (await (await fetch(`${url}/.well-known/oauth-authorization-server/auth/v1`)).json()) as {
+  // One of the addresses an agent tries, and one both a local and a hosted project answer at.
+  const metadata = await answer<{
     registration_endpoint: string;
     authorization_endpoint: string;
     token_endpoint: string;
-  };
+  }>(await fetch(`${url}/auth/v1/.well-known/openid-configuration`));
 
   const registered = await fetch(metadata.registration_endpoint, {
     method: "POST",
