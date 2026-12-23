@@ -160,7 +160,7 @@ export const readBoard = tool({
           : [],
       labels: board.labels.map((label) => label.name),
       fields: describeFields(board.fields),
-      templates: templates.map((template) => template.name),
+      templates: templates.map((template) => ({ template: template.name, card_title: template.title })),
       columns: columns.map((column) => {
         const cards = board.cards.filter((card) => card.columnId === column.id);
         const resting = column.type === "done" || column.type === "set_aside";
