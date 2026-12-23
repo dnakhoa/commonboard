@@ -119,7 +119,7 @@ export function CardPanel({
           </div>
           <div className={PANEL.body}>
             {card && (
-              <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0">
+              <fieldset disabled={readOnly} className="m-0 flex min-w-0 flex-col gap-[22px] border-0 p-0">
                 <PanelBody
                   key={card.id}
                   card={card}
