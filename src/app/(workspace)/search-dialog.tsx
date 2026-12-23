@@ -24,7 +24,7 @@ import { BoardMark } from "@/components/board-mark";
 import { useFocus } from "@/components/focus/focus-timer";
 import { useWorkspaceTimeZone } from "@/components/sky-shell";
 import { answered } from "@/lib/answered";
-import { boardPath } from "@/lib/boards/board-link";
+import { boardPath, cardPath } from "@/lib/boards/board-link";
 import { COLUMN_TYPES } from "@/lib/boards/column-types";
 import { dueText, todayIn } from "@/lib/calendar/calendar";
 import { movedText } from "@/lib/cards/card-moves";
@@ -176,7 +176,7 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
             duration: UNDO_MS,
             action: board && {
               label: "Open",
-              onClick: () => startTransition(() => router.push(`${boardPath(board)}?card=${cardId}`)),
+              onClick: () => startTransition(() => router.push(cardPath(board, cardId))),
             },
           });
         });

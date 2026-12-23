@@ -6,7 +6,9 @@ import { useRouter } from "next/navigation";
 import { type DragEvent, startTransition, useOptimistic, useState } from "react";
 import { toast } from "sonner";
 import { CardTile, type DueChoice } from "@/components/card-tile";
+import { BoardMark } from "@/components/board-mark";
 import { answered } from "@/lib/answered";
+import { cardPath } from "@/lib/boards/board-link";
 import { COLUMN_TYPES } from "@/lib/boards/column-types";
 import {
   addDays,
@@ -56,7 +58,7 @@ type Change =
  * or a month of days listing them one line each, and a No date tray below. A card is dragged with
  * the mouse to another day (or onto No date to take its day off); its ⋯ menu does the same
  * without a drag. Each change shows at once, and lands with a toast that offers Undo. Add on a
- * day makes a card already due that day. On a phone: a strip of the week's days, the picked
+ * day makes a card already due that day, and pressing a card opens it on its board. On a phone: a strip of the week's days, the picked
  * day's cards, then No date; the ⋯ menu moves cards, since a drag would fight the scroll.
  */
 export function CalendarView({
@@ -174,6 +176,9 @@ export function CalendarView({
     };
   }
 
+  /** The card, open on its board; nowhere yet for one still being added. */
+  const hrefOf = (card: WorkCard) => (card.id.startsWith("new-") ? undefined : cardPath(card.board, card.id));
+
   /** Where a card sits, for lists that mix boards: "PhD Year 1 · To do", or the board when done. */
   function whereLong(card: WorkCard) {
     const done = card.column.type === "done";
@@ -255,9 +260,12 @@ export function CalendarView({
         </span>
       ) : (
         target && (
-          <span className="text-[11px] leading-4 text-ink-faint">
-            Goes into {target.board.icon ? `${target.board.icon} ` : ""}
-            {target.board.name} · {target.columnName}
+          <span className="flex items-center gap-1 text-[11px] leading-4 text-ink-muted">
+            <span className="flex-none">Goes into</span>
+            {target.board.icon && <BoardMark icon={target.board.icon} />}
+            <span className="min-w-0 truncate">
+              {target.board.name} · {target.columnName}
+            </span>
           </span>
         )
       )}
@@ -364,6 +372,7 @@ export function CalendarView({
                         compact
                         title={card.title}
                         face={face(card)}
+                        href={hrefOf(card)}
                         pending={card.id.startsWith("new-")}
                         moving={changing.includes(card.id)}
                         where={card.column.type === "done" ? undefined : { icon: card.board.icon, label: card.column.name, colour: card.board.colour }}
@@ -466,6 +475,7 @@ export function CalendarView({
                   compact
                   title={card.title}
                   face={face(card)}
+                  href={hrefOf(card)}
                   moving={changing.includes(card.id)}
                   where={whereLong(card)}
                   dueTo={dueMenu(card)}
@@ -543,6 +553,7 @@ export function CalendarView({
               key={card.id}
               title={card.title}
               face={face(card)}
+              href={hrefOf(card)}
               pending={card.id.startsWith("new-")}
               moving={changing.includes(card.id)}
               where={whereLong(card)}
@@ -564,6 +575,7 @@ export function CalendarView({
               key={card.id}
               title={card.title}
               face={face(card)}
+              href={hrefOf(card)}
               moving={changing.includes(card.id)}
               where={whereLong(card)}
               dueTo={dueMenu(card)}

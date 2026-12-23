@@ -2,6 +2,7 @@
 
 import { Menu } from "@base-ui/react/menu";
 import { Archive, Copy, MoreHorizontal, Send, SquareCheck } from "lucide-react";
+import Link from "next/link";
 import { BoardMark } from "@/components/board-mark";
 import { DoneRipple } from "@/components/done-ripple";
 import { Face } from "@/components/face";
@@ -27,7 +28,7 @@ export type RepeatLine = { label: string; dots: RepeatDot[] | null };
  * that moves the card to another column, so moving never needs a drag; given `dueTo`, the same
  * menu gives the card another due day; given `myDay` and `onFocus`, it adds the card to My Day
  * and starts a focus on it. The button shows on hover, on keyboard focus, and always on touch
- * screens. Given `onOpen`, the title opens the card. `compact` is for narrow columns, such as a
+ * screens. Given `onOpen` or `href`, the title opens the card. `compact` is for narrow columns, such as a
  * calendar's days. `variant="board"` is the board's v2 tile: a white tile that lifts off its
  * lane, a bolder title, its details as pills, a ring when picked, and faded once it is done.
  */
@@ -47,6 +48,7 @@ export function CardTile({
   repeat,
   onCheck,
   onOpen,
+  href,
   moveTo,
   dueTo,
   myDay,
@@ -91,6 +93,8 @@ export function CardTile({
   /** Given, a round check before the title marks the card done (or not done) in one tap. */
   onCheck?: () => void;
   onOpen?: () => void;
+  /** Where the card opens, for views that aren't its board: the title is then a link there. */
+  href?: string;
   moveTo?: { choices: MoveChoice[]; onMove: (columnId: string) => void };
   dueTo?: { choices: DueChoice[]; onPick: (day: string | null) => void };
   myDay?: { picked: boolean; onToggle: () => void };
@@ -132,6 +136,8 @@ export function CardTile({
   const clamp = compact && !board ? "line-clamp-4" : "line-clamp-6";
   // On the board each detail is a pill; elsewhere they share one quiet line.
   const pill = board ? "h-[26px] rounded-full px-[10px] font-medium whitespace-nowrap" : "";
+  // What opens the card covers the whole tile, under its buttons.
+  const cover = `block w-full text-left outline-none after:absolute after:inset-0 after:content-[''] focus-visible:shadow-none focus-visible:after:shadow-[0_0_0_3px_var(--color-accent-ring)] ${board ? "after:rounded-tile" : "after:rounded-xl"}`;
 
   return (
     <article
@@ -173,13 +179,13 @@ export function CardTile({
         <h3
           className={`min-w-0 flex-1 tracking-[-0.005em] [overflow-wrap:anywhere] ${board ? "text-[15px] leading-[21px] font-medium" : compact ? "text-[13px] leading-[18px] font-medium" : "text-[14px] leading-5 font-medium"} ${hasCorner ? "pointer-coarse:pr-9" : ""} ${sun ? "pr-7" : ""} ${face.muted ? "text-ink-soft" : "text-ink"}`}
         >
-          {onOpen ? (
-            <button
-              type="button"
-              data-card-open
-              onClick={onOpen}
-              className={`block w-full text-left outline-none after:absolute after:inset-0 after:content-[''] focus-visible:shadow-none focus-visible:after:shadow-[0_0_0_3px_var(--color-accent-ring)] ${board ? "after:rounded-tile" : "after:rounded-xl"}`}
-            >
+          {href ? (
+            // Not draggable itself, so dragging it drags the tile it is in.
+            <Link href={href} draggable={false} className={cover}>
+              <span className={clamp}>{title}</span>
+            </Link>
+          ) : onOpen ? (
+            <button type="button" data-card-open onClick={onOpen} className={cover}>
               <span className={clamp}>{title}</span>
             </button>
           ) : (

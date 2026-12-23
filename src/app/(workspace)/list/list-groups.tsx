@@ -1,7 +1,7 @@
 import { ListChecks, Repeat } from "lucide-react";
 import Link from "next/link";
 import { BoardMark } from "@/components/board-mark";
-import { boardPath } from "@/lib/boards/board-link";
+import { cardPath } from "@/lib/boards/board-link";
 import { COLUMN_TYPES, type ColumnType, cardState } from "@/lib/boards/column-types";
 import {
   checklistLabel,
@@ -93,7 +93,7 @@ function WideRow({ card, today }: { card: WorkCard; today: string }) {
   const muted = cardState(card.column.type) !== "open";
   return (
     <Link
-      href={cardHref(card)}
+      href={cardPath(card.board, card.id)}
       aria-label={rowLabel(card, today)}
       className={`${GRID} min-h-11 text-[14px] hover:bg-soft focus-visible:shadow-[inset_0_0_0_3px_var(--color-accent-ring)]`}
     >
@@ -127,7 +127,7 @@ function PhoneRow({ card, today }: { card: WorkCard; today: string }) {
   const muted = cardState(card.column.type) !== "open";
   return (
     <Link
-      href={cardHref(card)}
+      href={cardPath(card.board, card.id)}
       aria-label={rowLabel(card, today)}
       className="flex min-h-11 flex-col gap-1 bg-surface px-[14px] py-3 hover:bg-soft focus-visible:shadow-[inset_0_0_0_3px_var(--color-accent-ring)]"
     >
@@ -175,11 +175,6 @@ export function ListEmpty({ query, boardName, hidden }: { query: ListQuery; boar
       )}
     </div>
   );
-}
-
-/** The card's own link: its board, with the card open. */
-function cardHref(card: WorkCard): string {
-  return `${boardPath(card.board)}?card=${card.id}`;
 }
 
 /** A row read aloud: "Pay rent, Home · To do, due Thu 10 Dec, checklist 2 of 4, repeats every week". */

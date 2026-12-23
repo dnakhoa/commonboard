@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { boardCodeFromSlug, boardPath } from "./board-link";
+import { boardCodeFromSlug, boardPath, cardPath } from "./board-link";
 
 describe("a board's link", () => {
   it("reads as the board's name followed by its code", () => {
     expect(boardPath({ name: "Spring campaign", code: "c3f9e2ab" })).toBe(
       "/b/spring-campaign-c3f9e2ab",
     );
+  });
+
+  it("opens one card on it", () => {
+    expect(cardPath({ name: "Spring campaign", code: "c3f9e2ab" }, "card-1")).toBe("/b/spring-campaign-c3f9e2ab?card=card-1");
   });
 
   it("keeps only plain letters and digits from the name", () => {

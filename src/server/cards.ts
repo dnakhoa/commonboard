@@ -7,6 +7,7 @@ import type { LatestChange } from "@/lib/cards/board-changes";
 import type { MoveTarget } from "@/lib/cards/card-moves";
 import type { Database } from "@/lib/supabase/database.types";
 import type { Db } from "@/lib/supabase/db";
+import { isUuid } from "@/lib/uuid";
 import { type CardFile, listCardFiles } from "./card-files";
 
 export type Card = {
@@ -131,6 +132,20 @@ export async function readCard(db: Db, cardId: string): Promise<Card> {
   const { data, error } = await db.from("cards").select(CARD_FIELDS).eq("id", cardId).single();
   if (error) throw error;
   return toCard(data);
+}
+
+/** Where a card is, for a link that asks for it: null when it is out of reach, or there is none. */
+export type FoundCard = { title: string; isArchived: boolean; board: { id: string; name: string; code: string } };
+
+export async function findCard(db: Db, cardId: string): Promise<FoundCard | null> {
+  if (!isUuid(cardId)) return null;
+  const { data, error } = await db
+    .from("cards")
+    .select("title, archived_at, boards!inner(id, name, code)")
+    .eq("id", cardId)
+    .maybeSingle();
+  if (error) throw error;
+  return data && { title: data.title, isArchived: data.archived_at !== null, board: data.boards };
 }
 
 /**

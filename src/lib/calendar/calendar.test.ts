@@ -28,6 +28,8 @@ describe("days", () => {
   it("knows a real day from a malformed one", () => {
     expect(isDay("2026-12-09")).toBe(true);
     expect(isDay("2026-02-30")).toBe(false);
+    expect(isDay("2026-13-01")).toBe(false);
+    expect(isDay("2026-12-32")).toBe(false);
     expect(isDay("2026-12-9")).toBe(false);
     expect(isDay("next week")).toBe(false);
   });

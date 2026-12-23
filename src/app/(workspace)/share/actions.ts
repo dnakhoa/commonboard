@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import { boardPath } from "@/lib/boards/board-link";
+import { cardPath } from "@/lib/boards/board-link";
 import { createRequestDb } from "@/lib/supabase/server";
 import { addCardLink, createCard, setCardNotes } from "@/server/cards";
 import { isRefusal } from "@/lib/supabase/refusal";
@@ -54,7 +54,7 @@ export async function addSharedCardAction(shared: SharedCard): Promise<ShareResu
     return { reason: "Couldn't add the card. Try again.", cardHref: null };
   }
 
-  const cardHref = `${boardPath(column.boards)}?card=${cardId}`;
+  const cardHref = cardPath(column.boards, cardId);
   const note = shared.note.trim();
   const link = shared.link.trim();
   // A failed note stops before the link, so both are missing then.

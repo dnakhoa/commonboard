@@ -6,6 +6,7 @@ import {
   opensInBrowser,
   tooBigReason,
 } from "@/lib/cards/files";
+import { isUuid } from "@/lib/uuid";
 
 export type CardFile = {
   id: string;
@@ -25,7 +26,6 @@ class Refusal extends Error {
   }
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** A card's files, oldest first. */
 export async function listCardFiles(db: Db, cardId: string): Promise<CardFile[]> {
@@ -57,7 +57,7 @@ export async function startCardFileUpload(
 ): Promise<{ path: string; url: string }> {
   const big = tooBigReason(file.name, file.size);
   if (big) throw new Refusal(big);
-  if (!UUID.test(cardId)) throw new Refusal("That card doesn't exist.", "P0002");
+  if (!isUuid(cardId)) throw new Refusal("That card doesn't exist.", "P0002");
 
   const { count, error: countError } = await db
     .from("card_files")
@@ -100,7 +100,7 @@ export async function discardCardFileUpload(db: Db, cardId: string, path: string
 
 /** Takes a file off its card and deletes its bytes. */
 export async function removeCardFile(db: Db, fileId: string): Promise<void> {
-  if (!UUID.test(fileId)) throw new Refusal("That file doesn't exist.", "P0002");
+  if (!isUuid(fileId)) throw new Refusal("That file doesn't exist.", "P0002");
   const { data: path, error } = await db.rpc("remove_card_file", { target_file: fileId });
   if (error) throw error;
   const removed = await db.storage.from(CARD_FILES_BUCKET).remove([path]);
@@ -114,7 +114,7 @@ export async function removeCardFile(db: Db, fileId: string): Promise<void> {
  * under its own name.
  */
 export async function cardFileUrl(db: Db, fileId: string): Promise<string | null> {
-  if (!UUID.test(fileId)) return null;
+  if (!isUuid(fileId)) return null;
   const { data: file, error } = await db
     .from("card_files")
     .select("name, content_type, storage_path")

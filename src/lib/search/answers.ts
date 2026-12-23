@@ -4,7 +4,7 @@
 // There is no grammar to learn. Every word typed must start a word of the card's title, or a word
 // that belongs to the change; the words can come in any order. Nothing here archives or deletes.
 
-import { boardPath } from "@/lib/boards/board-link";
+import { boardPath, cardPath } from "@/lib/boards/board-link";
 import { type CardState, cardState, type ColumnType } from "@/lib/boards/column-types";
 import { addDays, dayNumber, shortDay, weekdayName } from "@/lib/calendar/calendar";
 import { type Capture, parseCapture } from "@/lib/home/capture";
@@ -173,7 +173,7 @@ function openCard(card: SearchCard, board: SearchBoard | undefined): Answer {
     after: "",
     where: [board?.name, column?.name].filter(Boolean).join(" · "),
     columnType: column?.type,
-    act: { does: "go", href: board ? `${boardPath(board)}?card=${card.id}` : "/" },
+    act: { does: "go", href: board ? cardPath(board, card.id) : "/" },
   };
 }
 

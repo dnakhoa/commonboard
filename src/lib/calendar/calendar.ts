@@ -42,9 +42,12 @@ function toDay(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
-/** A real day written "YYYY-MM-DD", such as "2026-12-09" (and not "2026-02-30"). */
+/** A real day written "YYYY-MM-DD", such as "2026-12-09" (and not "2026-02-30" or "2026-13-01"). */
 export function isDay(value: string): boolean {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) && toDay(toDate(value)) === value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = toDate(value);
+  // A month or day out of range makes no date at all; 30 February makes 2 March.
+  return !Number.isNaN(date.getTime()) && toDay(date) === value;
 }
 
 /** The day it is at `now` where the workspace is. */
