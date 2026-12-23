@@ -46,8 +46,10 @@ export type NewFieldValue = FieldValue | false | null;
 
 /** The values with one of them changed. Clearing a field takes it out. */
 export function withFieldValue(values: FieldValues, fieldId: string, value: NewFieldValue): FieldValues {
-  const { [fieldId]: _was, ...rest } = values;
-  return value === null || value === false || value === "" ? rest : { ...rest, [fieldId]: value };
+  const next = { ...values };
+  if (value === null || value === false || value === "") delete next[fieldId];
+  else next[fieldId] = value;
+  return next;
 }
 
 /**

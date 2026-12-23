@@ -34,7 +34,7 @@ export function BoardHeader({
   onEdit,
   onNewCard,
 }: {
-  board: Pick<Board, "id" | "name" | "icon" | "colour" | "labels" | "fields" | "cards">;
+  board: Pick<Board, "code" | "id" | "name" | "icon" | "colour" | "labels" | "fields" | "cards">;
   sharing: BoardSharing;
   mode: BoardMode;
   onMode: (mode: BoardMode) => void;
