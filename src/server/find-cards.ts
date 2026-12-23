@@ -14,6 +14,8 @@ export type FoundCard = {
   finishedAt: string | null;
   dueOn: string | null;
   startOn: string | null;
+  /** Who is doing the card, or null when nobody is. */
+  assigneeId: string | null;
   repeats: CardRepeat | null;
   repeatDays: number | null;
   checklist: { done: number; total: number } | null;
@@ -31,6 +33,8 @@ export type CardSearch = {
   columnTypes?: ColumnType[];
   /** Only cards wearing the label of this name, whatever its case. */
   label?: string;
+  /** Only cards this person is doing. */
+  assigneeId?: string;
   /** Only cards due on or after this day ("2026-12-10"). */
   dueFrom?: string;
   /** Only cards due on or before this day. */
@@ -51,7 +55,7 @@ const MOST = 500;
  */
 export async function findCards(
   db: Db,
-  { text, boardId, columnTypes, label, dueFrom, dueTo, ids, order = "due", limit = 50 }: CardSearch,
+  { text, boardId, columnTypes, label, assigneeId, dueFrom, dueTo, ids, order = "due", limit = 50 }: CardSearch,
 ): Promise<{ cards: FoundCard[]; more: boolean }> {
   if (ids?.length === 0) return { cards: [], more: false };
   const most = Math.min(Math.max(1, Math.trunc(limit)), MOST);
@@ -59,7 +63,7 @@ export async function findCards(
   let query = db
     .from("cards")
     .select(
-      "id, number, title, finished_at, due_on, start_on, repeats, repeat_days, position, card_checklist_items(done), card_labels(board_labels!card_labels_label_id_board_id_fkey(name)), board_columns!cards_column_id_board_id_fkey!inner(id, name, type, position), boards!inner(id, code, name, created_at)",
+      "id, number, title, finished_at, due_on, start_on, assignee_id, repeats, repeat_days, position, card_checklist_items(done), card_labels(board_labels!card_labels_label_id_board_id_fkey(name)), board_columns!cards_column_id_board_id_fkey!inner(id, name, type, position), boards!inner(id, code, name, created_at)",
     )
     .is("archived_at", null)
     .is("boards.archived_at", null);
@@ -67,6 +71,7 @@ export async function findCards(
   if (boardId) query = query.eq("board_id", boardId);
   if (ids) query = query.in("id", ids);
   if (columnTypes) query = query.in("board_columns.type", columnTypes);
+  if (assigneeId) query = query.eq("assignee_id", assigneeId);
   if (dueFrom) query = query.gte("due_on", dueFrom);
   if (dueTo) query = query.lte("due_on", dueTo);
   if (text?.trim()) {
@@ -107,6 +112,7 @@ export async function findCards(
       finishedAt: row.finished_at,
       dueOn: row.due_on,
       startOn: row.start_on,
+      assigneeId: row.assignee_id,
       repeats: row.repeats,
       repeatDays: row.repeat_days,
       checklist:

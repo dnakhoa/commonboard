@@ -4,11 +4,13 @@
 // nothing else, so everything said to a person goes to stderr.
 
 import { createInterface } from "node:readline/promises";
+import type { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import type { Db } from "@/lib/supabase/db";
 import { confirmSignIn, sendSignInLink, signInWithCode, signOut } from "@/server/sign-in";
+import { fetchAs } from "./app-name";
 import { AgentContext } from "./context";
 import { createAgentServer } from "./server";
 import { deleteSession, readSession, type SavedSession, sessionPath, sessionStorageIn, writeSession } from "./session-file";
@@ -28,9 +30,14 @@ const HELP = `CommonBoard for AI agents
 
 --read-only offers the agent only the tools that look, none that change anything.`;
 
-/** A Supabase client whose session lives in the file at `path`. */
-function dbFrom(path: string, saved: Omit<SavedSession, "auth">): Db {
+/** A Supabase client whose session lives in the file at `path`, for the app `appName` names. */
+function dbFrom(
+  path: string,
+  saved: Omit<SavedSession, "auth">,
+  appName: () => string | undefined = () => undefined,
+): Db {
   return createClient<Database>(saved.supabaseUrl, saved.publishableKey, {
+    global: { fetch: fetchAs(appName) },
     auth: {
       storage: sessionStorageIn(path, saved),
       storageKey: "commonboard",
@@ -146,7 +153,12 @@ function serve(readOnly: boolean): void {
     process.exitCode = 1;
     return;
   }
-  const db = dbFrom(path, saved);
+  // The agent says what it is called as it connects, which is after this client is made.
+  let server: McpServer | undefined;
+  const db = dbFrom(path, saved, () => {
+    const app = server?.server.getClientVersion();
+    return app?.title ?? app?.name;
+  });
   const signedIn = async () => {
     const { data, error } = await db.auth.getSession();
     // No answer from the site is not the same as being signed out.
@@ -154,7 +166,7 @@ function serve(readOnly: boolean): void {
     return data.session !== null;
   };
   const context = new AgentContext(db, saved.site, { signedIn });
-  serveStdio(() => createAgentServer(context, { readOnly }), {
+  serveStdio(() => (server = createAgentServer(context, { readOnly })), {
     onerror: (error) => say(`commonboard: ${error.message}`),
   });
 }
