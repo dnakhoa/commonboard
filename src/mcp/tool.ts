@@ -1,9 +1,10 @@
 // What a tool is: a name, words for the agent, the input it takes and what it does. The same
 // tools are served on this computer (cli.ts) and by the app (src/app/api/mcp).
 
-import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
+import { type CallToolResult, CLIENT_INFO_META_KEY, type McpServer } from "@modelcontextprotocol/server";
 import type { z } from "zod";
 import { isRefusal } from "@/lib/supabase/refusal";
+import { appNameIn } from "./app-name";
 import type { AgentContext } from "./context";
 
 export type Tool = {
@@ -55,7 +56,10 @@ export function tool<Input extends z.ZodObject>(spec: ToolSpec<Input>): Tool {
             openWorldHint: false,
           },
         },
-        async (input): Promise<CallToolResult> => {
+        async (input, { mcpReq }): Promise<CallToolResult> => {
+          // From MCP's 2026-07-28 version an app says its name with every request; before it, once as it connects.
+          const envelope: Record<string, unknown> = { ...mcpReq.envelope };
+          context.hearAppName(appNameIn(envelope[CLIENT_INFO_META_KEY] ?? server.server.getClientVersion()));
           try {
             await context.requireSignIn();
             return say(await spec.run(context, input as unknown as z.output<Input>));
