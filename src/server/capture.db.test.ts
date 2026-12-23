@@ -12,7 +12,7 @@ async function reread(db: Parameters<typeof getBoard>[0], board: Board) {
 }
 
 function plan(title: string, more: Partial<Parameters<typeof captureCard>[2]> = {}) {
-  return { title, pickFor: null, due: null, someday: false, ...more };
+  return { title, pickFor: null, due: null, repeats: null, someday: false, boardId: null, ...more };
 }
 
 describe("Capturing a card from Home", () => {
@@ -31,6 +31,16 @@ describe("Capturing a card from Home", () => {
     const card = (await reread(member.db, board)).cards.find((each) => each.title === "Call mum");
     expect(card).toMatchObject({ columnId: toDo.id, dueOn: addDays(today, 2) });
     expect(await listMyDayByPart(member.db, today)).toEqual({ day: [], evening: [card?.id] });
+  });
+
+  it("makes the card repeat when its words say so", async () => {
+    const { member, board } = await boardWithTeam();
+
+    const captured = await captureCard(member.db, column(board, "To do").id, plan("Water plants", { repeats: "weekly" }));
+
+    expect(captured).toMatchObject({ ask: null, notes: [] });
+    const card = (await reread(member.db, board)).cards.find((each) => each.title === "Water plants");
+    expect(card).toMatchObject({ repeats: "weekly" });
   });
 
   it("still adds the card when My Day is full, with a note saying it isn't in today", async () => {

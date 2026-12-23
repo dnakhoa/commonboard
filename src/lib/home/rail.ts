@@ -95,12 +95,13 @@ export function showsGroupLabels(groups: RailGroups<unknown>): boolean {
 }
 
 /**
- * The pill beside a board in motion: "Today", the weekday ("Wed"), or for a day already passed
- * the words the app uses for any late date ("Was due Mon 7 Dec").
+ * The pill beside a board in motion: "Today", the weekday ("Wed"), or "Late" for a day already
+ * passed. It is short because it stands beside the board's name; `full` says it whole, in the words
+ * the app uses for any late date ("Was due Mon 7 Dec").
  */
-export function nextDueLabel(due: NextDue): string {
-  if (due.late) return `Was due ${shortDay(due.day)}`;
-  return due.today ? "Today" : weekdayOf(due.day);
+export function nextDueLabel(due: NextDue): { short: string; full: string } {
+  if (due.late) return { short: "Late", full: `Was due ${shortDay(due.day)}` };
+  return { short: due.today ? "Today" : weekdayOf(due.day), full: `Next card due ${shortDay(due.day)}` };
 }
 
 /** A quiet board's one-line note: the first part of its progress summary ("6 to do"). */

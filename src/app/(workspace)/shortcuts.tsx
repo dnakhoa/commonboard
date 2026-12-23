@@ -7,10 +7,12 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { isDialogOpen } from "@/lib/dialogs";
 import { NEW_CARD_EVENT } from "@/lib/new-card-event";
 import { useSearchKey } from "@/lib/search/search-key";
+import { undoLast } from "@/lib/undo-last";
 
 const anywhere = (searchKey: string): [string, string[]][] => [
   ["New card", ["N"]],
   ["Search, or say what to do", ["/", searchKey]],
+  ["Undo what you just did", [searchKey === "⌘K" ? "⌘Z" : "Ctrl Z"]],
   ["Go to Home", ["G", "H"]],
   ["Go to Calendar", ["G", "C"]],
   ["Go to List", ["G", "L"]],
@@ -28,9 +30,19 @@ const ON_A_CARD: [string, string[]][] = [
   ["Select with the mouse", ["⇧", "Click"]],
 ];
 
+/** What Home's quick add makes of some words (src/lib/home/capture.ts). */
+const IN_A_NEW_CARD: [string, string[]][] = [
+  ["Due that day", ["fri", "3 jan", "in 2 weeks"]],
+  ["On My Day, or this evening", ["today", "tonight"]],
+  ["Comes back once done", ["every day", "every week"]],
+  ["Onto a board", ["#name"]],
+  ["For later", ["someday"]],
+];
+
 /**
- * Keys that work on every page: N new card, / search, G then H, C or L to go somewhere, ? for this
- * list. None of them fire while typing in a field or with a dialog open.
+ * Keys that work on every page: N new card, / search, G then H, C or L to go somewhere, ⌘Z to undo,
+ * ? for this list. None of them fire while typing in a field, and only ⌘Z with a dialog open: the
+ * open card is one, and what was just done to it can be undone too.
  */
 export function Shortcuts({ onSearch }: { onSearch: () => void }) {
   const router = useRouter();
@@ -39,9 +51,13 @@ export function Shortcuts({ onSearch }: { onSearch: () => void }) {
   const pendingG = useRef(0);
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.defaultPrevented || event.altKey) return;
     const target = event.target;
     if (target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+    if (event.metaKey || event.ctrlKey) {
+      if (event.key === "z" && !event.shiftKey && undoLast()) event.preventDefault();
+      return;
+    }
     if (isDialogOpen()) return;
 
     const key = event.key;
@@ -87,6 +103,7 @@ export function Shortcuts({ onSearch }: { onSearch: () => void }) {
           <div className="grid gap-x-8 gap-y-1 px-6 pt-2 pb-6 md:grid-cols-2">
             <Group title="Anywhere" rows={anywhere(searchKey)} />
             <Group title="On a card" rows={ON_A_CARD} />
+            <Group title="Words in Home’s quick add" rows={IN_A_NEW_CARD} />
           </div>
         </Dialog.Popup>
       </Dialog.Portal>

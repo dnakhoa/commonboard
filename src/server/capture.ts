@@ -1,10 +1,10 @@
 // Capture: Home's quick add, with its few words read (see src/lib/home/capture.ts). The card is
-// always added first; the due day and the pick follow, each by the service that owns it. A pick
+// always added first; the due day, how it repeats and the pick follow, each by the service that owns it. A pick
 // that a full My Day or This evening refuses comes back as a note, never as a failed capture.
 
 import type { Capture } from "@/lib/home/capture";
 import type { Db } from "@/lib/supabase/db";
-import { createCard, setCardDue } from "./cards";
+import { createCard, setCardDue, setCardRepeat } from "./cards";
 import { pickForMyDay } from "./my-day";
 import { addSomedayColumn, type SomedayColumnAdded, type SomedayPicture } from "./someday";
 
@@ -30,7 +30,7 @@ const FULL: Record<"day" | "evening", string> = {
 
 /**
  * Adds the card `capture` describes to `columnId` (for "someday", to its board's first set-aside
- * column), then sets its due day and picks it. When a someday card's board has no set-aside
+ * column), then sets its due day and how it repeats, and picks it. When a someday card's board has no set-aside
  * column, adds nothing and returns the Someday question, unless `addSomedayColumn` (the person's
  * answer) says to add one. Throws the database's refusal of the card itself: a blank or overlong
  * title (22023), a column out of reach (P0002), written for people.
@@ -67,6 +67,13 @@ export async function captureCard(
   if (capture.due) {
     try {
       await setCardDue(db, card.id, capture.due);
+    } catch (error) {
+      notes.push(refusalOf(error));
+    }
+  }
+  if (capture.repeats) {
+    try {
+      await setCardRepeat(db, card.id, capture.repeats);
     } catch (error) {
       notes.push(refusalOf(error));
     }
