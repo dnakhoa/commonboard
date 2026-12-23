@@ -26,7 +26,7 @@ export function NameForm({ defaultName, submitLabel }: { defaultName: string; su
           placeholder="Your first name"
           aria-invalid={state.reason ? true : undefined}
           aria-describedby={state.reason ? "your-name-error" : undefined}
-          className="h-11 min-w-0 flex-[1_1_200px] rounded-[10px] border border-field-line bg-surface px-3 text-[15px]"
+          className="h-11 min-w-0 flex-[1_1_200px] rounded-[10px] border border-field-line bg-surface px-3 text-[16px] md:text-[15px]"
         />
         <button
           type="submit"

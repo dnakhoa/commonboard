@@ -67,7 +67,7 @@ export function SignInForm({ next, linkFailed }: { next: string; linkFailed: boo
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "sign-in-error" : undefined}
           placeholder="you@example.com"
-          className="h-[46px] rounded-[10px] border border-field-line bg-surface px-3 text-[15px] text-ink placeholder:text-ink-faint"
+          className="h-[46px] rounded-[10px] border border-field-line bg-surface px-3 text-[16px] text-ink placeholder:text-ink-faint md:text-[15px]"
         />
       </div>
       {error && (

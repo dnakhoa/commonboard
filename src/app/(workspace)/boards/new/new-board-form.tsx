@@ -139,14 +139,14 @@ export function NewBoardForm({ compact = false }: { compact?: boolean }) {
                   }
                 }}
                 onBlur={keepDraft}
-                className="h-9 min-w-[180px] flex-1 bg-transparent px-1 text-[15px] outline-none"
+                className="h-9 min-w-[180px] flex-1 bg-transparent px-1 text-[16px] outline-none md:text-[15px]"
               />
             </div>
             <select
               name="inviteRole"
               aria-label="What they can do"
               defaultValue="editor"
-              className="h-11 rounded-[10px] border border-field-line bg-surface px-3 text-[15px]"
+              className="h-11 rounded-[10px] border border-field-line bg-surface px-3 text-[16px] md:text-[15px]"
             >
               <option value="editor">Can edit</option>
               <option value="viewer">Can view</option>
@@ -172,7 +172,7 @@ export function NewBoardForm({ compact = false }: { compact?: boolean }) {
           }}
           aria-invalid={state.reason ? true : undefined}
           aria-describedby={state.reason ? "board-name-error" : undefined}
-          className="h-11 max-w-[420px] rounded-[10px] border border-field-line bg-surface px-3 text-[15px]"
+          className="h-11 max-w-[420px] rounded-[10px] border border-field-line bg-surface px-3 text-[16px] md:text-[15px]"
         />
         {state.reason && (
           <p id="board-name-error" role="alert" className="text-[13px] font-medium text-danger">

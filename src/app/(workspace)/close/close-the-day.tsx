@@ -158,7 +158,7 @@ export function CloseTheDay({
             aria-label="One line about today"
             aria-describedby={count ? "line-count" : undefined}
             placeholder="One line about today, if you like"
-            className="min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-faint"
+            className="min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-ink-faint md:text-[14px]"
           />
           {count && (
             <span id="line-count" className="flex-none text-[12px] font-medium text-ink-muted tabular-nums">
