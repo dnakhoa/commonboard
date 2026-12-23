@@ -20,12 +20,14 @@ export function followPointer(
   let dragging = false;
 
   const move = (event: PointerEvent) => {
+    if (event.pointerId !== press.pointerId) return;
     if (!dragging && Math.hypot(event.clientX - press.clientX, event.clientY - press.clientY) < DRAG_PX) return;
     dragging = true;
     event.preventDefault();
     onMove(event);
   };
   const up = (event: PointerEvent) => {
+    if (event.pointerId !== press.pointerId) return;
     stop();
     if (!dragging) return;
     swallowClick();
@@ -35,6 +37,7 @@ export function followPointer(
     stop();
     if (dragging) onCancel();
   };
+  const cancelled = (event: PointerEvent) => event.pointerId === press.pointerId && cancel();
   const key = (event: KeyboardEvent) => {
     if (event.key !== "Escape" || !dragging) return;
     event.stopPropagation();
@@ -45,12 +48,12 @@ export function followPointer(
   const stop = () => {
     window.removeEventListener("pointermove", move);
     window.removeEventListener("pointerup", up);
-    window.removeEventListener("pointercancel", cancel);
+    window.removeEventListener("pointercancel", cancelled);
     window.removeEventListener("keydown", key, { capture: true });
   };
   window.addEventListener("pointermove", move);
   window.addEventListener("pointerup", up);
-  window.addEventListener("pointercancel", cancel);
+  window.addEventListener("pointercancel", cancelled);
   window.addEventListener("keydown", key, { capture: true });
 }
 

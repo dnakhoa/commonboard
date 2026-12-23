@@ -64,7 +64,7 @@ import { CraneLine, EmptyColumn, Petals, PETALS_MS } from "./board-life";
 import { CardGlide } from "@/components/drag/card-glide";
 import { CardHand } from "@/components/drag/card-hand";
 import { CardNotHere, type MissingCard } from "./card-not-here";
-import { CardPanel } from "./card-panel";
+import { CardPanel, dueFieldId } from "./card-panel";
 import { ColumnCards } from "./column-cards";
 import { ColumnTabs } from "./column-tabs";
 import { LaneGroup } from "./lane-group";
@@ -616,9 +616,7 @@ export function BoardColumns({
     } else if (key === "d") {
       open(picked);
       window.setTimeout(() => {
-        const field = document.getElementById(
-          "card-due",
-        ) as HTMLInputElement | null;
+        const field = document.getElementById(dueFieldId(picked.id)) as HTMLInputElement | null;
         field?.focus();
         try {
           field?.showPicker();

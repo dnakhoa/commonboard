@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { FIELD } from "@/components/drawer";
 import { Face } from "@/components/face";
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
@@ -124,11 +124,7 @@ export function WhileAway({ boardId, people, onOpen }: { boardId: string; people
             const actor = people.find((person) => person.id === (last ? last.actorId : card.commenters.at(-1)));
             return (
               <li key={card.id} className="zr-in" style={{ animationDelay: `${i * 0.03}s` }}>
-                <button
-                  type="button"
-                  onClick={() => onOpen(card.id)}
-                  className="flex w-full items-start gap-[10px] rounded-[10px] p-2 text-left hover:bg-surface/70"
-                >
+                <Row onOpen={card.isArchived ? null : () => onOpen(card.id)}>
                   <span aria-hidden="true" className="flex w-[22px] flex-none justify-center">
                     {last?.appName ? (
                       <PixelIcon name="crane-mini" scale={2} />
@@ -146,7 +142,7 @@ export function WhileAway({ boardId, people, onOpen }: { boardId: string; people
                       </span>
                     ))}
                   </span>
-                </button>
+                </Row>
               </li>
             );
           })}
@@ -156,5 +152,16 @@ export function WhileAway({ boardId, people, onOpen }: { boardId: string; people
         </ul>
       )}
     </section>
+  );
+}
+
+/** A card's line, which opens it; one that has been archived is no longer on the board to open. */
+function Row({ onOpen, children }: { onOpen: (() => void) | null; children: ReactNode }) {
+  const look = "flex w-full items-start gap-[10px] rounded-[10px] p-2 text-left";
+  if (!onOpen) return <div className={look}>{children}</div>;
+  return (
+    <button type="button" onClick={onOpen} className={`${look} hover:bg-surface/70`}>
+      {children}
+    </button>
   );
 }

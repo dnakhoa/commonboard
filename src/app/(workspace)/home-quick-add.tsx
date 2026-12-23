@@ -89,7 +89,8 @@ export function HomeQuickAdd({
       setAsking(null);
       const { added, cardId } = captured;
       if (added) {
-        toast(`Added a Someday column to ${target.board.name}`, {
+        const { board } = targets.find((each) => each.columnId === into) ?? target;
+        toast(`Added a Someday column to ${board.name}`, {
           duration: UNDO_MS,
           action: {
             label: "Undo",

@@ -2,7 +2,7 @@
 
 import { Popover } from "@base-ui/react/popover";
 import { Check, Plus, X } from "lucide-react";
-import { startTransition, useOptimistic, useRef, useState } from "react";
+import { startTransition, useId, useOptimistic, useRef, useState } from "react";
 import { toast } from "sonner";
 import { FIELD } from "@/components/drawer";
 import { answered } from "@/lib/answered";
@@ -16,6 +16,7 @@ import { addCardLabelAction, removeCardLabelAction } from "../../card-actions";
  * ticks the board's labels or, from what's typed, makes a new one in the next colour.
  */
 export function CardLabels({ cardId, labelIds, labels }: { cardId: string; labelIds: string[]; labels: Label[] }) {
+  const id = useId();
   const [worn, show] = useOptimistic(labelIds, (current: string[], change: { id: string; on: boolean }) =>
     change.on ? [...current, change.id] : current.filter((id) => id !== change.id),
   );
@@ -52,10 +53,10 @@ export function CardLabels({ cardId, labelIds, labels }: { cardId: string; label
 
   return (
     <div className="flex flex-col gap-2">
-      <span className={FIELD.label} id="card-labels">
+      <span className={FIELD.label} id={id}>
         Labels
       </span>
-      <div role="group" aria-labelledby="card-labels" className="flex flex-wrap items-center gap-2">
+      <div role="group" aria-labelledby={id} className="flex flex-wrap items-center gap-2">
         {labels
           .filter((label) => worn.includes(label.id))
           .map((label) => (

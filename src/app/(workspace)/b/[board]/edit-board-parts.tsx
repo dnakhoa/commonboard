@@ -235,6 +235,12 @@ export function PillEditor({
   const What = `${what.charAt(0).toUpperCase()}${what.slice(1)}`;
   const { fill, ink } = BOARD_COLOUR_CLASSES[pill.colour];
 
+  /** Opens with the name as it is, not one that was refused. */
+  function startOver() {
+    setName(pill.name);
+    sent.current = pill.name;
+  }
+
   function rename() {
     const clean = name.trim();
     if (!clean) setName(sent.current);
@@ -245,7 +251,7 @@ export function PillEditor({
   }
 
   return (
-    <Popover.Root onOpenChange={(open) => !open && rename()}>
+    <Popover.Root onOpenChange={(open) => (open ? startOver() : rename())}>
       <Popover.Trigger
         aria-label={`Edit ${what} ${pill.name}`}
         data-pill={pill.id}
@@ -278,7 +284,7 @@ export function PillEditor({
                         type="radio"
                         name={`colour-${pill.id}`}
                         checked={pill.colour === choice}
-                        onChange={() => onSave(sent.current, choice)}
+                        onChange={() => onSave(pill.name, choice)}
                         aria-label={swatch.label}
                         className="peer absolute inset-0 m-0 cursor-pointer appearance-none rounded-full"
                       />
