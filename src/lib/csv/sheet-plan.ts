@@ -5,7 +5,7 @@ import { COLUMN_TYPE_ORDER, type ColumnType } from "@/lib/boards/column-types";
 import type { FieldType, FieldValue } from "@/lib/boards/fields";
 import { freeName } from "@/lib/boards/free-name";
 import { builtInCalled, MAX_IMPORT_CARDS, readChecklist, readList, TICKED, UNTICKED } from "./board-csv";
-import { dayOrder, isBlankCell, readDayText, readNumberText, usesCommaDecimals } from "./sheet-values";
+import { dayOrder, isBlankCell, isCode, readDayText, readNumberText, usesCommaDecimals } from "./sheet-values";
 
 /** The new fields a column can become. A person needs somebody on the board, and a new one has only you. */
 export type SheetFieldType = Exclude<FieldType, "person">;
@@ -211,7 +211,8 @@ export function fieldFor(sheet: Sheet, at: number): SheetFieldType | "skip" {
   const most = (fits: (cell: string) => boolean) => cells.filter(fits).length >= cells.length * 0.8;
   if (hasDays(sheet, at, 0.8)) return "date";
   const commas = usesCommaDecimals(cells);
-  if (most((cell) => readNumberText(cell, commas) !== null)) return "number";
+  // One phone number or postcode that starts with 0 says what the whole column is.
+  if (!cells.some(isCode) && most((cell) => readNumberText(cell, commas) !== null)) return "number";
   if (most((cell) => /^https?:\/\/\S+$/i.test(cell))) return "link";
   if (cells.every((cell) => TICKED.includes(lower(cell)) || UNTICKED.includes(lower(cell)))) return "checkbox";
   const values = valuesIn(sheet, at);

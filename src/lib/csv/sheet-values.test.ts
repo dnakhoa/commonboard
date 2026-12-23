@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayOrder, isBlankCell, readDayText, readNumberText, usesCommaDecimals } from "./sheet-values";
+import { dayOrder, isBlankCell, isCode, readDayText, readNumberText, usesCommaDecimals } from "./sheet-values";
 
 describe("a day in somebody's spreadsheet", () => {
   it.each([
@@ -41,11 +41,21 @@ describe("a number in somebody's spreadsheet", () => {
     ["(1,200)", -1200],
     ["-3", -3],
     [".5", 0.5],
+    ["1'234'567", 1234567],
+    ["1 200 000 đ", 1200000],
+    ["0", 0],
+    ["0.05", 0.05],
+    ["123456789012345", 123456789012345],
   ])("reads %s", (text, value) => expect(readNumberText(text, false)).toBe(value));
 
   it.each(["", "$", "12%", "2 of 3 rooms", "1,2", "Level 2"])("isn't one: %s", (text) =>
     expect(readNumberText(text, false)).toBeNull(),
   );
+
+  it.each(["021 555 1234", "0620", "007", "+64 21 555 000", "1234567890123456789"])("is a code, which it would change: %s", (text) => {
+    expect(readNumberText(text, false)).toBeNull();
+    expect(isCode(text)).toBe(true);
+  });
 
   it("reads 1.200.000 and 12,50 where the column writes them that way", () => {
     expect(usesCommaDecimals(["500", "1.200.000 ₫"])).toBe(true);
