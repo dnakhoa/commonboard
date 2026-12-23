@@ -1,7 +1,7 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { FileDown, FileUp, Printer, Users } from "lucide-react";
+import { ClipboardList, FileDown, FileUp, Printer, Users } from "lucide-react";
 import Link from "next/link";
 import { type FormEvent, useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -69,11 +69,14 @@ export function ShareButton({
   sharing,
   boardName,
   path,
+  asText,
 }: {
   sharing: BoardSharing;
   boardName: string;
   /** The board's own link. */
   path: string;
+  /** Where the board stands, in words, given its whole address. */
+  asText: (link: string) => string;
 }) {
   const [open, setOpen] = useState(false);
   const wide = useWide();
@@ -96,7 +99,7 @@ export function ShareButton({
           {inside}
         </button>
         <BottomSheet open={open} onOpenChange={setOpen} title={`Share ${boardName}`}>
-          <SharePanel sharing={sharing} path={path} />
+          <SharePanel sharing={sharing} path={path} asText={asText} />
         </BottomSheet>
       </>
     );
@@ -111,7 +114,7 @@ export function ShareButton({
         <Popover.Positioner side="bottom" align="end" sideOffset={8} className="z-40">
           <Popover.Popup className="w-[420px] max-w-[calc(100vw-32px)] origin-[var(--transform-origin)] rounded-2xl border border-line bg-surface p-[18px] text-ink shadow-[0_18px_50px_rgba(30,40,55,0.18)] outline-none transition-[opacity,scale] duration-150 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 motion-reduce:transition-none">
             <Popover.Title className="m-0 text-[17px] leading-6 font-semibold">Share {boardName}</Popover.Title>
-            <SharePanel sharing={sharing} path={path} />
+            <SharePanel sharing={sharing} path={path} asText={asText} />
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
@@ -120,7 +123,7 @@ export function ShareButton({
 }
 
 /** What the Share box holds: the invite form, the people on the board, the unused invites, and the board as a file. */
-function SharePanel({ sharing, path }: { sharing: BoardSharing; path: string }) {
+function SharePanel({ sharing, path, asText }: { sharing: BoardSharing; path: string; asText: (link: string) => string }) {
   const { boardId, people, invites, myRole } = sharing;
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<BoardRole>("editor");
@@ -131,6 +134,15 @@ function SharePanel({ sharing, path }: { sharing: BoardSharing; path: string }) 
 
   function act(change: () => Promise<ShareResult>) {
     startTransition(async () => setSaid(await answered(change(), { note: null })));
+  }
+
+  async function copyAsText() {
+    try {
+      await navigator.clipboard.writeText(asText(`${window.location.origin}${path}`));
+      toast("Copied. Paste it in a message or an email.");
+    } catch {
+      toast.error("Couldn't copy it. Try again.");
+    }
   }
 
   function invite(event: FormEvent) {
@@ -246,17 +258,34 @@ function SharePanel({ sharing, path }: { sharing: BoardSharing; path: string }) 
               Bring cards in
             </Link>
           )}
+          <button type="button" onClick={copyAsText} className={SHEET_BUTTON}>
+            <ClipboardList size={16} aria-hidden="true" />
+            Copy as text
+          </button>
           <button type="button" onClick={() => window.print()} className={SHEET_BUTTON}>
             <Printer size={16} aria-hidden="true" />
             Print
           </button>
         </div>
-        <p className="m-0 text-[13px] leading-5 text-ink-muted">
-          Download gives a spreadsheet of every card that isn&rsquo;t archived, with its notes, checklist and fields, but not its
-          comments, links or files.
-          {canShare && " Cards come in from Excel or CSV: you can also drop a file on the board, or paste cells."} Print puts the
-          view you have open on paper.
-        </p>
+        <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[13px] leading-5 text-ink-muted">
+          <li>
+            <b className="font-semibold text-ink-soft">Download:</b> a spreadsheet of every card that isn&rsquo;t archived, without its
+            comments, links and files.
+          </li>
+          {canShare && (
+            <li>
+              <b className="font-semibold text-ink-soft">Bring cards in:</b> from Excel or CSV. Dropping a file on the board or pasting
+              cells works too.
+            </li>
+          )}
+          <li>
+            <b className="font-semibold text-ink-soft">Copy as text:</b> what was done this week, what is in hand and what is next, for
+            a message.
+          </li>
+          <li>
+            <b className="font-semibold text-ink-soft">Print:</b> the view you have open.
+          </li>
+        </ul>
       </div>
     </div>
   );

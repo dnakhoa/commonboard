@@ -47,6 +47,7 @@ done carefully underneath: how a card moves, what counts as done, and what the b
   matched by name, rows already there are left out, and you check it all before anything is added.
 - Download a board as a spreadsheet.
 - A shared board says how many cards others changed while you were away, and lists it all if you ask.
+- Copy where a board stands as text, for a message or an email: done this week, in hand, next.
 - Print a board, its timeline, one open card, the calendar or your list: only what you would read,
   in ink on white, whatever theme you use.
 - A View menu: show only some labels, group cards by who has them or by a field, sort by a date or a

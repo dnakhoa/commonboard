@@ -3,7 +3,10 @@
 import { CalendarRange, LayoutGrid, Plus, Settings2 } from "lucide-react";
 import { BoardMark } from "@/components/board-mark";
 import { boardPath } from "@/lib/boards/board-link";
+import { boardText } from "@/lib/boards/board-text";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
+import { todayIn } from "@/lib/calendar/calendar";
+import { onBoard, shortNames } from "@/lib/people/on-board";
 import type { Board } from "@/server/boards";
 import type { SavedView } from "@/server/saved-views";
 import { type BoardSharing, ShareButton } from "./share-board";
@@ -34,7 +37,7 @@ export function BoardHeader({
   onEdit,
   onNewCard,
 }: {
-  board: Pick<Board, "code" | "id" | "name" | "icon" | "colour" | "labels" | "fields" | "cards">;
+  board: Pick<Board, "code" | "id" | "name" | "icon" | "colour" | "timeZone" | "labels" | "fields" | "columns" | "cards">;
   sharing: BoardSharing;
   mode: BoardMode;
   onMode: (mode: BoardMode) => void;
@@ -49,6 +52,10 @@ export function BoardHeader({
   onNewCard?: () => void;
 }) {
   const { id, name, icon, colour, labels, fields, cards } = board;
+  const asText = (link: string) => {
+    const names = shortNames(sharing.people.map(onBoard));
+    return boardText(board, todayIn(new Date(), board.timeZone), link, (personId) => names.get(personId) ?? null);
+  };
   return (
     <div className="@container">
       <header className="flex items-center gap-2 px-4 pt-4 md:gap-[10px] md:px-8 md:pt-7 print:p-0">
@@ -100,7 +107,7 @@ export function BoardHeader({
           className="ml-auto flex h-11 min-w-11 flex-none items-center justify-center gap-2 rounded-[13px] px-3 text-[13px] font-semibold shadow-[inset_0_0_0_1px_var(--color-line)] md:ml-0 md:pointer-fine:h-10 md:pointer-fine:min-w-10"
           wordsClassName={`max-md:sr-only ${WORDS_MIDDLE}`}
         />
-        <ShareButton sharing={sharing} boardName={name} path={boardPath(board)} />
+        <ShareButton sharing={sharing} boardName={name} path={boardPath(board)} asText={asText} />
         {onEdit && (
           <button
             type="button"
