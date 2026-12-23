@@ -46,6 +46,8 @@ done carefully underneath: how a card moves, what counts as done, and what the b
 - Bring cards into a board you already have from a spreadsheet: its columns, fields and people are
   matched by name, rows already there are left out, and you check it all before anything is added.
 - Download a board as a spreadsheet.
+- Print a board, its timeline, one open card, the calendar or your list: only what you would read,
+  in ink on white, whatever theme you use.
 - A View menu: show only some labels, group cards by who has them or by a field, sort by a date or a
   number. The link carries it all, and you can keep a view under a name.
 - Archive a card or a whole board, and restore it later.

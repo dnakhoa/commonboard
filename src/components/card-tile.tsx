@@ -157,6 +157,7 @@ export function CardTile({
             onClick={onCheck}
             aria-label={done ? `Not done yet: ${title}` : `Done: ${title}`}
             aria-pressed={done}
+            data-print="keep"
             className="group/check relative z-10 -my-[10px] -mr-[6px] -ml-[10px] flex size-11 flex-none items-center justify-center rounded-xl"
           >
             <span

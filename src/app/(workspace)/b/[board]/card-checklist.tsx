@@ -112,6 +112,7 @@ export function CardChecklist({
                 <button
                   type="button"
                   role="checkbox"
+                  data-print="keep"
                   aria-checked={item.done}
                   aria-label={item.text}
                   disabled={isNew(item)}

@@ -47,7 +47,7 @@ export async function HomeHead() {
 
   // The garden is drawn first and stands behind the rest, which sits above it (relative z-[1]).
   return (
-    <div className="relative flex min-h-[196px] items-start gap-3 px-5 pt-[10px] max-xl:flex-wrap md:min-h-[222px] md:gap-4 md:pt-[26px] md:pr-[22px] md:pl-[28px]">
+    <div data-print="hello" className="relative flex min-h-[196px] items-start gap-3 px-5 pt-[10px] max-xl:flex-wrap md:min-h-[222px] md:gap-4 md:pt-[26px] md:pr-[22px] md:pl-[28px]">
       <HomeGarden stones={stones} />
       <Letterbox letters={letters} />
       <div className="relative z-[1] min-w-0">

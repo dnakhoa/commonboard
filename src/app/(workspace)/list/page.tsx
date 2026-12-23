@@ -36,12 +36,14 @@ async function List({ searchParams }: Pick<PageProps<"/list">, "searchParams">) 
   const { shown, hidden } = cardsToList(work, query);
 
   return (
-    <div className="flex w-full max-w-[1080px] flex-col gap-5 px-4 pt-5 pb-10 md:px-12 md:pt-10">
+    <div className="flex w-full max-w-[1080px] flex-col gap-5 px-4 pt-5 pb-10 md:px-12 md:pt-10 print:p-0">
       <header className="flex flex-col gap-[2px]">
         <h1 className="text-[24px] leading-[30px] font-semibold tracking-[-0.02em] lg:text-[28px] lg:leading-[34px]">List</h1>
         <p className="text-[14px] font-normal text-ink-muted">Every card on your boards, in one place</p>
       </header>
-      <ListControls query={query} boards={boards} />
+      <div className="print:hidden">
+        <ListControls query={query} boards={boards} />
+      </div>
       {shown.length === 0 ? (
         <ListEmpty query={query} boardName={board?.name ?? null} hidden={hidden} />
       ) : (

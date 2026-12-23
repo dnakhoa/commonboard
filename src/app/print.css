@@ -1,0 +1,130 @@
+/*
+ * On paper: the page someone is looking at, and nothing to press. The sky, the navigation and the
+ * buttons stay behind; an open card prints by itself. The theme script takes the dark theme off
+ * while it prints, so ink goes on white. A sheet of A4 is narrower than a tablet, so the `md:`
+ * styles only hold on its side: what must show upright as well says so here or with `print:`.
+ */
+@page {
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: none;
+  }
+  body {
+    print-color-adjust: exact;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* What stays on the screen. */
+  .steps-aside,
+  .sky-backdrop,
+  [data-sonner-toaster],
+  [data-focus-pill],
+  [role="menu"],
+  [role="presentation"],
+  [role="dialog"]:not([data-print="alone"]),
+  :is(input, textarea):placeholder-shown,
+  button:not([data-print="keep"], [data-print="keep"] *, [data-card-open]),
+  [data-print="hello"] > :not(:has(h1)) {
+    display: none !important;
+  }
+
+  /* The window gives up its glass, and grows as long as its pages need. */
+  [data-sky] {
+    display: block;
+    min-height: 0;
+    --color-on-sky: var(--color-ink);
+    --color-on-sky-soft: var(--color-ink-muted);
+  }
+  [data-print="hello"] {
+    min-height: 0;
+    padding: 0 0 12px;
+  }
+  .glass-window {
+    padding-bottom: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  main {
+    padding: 0 !important;
+  }
+
+  /* A board: as many columns side by side as the sheet holds, then the rest under them. */
+  [data-print="lanes"] {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    padding: 16px 0 0;
+    overflow: visible;
+  }
+  [data-print="lanes"] > section {
+    min-width: 0;
+    max-width: none;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  /* An open card, by itself. */
+  body:has([data-print="alone"]) [data-sky] {
+    display: none;
+  }
+  [data-print="alone"],
+  [data-print="alone"] > * {
+    position: static;
+    max-width: none;
+    max-height: none;
+    width: auto;
+    overflow: visible;
+    padding-inline: 0;
+    transform: none;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  /* The night card: ink on paper, not a sheet of night. */
+  .night-card {
+    --color-night-card-ink: var(--color-ink);
+    --color-night-card-soft: var(--color-ink-soft);
+    --color-night-card-note: var(--color-ink-soft);
+    --color-night-card-hint: var(--color-ink-muted);
+    --color-night-card-faded: var(--color-ink-muted);
+    --color-night-card-row: transparent;
+    --color-night-card-row-line: var(--color-line);
+    border: 1px solid var(--color-line);
+    background: none;
+  }
+  /* A day in the calendar is drawn, not filled in. */
+  [data-day] {
+    border: 1px solid var(--color-line);
+    background: none;
+  }
+
+  [data-sky] article {
+    border: 1px solid var(--color-line);
+    box-shadow: none !important;
+  }
+  article,
+  [role="row"],
+  li {
+    break-inside: avoid;
+  }
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+}

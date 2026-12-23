@@ -23,7 +23,7 @@ export function ColumnTabs({
   petalsId: string | null;
 }) {
   return (
-    <div className="sticky top-14 z-20 px-4 pt-3 md:hidden">
+    <div className="sticky top-14 z-20 px-4 pt-3 md:hidden print:hidden">
       <div
         role="group"
         aria-label="Columns"

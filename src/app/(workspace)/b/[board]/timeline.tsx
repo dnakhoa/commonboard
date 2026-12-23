@@ -68,7 +68,7 @@ export function Timeline({
   }
 
   return (
-    <div className="flex flex-col gap-3 px-4 pt-4 pb-6 md:px-8 md:pt-5">
+    <div className="flex flex-col gap-3 px-4 pt-4 pb-6 md:px-8 md:pt-5 print:px-0">
       <div className="flex items-center gap-[10px]">
         <span className="flex-1 text-[15px] font-medium text-ink-muted">
           {shortDay(start).slice(4)} – {shortDay(last).slice(4)} {last.slice(0, 4)}
@@ -84,8 +84,8 @@ export function Timeline({
         </button>
       </div>
 
-      <div className="overflow-x-auto rounded-[14px] border border-line bg-surface">
-        <div className="relative min-w-[720px] lg:min-w-[1000px]" role="table" aria-label="Timeline">
+      <div data-print="keep" className="overflow-x-auto rounded-[14px] border border-line bg-surface print:overflow-visible">
+        <div className="relative min-w-[720px] lg:min-w-[1000px] print:min-w-0" role="table" aria-label="Timeline">
           <div role="row" className={`${ROW} border-b border-line`}>
             <div role="columnheader" className={`${NAME_CELL} h-12 bg-surface text-[12px] font-semibold text-ink-muted`}>
               Card
@@ -137,7 +137,7 @@ export function Timeline({
                     <button
                       type="button"
                       onClick={() => onOpen(card.id)}
-                      className={`min-h-9 truncate text-left text-[13px] font-medium hover:underline ${column.type === "done" ? "text-ink-muted" : "text-ink"}`}
+                      className={`min-h-9 truncate text-left text-[13px] font-medium hover:underline print:leading-4 print:whitespace-normal ${column.type === "done" ? "text-ink-muted" : "text-ink"}`}
                     >
                       {card.title}
                     </button>
@@ -172,13 +172,13 @@ export function Timeline({
       </div>
 
       {undated.length > 0 && (
-        <section aria-labelledby={`${hintId}-undated`} className="flex flex-col gap-[10px] rounded-2xl border border-dashed border-field-line p-[14px]">
+        <section data-print="keep" aria-labelledby={`${hintId}-undated`} className="flex flex-col gap-[10px] rounded-2xl border border-dashed border-field-line p-[14px]">
           <div className="flex flex-wrap items-baseline gap-x-2">
             <h2 id={`${hintId}-undated`} className="text-[15px] font-semibold">
               No dates
             </h2>
             {canEdit && (
-              <span className="text-[13px] text-ink-muted">
+              <span className="text-[13px] text-ink-muted print:hidden">
                 <span className="pointer-coarse:hidden">Drag a card up to the day it is due.</span>
                 <span className="hidden pointer-coarse:inline">Open a card to give it a day.</span>
               </span>

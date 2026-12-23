@@ -48,4 +48,13 @@ describe("the theme script in the page's head", () => {
     window.dispatchEvent(new StorageEvent("storage", { key: "something else" }));
     expect(isDark()).toBe(true);
   });
+
+  it("prints on white paper, and is dark again after", () => {
+    localStorage.setItem(THEME_KEY, "dark");
+    run();
+    window.dispatchEvent(new Event("beforeprint"));
+    expect(isDark()).toBe(false);
+    window.dispatchEvent(new Event("afterprint"));
+    expect(isDark()).toBe(true);
+  });
 });

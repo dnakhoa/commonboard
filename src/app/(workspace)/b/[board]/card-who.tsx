@@ -56,6 +56,7 @@ export function CardWho({ card, people }: { card: { id: string; title: string; a
         modal={false}
       >
         <Select.Trigger
+          data-print="keep"
           aria-labelledby="card-who card-who-now"
           className="flex h-12 w-full items-center gap-[10px] rounded-[14px] bg-panel-field px-[14px] text-left text-[16px] font-semibold text-ink outline-none focus-visible:shadow-[0_0_0_3px_var(--color-accent-ring)] lg:text-[15px]"
         >

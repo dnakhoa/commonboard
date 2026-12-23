@@ -205,14 +205,14 @@ export function CalendarView({
 
   return (
     <CardGlide root={root} except={drag.landing}>
-      <div ref={root} className="flex w-full flex-col gap-5 px-4 pt-4 pb-10 md:px-8 md:pt-7">
+      <div ref={root} className="flex w-full flex-col gap-5 px-4 pt-4 pb-10 md:px-8 md:pt-7 print:p-0">
         {/* -------- Wide screens: header, week or month, No date -------- */}
-        <div className="hidden flex-wrap items-end gap-4 xl:flex">
+        <div className="hidden flex-wrap items-end gap-4 xl:flex print:flex">
           <div className="flex min-w-[260px] flex-1 flex-col gap-[2px]">
             <h1 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">Calendar</h1>
             <span className="text-[15px] text-ink-muted">{isMonth ? monthLabel(query.start) : weekLabel(query.start)}</span>
           </div>
-          <div className="flex flex-wrap items-center gap-[10px]">
+          <div className="flex flex-wrap items-center gap-[10px] print:hidden">
             <BoardFilter boards={boards} value={query.board} onChange={(board) => router.push(href({ board }))} />
             <div role="group" aria-label="View" className="flex gap-[2px] rounded-[10px] bg-column p-[3px]">
               {(["week", "month"] as const).map((view) => (
@@ -240,7 +240,7 @@ export function CalendarView({
           </div>
         </div>
 
-        <Turning id={`${query.view}-${query.start}`} className="hidden xl:block">
+        <Turning id={`${query.view}-${query.start}`} className="hidden xl:block print:block">
           {isMonth ? (
             <CalendarMonth
               first={query.start}
@@ -264,12 +264,12 @@ export function CalendarView({
         <section
           aria-label="Cards with no date"
           data-day={NO_DATE}
-          className="cal-day hidden flex-col gap-[10px] rounded-2xl border border-dashed border-field-line p-[14px] xl:flex"
+          className="cal-day hidden flex-col gap-[10px] rounded-2xl border border-dashed border-field-line p-[14px] xl:flex print:flex print:break-inside-avoid"
         >
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-[15px] font-semibold">No date</h2>
             <span className="text-[13px] font-medium text-ink-faint tabular-nums">{undated.length}</span>
-            <span className="text-[13px] text-ink-muted">
+            <span className="text-[13px] text-ink-muted print:hidden">
               Drag a card onto a day to give it one, or drop one here to take its date off.
             </span>
           </div>
@@ -281,7 +281,7 @@ export function CalendarView({
         </section>
 
         {/* -------- Phones and narrow windows: a week strip and one day -------- */}
-        <div className="flex w-full max-w-[640px] flex-col gap-[14px] xl:hidden">
+        <div className="flex w-full max-w-[640px] flex-col gap-[14px] xl:hidden print:hidden">
           <h1 className="sr-only text-[28px] leading-[34px] font-semibold tracking-[-0.02em] md:not-sr-only">Calendar</h1>
           <div className="flex items-center gap-1">
             <span className="flex-1 text-[17px] font-semibold tracking-[-0.01em]">{monthLabel(phoneDay)}</span>

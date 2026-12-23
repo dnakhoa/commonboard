@@ -792,7 +792,7 @@ export function BoardColumns({
     // wide screen the board makes room for it: the columns shrink beside the panel, never running
     // under it. Narrower screens show the panel as a sheet from the bottom instead.
     <div
-      className={`flex min-w-0 flex-1 flex-col transition-[padding] duration-200 ease-out motion-reduce:transition-none ${openCard || editOpen ? "lg:pr-[468px]" : ""}`}
+      className={`flex min-w-0 flex-1 flex-col transition-[padding] duration-200 ease-out motion-reduce:transition-none print:pr-0 ${openCard || editOpen ? "lg:pr-[468px]" : ""}`}
     >
       <WelcomeStrip sharing={sharing} />
       {missing && missing.id === openCardId && !openCard && (
@@ -836,6 +836,7 @@ export function BoardColumns({
             {/* Positioned, so it also clips the headings' screen-reader notes, which are. */}
             <div
               ref={lanes}
+              data-print="lanes"
               className="no-scrollbar relative flex items-start gap-4 overflow-x-auto px-4 pt-3 pb-6 md:px-8 md:pt-6"
             >
               {columns.map((column) => {
@@ -860,9 +861,9 @@ export function BoardColumns({
                     key={column.id}
                     aria-label={column.name}
                     data-column-id={column.id}
-                    className={`flex min-w-0 flex-col md:max-w-[340px] md:min-w-[220px] md:flex-[1_1_240px] md:rounded-lane md:p-3 md:shadow-[inset_0_0_0_1px_var(--color-lane-line)] ${column.type === "set_aside" ? "md:bg-lane-set-aside" : "md:bg-lane"} ${column.id === phoneColumnId ? "flex-1" : "max-md:hidden"}`}
+                    className={`flex min-w-0 flex-col md:max-w-[340px] md:min-w-[220px] md:flex-[1_1_240px] md:rounded-lane md:p-3 md:shadow-[inset_0_0_0_1px_var(--color-lane-line)] ${column.type === "set_aside" ? "md:bg-lane-set-aside" : "md:bg-lane"} ${column.id === phoneColumnId ? "flex-1" : "max-md:hidden print:flex"}`}
                   >
-                    <div className="hidden items-center gap-2 px-[6px] pt-1 pb-3 md:flex">
+                    <div className="hidden items-center gap-2 px-[6px] pt-1 pb-3 md:flex print:flex">
                       {column.type === "set_aside" ? (
                         <PixelIcon name="box" scale={1} />
                       ) : (

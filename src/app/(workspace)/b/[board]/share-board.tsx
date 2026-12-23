@@ -1,7 +1,7 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { FileDown, FileUp, Users } from "lucide-react";
+import { FileDown, FileUp, Printer, Users } from "lucide-react";
 import Link from "next/link";
 import { type FormEvent, useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -236,9 +236,9 @@ function SharePanel({ sharing, path }: { sharing: BoardSharing; path: string }) 
       <div className="flex flex-col items-start gap-2 border-t border-line pt-[14px]">
         {/* A plain link: the browser saves the file, and anyone signed out by now is asked to sign in. */}
         <div className="flex flex-wrap gap-2">
-          <a href={`${path}/spreadsheet`} className={SHEET_BUTTON}>
+          <a href={`${path}/spreadsheet`} aria-label="Download as a spreadsheet" className={SHEET_BUTTON}>
             <FileDown size={16} aria-hidden="true" />
-            Download as a spreadsheet
+            Download
           </a>
           {canShare && (
             <Link href={`${path}/bring-in`} className={SHEET_BUTTON}>
@@ -246,10 +246,16 @@ function SharePanel({ sharing, path }: { sharing: BoardSharing; path: string }) 
               Bring cards in
             </Link>
           )}
+          <button type="button" onClick={() => window.print()} className={SHEET_BUTTON}>
+            <Printer size={16} aria-hidden="true" />
+            Print
+          </button>
         </div>
         <p className="m-0 text-[13px] leading-5 text-ink-muted">
-          The file has every card that isn&rsquo;t archived, with its notes, checklist and fields, but not its comments, links or files.
-          {canShare && " Cards come in from Excel or CSV: you can also drop a file on the board, or paste cells."}
+          Download gives a spreadsheet of every card that isn&rsquo;t archived, with its notes, checklist and fields, but not its
+          comments, links or files.
+          {canShare && " Cards come in from Excel or CSV: you can also drop a file on the board, or paste cells."} Print puts the
+          view you have open on paper.
         </p>
       </div>
     </div>

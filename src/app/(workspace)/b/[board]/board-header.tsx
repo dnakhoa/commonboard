@@ -51,24 +51,24 @@ export function BoardHeader({
   const { id, name, icon, colour, labels, fields, cards } = board;
   return (
     <div className="@container">
-      <header className="flex items-center gap-2 px-4 pt-4 md:gap-[10px] md:px-8 md:pt-7">
+      <header className="flex items-center gap-2 px-4 pt-4 md:gap-[10px] md:px-8 md:pt-7 print:p-0">
         <span
           aria-hidden="true"
-          className={`hidden size-14 flex-none items-center justify-center rounded-2xl md:flex ${BOARD_COLOUR_CLASSES[colour].fill}`}
+          className={`hidden size-14 flex-none items-center justify-center rounded-2xl md:flex print:flex ${BOARD_COLOUR_CLASSES[colour].fill}`}
         >
           {icon ? <BoardMark icon={icon} scale={2} /> : <span className={`size-5 rounded-[6px] ${BOARD_COLOUR_CLASSES[colour].mark}`} />}
         </span>
         <h1
           title={name}
-          className="hidden min-w-[140px] flex-1 truncate pl-1 font-display text-[28px] leading-[34px] font-semibold tracking-[-0.02em] md:block"
+          className="hidden min-w-[140px] flex-1 truncate pl-1 font-display text-[28px] leading-[34px] font-semibold tracking-[-0.02em] md:block print:block"
         >
           {name}
         </h1>
-        <h1 className="sr-only md:hidden">{name}</h1>
+        <h1 className="sr-only md:hidden print:hidden">{name}</h1>
         <div
           role="group"
           aria-label="View"
-          className="flex flex-none gap-[2px] rounded-[13px] bg-surface/70 p-[3px] shadow-[inset_0_0_0_1px_var(--color-line)]"
+          className="flex flex-none gap-[2px] rounded-[13px] print:hidden bg-surface/70 p-[3px] shadow-[inset_0_0_0_1px_var(--color-line)]"
         >
           {(["board", "timeline"] as const).map((each) => (
             <button

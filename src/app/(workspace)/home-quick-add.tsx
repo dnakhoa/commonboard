@@ -120,7 +120,7 @@ export function HomeQuickAdd({
   const typed = text.trim() !== "";
 
   return (
-    <div className="flex flex-col gap-[10px]">
+    <div className="flex flex-col gap-[10px] print:hidden">
       <form
         onSubmit={add}
         style={{ animationDelay: "0.05s" }}

@@ -108,7 +108,7 @@ export function CardPanel({
     <Dialog.Root open={Boolean(card)} onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
         <Dialog.Backdrop className={PANEL.backdrop} />
-        <Dialog.Popup aria-label={card?.title ?? "Card"} {...dropZone.handlers} className={PANEL.popup}>
+        <Dialog.Popup data-print="alone" aria-label={card?.title ?? "Card"} {...dropZone.handlers} className={PANEL.popup}>
           {dropZone.over && <DropOverlay drop={fileDrop} />}
           <span aria-hidden="true" className={PANEL.grab} />
           <div className={PANEL.head}>

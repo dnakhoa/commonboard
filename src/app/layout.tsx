@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "sonner";
 import { THEME_SCRIPT } from "@/lib/theme/theme";
 import "./globals.css";
+import "./print.css";
 import "./page-turns.css";
 
 const jakarta = Plus_Jakarta_Sans({
