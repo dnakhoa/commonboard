@@ -76,5 +76,6 @@ describe("the toast after a move", () => {
     expect(movedText(["Book the hall"], "Doing")).toBe("Moved “Book the hall” to Doing");
     expect(movedText(["Book the hall", "Order tea"], "Doing")).toBe("Moved 2 cards to Doing");
     expect(cardsText(["Order tea"])).toBe("“Order tea”");
+    expect(cardsText(["Label the store room shelves by floor"])).toBe("“Label the store room shelve…”");
   });
 });

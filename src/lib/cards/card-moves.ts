@@ -70,7 +70,12 @@ export function movedText(titles: string[], columnName: string): string {
   return `Moved ${cardsText(titles)} to ${columnName}`;
 }
 
+/** The most of a title a toast shows: what happened to the card comes after it, and has to fit. */
+const LONGEST_TITLE = 28;
+
 /** What a toast calls the cards it is about: “Book the movers”, or "3 cards". */
 export function cardsText(titles: string[]): string {
-  return titles.length === 1 ? `“${titles[0]}”` : `${titles.length} cards`;
+  if (titles.length !== 1) return `${titles.length} cards`;
+  const [title] = titles;
+  return `“${title.length > LONGEST_TITLE ? `${title.slice(0, LONGEST_TITLE - 1).trimEnd()}…` : title}”`;
 }
