@@ -33,8 +33,8 @@ import { CardTemplates } from "./edit-templates";
 /**
  * Edit board: its name, its icon, its colour, its labels, its fields, its columns (add, rename,
  * retype, limit, reorder, remove), its card templates and its archived cards, and archiving the board.
- * Every change saves as it is made, but for a template, which has a button. Removing a column that holds cards first asks where they go; removing an empty one
- * happens at once, with Undo.
+ * Every change saves as it is made, but for a template, which has a button. Removing a column that
+ * holds cards first asks where they go; removing an empty one happens at once, with Undo.
  */
 export function EditBoard({
   open,
@@ -97,7 +97,7 @@ export function EditBoard({
           duration: 10_000,
           action: {
             label: "Undo",
-            onClick: () => save(() => addColumnAction(board.id, column.name, column.type, next)),
+            onClick: () => save(() => addColumnAction(board.id, column.name, column.type, next, column.limit)),
           },
         }),
     );
