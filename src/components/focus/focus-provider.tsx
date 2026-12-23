@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { createContext, startTransition, use, useEffect, useState, useSyncExternalStore } from "react";
+import { createContext, startTransition, Suspense, use, useEffect, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { logFocusAction } from "@/app/(workspace)/card-actions";
 import { answered } from "@/lib/answered";
@@ -92,8 +92,6 @@ export function FocusProvider({ children }: { children: React.ReactNode }) {
     });
   }, [timer, now, raw]);
 
-  useGardenSounds(usePathname() === "/focus" || isRunning);
-
   function set(next: Timer | null) {
     setNow(Date.now());
     keep(next);
@@ -110,7 +108,21 @@ export function FocusProvider({ children }: { children: React.ReactNode }) {
     takeBreak: () => set(startTimer("break", timer?.card ?? null, Date.now())),
   };
 
-  return <FocusContext value={api}>{children}</FocusContext>;
+  return (
+    <FocusContext value={api}>
+      {/* It reads the address, which a page drawn ahead of time doesn't have yet. */}
+      <Suspense>
+        <GardenSounds isRunning={isRunning} />
+      </Suspense>
+      {children}
+    </FocusContext>
+  );
+}
+
+/** Plays the garden's sounds while a timer runs, and whenever the focus room is open. */
+function GardenSounds({ isRunning }: { isRunning: boolean }) {
+  useGardenSounds(usePathname() === "/focus" || isRunning);
+  return null;
 }
 
 /** A soft two-note chime, made in the browser so there's no sound file to load. */
