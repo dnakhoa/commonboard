@@ -49,7 +49,7 @@ export function MoveBoardDialog({
           className="fixed inset-0 z-50 bg-ask-scrim backdrop-blur-[3px] transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 motion-reduce:transition-none"
         />
         <Dialog.Popup className="fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] flex-col rounded-t-window bg-surface pt-[10px] text-ink shadow-ask outline-none transition-[opacity,translate] duration-200 ease-out data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 max-md:data-[ending-style]:translate-y-full max-md:data-[starting-style]:translate-y-full motion-reduce:transition-none md:inset-x-auto md:top-1/2 md:bottom-auto md:left-1/2 md:w-[520px] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-window md:pt-6">
-          <Dialog.Close aria-label="Close" className="mx-auto -mt-[6px] flex h-11 w-20 flex-none items-center justify-center md:hidden">
+          <Dialog.Close aria-label="Close" className="mx-auto -mt-[6px] flex h-11 w-20 rounded-xl flex-none items-center justify-center md:hidden">
             <span aria-hidden="true" className="h-[5px] w-10 rounded-full bg-field-line" />
           </Dialog.Close>
           <header className="flex flex-none items-center gap-3 px-[18px] pb-4 md:px-6">

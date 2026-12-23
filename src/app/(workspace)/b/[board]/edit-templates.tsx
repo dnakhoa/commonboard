@@ -253,7 +253,13 @@ function TemplateForm({
       />
       {template && <p className={`m-0 ${FIELD.hint}`}>Cards already made from it stay as they are.</p>}
       {reason && (
-        <p id={`${id}-reason`} role="alert" className="m-0 text-[13px] leading-5 font-medium text-danger">
+        <p
+          // Saved with Enter from the top of the form, the reason would come out of sight.
+          ref={(words) => words?.scrollIntoView({ block: "nearest" })}
+          id={`${id}-reason`}
+          role="alert"
+          className="m-0 scroll-my-16 text-[13px] leading-5 font-medium text-danger"
+        >
           {reason}
         </p>
       )}

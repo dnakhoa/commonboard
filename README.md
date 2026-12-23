@@ -40,6 +40,10 @@ done carefully underneath: how a card moves, what counts as done, and what the b
   hiring, someone new starting, a payroll month.
 - Start a board from a spreadsheet: choose an Excel or CSV file, drop it or paste the cells, check
   what each column becomes, then make the board.
+- Card templates: what a kind of card starts with, picked as you add one. Save a good card as a
+  template, or make a copy of it.
+- Move a card to another board, seeing first where it lands, what stays behind and who will see it.
+- Download a board as a spreadsheet.
 - A View menu: show only some labels, group cards by who has them or by a field, sort by a date or a
   number. The link carries it all, and you can keep a view under a name.
 - Archive a card or a whole board, and restore it later.
@@ -68,7 +72,6 @@ done carefully underneath: how a card moves, what counts as done, and what the b
 
 - Notifications outside the app, such as email or push.
 - Sprints, for teams that want them. They'll be optional.
-- Card templates.
 - Integrations with chat, email and code hosting.
 
 ## Principles
