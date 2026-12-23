@@ -1,7 +1,6 @@
 // How an agent gets in: on this computer with a saved sign-in, and to the hosted server with a
 // token the person allowed. Both go the whole way, as a real agent would.
 
-import { createHash, randomBytes } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -9,13 +8,13 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { afterEach, beforeEach, describe, expect, inject, it, vi } from "vitest";
 import { agentOver } from "../../test/db/agent";
+import { allowApp } from "../../test/db/allowed-app";
 import { type Person, seedPerson } from "../../test/db/harness";
 import { GET as protectedResource } from "@/app/.well-known/oauth-protected-resource/[[...path]]/route";
 import { POST } from "@/app/api/mcp/route";
 import { writeSession } from "./session-file";
 
 const SITE = "https://commonboard.example";
-const CALLBACK = "http://127.0.0.1:43210/callback";
 
 beforeEach(() => {
   const { url, publishableKey } = inject("supabase");
@@ -131,60 +130,3 @@ describe("the hosted server", () => {
     expect(data).toEqual([{ title: "Book the movers" }]);
   });
 });
-
-/** Registers an app with local Supabase Auth, has `person` allow it, and returns its access token. */
-async function allowApp(person: Person): Promise<string> {
-  const { url } = inject("supabase");
-  // One of the addresses an agent tries, and one both a local and a hosted project answer at.
-  const metadata = await answer<{
-    registration_endpoint: string;
-    authorization_endpoint: string;
-    token_endpoint: string;
-  }>(await fetch(`${url}/auth/v1/.well-known/openid-configuration`));
-
-  const registered = await fetch(metadata.registration_endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      client_name: "Test agent",
-      redirect_uris: [CALLBACK],
-      grant_types: ["authorization_code", "refresh_token"],
-      response_types: ["code"],
-      token_endpoint_auth_method: "none",
-    }),
-  });
-  const { client_id } = await answer<{ client_id: string }>(registered);
-
-  const verifier = randomBytes(32).toString("base64url");
-  const authorize = new URL(metadata.authorization_endpoint);
-  authorize.search = new URLSearchParams({
-    response_type: "code",
-    client_id,
-    redirect_uri: CALLBACK,
-    state: "state",
-    code_challenge: createHash("sha256").update(verifier).digest("base64url"),
-    code_challenge_method: "S256",
-  }).toString();
-  const sentTo = (await fetch(authorize, { redirect: "manual" })).headers.get("location");
-  const authorizationId = sentTo && new URL(sentTo).searchParams.get("authorization_id");
-  if (!authorizationId) throw new Error(`Authorizing went to ${sentTo}, not the consent page.`);
-
-  const details = await person.db.auth.oauth.getAuthorizationDetails(authorizationId);
-  if (details.error) throw details.error;
-  const allowed = await person.db.auth.oauth.approveAuthorization(authorizationId, { skipBrowserRedirect: true });
-  if (allowed.error) throw allowed.error;
-  const code = new URL(allowed.data.redirect_url).searchParams.get("code");
-
-  const exchanged = await fetch(metadata.token_endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ grant_type: "authorization_code", code: code ?? "", redirect_uri: CALLBACK, client_id, code_verifier: verifier }),
-  });
-  return (await answer<{ access_token: string }>(exchanged)).access_token;
-}
-
-async function answer<T>(response: Response): Promise<T> {
-  const text = await response.text();
-  if (!response.ok) throw new Error(`${response.url} answered ${response.status}: ${text}`);
-  return JSON.parse(text) as T;
-}
