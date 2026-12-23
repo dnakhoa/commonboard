@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 7" width="9" height="7" shape-rendering="crispEdges">
+<title>letter-mini</title>
+<path fill="#3A3F4A" d="M0 0h9v1h-9zM0 1h1v1h-1zM2 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM8 5h1v1h-1zM0 6h9v1h-9z"/>
+<path fill="#E9E1CE" d="M1 1h1v1h-1zM7 1h1v1h-1zM2 2h1v1h-1zM6 2h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1z"/>
+<path fill="#F4F1E8" d="M3 1h3v1h-3zM1 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM1 3h2v1h-2zM6 3h2v1h-2zM1 4h3v1h-3zM5 4h3v1h-3zM1 5h7v1h-7z"/>
+<path fill="#C75B4E" d="M4 4h1v1h-1z"/>
+</svg>
