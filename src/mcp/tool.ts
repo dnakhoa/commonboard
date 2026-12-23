@@ -83,13 +83,18 @@ function sayFailed(name: string, error: unknown): CallToolResult {
   };
 }
 
-/** `value` without its nulls, undefineds, and empty lists and strings: they only cost the agent reading. */
+/** `value` without its nulls, undefineds, and empty strings, lists and objects: they only cost the agent reading. */
 export function withoutEmpty(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(withoutEmpty);
   if (typeof value !== "object" || value === null) return value;
   return Object.fromEntries(
     Object.entries(value)
-      .filter(([, each]) => each !== null && each !== undefined && each !== "" && !(Array.isArray(each) && each.length === 0))
-      .map(([key, each]) => [key, withoutEmpty(each)]),
+      .map(([key, each]) => [key, withoutEmpty(each)] as const)
+      .filter(([, each]) => !isEmpty(each)),
   );
+}
+
+function isEmpty(value: unknown): boolean {
+  if (value === null || value === undefined || value === "") return true;
+  return typeof value === "object" && Object.keys(value).length === 0;
 }

@@ -7,9 +7,13 @@ import { type Person, seedDb, seedPerson, signedOutDb, uniqueEmail } from "../..
 import type { Db } from "@/lib/supabase/db";
 import { archiveBoard, createBoard, removeColumn } from "@/server/boards";
 import { createCard } from "@/server/cards";
+import { addComment, deleteComment, editComment } from "@/server/comments";
+import { addField } from "@/server/fields";
 import { addLabel } from "@/server/labels";
+import { markAllNotificationsRead } from "@/server/notifications";
 import { setNudgeTime } from "@/server/settings";
 import { listBoardPeople, removeFromBoard, setBoardRole, shareBoard } from "@/server/sharing";
+import { addCardTemplate } from "@/server/templates";
 import { ensureMyWorkspace } from "@/server/workspaces";
 
 const REFUSED = { code: "42501", message: "An app can't do that for you. Do it in CommonBoard." };
@@ -38,11 +42,11 @@ describe("an app with a person's token", () => {
     expect(error).toBeNull();
   });
 
-  it("can't share a board, or see or change who is on it", async () => {
+  it("sees who is on a board, but can't share it or change who is", async () => {
     const other = await seedPerson("other");
     await shareBoard(person.db, board, other.email, "viewer");
     await expect(shareBoard(app, board, "friend@example.test", "editor")).rejects.toMatchObject(REFUSED);
-    await expect(listBoardPeople(app, board)).rejects.toMatchObject(REFUSED);
+    expect((await listBoardPeople(app, board)).people).toHaveLength(2);
     await expect(setBoardRole(app, board, other.id, "editor")).rejects.toMatchObject(REFUSED);
     await expect(removeFromBoard(app, board, other.id)).rejects.toMatchObject(REFUSED);
   });
@@ -52,6 +56,15 @@ describe("an app with a person's token", () => {
     await expect(removeColumn(app, columns[0], columns[1])).rejects.toMatchObject(REFUSED);
     await expect(addLabel(app, board, "Vendors")).rejects.toMatchObject(REFUSED);
     await expect(setNudgeTime(app, null)).rejects.toMatchObject(REFUSED);
+  });
+
+  it("can't take back what was said, settle the person's news, or set up fields and templates", async () => {
+    const comment = await addComment(app, card, "Two quotes so far");
+    await expect(editComment(app, comment, "Three quotes so far")).rejects.toMatchObject(REFUSED);
+    await expect(deleteComment(app, comment)).rejects.toMatchObject(REFUSED);
+    await expect(markAllNotificationsRead(app)).rejects.toMatchObject(REFUSED);
+    await expect(addField(app, board, { name: "Budget", type: "number" })).rejects.toMatchObject(REFUSED);
+    await expect(addCardTemplate(app, board, { name: "Quote" })).rejects.toMatchObject(REFUSED);
   });
 
   it("can't write to a table", async () => {
