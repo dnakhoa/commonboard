@@ -184,7 +184,12 @@ const WORDS: Record<string, Omit<Phrase, "length">> = {
   someday: { anywhere: true, plan: (capture) => void (capture.someday = true) },
   daily: { plan: (capture) => void (capture.repeats = "daily") },
   weekly: { plan: (capture) => void (capture.repeats = "weekly") },
-  weekend: { plan: (capture, today) => void (capture.due = addDays(mondayOf(today), 5)) },
+  weekend: {
+    plan: (capture, today) => {
+      const saturday = addDays(mondayOf(today), 5);
+      capture.due = saturday < today ? today : saturday; // on Sunday, what is left of it
+    },
+  },
 };
 for (const word of ["tonight", "evening", "eve"]) {
   WORDS[word] = { anywhere: true, plan: (capture) => void (capture.pickFor = "evening") };
