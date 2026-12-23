@@ -270,7 +270,9 @@ export async function describeCard(context: AgentContext, cardId: string) {
     links: details.links.map((link) => ({ id: link.id, title: link.title, url: link.url })),
     files: details.files.map((file) => file.name),
     ...describeComments(threads, timeZone),
-    history: details.history.slice(-20).map((entry) => `${historyWhen(entry.at, timeZone)}: ${historyText(entry)}`),
+    history: details.history
+      .slice(-20)
+      .map((entry) => `${historyWhen(entry.at, timeZone)}: ${historyText(entry)}${entry.appName ? ` (by ${entry.appName})` : ""}`),
   };
 }
 

@@ -61,7 +61,11 @@ describe("an agent on this computer", () => {
   it("works as the person who signed in", async () => {
     const agent = await start(await savedSession(await seedPerson("local")));
     await agent.call("create_board", { name: "Office move" });
-    await agent.call("add_card", { board: "Office move", title: "Book the movers", due: "2030-01-15" });
+    const { added } = await agent.call("add_card", { board: "Office move", title: "Book the movers", due: "2030-01-15" });
+    expect((added as { history: string[] }).history).toEqual([
+      expect.stringMatching(/Added to To do \(by test-agent\)$/),
+      expect.stringMatching(/Due .* \(by test-agent\)$/),
+    ]);
     expect(await agent.call("search_cards", { text: "movers" })).toMatchObject({ found: 1, cards: [{ due: "2030-01-15" }] });
     await agent.client.close();
   });
