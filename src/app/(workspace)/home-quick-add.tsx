@@ -11,14 +11,13 @@ import { shortDay, todayIn } from "@/lib/calendar/calendar";
 import { REPEAT_LABELS } from "@/lib/cards/repeats";
 import { type Capture, parseCapture } from "@/lib/home/capture";
 import { NEW_CARD_EVENT } from "@/lib/new-card-event";
+import { TOAST_MS } from "@/lib/undo-last";
 import type { SomedayPicture } from "@/server/someday";
 import type { AddTarget } from "@/server/work";
 import { captureCardAction } from "./capture-actions";
 import { undoSomedayColumnAction } from "./someday-actions";
 import { SomedayQuestion } from "./someday-question";
 
-/** How long the toast after adding a Someday column stays up, with its Undo. */
-const UNDO_MS = 10_000;
 
 /**
  * Home's capture: type a card, pick which board it lands on (each board's first to-do column),
@@ -91,7 +90,7 @@ export function HomeQuickAdd({
       if (added) {
         const { board } = targets.find((each) => each.columnId === into) ?? target;
         toast(`Added a Someday column to ${board.name}`, {
-          duration: UNDO_MS,
+          duration: TOAST_MS,
           action: {
             label: "Undo",
             onClick: async () => {

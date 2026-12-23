@@ -16,6 +16,7 @@ import { withListChange } from "@/lib/boards/list-change";
 import { BOARD_ICON_NAMES, BOARD_ICONS } from "@/lib/boards/templates";
 import { isEnter } from "@/lib/keys";
 import type { OnBoard } from "@/lib/people/on-board";
+import { TOAST_MS } from "@/lib/undo-last";
 import type { Column, Label } from "@/server/boards";
 import type { Card } from "@/server/cards";
 import type { CardTemplate } from "@/server/templates";
@@ -118,7 +119,7 @@ export function EditBoard({
       show: () => showColumn({ id: column.id, gone: true }),
       after: () =>
         toast(`Removed “${column.name}”`, {
-          duration: 10_000,
+          duration: TOAST_MS,
           action: {
             label: "Undo",
             onClick: () => save(() => addColumnAction(board.id, column.name, column.type, next, column.limit)),

@@ -20,12 +20,12 @@ import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
 import type { BoardField } from "@/lib/boards/fields";
 import { labelParam } from "@/lib/boards/labels";
 import { isEnter } from "@/lib/keys";
+import { TOAST_MS } from "@/lib/undo-last";
 import type { Label } from "@/server/boards";
 import type { Card } from "@/server/cards";
 import type { SavedView } from "@/server/saved-views";
 import { removeViewAction, saveViewAction, updateViewAction } from "./view-actions";
 
-const UNDO_MS = 10_000;
 
 const ROW =
   "flex h-11 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-left text-[14px] text-ink outline-none hover:bg-soft focus-visible:bg-soft md:pointer-fine:h-9";
@@ -107,7 +107,7 @@ export function ViewMenu({
       () => removeViewAction(view.id),
       () =>
         toast(`Removed the view “${view.name}”`, {
-          duration: UNDO_MS,
+          duration: TOAST_MS,
           action: view.isMine
             ? {
                 label: "Undo",

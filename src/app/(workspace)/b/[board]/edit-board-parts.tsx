@@ -16,6 +16,7 @@ import type { ListChange } from "@/lib/boards/list-change";
 import { dateIn } from "@/lib/calendar/calendar";
 import { cardsText } from "@/lib/cards/card-moves";
 import { isEnter } from "@/lib/keys";
+import { TOAST_MS } from "@/lib/undo-last";
 import type { Label } from "@/server/boards";
 import type { ArchivedCard } from "@/server/cards";
 import { restoreCardAction } from "../../card-actions";
@@ -440,7 +441,7 @@ export function ArchiveBoard({ board }: { board: { id: string; name: string } })
       }
       router.push("/boards");
       toast(`Archived “${board.name}”`, {
-        duration: 10_000,
+        duration: TOAST_MS,
         action: {
           label: "Undo",
           onClick: () =>

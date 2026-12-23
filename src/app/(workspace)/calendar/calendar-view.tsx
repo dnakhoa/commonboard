@@ -25,6 +25,7 @@ import {
   weekDays,
   weekLabel,
 } from "@/lib/calendar/calendar";
+import { TOAST_MS } from "@/lib/undo-last";
 import type { BoardSummary } from "@/server/boards";
 import type { AddTarget, WorkCard } from "@/server/work";
 import { addDueCardAction, setDueAction } from "./actions";
@@ -35,8 +36,6 @@ import { CalendarStrip } from "./calendar-strip";
 import { CalendarWeek } from "./calendar-week";
 import { NO_DATE, type Turn, useDayDrag } from "./use-day-drag";
 
-/** How long the toast after a change of day stays up, as on the board. */
-const TOAST_MS = 10_000;
 /** One toast for changes of day: the next change replaces it, and with it the last Undo. */
 const TOAST_ID = "calendar-due";
 

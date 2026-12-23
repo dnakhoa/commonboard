@@ -12,6 +12,7 @@ import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
 import { type BoardField, withFieldValue } from "@/lib/boards/fields";
 import { isEnter } from "@/lib/keys";
 import type { OnBoard } from "@/lib/people/on-board";
+import { TOAST_MS } from "@/lib/undo-last";
 import type { Label } from "@/server/boards";
 import type { CardTemplate, NewCardTemplate } from "@/server/templates";
 import { FieldGrid } from "./card-fields";
@@ -62,7 +63,7 @@ export function CardTemplates({
     setOpenId(null);
     if (!openId || !unsaved) return;
     toast(openId === "new" ? "The new template wasn’t saved" : "The template stays as it was", {
-      duration: 10_000,
+      duration: TOAST_MS,
       action: { label: "Undo", onClick: () => open(openId, unsaved) },
     });
   }
@@ -72,7 +73,7 @@ export function CardTemplates({
     save(() => removeTemplateAction(template.id), {
       after: () =>
         toast(`Removed the template “${template.name}”`, {
-          duration: 10_000,
+          duration: TOAST_MS,
           action: { label: "Undo", onClick: () => save(() => saveTemplateAction(boardId, null, template)) },
         }),
     });

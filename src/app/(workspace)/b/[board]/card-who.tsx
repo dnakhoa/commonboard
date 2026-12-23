@@ -9,6 +9,7 @@ import { Face } from "@/components/face";
 import { MENU_POPUP } from "@/components/ui/styles";
 import { answered } from "@/lib/answered";
 import type { OnBoard } from "@/lib/people/on-board";
+import { TOAST_MS } from "@/lib/undo-last";
 import { setCardAssigneeAction } from "../../card-actions";
 
 const NOBODY = "nobody";
@@ -34,6 +35,7 @@ export function CardWho({ card, people }: { card: { id: string; title: string; a
       }
       const to = people.find((person) => person.id === personId);
       toast(to ? `${to.isMe ? "You have" : `${to.name} has`} “${card.title}”` : `Nobody has “${card.title}”`, {
+        duration: TOAST_MS,
         action: {
           label: "Undo",
           onClick: () =>

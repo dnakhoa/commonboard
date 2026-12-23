@@ -45,6 +45,7 @@ import type { MoveTargetBoard } from "@/lib/cards/move-preview";
 import { backText, repeatDots, repeatText } from "@/lib/cards/repeats";
 import { onBoard } from "@/lib/people/on-board";
 import { type CardDays, daysText } from "@/lib/timeline/timeline";
+import { TOAST_MS } from "@/lib/undo-last";
 import type { Board, Column, Label } from "@/server/boards";
 import type { Card } from "@/server/cards";
 import type { SavedView } from "@/server/saved-views";
@@ -80,8 +81,6 @@ import { useCardDrag } from "./use-card-drag";
 import { useCranes } from "./use-cranes";
 import { WhileAway } from "./while-away";
 
-/** How long the toast after a move stays up. */
-const TOAST_MS = 10_000;
 
 type Problem = { reason: string; target: MoveTarget };
 

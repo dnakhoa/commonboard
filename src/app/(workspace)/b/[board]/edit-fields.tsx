@@ -33,6 +33,7 @@ import {
 import { freeName } from "@/lib/boards/free-name";
 import { type ListChange, withListChange } from "@/lib/boards/list-change";
 import { isEnter } from "@/lib/keys";
+import { TOAST_MS } from "@/lib/undo-last";
 import {
   addFieldAction,
   addFieldOptionAction,
@@ -100,7 +101,7 @@ export function BoardFields({
       show: () => show({ id: field.id, gone: true }),
       after: () =>
         toast(`Removed the field “${name}”`, {
-          duration: 10_000,
+          duration: TOAST_MS,
           // What the cards had is gone for good, so only an empty field can come back as it was.
           action: filled[field.id] ? undefined : { label: "Undo", onClick: () => save(() => addFieldAction(boardId, again)) },
         }),
