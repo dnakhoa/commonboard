@@ -2,6 +2,7 @@
 
 import { useTransition } from "react";
 import { toast } from "sonner";
+import { answered } from "@/lib/answered";
 import { reopenDayAction } from "./close/actions";
 
 /** "Open the day again": removes today's closing; the choices it applied stay applied. */
@@ -14,7 +15,7 @@ export function OpenTheDayAgain({ day }: { day: string }) {
       disabled={pending}
       onClick={() =>
         startTransition(async () => {
-          const { reason } = await reopenDayAction(day);
+          const { reason } = await answered(reopenDayAction(day));
           if (reason) toast.error(reason);
         })
       }

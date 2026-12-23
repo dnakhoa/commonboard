@@ -66,7 +66,7 @@ export function ListControls({
               id="list-board"
               value={shown.board ?? ""}
               onChange={(event) => show({ board: event.target.value || null })}
-              className="h-11 min-w-0 flex-1 rounded-[10px] border border-field-line bg-surface px-2 text-[15px] font-medium text-ink lg:ml-2 lg:h-9 lg:flex-none lg:text-[13px]"
+              className="h-11 min-w-0 flex-1 rounded-[10px] border border-field-line bg-surface px-2 text-[16px] font-medium text-ink md:text-[15px] lg:ml-2 lg:h-9 lg:flex-none lg:text-[13px]"
             >
               <option value="">All boards</option>
               {boards.map((board) => (
