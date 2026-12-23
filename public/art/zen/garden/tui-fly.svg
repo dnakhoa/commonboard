@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 7" width="12" height="7" shape-rendering="crispEdges">
+<title>tui-fly</title>
+<path fill="#3A3F4A" d="M5 0h2v1h-2zM5 1h1v1h-1zM7 1h2v1h-2zM1 2h3v1h-3zM5 2h1v1h-1zM9 2h1v1h-1zM0 3h2v1h-2zM4 3h2v1h-2zM10 3h1v1h-1zM2 4h1v1h-1zM10 4h2v1h-2zM3 5h2v1h-2zM11 5h1v1h-1zM5 6h6v1h-6z"/>
+<path fill="#55745A" d="M6 1h1v1h-1zM7 2h2v1h-2zM7 3h2v1h-2zM8 5h1v1h-1z"/>
+<path fill="#5A6170" d="M6 2h1v1h-1zM2 3h2v1h-2zM6 3h1v1h-1zM9 3h1v1h-1zM4 4h6v1h-6zM5 5h3v1h-3zM9 5h2v1h-2z"/>
+<path fill="#F1F4F8" d="M3 4h1v1h-1z"/>
+</svg>
