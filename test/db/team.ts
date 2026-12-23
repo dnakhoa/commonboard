@@ -41,6 +41,11 @@ export function refusal(promise: Promise<unknown>): Promise<string | undefined> 
   );
 }
 
+/** The refusals of calls made at the same time, in order. */
+export function refusals(promises: Promise<unknown>[]): Promise<(string | undefined)[]> {
+  return Promise.all(promises.map(refusal));
+}
+
 /** The board's column called `name`. */
 export function column(board: Board, name: string) {
   const found = board.columns.find((c) => c.name === name);

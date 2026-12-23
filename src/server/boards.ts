@@ -3,10 +3,12 @@
 
 import type { BoardColour } from "@/lib/boards/colours";
 import type { ColumnType } from "@/lib/boards/column-types";
+import type { BoardField } from "@/lib/boards/fields";
 import type { Db } from "@/lib/supabase/db";
 import { addDays, todayIn } from "@/lib/calendar/calendar";
 import { LAST_DONE_DAYS } from "@/lib/cards/repeats";
 import { bringBackRepeatingCards, type Card, CARD_FIELDS, listDoneDays, toCard } from "./cards";
+import { BOARD_FIELD_COLUMNS, toBoardFields } from "./fields";
 
 export type BoardSummary = {
   id: string;
@@ -39,6 +41,8 @@ export type Board = BoardSummary & {
   archivedAt: string | null;
   /** The board's labels, oldest first. */
   labels: Label[];
+  /** The board's custom fields, in the board's order. */
+  fields: BoardField[];
   /** The IANA time zone of the board's workspace, which every day on its cards is read in. */
   timeZone: string;
   /** Left to right. */
@@ -122,7 +126,7 @@ export async function getBoard(db: Db, code: string): Promise<Board | null> {
   const { data, error } = await db
     .from("boards")
     .select(
-      "id, code, name, icon, colour, archived_at, workspace_id, workspaces(time_zone), board_columns(id, name, type, card_limit), board_labels(id, name, colour, created_at)",
+      `id, code, name, icon, colour, archived_at, workspace_id, workspaces(time_zone), board_columns(id, name, type, card_limit), board_labels(id, name, colour, created_at), board_fields(${BOARD_FIELD_COLUMNS})`,
     )
     .eq("code", code)
     .order("position", { referencedTable: "board_columns" })
@@ -168,6 +172,7 @@ export async function getBoard(db: Db, code: string): Promise<Board | null> {
     labels: data.board_labels
       .toSorted((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id))
       .map(({ id, name, colour }) => ({ id, name, colour })),
+    fields: toBoardFields(data.board_fields),
     timeZone,
     columns: data.board_columns.map((column) => ({
       id: column.id,
