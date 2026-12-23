@@ -4,6 +4,7 @@ import {
   latestEmailCode,
   latestEmailLink,
   pkceBrowserDb,
+  seedDb,
   seedPerson,
   signedOutDb,
   uniqueEmail,
