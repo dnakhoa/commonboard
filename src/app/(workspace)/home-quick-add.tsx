@@ -4,6 +4,7 @@ import { Archive, ChevronDown, Moon, Plus, Sun } from "lucide-react";
 import { type RefObject, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { useWorkspaceTimeZone } from "@/components/sky-shell";
+import { answered } from "@/lib/answered";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
 import { shortDay, todayIn } from "@/lib/calendar/calendar";
 import { type Capture, parseCapture } from "@/lib/home/capture";
@@ -65,7 +66,7 @@ export function HomeQuickAdd({
 
   function send(into: string, plan: Capture, addSomedayColumn = false) {
     startTransition(async () => {
-      const { reason, captured } = await captureCardAction(into, plan, addSomedayColumn);
+      const { reason, captured } = await answered(captureCardAction(into, plan, addSomedayColumn), { captured: null });
       setReason(reason);
       if (!captured) {
         setAsking(null);
@@ -84,7 +85,7 @@ export function HomeQuickAdd({
           action: {
             label: "Undo",
             onClick: async () => {
-              const undone = await undoSomedayColumnAction(cardId, added);
+              const undone = await answered(undoSomedayColumnAction(cardId, added));
               if (undone.reason) toast.error(undone.reason);
             },
           },
@@ -155,7 +156,7 @@ export function HomeQuickAdd({
                 id={`${id}-to`}
                 value={target.columnId}
                 onChange={(event) => setColumnId(event.target.value)}
-                className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0"
+                className="absolute inset-0 size-full cursor-pointer appearance-none text-[16px] opacity-0"
               >
                 {targets.map((each) => (
                   <option key={each.columnId} value={each.columnId}>
