@@ -8,13 +8,15 @@ import { Drawer, FIELD, RowSelect } from "@/components/drawer";
 import { trimmed, useDraft } from "@/components/use-draft";
 import { answered } from "@/lib/answered";
 import { BOARD_COLOUR_CLASSES, BOARD_COLOURS, type BoardColour } from "@/lib/boards/colours";
-import { COLUMN_TYPE_HELP, COLUMN_TYPES, type ColumnType } from "@/lib/boards/column-types";
+import { COLUMN_TYPE_HELP, COLUMN_TYPE_ORDER, COLUMN_TYPES, type ColumnType } from "@/lib/boards/column-types";
 import type { BoardField } from "@/lib/boards/fields";
 import { freeName } from "@/lib/boards/free-name";
 import { BOARD_ICON_NAMES, BOARD_ICONS } from "@/lib/boards/templates";
 import { isEnter } from "@/lib/keys";
+import type { OnBoard } from "@/lib/people/on-board";
 import type { Column, Label } from "@/server/boards";
 import type { Card } from "@/server/cards";
+import type { CardTemplate } from "@/server/templates";
 import {
   addColumnAction,
   type EditResult,
@@ -26,13 +28,12 @@ import {
 } from "./board-edit-actions";
 import { ArchiveBoard, ArchivedCards, BoardLabels, LimitField, ReorderButton } from "./edit-board-parts";
 import { BoardFields } from "./edit-fields";
-
-const TYPE_ORDER: ColumnType[] = ["todo", "doing", "waiting", "done", "set_aside"];
+import { CardTemplates } from "./edit-templates";
 
 /**
  * Edit board: its name, its icon, its colour, its labels, its fields, its columns (add, rename,
- * retype, limit, reorder, remove) and its archived cards, and archiving the board. Every change saves as it is
- * made. Removing a column that holds cards first asks where they go; removing an empty one
+ * retype, limit, reorder, remove), its card templates and its archived cards, and archiving the board.
+ * Every change saves as it is made, but for a template, which has a button. Removing a column that holds cards first asks where they go; removing an empty one
  * happens at once, with Undo.
  */
 export function EditBoard({
@@ -43,6 +44,9 @@ export function EditBoard({
   labels,
   fields,
   cards,
+  templates,
+  people,
+  first,
   timeZone,
 }: {
   open: boolean;
@@ -53,6 +57,10 @@ export function EditBoard({
   fields: BoardField[];
   /** The board's cards: how many each column, label, field and choice has. */
   cards: Card[];
+  templates: CardTemplate[];
+  people: OnBoard[];
+  /** What it was opened for, brought into view. */
+  first: "templates" | null;
   timeZone: string;
 }) {
   const cardCounts = countBy(cards, (card) => [card.columnId]);
@@ -181,6 +189,13 @@ export function EditBoard({
           Add a column
         </button>
       </div>
+      <CardTemplates
+        boardId={board.id}
+        templates={templates}
+        makeup={{ labels, fields, people }}
+        first={first === "templates"}
+        save={save}
+      />
       <ArchivedCards boardId={board.id} open={open} timeZone={timeZone} />
       <ArchiveBoard board={board} />
       <p className={FIELD.hint}>Changes save as you make them.</p>
@@ -349,7 +364,7 @@ function ColumnRow({
             onChange={(event) => onRetype(event.target.value as ColumnType)}
             className="w-[112px] flex-none max-md:min-w-0 max-md:flex-1"
           >
-            {TYPE_ORDER.map((type) => (
+            {COLUMN_TYPE_ORDER.map((type) => (
               <option key={type} value={type}>
                 {COLUMN_TYPES[type].label}
               </option>

@@ -7,8 +7,15 @@ import { FIELD } from "@/components/drawer";
 import { useDraft } from "@/components/use-draft";
 import { answered } from "@/lib/answered";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
-import type { BoardField, FieldValue, FieldValues, NewFieldValue } from "@/lib/boards/fields";
-import { numberText, typedNumber } from "@/lib/boards/fields";
+import {
+  type BoardField,
+  type FieldValue,
+  type FieldValues,
+  type NewFieldValue,
+  numberText,
+  typedNumber,
+  withFieldValue,
+} from "@/lib/boards/fields";
 import { isEnter } from "@/lib/keys";
 import type { OnBoard } from "@/lib/people/on-board";
 import type { Card } from "@/server/cards";
@@ -33,12 +40,9 @@ export function CardFields({
 }) {
   const [values, show] = useOptimistic(
     card.fields,
-    (current: FieldValues, { fieldId, value }: { fieldId: string; value: NewFieldValue }) => {
-      const { [fieldId]: _was, ...rest } = current;
-      return value === null || value === false || value === "" ? rest : { ...rest, [fieldId]: value };
-    },
+    (current: FieldValues, { fieldId, value }: { fieldId: string; value: NewFieldValue }) =>
+      withFieldValue(current, fieldId, value),
   );
-  if (fields.length === 0) return null;
 
   function set(fieldId: string, value: NewFieldValue) {
     startTransition(async () => {
@@ -49,32 +53,60 @@ export function CardFields({
     });
   }
 
+  return <FieldGrid of="card" fields={fields} values={values} people={people} onSet={set} />;
+}
+
+/** Fields two to a row, each named and in its control. `of` keeps the ids of one page's grids apart. */
+export function FieldGrid({
+  of,
+  fields,
+  values,
+  people,
+  onSet,
+}: {
+  of: string;
+  fields: BoardField[];
+  values: FieldValues;
+  people: OnBoard[];
+  onSet: (fieldId: string, value: NewFieldValue) => void;
+}) {
+  if (fields.length === 0) return null;
   return (
     <div className="grid grid-cols-2 gap-x-3 gap-y-[18px]">
-      {fields.map((field) => (
-        <div key={field.id} className={`flex min-w-0 flex-col gap-2 ${WIDE.includes(field.type) ? "col-span-2" : ""}`}>
-          <label htmlFor={`field-${field.id}`} title={field.name} className={`${FIELD.label} truncate`}>
-            {field.name}
-          </label>
-          <FieldControl field={field} value={values[field.id]} people={people} onSet={(value) => set(field.id, value)} />
-        </div>
-      ))}
+      {fields.map((field) => {
+        const id = `${of}-field-${field.id}`;
+        return (
+          <div key={field.id} className={`flex min-w-0 flex-col gap-2 ${WIDE.includes(field.type) ? "col-span-2" : ""}`}>
+            <label htmlFor={id} title={field.name} className={`${FIELD.label} truncate`}>
+              {field.name}
+            </label>
+            <FieldControl
+              id={id}
+              field={field}
+              value={values[field.id]}
+              people={people}
+              onSet={(value) => onSet(field.id, value)}
+            />
+          </div>
+        );
+      })}
     </div>
   );
 }
 
 function FieldControl({
+  id,
   field,
   value,
   people,
   onSet,
 }: {
+  id: string;
   field: BoardField;
   value: FieldValue | undefined;
   people: OnBoard[];
   onSet: (value: NewFieldValue) => void;
 }) {
-  const id = `field-${field.id}`;
   const text = value === undefined ? "" : String(value);
   switch (field.type) {
     case "choice": {

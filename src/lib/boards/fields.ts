@@ -44,6 +44,12 @@ export type FieldValues = Record<string, FieldValue>;
 /** A value to set. Null, a blank or false clears the field. */
 export type NewFieldValue = FieldValue | false | null;
 
+/** The values with one of them changed. Clearing a field takes it out. */
+export function withFieldValue(values: FieldValues, fieldId: string, value: NewFieldValue): FieldValues {
+  const { [fieldId]: _was, ...rest } = values;
+  return value === null || value === false || value === "" ? rest : { ...rest, [fieldId]: value };
+}
+
 /**
  * A value as a person reads it, or null when there is none to show: an option's or person's name,
  * "Yes" for a ticked checkbox, and the value itself for the rest. `personName` finds a person's name

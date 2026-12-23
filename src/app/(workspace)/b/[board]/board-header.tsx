@@ -2,6 +2,7 @@
 
 import { CalendarRange, LayoutGrid, Plus, Settings2 } from "lucide-react";
 import { BoardMark } from "@/components/board-mark";
+import { boardPath } from "@/lib/boards/board-link";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
 import type { Board } from "@/server/boards";
 import type { SavedView } from "@/server/saved-views";
@@ -99,7 +100,7 @@ export function BoardHeader({
           className="ml-auto flex h-11 min-w-11 flex-none items-center justify-center gap-2 rounded-[13px] px-3 text-[13px] font-semibold shadow-[inset_0_0_0_1px_var(--color-line)] md:ml-0 md:pointer-fine:h-10 md:pointer-fine:min-w-10"
           wordsClassName={`max-md:sr-only ${WORDS_MIDDLE}`}
         />
-        <ShareButton sharing={sharing} boardName={name} />
+        <ShareButton sharing={sharing} boardName={name} sheetHref={`${boardPath(board)}/spreadsheet`} />
         {onEdit && (
           <button
             type="button"

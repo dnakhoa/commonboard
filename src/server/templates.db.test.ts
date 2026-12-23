@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { MAX_TEMPLATES } from "@/lib/boards/card-template";
 import type { Db } from "@/lib/supabase/db";
 import { signedOutDb } from "../../test/db/harness";
 import { column, refusal, refusals, sharedBoard } from "../../test/db/team";
@@ -26,7 +27,6 @@ import {
   addCardTemplate,
   createCardFromTemplate,
   listCardTemplates,
-  MAX_TEMPLATES,
   type NewCardTemplate,
   removeCardTemplate,
   updateCardTemplate,

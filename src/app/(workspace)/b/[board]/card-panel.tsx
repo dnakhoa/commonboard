@@ -1,7 +1,7 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
-import { Archive, Check, Columns3, File as FileIcon, Minus, Plus, Repeat, X } from "lucide-react";
+import { Check, Columns3, File as FileIcon, Minus, Plus, Repeat, X } from "lucide-react";
 import { type RefObject, startTransition, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { BoardMark } from "@/components/board-mark";
@@ -22,6 +22,7 @@ import {
   tooBigReason,
 } from "@/lib/cards/files";
 import { AFTER_DAYS, AFTER_QUICK_PICKS, afterNext, REPEAT_LABELS, type RepeatRule } from "@/lib/cards/repeats";
+import type { MoveTargetBoard } from "@/lib/cards/move-preview";
 import { UploadCancelled, sendFile } from "@/lib/cards/upload";
 import { isEnter } from "@/lib/keys";
 import type { OnBoard } from "@/lib/people/on-board";
@@ -51,6 +52,7 @@ import {
 import { lookUpLink } from "../../link-actions";
 import { CardComments } from "./card-comments";
 import { CardFields } from "./card-fields";
+import { CardFoot } from "./card-foot";
 import { CardHistory } from "./card-history";
 import { CardLabels } from "./card-labels";
 import { CardWho } from "./card-who";
@@ -75,6 +77,8 @@ export function CardPanel({
   myDay,
   onMove,
   onFocus,
+  onDuplicate,
+  onMoveBoard,
   onArchive,
   labels,
   fields,
@@ -86,11 +90,14 @@ export function CardPanel({
 }: {
   card: Card | null;
   columns: Column[];
-  board: { name: string; icon: string | null; colour: BoardColour };
+  board: { id: string; name: string; icon: string | null; colour: BoardColour };
   timeZone: string;
   myDay: { picked: boolean; onToggle: () => void };
   onMove: (columnId: string) => void;
   onFocus: () => void;
+  onDuplicate: () => void;
+  /** Sends the card to another board; the panel closes. */
+  onMoveBoard: (card: Card, board: MoveTargetBoard) => void;
   /** Takes the card off the board; the panel closes. */
   onArchive: () => void;
   /** The board's labels. */
@@ -145,6 +152,9 @@ export function CardPanel({
                 myDay={myDay}
                 onMove={onMove}
                 onFocus={onFocus}
+                boardId={board.id}
+                onDuplicate={onDuplicate}
+                onMoveBoard={onMoveBoard}
                 onArchive={onArchive}
                 labels={labels}
                 fields={fields}
@@ -163,12 +173,15 @@ export function CardPanel({
 }
 
 function PanelBody({
+  boardId,
   card,
   columns,
   timeZone,
   myDay,
   onMove,
   onFocus,
+  onDuplicate,
+  onMoveBoard,
   onArchive,
   labels,
   fields,
@@ -178,12 +191,15 @@ function PanelBody({
   fileDropRef,
   readOnly,
 }: {
+  boardId: string;
   card: Card;
   columns: Column[];
   timeZone: string;
   myDay: { picked: boolean; onToggle: () => void };
   onMove: (columnId: string) => void;
   onFocus: () => void;
+  onDuplicate: () => void;
+  onMoveBoard: (card: Card, board: MoveTargetBoard) => void;
   onArchive: () => void;
   labels: Label[];
   fields: BoardField[];
@@ -367,12 +383,14 @@ function PanelBody({
       />
       {details && <CardHistory history={details.history} people={people} timeZone={timeZone} />}
       {!readOnly && (
-        <div className="flex border-t border-line pt-4">
-          <button type="button" onClick={onArchive} className={`${FIELD.ghost} -ml-[10px] flex-none whitespace-nowrap`}>
-            <Archive size={16} aria-hidden="true" />
-            Archive card
-          </button>
-        </div>
+        <CardFoot
+          card={card}
+          from={{ id: boardId, columns, labels, fields, people }}
+          canManage={canManage}
+          onDuplicate={onDuplicate}
+          onMoveBoard={onMoveBoard}
+          onArchive={onArchive}
+        />
       )}
     </>
   );
