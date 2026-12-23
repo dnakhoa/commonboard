@@ -3,6 +3,7 @@
 import { ChevronDown } from "lucide-react";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
+import { answered } from "@/lib/answered";
 import { NUDGE_CHOICES, type NudgeAt, nudgeSaid } from "@/lib/home/nudge";
 import { setNudgeTimeAction } from "./nudge-actions";
 
@@ -35,7 +36,7 @@ export function NudgePicker({ nudgeAt, look }: { nudgeAt: NudgeAt; look: keyof t
     const before = shown;
     setShown(next);
     startSaving(async () => {
-      const { reason } = await setNudgeTimeAction(next);
+      const { reason } = await answered(setNudgeTimeAction(next));
       if (reason) {
         setShown(before);
         toast.error(reason);

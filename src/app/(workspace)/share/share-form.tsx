@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
+import { answered } from "@/lib/answered";
 import { addSharedCardAction, type ShareResult } from "./actions";
 import { FORM_ID, LinkPreview, linkBadge, readableAddress, ShareSheet, siteOf } from "./sheet";
 import { MAX_TITLE } from "./shared";
@@ -63,7 +64,8 @@ export function ShareForm({
     }
     startTransition(async () => {
       // On success the action opens the card, so only a refusal comes back.
-      setResult(await addSharedCardAction({ columnId, title, note, link: link ?? "", linkTitle }));
+      const adding = addSharedCardAction({ columnId, title, note, link: link ?? "", linkTitle });
+      setResult(await answered(adding, { cardHref: null }));
     });
   }
 

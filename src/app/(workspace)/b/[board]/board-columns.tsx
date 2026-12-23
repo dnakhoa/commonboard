@@ -18,6 +18,7 @@ import { CardTile, type RepeatLine } from "@/components/card-tile";
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { MENU_ITEM, MENU_LABEL, MENU_POPUP } from "@/components/ui/styles";
 import { useFocus } from "@/components/focus/focus-timer";
+import { answered } from "@/lib/answered";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
 import { COLUMN_TYPES, columnTypeNote } from "@/lib/boards/column-types";
 import { chosenLabels, labelParam, showsUnder } from "@/lib/boards/labels";
@@ -141,7 +142,9 @@ export function BoardColumns({
   const [problems, setProblems] = useState<Record<string, Problem>>({});
   const [ghost, setGhost] = useState<Ghost | null>(null);
   const [addingIn, setAddingIn] = useState<string | null>(null);
-  const [phoneColumnId, setPhoneColumnId] = useState(columns[0]?.id ?? "");
+  const [pickedColumnId, setPhoneColumnId] = useState<string | null>(null);
+  // The column a phone shows: the one picked, or the first once that one is removed.
+  const phoneColumnId = (columns.find((column) => column.id === pickedColumnId) ?? columns[0])?.id;
   const press = useRef<Press | null>(null);
   const toastId = useRef<string | number | null>(null);
 
@@ -169,9 +172,9 @@ export function BoardColumns({
     const on = !picks.includes(card.id);
     startTransition(async () => {
       showPick({ cardId: card.id, on });
-      const { reason } = await (on
-        ? pickForMyDayAction(card.id)
-        : unpickFromMyDayAction(card.id));
+      const { reason } = await answered(
+        on ? pickForMyDayAction(card.id) : unpickFromMyDayAction(card.id),
+      );
       if (reason) toast.error(reason);
       else
         toast(
@@ -233,7 +236,10 @@ export function BoardColumns({
     dismissToast();
     startTransition(async () => {
       showMove({ cardId: card.id, target });
-      const { moveId, reason } = await moveCardAction(card.id, target);
+      const { moveId, reason } = await answered(
+        moveCardAction(card.id, target),
+        { moveId: null },
+      );
       startTransition(() => {
         if (reason) {
           setProblems((current) => ({
@@ -258,7 +264,7 @@ export function BoardColumns({
     if (openCardId === card.id) setQuery({ card: null });
     startTransition(async () => {
       hideArchived(card.id);
-      const { reason } = await archiveCardAction(card.id);
+      const { reason } = await answered(archiveCardAction(card.id));
       if (reason) {
         toast.error(reason);
         return;
@@ -276,7 +282,7 @@ export function BoardColumns({
     const id = toast.loading("Undoing…");
     toastId.current = id;
     startTransition(async () => {
-      const result = await restoreCardAction(cardId);
+      const result = await answered(restoreCardAction(cardId));
       if (result.reason) toast.error(result.reason, { id, duration: TOAST_MS });
       else dismissToast();
     });
@@ -286,7 +292,7 @@ export function BoardColumns({
     const id = toast.loading("Undoing…");
     toastId.current = id;
     startTransition(async () => {
-      const result = await undoMoveAction(cardId, moveId);
+      const result = await answered(undoMoveAction(cardId, moveId));
       if (result.reason) toast.error(result.reason, { id, duration: TOAST_MS });
       else dismissToast();
     });
@@ -401,6 +407,7 @@ export function BoardColumns({
       return;
     if (
       isTyping(event.target) ||
+      isInPopup(event.target) ||
       openCardId ||
       editOpen ||
       mode !== "board" ||
@@ -411,7 +418,7 @@ export function BoardColumns({
       (column) => !isPhone() || column.id === phoneColumnId,
     );
     const grid = shownColumns.map((column) =>
-      view.cards.filter((card) => card.columnId === column.id),
+      showing.filter((card) => card.columnId === column.id),
     );
     const at = locate(grid, selectedId);
     const picked = at && grid[at.col][at.row];
@@ -439,6 +446,7 @@ export function BoardColumns({
     }
     if (!picked) return;
     if (key === "Enter") {
+      if (isOtherControl(event.target)) return;
       event.preventDefault();
       setQuery({ card: picked.id });
     } else if (!canEdit) {
@@ -647,7 +655,8 @@ export function BoardColumns({
             </div>
           </div>
 
-          <div className="no-scrollbar flex items-start gap-4 overflow-x-auto px-4 pt-3 pb-6 md:px-8 md:pt-6">
+          {/* Positioned, so it also clips the headings' screen-reader notes, which are. */}
+          <div className="no-scrollbar relative flex items-start gap-4 overflow-x-auto px-4 pt-3 pb-6 md:px-8 md:pt-6">
             {columns.map((column) => {
               const { accent, label } = COLUMN_TYPES[column.type];
               const note = columnTypeNote(column);
@@ -841,6 +850,17 @@ function isTyping(target: EventTarget | null): boolean {
     (target.isContentEditable ||
       /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
   );
+}
+
+/** Whether a key was pressed in something open over the board: a menu, or a box such as Share. */
+function isInPopup(target: EventTarget | null): boolean {
+  return target instanceof Element && target.closest('[role="menu"], [role="dialog"]') !== null;
+}
+
+/** Whether a key was pressed on a button or link of its own, not on a card or the bare page. */
+function isOtherControl(target: EventTarget | null): boolean {
+  const control = target instanceof Element && target.closest("button, a");
+  return Boolean(control && !control.matches("[data-card-open]"));
 }
 
 function isPhone(): boolean {

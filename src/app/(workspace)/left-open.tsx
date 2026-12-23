@@ -3,6 +3,7 @@
 import { startTransition, useOptimistic } from "react";
 import { toast } from "sonner";
 import { SunIcon } from "@/components/card-tile";
+import { answered } from "@/lib/answered";
 import { BOARD_COLOUR_CLASSES, type BoardColour } from "@/lib/boards/colours";
 import type { LeftOpenChoice } from "@/server/my-day";
 import { settleLeftOpenAction } from "./left-open-actions";
@@ -29,7 +30,10 @@ export function LeftOpen({ title, hint, cards }: { title: string; hint: string; 
   function settle(chosen: LeftOpenCard[], choice: LeftOpenChoice) {
     startTransition(async () => {
       hide(chosen.map((card) => card.id));
-      const { reason, didNotFit } = await settleLeftOpenAction(chosen.map((card) => ({ card: card.id, choice })));
+      const { reason, didNotFit } = await answered(
+        settleLeftOpenAction(chosen.map((card) => ({ card: card.id, choice }))),
+        { didNotFit: [] },
+      );
       if (reason) toast.error(reason);
       else if (didNotFit.length > 0) toast("My Day holds three. Take one off to add another.");
     });

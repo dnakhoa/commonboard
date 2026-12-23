@@ -7,6 +7,8 @@ import { toast } from "sonner";
 import { SunIcon, TimerIcon } from "@/components/card-tile";
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { type DrawerDrop, DropOverlay, FIELD, PANEL, PanelClose, useDropZone } from "@/components/drawer";
+import { trimmed, useDraft } from "@/components/use-draft";
+import { answered, NO_ANSWER } from "@/lib/answered";
 import { BOARD_COLOUR_CLASSES, type BoardColour } from "@/lib/boards/colours";
 import { shortDay, todayIn } from "@/lib/calendar/calendar";
 import {
@@ -21,6 +23,7 @@ import {
 import { historyText, historyWhen } from "@/lib/cards/history-text";
 import { AFTER_DAYS, AFTER_QUICK_PICKS, afterNext, REPEAT_LABELS, type RepeatRule } from "@/lib/cards/repeats";
 import { UploadCancelled, sendFile } from "@/lib/cards/upload";
+import { isEnter } from "@/lib/keys";
 import type { Column, Label } from "@/server/boards";
 import type { CardFile } from "@/server/card-files";
 import type { Card, CardDetails } from "@/server/cards";
@@ -182,7 +185,7 @@ function PanelBody({
 
   function save(change: () => Promise<ActionResult>) {
     startTransition(async () => {
-      const { reason } = await change();
+      const { reason } = await answered(change());
       if (reason) toast.error(reason);
       setVersion((v) => v + 1);
     });
@@ -191,7 +194,7 @@ function PanelBody({
   return (
     <>
       <Dialog.Title render={<div />} className="m-0">
-        <Title key={card.title} title={card.title} onSave={(title) => save(() => renameCardAction(card.id, title))} />
+        <Title title={card.title} onSave={(title) => save(() => renameCardAction(card.id, title))} />
       </Dialog.Title>
 
       <div className="flex flex-col gap-[18px]">
@@ -299,7 +302,7 @@ function PanelBody({
 
       {details ? (
         <>
-          <Notes key={details.notes} notes={details.notes} onSave={(notes) => save(() => setCardNotesAction(card.id, notes))} />
+          <Notes notes={details.notes} onSave={(notes) => save(() => setCardNotesAction(card.id, notes))} />
           <Checklist details={details} cardId={card.id} save={save} />
           <Links details={details} cardId={card.id} save={save} />
           <Files
@@ -339,7 +342,6 @@ function PanelBody({
   );
 }
 
-/** A native select dressed as the panel's field: an icon before the choice, a chevron after. */
 /**
  * An "after it's done" card's days: a stepper with quick picks, when it is next back, and the
  * last days it was done. Steps save once they settle, so a run of taps is one change.
@@ -471,6 +473,7 @@ function AfterDone({
   );
 }
 
+/** A native select dressed as the panel's field: an icon before the choice, a chevron after. */
 function SelectBox({
   id,
   icon,
@@ -508,12 +511,7 @@ function SelectBox({
 }
 
 function Title({ title, onSave }: { title: string; onSave: (title: string) => void }) {
-  const [draft, setDraft] = useState(title);
-  function commit() {
-    const next = draft.trim();
-    if (!next) setDraft(title);
-    else if (next !== title) onSave(next);
-  }
+  const { draft, setDraft, commit } = useDraft(title, onSave, trimmed);
   return (
     <>
       <label className="sr-only" htmlFor="card-title">
@@ -527,7 +525,7 @@ function Title({ title, onSave }: { title: string; onSave: (title: string) => vo
         onChange={(event) => setDraft(event.target.value)}
         onBlur={commit}
         onKeyDown={(event) => {
-          if (event.key === "Enter") {
+          if (isEnter(event)) {
             event.preventDefault();
             event.currentTarget.blur();
           }
@@ -576,7 +574,7 @@ function DayField({
 }
 
 function Notes({ notes, onSave }: { notes: string; onSave: (notes: string) => void }) {
-  const [draft, setDraft] = useState(notes);
+  const { draft, setDraft, commit } = useDraft(notes, onSave);
   return (
     <section className="flex flex-col gap-2">
       <label className={FIELD.label} htmlFor="card-notes">
@@ -588,7 +586,7 @@ function Notes({ notes, onSave }: { notes: string; onSave: (notes: string) => vo
         placeholder="Anything worth remembering"
         maxLength={20000}
         onChange={(event) => setDraft(event.target.value)}
-        onBlur={() => draft !== notes && onSave(draft)}
+        onBlur={commit}
         className="min-h-[96px] w-full resize-y rounded-[14px] border border-transparent bg-panel-field px-[14px] py-3 text-[16px] leading-[22px] font-normal text-ink outline-none placeholder:text-ink-faint focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-ring)] lg:text-[14px]"
       />
     </section>
@@ -605,15 +603,14 @@ function Checklist({
   save: (change: () => Promise<ActionResult>) => void;
 }) {
   const [adding, setAdding] = useState(false);
-  const [draft, setDraft] = useState("");
+  const { draft, setDraft, commit } = useDraft("", (text) => save(() => addChecklistItemAction(cardId, text)), trimmed);
   const items = details.checklist;
   const done = items.filter((item) => item.done).length;
 
   function add() {
-    const text = draft.trim();
-    if (!text) return setAdding(false);
+    if (!draft.trim()) return setAdding(false);
+    commit();
     setDraft("");
-    save(() => addChecklistItemAction(cardId, text));
   }
 
   return (
@@ -672,7 +669,7 @@ function Checklist({
           onChange={(event) => setDraft(event.target.value)}
           onBlur={add}
           onKeyDown={(event) => {
-            if (event.key === "Enter") add();
+            if (isEnter(event)) add();
             if (event.key === "Escape") {
               event.stopPropagation();
               setDraft("");
@@ -710,8 +707,12 @@ function Links({
     setLooking(true);
     setProblem(null);
     startTransition(async () => {
-      const found = await lookUpLink(text);
+      const found = await lookUpLink(text).catch(() => "unanswered" as const);
       setLooking(false);
+      if (found === "unanswered") {
+        setProblem(NO_ANSWER);
+        return;
+      }
       if (!found) {
         setProblem("That doesn't look like a web link or a DOI.");
         return;
@@ -848,7 +849,7 @@ function Files({
     };
     setUploads((all) => [...all, { key, name: file.name, percent: 0, phase: "sending", fileId: null }]);
 
-    const start = await startCardFileUploadAction(cardId, { name: file.name, size: file.size });
+    const start = await answered(startCardFileUploadAction(cardId, { name: file.name, size: file.size }));
     if (cancelled.current.has(key)) return;
     if (start.reason !== null) return fail(start.reason);
 
@@ -868,7 +869,7 @@ function Files({
     }
 
     change({ percent: 100, phase: "adding" });
-    const added = await addCardFileAction(cardId, start.path, file.name);
+    const added = await answered(addCardFileAction(cardId, start.path, file.name), { id: null });
     if (added.reason !== null) return fail(added.reason);
     change({ phase: "added", fileId: added.id });
     onAdded();
