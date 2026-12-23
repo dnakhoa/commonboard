@@ -1,9 +1,10 @@
 "use client";
 
 import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
-import { startTransition, useState } from "react";
+import { startTransition, useOptimistic, useRef, useState } from "react";
 import { toast } from "sonner";
 import { BoardMark } from "@/components/board-mark";
+import { CardGlide } from "@/components/drag/card-glide";
 import { Drawer, FIELD, RowSelect } from "@/components/drawer";
 import { trimmed, useDraft } from "@/components/use-draft";
 import { answered } from "@/lib/answered";
@@ -11,6 +12,7 @@ import { BOARD_COLOUR_CLASSES, BOARD_COLOURS, type BoardColour } from "@/lib/boa
 import { COLUMN_TYPE_HELP, COLUMN_TYPE_ORDER, COLUMN_TYPES, type ColumnType } from "@/lib/boards/column-types";
 import type { BoardField } from "@/lib/boards/fields";
 import { freeName } from "@/lib/boards/free-name";
+import { withListChange } from "@/lib/boards/list-change";
 import { BOARD_ICON_NAMES, BOARD_ICONS } from "@/lib/boards/templates";
 import { isEnter } from "@/lib/keys";
 import type { OnBoard } from "@/lib/people/on-board";
@@ -19,39 +21,41 @@ import type { Card } from "@/server/cards";
 import type { CardTemplate } from "@/server/templates";
 import {
   addColumnAction,
-  type EditResult,
   moveColumnAction,
   removeColumnAction,
   updateBoardAction,
   setColumnLimitAction,
   updateColumnAction,
 } from "./board-edit-actions";
-import { ArchiveBoard, ArchivedCards, BoardLabels, LimitField, ReorderButton } from "./edit-board-parts";
+import { ArchiveBoard, ArchivedCards, BoardLabels, LimitField, ReorderButton, type Save } from "./edit-board-parts";
 import { BoardFields } from "./edit-fields";
 import { CardTemplates } from "./edit-templates";
 
 /**
  * Edit board: its name, its icon, its colour, its labels, its fields, its columns (add, rename,
  * retype, limit, reorder, remove), its card templates and its archived cards, and archiving the board.
- * Every change saves as it is made, but for a template, which has a button. Removing a column that
- * holds cards first asks where they go; removing an empty one happens at once, with Undo.
+ * Every change saves as it is made, but for a template, which has a button. It shows at once, so the
+ * next change starts from it: a colour picked right after the name was typed is saved with that name.
+ * Removing a column that holds cards first asks where they go; removing an empty one happens at once,
+ * with Undo.
  */
 export function EditBoard({
   open,
   onOpenChange,
-  board,
-  columns,
-  labels,
-  fields,
+  board: savedBoard,
+  columns: savedColumns,
+  labels: savedLabels,
+  fields: savedFields,
   cards,
   templates,
   people,
   first,
   timeZone,
+  today,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  board: { id: string; name: string; icon: string | null; colour: BoardColour };
+  board: BoardLook & { id: string };
   columns: Column[];
   labels: Label[];
   fields: BoardField[];
@@ -62,17 +66,37 @@ export function EditBoard({
   /** What it was opened for, brought into view. */
   first: "templates" | null;
   timeZone: string;
+  today: string;
 }) {
+  const [board, showBoard] = useOptimistic(savedBoard, (now, to: Partial<BoardLook>) => ({ ...now, ...to }));
+  const [columns, showColumn] = useOptimistic(savedColumns, withListChange<Column>);
+  const [labels, showLabel] = useOptimistic(savedLabels, withListChange<Label>);
+  const [fields, showField] = useOptimistic(savedFields, withListChange<BoardField>);
   const cardCounts = countBy(cards, (card) => [card.columnId]);
   const [confirming, setConfirming] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
+  const rows = useRef<HTMLDivElement>(null);
 
-  function save(change: () => Promise<EditResult>, after?: () => void) {
+  const save: Save = (change, { show, after } = {}) =>
     startTransition(async () => {
+      show?.();
       const { reason } = await answered(change());
       if (reason) toast.error(reason);
       else after?.();
     });
+
+  function saveBoard(to: Partial<BoardLook>) {
+    const { name, icon } = { ...board, ...to };
+    save(() => updateBoardAction(board.id, name, icon, to.colour), { show: () => showBoard(to) });
+  }
+
+  function saveColumn({ id, ...column }: Column, to: { name?: string; type?: ColumnType }) {
+    const { name, type } = { ...column, ...to };
+    save(() => updateColumnAction(id, name, type), { show: () => showColumn({ id, set: to }) });
+  }
+
+  function moveColumn({ id }: Column, before: string | null) {
+    save(() => moveColumnAction(id, before), { show: () => showColumn({ id, before }) });
   }
 
   function addColumn() {
@@ -80,7 +104,7 @@ export function EditBoard({
     const firstDone = columns.find((column) => column.type === "done");
     save(
       () => addColumnAction(board.id, name, "todo", firstDone?.id ?? null),
-      () => setFlash(name),
+      { after: () => setFlash(name) },
     );
   }
 
@@ -90,9 +114,9 @@ export function EditBoard({
       return;
     }
     const next = columns[index + 1]?.id ?? null;
-    save(
-      () => removeColumnAction(column.id, null),
-      () =>
+    save(() => removeColumnAction(column.id, null), {
+      show: () => showColumn({ id: column.id, gone: true }),
+      after: () =>
         toast(`Removed “${column.name}”`, {
           duration: 10_000,
           action: {
@@ -100,17 +124,23 @@ export function EditBoard({
             onClick: () => save(() => addColumnAction(board.id, column.name, column.type, next, column.limit)),
           },
         }),
-    );
+    });
   }
 
   return (
-    <Drawer open={open} onOpenChange={onOpenChange} label="Edit board">
-      <BoardName board={board} onSave={(name) => save(() => updateBoardAction(board.id, name, board.icon))} />
+    <Drawer
+      open={open}
+      onOpenChange={(next) => {
+        onOpenChange(next);
+        // A column added this time is not news the next.
+        setFlash(null);
+        setConfirming(null);
+      }}
+      label="Edit board"
+    >
+      <BoardName board={board} onSave={(name) => saveBoard({ name })} />
 
-      <BoardColourChoice
-        colour={board.colour}
-        onPick={(colour) => save(() => updateBoardAction(board.id, board.name, board.icon, colour))}
-      />
+      <BoardColourChoice colour={board.colour} onPick={(colour) => saveBoard({ colour })} />
 
       <div className="flex flex-col gap-2">
         <span className={FIELD.label} id="board-icon-label">
@@ -122,7 +152,7 @@ export function EditBoard({
               key={icon}
               pressed={board.icon === icon}
               label={BOARD_ICON_NAMES[i]}
-              onPick={() => save(() => updateBoardAction(board.id, board.name, icon))}
+              onPick={() => saveBoard({ icon })}
             >
               <BoardMark icon={icon} scale={2} />
             </IconChoice>
@@ -130,7 +160,7 @@ export function EditBoard({
           <IconChoice
             pressed={!board.icon}
             label="No icon"
-            onPick={() => save(() => updateBoardAction(board.id, board.name, null))}
+            onPick={() => saveBoard({ icon: null })}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="text-ink-faint">
               <circle cx="12" cy="12" r="8" />
@@ -140,13 +170,20 @@ export function EditBoard({
         </div>
       </div>
 
-      <BoardLabels boardId={board.id} labels={labels} labelCounts={countBy(cards, (card) => card.labelIds)} save={save} />
+      <BoardLabels
+        boardId={board.id}
+        labels={labels}
+        labelCounts={countBy(cards, (card) => card.labelIds)}
+        show={showLabel}
+        save={save}
+      />
 
       <BoardFields
         boardId={board.id}
         fields={fields}
         filled={countBy(cards, (card) => Object.keys(card.fields))}
         chosen={countBy(cards, (card) => Object.values(card.fields).map(String))}
+        show={showField}
         save={save}
       />
 
@@ -155,31 +192,39 @@ export function EditBoard({
           <span className={FIELD.label}>Columns</span>
           <span className={FIELD.hint}>A column&rsquo;s type says what a card in it means.</span>
         </div>
-        {columns.map((column, index) => (
-          <ColumnRow
-            key={column.id}
-            column={column}
-            first={index === 0}
-            last={index === columns.length - 1}
-            flash={flash === column.name}
-            confirming={confirming === column.id}
-            cardCount={cardCounts[column.id] ?? 0}
-            others={columns.filter((other) => other.id !== column.id)}
-            onRename={(name) => save(() => updateColumnAction(column.id, name, column.type))}
-            onRetype={(type) => save(() => updateColumnAction(column.id, column.name, type))}
-            onLimit={(limit) => save(() => setColumnLimitAction(column.id, limit))}
-            onUp={() => save(() => moveColumnAction(column.id, columns[index - 1].id))}
-            onDown={() => save(() => moveColumnAction(column.id, columns[index + 2]?.id ?? null))}
-            onRemove={() => remove(column, index)}
-            onConfirm={(moveTo) =>
-              save(
-                () => removeColumnAction(column.id, moveTo),
-                () => setConfirming(null),
-              )
-            }
-            onCancel={() => setConfirming(null)}
-          />
-        ))}
+        <CardGlide root={rows} of="data-row">
+          <div ref={rows} className="flex flex-col gap-2">
+            {columns.map((column, index) => (
+              <ColumnRow
+                key={column.id}
+                column={column}
+                first={index === 0}
+                last={index === columns.length - 1}
+                flash={flash === column.name}
+                confirming={confirming === column.id}
+                cardCount={cardCounts[column.id] ?? 0}
+                others={columns.filter((other) => other.id !== column.id)}
+                onRename={(name) => saveColumn(column, { name })}
+                onRetype={(type) => saveColumn(column, { type })}
+                onLimit={(limit) =>
+                  save(() => setColumnLimitAction(column.id, limit), {
+                    show: () => showColumn({ id: column.id, set: { limit } }),
+                  })
+                }
+                onUp={() => moveColumn(column, columns[index - 1].id)}
+                onDown={() => moveColumn(column, columns[index + 2]?.id ?? null)}
+                onRemove={() => remove(column, index)}
+                onConfirm={(moveTo) => {
+                  setConfirming(null);
+                  save(() => removeColumnAction(column.id, moveTo), {
+                    show: () => showColumn({ id: column.id, gone: true }),
+                  });
+                }}
+                onCancel={() => setConfirming(null)}
+              />
+            ))}
+          </div>
+        </CardGlide>
         <button
           type="button"
           onClick={addColumn}
@@ -196,12 +241,14 @@ export function EditBoard({
         first={first === "templates"}
         save={save}
       />
-      <ArchivedCards boardId={board.id} open={open} timeZone={timeZone} />
+      <ArchivedCards boardId={board.id} open={open} timeZone={timeZone} today={today} />
       <ArchiveBoard board={board} />
       <p className={FIELD.hint}>Changes save as you make them.</p>
     </Drawer>
   );
 }
+
+type BoardLook = { name: string; icon: string | null; colour: BoardColour };
 
 function BoardName({ board, onSave }: { board: { name: string }; onSave: (name: string) => void }) {
   const { draft, setDraft, commit } = useDraft(board.name, onSave, trimmed);
@@ -322,6 +369,7 @@ function ColumnRow({
 
   return (
     <div
+      data-row={column.id}
       className={`flex flex-col gap-[6px] rounded-xl bg-panel-field p-[10px] ${flash ? "shadow-[inset_0_0_0_2px_var(--color-accent),0_0_0_3px_var(--color-accent-ring)]" : ""}`}
     >
       <div className="flex items-center gap-[6px] max-md:flex-wrap">
@@ -340,6 +388,7 @@ function ColumnRow({
         <input
           id={nameId}
           autoFocus={flash}
+          onFocus={(event) => flash && event.currentTarget.select()}
           value={draft}
           maxLength={40}
           onChange={(event) => setDraft(event.target.value)}

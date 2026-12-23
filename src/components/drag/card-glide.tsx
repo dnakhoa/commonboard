@@ -7,12 +7,12 @@ const MOST_GLIDES = 60;
 
 type Boxes = Map<string, { left: number; top: number }>;
 
-/** Where each card on show stands now. */
-export function cardBoxes(root: HTMLElement): Boxes {
+/** Where each card on show stands now. `of` is the attribute that holds what each is called. */
+export function cardBoxes(root: HTMLElement, of = "data-card-id"): Boxes {
   const boxes: Boxes = new Map();
-  for (const el of root.querySelectorAll<HTMLElement>("[data-card-id]")) {
+  for (const el of root.querySelectorAll<HTMLElement>(`[${of}]`)) {
     const box = el.getBoundingClientRect();
-    if (box.width > 0) boxes.set(el.dataset.cardId!, { left: box.left, top: box.top });
+    if (box.width > 0) boxes.set(el.getAttribute(of)!, { left: box.left, top: box.top });
   }
   return boxes;
 }
@@ -23,12 +23,13 @@ export function isCalm(): boolean {
 }
 
 /** Lets each card that now stands somewhere else glide there from where it stood in `before`. */
-export function glideFrom(root: HTMLElement, before: Boxes, except: readonly string[] = []) {
+export function glideFrom(root: HTMLElement, before: Boxes, except: readonly string[] = [], of = "data-card-id") {
   if (isCalm()) return;
   const moved: { el: HTMLElement; x: number; y: number }[] = [];
-  for (const el of root.querySelectorAll<HTMLElement>("[data-card-id]")) {
-    const was = before.get(el.dataset.cardId!);
-    if (!was || except.includes(el.dataset.cardId!)) continue;
+  for (const el of root.querySelectorAll<HTMLElement>(`[${of}]`)) {
+    const id = el.getAttribute(of)!;
+    const was = before.get(id);
+    if (!was || except.includes(id)) continue;
     const box = el.getBoundingClientRect();
     if (box.width === 0) continue;
     const x = was.left - box.left;
@@ -53,14 +54,16 @@ export function glideFrom(root: HTMLElement, before: Boxes, except: readonly str
 }
 
 /**
- * A board's lanes, or the calendar's days. When they are drawn again with cards in other places
- * (someone else moved one, a filter changed, an undo) the cards glide there. It is a class because
+ * A board's lanes, the calendar's days, or the rows of Edit board. When they are drawn again with
+ * cards in other places (someone else moved one, a filter changed, an undo) the cards glide there. It is a class because
  * only a class is asked for a last look at the page right before it changes
  * (getSnapshotBeforeUpdate).
  */
 export class CardGlide extends Component<{
   /** What the cards are in. */
   root: RefObject<HTMLDivElement | null>;
+  /** The attribute that holds what each one is called, when they aren't cards. */
+  of?: string;
   /** While a card is in the hand, a drag may place the cards itself. */
   isPaused?: () => boolean;
   /** The card a drag is putting down, which gets to its place by itself. */
@@ -69,12 +72,12 @@ export class CardGlide extends Component<{
 }> {
   getSnapshotBeforeUpdate(): Boxes | null {
     const root = this.props.root.current;
-    return root && !this.props.isPaused?.() ? cardBoxes(root) : null;
+    return root && !this.props.isPaused?.() ? cardBoxes(root, this.props.of) : null;
   }
 
   componentDidUpdate(_props: unknown, _state: unknown, before: Boxes | null) {
     const root = this.props.root.current;
-    if (root && before) glideFrom(root, before, this.props.except?.());
+    if (root && before) glideFrom(root, before, this.props.except?.(), this.props.of);
   }
 
   render() {

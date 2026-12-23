@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { boardPath } from "@/lib/boards/board-link";
 import { BOARD_TEMPLATES, boardTemplate } from "@/lib/boards/templates";
+import { todayIn } from "@/lib/calendar/calendar";
 import { cleanName } from "@/lib/people/person";
 import type { SearchIndex } from "@/lib/search/answers";
 import type { Db } from "@/lib/supabase/db";
@@ -12,6 +13,7 @@ import { readSearchIndex } from "@/server/search";
 import { signOut, signOutEverywhere } from "@/server/sign-in";
 import { startBoard } from "@/server/start-board";
 import { ensureMyWorkspace } from "@/server/workspaces";
+import { readSignedIn } from "./signed-in";
 
 export async function signOutAction() {
   await signOut(await createRequestDb());
@@ -67,13 +69,20 @@ export async function startFirstBoardAction(_previous: FirstRunState, form: Form
     if (reason) return { name: typed, reason };
   }
 
-  const workspace = await ensureMyWorkspace(db);
-  const board = await startBoard(db, workspace.id, template);
+  let path: string;
+  try {
+    const workspace = await ensureMyWorkspace(db);
+    path = boardPath(await startBoard(db, workspace.id, template));
+  } catch (error) {
+    console.error("starting the first board failed", error);
+    return { name: typed, reason: "Couldn't make the board. Try again." };
+  }
   refresh(); // the sidebar lists the new board
-  redirect(boardPath(board));
+  redirect(path);
 }
 
 /** Every board and card the person can open, shared ones too, for Search to answer from. */
 export async function searchIndexAction(): Promise<SearchIndex> {
-  return readSearchIndex(await createRequestDb());
+  const { db, workspace } = await readSignedIn();
+  return readSearchIndex(db, todayIn(new Date(), workspace.timeZone));
 }

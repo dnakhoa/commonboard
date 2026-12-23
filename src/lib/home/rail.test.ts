@@ -92,9 +92,15 @@ describe("the boards on Home's rail", () => {
   });
 
   it("says when a board's next card is due", () => {
-    expect(nextDueLabel({ day: "2026-12-16", late: false, today: true })).toBe("Today");
-    expect(nextDueLabel({ day: "2026-12-18", late: false, today: false })).toBe("Fri");
-    expect(nextDueLabel({ day: "2026-12-07", late: true, today: false })).toBe("Was due Mon 7 Dec");
+    expect(nextDueLabel({ day: "2026-12-16", late: false, today: true }).short).toBe("Today");
+    expect(nextDueLabel({ day: "2026-12-18", late: false, today: false })).toEqual({
+      short: "Fri",
+      full: "Next card due Fri 18 Dec",
+    });
+    expect(nextDueLabel({ day: "2026-12-07", late: true, today: false })).toEqual({
+      short: "Late",
+      full: "Was due Mon 7 Dec",
+    });
   });
 
   it("gives a quiet board the first part of its summary", () => {

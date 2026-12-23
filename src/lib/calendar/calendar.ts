@@ -97,10 +97,19 @@ function daysBetween(from: string, to: string): number {
   return Math.round((toDate(to).getTime() - toDate(from).getTime()) / 86_400_000);
 }
 
-/** "Thu 10 Dec". */
-export function shortDay(day: string): string {
+/** A day further from today than this could be taken for the same date in another year. */
+const NEAR_DAYS = 300;
+
+/** "Thu 10 Dec"; with `today` given, "Fri 10 Dec 2027" for a day most of a year away or more. */
+export function shortDay(day: string, today?: string): string {
   const date = toDate(day);
-  return `${WEEKDAYS[date.getUTCDay()].slice(0, 3)} ${date.getUTCDate()} ${MONTHS[date.getUTCMonth()].slice(0, 3)}`;
+  const year = today && Math.abs(daysBetween(today, day)) > NEAR_DAYS ? ` ${date.getUTCFullYear()}` : "";
+  return `${WEEKDAYS[date.getUTCDay()].slice(0, 3)} ${date.getUTCDate()} ${MONTHS[date.getUTCMonth()].slice(0, 3)}${year}`;
+}
+
+/** "3 Dec" for the day of `instant` in `timeZone`; "3 Dec 2025" when that is most of a year ago. */
+export function dateIn(instant: string, timeZone: string, today?: string): string {
+  return shortDay(todayIn(new Date(instant), timeZone), today).slice(4);
 }
 
 /** "Wednesday, 9 December". */

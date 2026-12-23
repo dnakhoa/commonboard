@@ -195,6 +195,7 @@ function PanelBody({
   fileDropRef: FileDrop;
   readOnly: boolean;
 }) {
+  const today = todayIn(new Date(), timeZone);
   const { read, readAgain, save } = useCardDetails(card, onFace);
   const details = read && typeof read === "object" ? read.details : null;
   const doneColumn = columns.find((column) => column.type === "done");
@@ -238,6 +239,7 @@ function PanelBody({
               <DayField
                 id="card-due"
                 day={card.dueOn}
+                today={today}
                 empty="No due date"
                 clearLabel="Take off the due date"
                 onPick={(dueOn) => void save(() => setCardDueAction(card.id, dueOn), { face: { dueOn } })}
@@ -250,6 +252,7 @@ function PanelBody({
               <DayField
                 id="card-start"
                 day={card.startOn}
+                today={today}
                 empty="No start date"
                 clearLabel="Take off the start date"
                 onPick={(startOn) => void save(() => setCardStartAction(card.id, startOn), { face: { startOn } })}
@@ -285,7 +288,7 @@ function PanelBody({
                 days={card.repeatDays ?? AFTER_DAYS.first}
                 comesBackOn={card.state === "done" ? card.comesBackOn : null}
                 lastDone={card.doneDays}
-                today={todayIn(new Date(), timeZone)}
+                today={today}
                 onDays={(repeatDays) => void save(() => setCardRepeatAction(card.id, "after", repeatDays), { face: { repeatDays } })}
               />
             )}

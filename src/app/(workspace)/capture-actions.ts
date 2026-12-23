@@ -2,10 +2,12 @@
 
 import { refresh } from "next/cache";
 import { isDay } from "@/lib/calendar/calendar";
-import type { Capture } from "@/lib/home/capture";
+import type { Capture, CaptureRepeat } from "@/lib/home/capture";
 import { createRequestDb } from "@/lib/supabase/server";
 import { type Captured, captureCard } from "@/server/capture";
 import { isRefusal } from "@/lib/supabase/refusal";
+
+const REPEATS: CaptureRepeat[] = ["daily", "weekdays", "weekly"];
 
 export type CaptureResult = { reason: string | null; captured: Captured | null };
 
@@ -23,7 +25,9 @@ export async function captureCardAction(
     title: String(capture.title),
     pickFor: capture.pickFor === "day" || capture.pickFor === "evening" ? capture.pickFor : null,
     due: typeof capture.due === "string" && isDay(capture.due) ? capture.due : null,
+    repeats: REPEATS.find((rule) => rule === capture.repeats) ?? null,
     someday: capture.someday === true,
+    boardId: null, // The column says which board.
   };
   try {
     const captured = await captureCard(await createRequestDb(), columnId, plan, { addSomedayColumn });

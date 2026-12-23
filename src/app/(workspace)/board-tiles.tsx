@@ -202,7 +202,7 @@ function BoardTile({
           <span className="min-w-0 flex-1 truncate text-[14px] leading-5 font-semibold text-ink">{board.name}</span>
           {nextDue && (
             <span
-              title="Next card due"
+              title={nextDueLabel(nextDue).full}
               className={`flex-none rounded-full px-2 py-px text-[11px] leading-4 font-semibold ${
                 nextDue.late
                   ? "bg-sun-soft text-sun-ink"
@@ -211,7 +211,8 @@ function BoardTile({
                     : "bg-soft text-ink-soft"
               }`}
             >
-              {nextDueLabel(nextDue)}
+              <span aria-hidden="true">{nextDueLabel(nextDue).short}</span>
+              <span className="sr-only">{nextDueLabel(nextDue).full}</span>
             </span>
           )}
         </span>

@@ -42,16 +42,18 @@ export function SelectBox({
   );
 }
 
-/** A day picked with the browser's own date picker, shown as a chip; × takes it off. */
+/** A day picked with the browser's own date picker, shown as a chip; × takes it off. `today` lets a far-off day say its year. */
 export function DayField({
   id,
   day,
+  today,
   empty,
   clearLabel,
   onPick,
 }: {
   id: string;
   day: string | null;
+  today?: string;
   empty: string;
   clearLabel: string;
   onPick: (day: string | null) => void;
@@ -62,7 +64,7 @@ export function DayField({
         <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
         <path d="M3.5 10h17M8 3v4M16 3v4" />
       </svg>
-      <span className={`min-w-0 flex-1 truncate ${day ? "" : "font-medium text-ink-muted"}`}>{day ? shortDay(day) : empty}</span>
+      <span className={`min-w-0 flex-1 truncate ${day ? "" : "font-medium text-ink-muted"}`}>{day ? shortDay(day, today) : empty}</span>
       <input
         id={id}
         type="date"

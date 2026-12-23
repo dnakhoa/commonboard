@@ -1,6 +1,7 @@
 // What a card's face says, worked out from the card alone so it reads the same everywhere.
 
 import { cardState, type ColumnType } from "@/lib/boards/column-types";
+import { dateIn, shortDay } from "@/lib/calendar/calendar";
 
 export type CardFace = {
   /** Finished and set-aside cards read as history: a muted title. */
@@ -13,11 +14,16 @@ export type CardFace = {
   meta: { kind: "finished" | "set_aside" | "due" | "overdue"; label: string } | null;
 };
 
-/** The face of `card` as it sits in `column`, whose type gives the card's state. */
+/**
+ * The face of `card` as it sits in `column`, whose type gives the card's state. With `today`, a day
+ * most of a year away says which year. A due date is a day on the calendar, not an instant, so it
+ * reads the same in every time zone.
+ */
 export function cardFace(
   card: { finishedAt: string | null; dueOn: string | null },
   column: { name: string; type: ColumnType },
   timeZone: string,
+  today?: string,
 ): CardFace {
   switch (cardState(column.type)) {
     case "done":
@@ -25,32 +31,12 @@ export function cardFace(
         muted: true,
         meta: {
           kind: "finished",
-          label: card.finishedAt ? `Done ${dayAndMonth(card.finishedAt, timeZone)}` : "Done",
+          label: card.finishedAt ? `Done ${dateIn(card.finishedAt, timeZone, today)}` : "Done",
         },
       };
     case "set_aside":
       return { muted: true, meta: { kind: "set_aside", label: column.name } };
     case "open":
-      return { muted: false, meta: card.dueOn ? { kind: "due", label: calendarDay(card.dueOn) } : null };
+      return { muted: false, meta: card.dueOn ? { kind: "due", label: shortDay(card.dueOn, today) } : null };
   }
-}
-
-/**
- * "Thu 10 Dec" for the date "2026-12-10". A due date is a day on the calendar, not an instant,
- * so it reads the same in every time zone: it is formatted in UTC, the frame it was parsed in.
- */
-function calendarDay(date: string): string {
-  return new Intl.DateTimeFormat("en-GB", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  }).format(new Date(`${date}T00:00:00Z`));
-}
-
-/** "3 Dec": the day of `instant` in `timeZone`. */
-function dayAndMonth(instant: string, timeZone: string): string {
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone }).format(
-    new Date(instant),
-  );
 }

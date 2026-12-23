@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
-import { BRAND } from "./icons/mark";
 
 // What a browser needs to install CommonBoard as an app, and to offer it in the phone's share
-// sheet: whatever is shared opens /share with its title, text and link in the address.
+// sheet: whatever is shared opens /share with its title, text and link in the address. Its icons are
+// drawn by scripts/app-icons.mjs.
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
@@ -12,8 +12,9 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: BRAND.canvas,
-    theme_color: BRAND.sidebar,
+    // The light theme's --color-canvas and --color-sidebar: a manifest can't read the CSS.
+    background_color: "#f5f6f8",
+    theme_color: "#f9fafb",
     icons: [
       { src: "/icons/192.png", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/icons/512.png", sizes: "512x512", type: "image/png", purpose: "any" },

@@ -689,7 +689,7 @@ export function BoardColumns({
       <CardTile
         variant="board"
         title={card.title}
-        face={cardFace(card, column, timeZone)}
+        face={cardFace(card, column, timeZone, today)}
         checklist={card.checklist}
         labels={labelsOf(card)}
         facts={factsOf(card)}
@@ -723,7 +723,7 @@ export function BoardColumns({
         <CardTile
           variant="board"
           title={card.title}
-          face={cardFace(card, column, timeZone)}
+          face={cardFace(card, column, timeZone, today)}
           moving={view.busy.includes(card.id)}
           selected={selectedId === card.id || isSelected}
           focusing={focusingId === card.id}
@@ -971,6 +971,7 @@ export function BoardColumns({
         people={people}
         first={editFirst}
         timeZone={timeZone}
+        today={today}
       />
 
       <MoveBoardDialog card={leaving} from={moveFrom} onMove={moveToBoard} onClose={() => setLeaving(null)} />

@@ -16,12 +16,14 @@ import {
   Type,
   UserRound,
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
+import { CardGlide } from "@/components/drag/card-glide";
 import { FIELD } from "@/components/drawer";
 import { trimmed, useDraft } from "@/components/use-draft";
 import { type BoardField, FIELD_TYPE_LABELS, FIELD_TYPES, type FieldType } from "@/lib/boards/fields";
 import { freeName } from "@/lib/boards/free-name";
+import { type ListChange, withListChange } from "@/lib/boards/list-change";
 import { isEnter } from "@/lib/keys";
 import {
   addFieldAction,
@@ -57,6 +59,7 @@ export function BoardFields({
   fields,
   filled,
   chosen,
+  show,
   save,
 }: {
   boardId: string;
@@ -65,8 +68,10 @@ export function BoardFields({
   filled: Record<string, number>;
   /** How many cards have each choice, by option id. */
   chosen: Record<string, number>;
+  show: (change: ListChange<BoardField>) => void;
   save: Save;
 }) {
+  const rows = useRef<HTMLDivElement>(null);
   const [picking, setPicking] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
@@ -74,10 +79,7 @@ export function BoardFields({
   function add(type: FieldType) {
     const name = freeName(FIELD_TYPE_LABELS[type], fields.map((field) => field.name));
     setPicking(false);
-    save(
-      () => addFieldAction(boardId, { name, type }),
-      () => setFlash(name),
-    );
+    save(() => addFieldAction(boardId, { name, type }), { after: () => setFlash(name) });
   }
 
   function remove(field: BoardField) {
@@ -88,15 +90,19 @@ export function BoardFields({
     setConfirming(null);
     const { name, type, options } = field;
     const again = { name, type, options: options.map(({ name, colour }) => ({ name, colour })) };
-    save(
-      () => removeFieldAction(field.id),
-      () =>
+    save(() => removeFieldAction(field.id), {
+      show: () => show({ id: field.id, gone: true }),
+      after: () =>
         toast(`Removed the field “${name}”`, {
           duration: 10_000,
           // What the cards had is gone for good, so only an empty field can come back as it was.
           action: filled[field.id] ? undefined : { label: "Undo", onClick: () => save(() => addFieldAction(boardId, again)) },
         }),
-    );
+    });
+  }
+
+  function move({ id }: BoardField, before: string | null) {
+    save(() => moveFieldAction(id, before), { show: () => show({ id, before }) });
   }
 
   return (
@@ -105,23 +111,28 @@ export function BoardFields({
         <span className={FIELD.label}>Fields</span>
         <span className={FIELD.hint}>What this board tracks on its cards.</span>
       </div>
-      {fields.map((field, index) => (
-        <FieldRow
-          key={field.id}
-          field={field}
-          first={index === 0}
-          last={index === fields.length - 1}
-          flash={flash === field.name}
-          filled={filled[field.id] ?? 0}
-          chosen={chosen}
-          confirming={confirming === field.id}
-          save={save}
-          onUp={() => save(() => moveFieldAction(field.id, fields[index - 1].id))}
-          onDown={() => save(() => moveFieldAction(field.id, fields[index + 2]?.id ?? null))}
-          onRemove={() => remove(field)}
-          onKeep={() => setConfirming(null)}
-        />
-      ))}
+      <CardGlide root={rows} of="data-row">
+        <div ref={rows} className="flex flex-col gap-2 empty:hidden">
+          {fields.map((field, index) => (
+            <FieldRow
+              key={field.id}
+              field={field}
+              first={index === 0}
+              last={index === fields.length - 1}
+              flash={flash === field.name}
+              filled={filled[field.id] ?? 0}
+              chosen={chosen}
+              confirming={confirming === field.id}
+              show={(set) => show({ id: field.id, set })}
+              save={save}
+              onUp={() => move(field, fields[index - 1].id)}
+              onDown={() => move(field, fields[index + 2]?.id ?? null)}
+              onRemove={() => remove(field)}
+              onKeep={() => setConfirming(null)}
+            />
+          ))}
+        </div>
+      </CardGlide>
       {picking ? (
         <div role="group" aria-label="What kind of field" className="arrive-soft grid grid-cols-2 gap-[6px] rounded-xl bg-panel-field p-[10px] sm:grid-cols-3">
           {FIELD_TYPES.map((type, index) => {
@@ -171,6 +182,7 @@ function FieldRow({
   filled,
   chosen,
   confirming,
+  show,
   save,
   onUp,
   onDown,
@@ -185,16 +197,20 @@ function FieldRow({
   filled: number;
   chosen: Record<string, number>;
   confirming: boolean;
+  /** Puts a change to the field on the page before it is saved. */
+  show: (set: Partial<BoardField>) => void;
   save: Save;
   onUp: () => void;
   onDown: () => void;
   onRemove: () => void;
   onKeep: () => void;
 }) {
-  const { draft, setDraft, commit } = useDraft(field.name, (name) => save(() => renameFieldAction(field.id, name)), trimmed);
+  const rename = (name: string) => save(() => renameFieldAction(field.id, name), { show: () => show({ name }) });
+  const { draft, setDraft, commit } = useDraft(field.name, rename, trimmed);
   const Icon = TYPE_ICONS[field.type];
   return (
     <div
+      data-row={field.id}
       className={`flex flex-col gap-[6px] rounded-xl bg-panel-field p-[10px] ${flash ? "shadow-[inset_0_0_0_2px_var(--color-accent),0_0_0_3px_var(--color-accent-ring)]" : ""}`}
     >
       <div className="flex items-center gap-[6px]">
@@ -231,12 +247,16 @@ function FieldRow({
               pill={option}
               what="choice"
               worn={chosen[option.id] ?? 0}
-              onSave={(name, colour) => save(() => updateFieldOptionAction(option.id, name, colour))}
+              onSave={(name, colour) =>
+                save(() => updateFieldOptionAction(option.id, name, colour), {
+                  show: () => show({ options: withListChange(field.options, { id: option.id, set: { name, colour } }) }),
+                })
+              }
               onRemove={() =>
-                save(
-                  () => removeFieldOptionAction(option.id),
-                  () => toast(`Removed the choice “${option.name}”`),
-                )
+                save(() => removeFieldOptionAction(option.id), {
+                  show: () => show({ options: withListChange(field.options, { id: option.id, gone: true }) }),
+                  after: () => toast(`Removed the choice “${option.name}”`),
+                })
               }
             />
           ))}
