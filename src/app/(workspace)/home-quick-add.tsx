@@ -156,7 +156,7 @@ export function HomeQuickAdd({
                 id={`${id}-to`}
                 value={target.columnId}
                 onChange={(event) => setColumnId(event.target.value)}
-                className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0"
+                className="absolute inset-0 size-full cursor-pointer appearance-none text-[16px] opacity-0"
               >
                 {targets.map((each) => (
                   <option key={each.columnId} value={each.columnId}>

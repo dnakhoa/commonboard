@@ -19,7 +19,7 @@ const LOOKS = {
   row: {
     wrap: "flex flex-col gap-2",
     label: "text-[13px] font-medium",
-    select: "h-11 w-full rounded-[10px] border border-field-line bg-surface pr-10 pl-3 text-[14px] font-medium",
+    select: "h-11 w-full rounded-[10px] border border-field-line bg-surface pr-10 pl-3 text-[16px] font-medium md:text-[14px]",
     chevron: "right-[14px]",
   },
 } as const;
