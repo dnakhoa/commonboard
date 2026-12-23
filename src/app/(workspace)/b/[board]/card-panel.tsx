@@ -24,6 +24,7 @@ import { AFTER_DAYS, AFTER_QUICK_PICKS, afterNext, REPEAT_LABELS, type RepeatRul
 import { UploadCancelled, sendFile } from "@/lib/cards/upload";
 import { isEnter } from "@/lib/keys";
 import type { OnBoard } from "@/lib/people/on-board";
+import { rememberCard } from "@/lib/search/last-card";
 import type { Column, Label } from "@/server/boards";
 import type { CardFile } from "@/server/card-files";
 import type { Card, CardDetails } from "@/server/cards";
