@@ -14,6 +14,7 @@ import {
 import { HOLD_TO_DRAG_MS, type MoveTarget, pressState } from "@/lib/cards/card-moves";
 import { CARD_GAP, edgeScroll, gapAt, homeOf, type Lane, landingAt, leanAt } from "@/lib/cards/drag-layout";
 import { cardBoxes, glideFrom, isCalm } from "./card-glide";
+import { swallowClick } from "./follow-pointer";
 
 /** The cards in the hand: the one under the pointer, everything held with it, and its width. */
 export type Held = { id: string; ids: string[]; width: number };
@@ -434,19 +435,4 @@ function whenDrawn(root: HTMLElement, cardId: string, target: MoveTarget): Promi
     const timer = window.setTimeout(done, DRAWN_MS);
     watcher.observe(root, { childList: true, subtree: true });
   });
-}
-
-/**
- * Drops the click a pointer makes as it lets go after a drag. Without this, a card dropped back
- * where the pointer first pressed it would open, as its open button covers the whole tile. The
- * click comes right after the pointer lifts, or not at all (a finger that moved makes none), so
- * this stops listening a moment later and the next real click gets through.
- */
-function swallowClick() {
-  const swallow = (event: MouseEvent) => {
-    event.stopPropagation();
-    event.preventDefault();
-  };
-  window.addEventListener("click", swallow, { capture: true, once: true });
-  window.setTimeout(() => window.removeEventListener("click", swallow, { capture: true }), 50);
 }

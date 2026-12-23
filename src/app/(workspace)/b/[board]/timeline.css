@@ -1,0 +1,149 @@
+/* The board's timeline. A mark is a card's place on the days: a bar from start to due, or a diamond
+   on the day it is due. It is placed by its left and width, so a new day, a new week or a change
+   that was refused all slide. */
+
+.tl-days {
+  left: 160px;
+}
+@media (min-width: 1024px) {
+  .tl-days {
+    left: 300px;
+  }
+}
+
+.tl-mark {
+  position: absolute;
+  z-index: 3;
+  top: 9px;
+  height: 26px;
+  container-type: inline-size;
+  user-select: none;
+  transition: left 0.24s cubic-bezier(0.2, 0.9, 0.3, 1), width 0.24s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.15s;
+  animation: tl-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+}
+@keyframes tl-in {
+  from { opacity: 0; transform: translateX(-10px); }
+}
+.tl-mark[data-busy] { opacity: 0.6; }
+.tl-mark[data-held] {
+  z-index: 6;
+  transition-duration: 0.11s;
+}
+
+.tl-body {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 8px;
+  outline: none;
+}
+.tl-mark[data-kind="bar"] > .tl-body {
+  right: 4px;
+  border: 1px solid;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tl-mark[data-kind="diamond"] > .tl-body {
+  justify-content: center;
+}
+/* A bar says what it has room for: nothing, the due day, or the card's name and the due day. The
+   name is at the start of the row in any case. */
+.tl-text { display: none; min-width: 0; }
+.tl-name { display: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@container (min-width: 88px) {
+  .tl-text { display: flex; }
+}
+@container (min-width: 190px) {
+  .tl-name { display: block; margin-right: 10px; }
+}
+.tl-mark[data-edit] > .tl-body { cursor: grab; }
+.tl-mark[data-held] > .tl-body { cursor: grabbing; }
+.tl-mark[data-kind="bar"]:hover > .tl-body { box-shadow: 0 2px 8px rgba(16, 24, 40, 0.1); }
+.tl-mark[data-held][data-kind="bar"] > .tl-body { box-shadow: 0 8px 22px rgba(16, 24, 40, 0.2); }
+.tl-body:focus-visible { box-shadow: 0 0 0 3px var(--color-accent-ring); }
+
+.tl-diamond {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  rotate: 45deg;
+  border-radius: 3px;
+  transition: scale 0.15s;
+}
+.tl-mark:hover .tl-diamond, .tl-body:focus-visible .tl-diamond { scale: 1.2; }
+
+/* An end to pull: a sliver of a handle, there when the mark is under the pointer or has the focus. */
+.tl-grip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 9px;
+  cursor: ew-resize;
+}
+.tl-grip::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  left: 3px;
+  width: 3px;
+  border-radius: 3px;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.tl-mark:hover .tl-grip::after, .tl-body:focus-visible ~ .tl-grip::after, .tl-mark[data-held] .tl-grip::after { opacity: 0.5; }
+.tl-grip[data-end="start"] { left: 0; }
+.tl-grip[data-end="due"] { right: 4px; }
+.tl-mark[data-kind="diamond"] .tl-grip[data-end="start"] { left: -6px; }
+
+/* What the days would be, over the mark in the hand. */
+.tl-says {
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  translate: -50% 0;
+  border-radius: 9px;
+  background: var(--color-ink);
+  padding: 4px 9px;
+  color: var(--color-surface);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: tl-says 0.14s ease-out;
+}
+@keyframes tl-says {
+  from { opacity: 0; transform: translateY(4px); }
+}
+
+/* The days under what is held, all the way down. */
+.tl-band {
+  position: absolute;
+  inset-block: 0;
+  background: color-mix(in srgb, var(--color-accent) 11%, transparent);
+  box-shadow: inset 1px 0 0 color-mix(in srgb, var(--color-accent) 35%, transparent), inset -1px 0 0 color-mix(in srgb, var(--color-accent) 35%, transparent);
+  transition: left 0.11s, width 0.11s;
+}
+
+/* A card with no days, on its way up to one. */
+.tl-ghost {
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+@media (pointer: coarse) {
+  .tl-grip { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tl-mark, .tl-says { animation: none; }
+  .tl-mark, .tl-band, .tl-diamond { transition: none; }
+}

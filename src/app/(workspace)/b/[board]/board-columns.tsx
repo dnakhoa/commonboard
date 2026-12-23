@@ -44,11 +44,12 @@ import { cardsText, type MoveTarget, movedText, withCardsMoved } from "@/lib/car
 import type { MoveTargetBoard } from "@/lib/cards/move-preview";
 import { backText, repeatDots, repeatText } from "@/lib/cards/repeats";
 import { onBoard } from "@/lib/people/on-board";
+import { type CardDays, daysText } from "@/lib/timeline/timeline";
 import type { Board, Column, Label } from "@/server/boards";
 import type { Card } from "@/server/cards";
 import type { SavedView } from "@/server/saved-views";
 import type { CardTemplate } from "@/server/templates";
-import { pickForMyDayAction, unpickFromMyDayAction } from "../../card-actions";
+import { pickForMyDayAction, setCardDaysAction, unpickFromMyDayAction } from "../../card-actions";
 import {
   archiveCardsAction,
   dueCardsAction,
@@ -507,6 +508,17 @@ export function BoardColumns({
     );
   }
 
+  /** Moves a card along the timeline, or one of its ends. */
+  function setDays(card: Card, days: CardDays) {
+    const was = { startOn: card.startOn, dueOn: card.dueOn };
+    changeCards(
+      { kind: "edit", ids: [card.id], edit: (each) => ({ ...each, ...days }) },
+      `${daysText(days)}: ${card.title}`,
+      () => setCardDaysAction(card.id, days),
+      () => setCardDaysAction(card.id, was),
+    );
+  }
+
   function toggleSelected(cardId: string) {
     setSelection((current) =>
       current.includes(cardId) ? current.filter((id) => id !== cardId) : [...current, cardId],
@@ -800,11 +812,14 @@ export function BoardColumns({
       {mode === "timeline" ? (
         <Timeline
           columns={columns}
-          cards={cards.filter((card) => showsUnder(card.labelIds, chosen))}
+          cards={view.cards.filter((card) => showsUnder(card.labelIds, chosen))}
+          busy={view.busy}
           today={today}
           from={timelineFrom}
+          canEdit={canEdit}
           onFrom={(day) => setQuery({ from: day })}
           onOpen={(cardId) => setQuery({ card: cardId })}
+          onDays={setDays}
         />
       ) : (
         <>
