@@ -8,7 +8,7 @@ import { useWorkspaceTimeZone } from "@/components/sky-shell";
 import { answered } from "@/lib/answered";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
 import { shortDay, todayIn } from "@/lib/calendar/calendar";
-import { REPEAT_LABELS } from "@/lib/cards/repeats";
+import { repeatText } from "@/lib/cards/repeats";
 import { type Capture, parseCapture } from "@/lib/home/capture";
 import { NEW_CARD_EVENT } from "@/lib/new-card-event";
 import type { SomedayPicture } from "@/server/someday";
@@ -237,7 +237,7 @@ function PlanChips({ capture }: { capture: Capture }) {
       {capture.repeats && (
         <span className={`${chip} bg-soft text-ink-soft`}>
           <Repeat size={12} strokeWidth={2.4} aria-hidden="true" />
-          {REPEAT_LABELS[capture.repeats]}
+          {repeatText(capture.repeats, null, capture.due)}
         </span>
       )}
       {capture.pickFor === "day" && (
