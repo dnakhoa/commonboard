@@ -45,6 +45,8 @@ done carefully underneath: how a card moves, what counts as done, and what the b
 - Sharing a board by email. People can edit it or only view it, see only that board, and can
   leave it. Its maker changes its columns and decides who's on it.
 - A phone layout.
+- An MCP server, so an AI agent such as Claude can read and work your boards as you. See
+  [AI agents](#ai-agents).
 - Invite-only mode for a site you host yourself.
 
 ## Not built yet
@@ -55,7 +57,8 @@ done carefully underneath: how a card moves, what counts as done, and what the b
 - Sprints, for teams that want them. They'll be optional.
 - Import from spreadsheets and CSV.
 - Saved views, card templates.
-- A CLI and an MCP server, so AI agents can read and update the board.
+- Connecting an agent to a hosted site from the agent itself. The server is there
+  (`/api/mcp`); the page where you allow an agent isn't yet, so sign in from the command line.
 - Integrations with chat, email and code hosting.
 
 ## Principles
@@ -84,7 +87,7 @@ These settle any argument about how a feature should behave.
 | Change how the board looks | the card and column components in `src/` |
 | Add a workflow step | a new column with the right column type |
 | Track something new on every card | a column in the schema (custom fields aren't built yet) |
-| Let an AI agent work the board | the CLI and MCP server, once they exist |
+| Let an AI agent work the board | [AI agents](#ai-agents), then the tools in `src/mcp/` |
 
 A card's history is written by the database, so it stays correct whether a change comes from the
 app, a script or an agent.
@@ -122,6 +125,45 @@ npm run test:db              # database tests, against the local stack
 supabase db reset            # re-apply the migrations after changing them
 npm run db:types             # regenerate the database types after changing the schema
 ```
+
+### AI agents
+
+An agent works your boards as you: it sees the boards you can open and changes what you could
+change, because the same database rules decide. It can't share a board, change who is on it,
+archive a board or remove a column. It never deletes a card, and a move can be undone.
+
+Sign in once, from this folder, with the address of the site your boards are on:
+
+```bash
+npm run agent -- login --site https://your-commonboard.example
+```
+
+It emails you the usual sign-in message. Type the 6-digit code, or if your email has only a link,
+copy the link without opening it and paste that. The session is kept in
+`~/.config/commonboard/session.json`, readable only by you.
+
+Then connect your agent. For Claude Code:
+
+```bash
+claude mcp add --scope user commonboard -- node "$PWD/scripts/agent.mjs"
+```
+
+For an app that takes a JSON config, such as Claude Desktop, use the full path to this folder:
+
+```json
+{
+  "mcpServers": {
+    "commonboard": { "command": "node", "args": ["/path/to/commonboard/scripts/agent.mjs"] }
+  }
+}
+```
+
+Add `serve --read-only` after the path for an agent that may look and not touch. Then ask it
+things: "what's on today?", "add a card to Office move: book the movers, due Friday", "what's
+waiting on someone else?". It also has ready-made requests: what's next, plan my day, look back at
+the week, tidy a board, and turn notes into cards.
+
+`npm run agent -- status` says who is signed in, and `npm run agent -- logout` signs out.
 
 ### Invite-only sites
 

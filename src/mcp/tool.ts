@@ -1,0 +1,95 @@
+// What a tool is: a name, words for the agent, the input it takes and what it does. The same
+// tools are served on this computer (cli.ts) and by the app (src/app/api/mcp).
+
+import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
+import type { z } from "zod";
+import { isRefusal } from "@/lib/supabase/refusal";
+import type { AgentContext } from "./context";
+
+export type Tool = {
+  name: string;
+  title: string;
+  description: string;
+  /** Whether it only reads. A server started read-only offers these and nothing else. */
+  reads: boolean;
+  /** Whether calling it twice with the same input leaves the same thing as calling it once. */
+  repeatable: boolean;
+  register(server: McpServer, context: AgentContext): void;
+};
+
+type ToolSpec<Input extends z.ZodObject> = {
+  name: string;
+  title: string;
+  description: string;
+  input: Input;
+  reads?: boolean;
+  repeatable?: boolean;
+  /** Does it, and returns what the agent is told, sent as JSON with the empty parts left out. */
+  run(context: AgentContext, input: z.output<Input>): Promise<unknown>;
+};
+
+export function tool<Input extends z.ZodObject>(spec: ToolSpec<Input>): Tool {
+  const reads = spec.reads ?? false;
+  const repeatable = spec.repeatable ?? reads;
+  return {
+    name: spec.name,
+    title: spec.title,
+    description: spec.description,
+    reads,
+    repeatable,
+    register(server, context) {
+      server.registerTool(
+        spec.name,
+        {
+          title: spec.title,
+          description: spec.description,
+          // Every tool's own schema, seen as any object schema: the generic one is not resolved here.
+          inputSchema: spec.input as z.ZodObject,
+          annotations: {
+            title: spec.title,
+            readOnlyHint: reads,
+            // Nothing here deletes: cards are archived, moves can be undone.
+            destructiveHint: false,
+            idempotentHint: repeatable,
+            // It works on CommonBoard only, never the wider web.
+            openWorldHint: false,
+          },
+        },
+        async (input): Promise<CallToolResult> => {
+          try {
+            await context.requireSignIn();
+            return say(await spec.run(context, input as unknown as z.output<Input>));
+          } catch (error) {
+            return sayFailed(spec.name, error);
+          }
+        },
+      );
+    },
+  };
+}
+
+function say(result: unknown): CallToolResult {
+  return { content: [{ type: "text", text: JSON.stringify(withoutEmpty(result)) }] };
+}
+
+/** A refusal's own words, which say what to do differently; anything else is logged and plain. */
+function sayFailed(name: string, error: unknown): CallToolResult {
+  if (isRefusal(error)) return { isError: true, content: [{ type: "text", text: error.message }] };
+  // To stderr: on stdio, stdout carries the protocol.
+  console.error(`tool ${name} failed`, error);
+  return {
+    isError: true,
+    content: [{ type: "text", text: "CommonBoard couldn't do that just now. Nothing was confirmed: check before trying again." }],
+  };
+}
+
+/** `value` without its nulls, undefineds, and empty lists and strings: they only cost the agent reading. */
+export function withoutEmpty(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(withoutEmpty);
+  if (typeof value !== "object" || value === null) return value;
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(([, each]) => each !== null && each !== undefined && each !== "" && !(Array.isArray(each) && each.length === 0))
+      .map(([key, each]) => [key, withoutEmpty(each)]),
+  );
+}
