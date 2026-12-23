@@ -210,8 +210,8 @@ describe("moving a card to another board", () => {
     const card = await createCard(owner.db, column(board, "To do").id, "Water the plants");
     await moveCard(owner.db, card.id, { columnId: column(board, "Doing").id, beforeCardId: null });
     await setCardRepeat(owner.db, card.id, "daily");
-    await finishCard(owner.db, card.id);
-    await moveCardToBoard(owner.db, card.id, launch.id);
+    await finishCard(owner.db, card.id, true);
+    expect(await moveCardToBoard(owner.db, card.id, launch.id)).toMatchObject({ columnName: "Shipped" });
     expect(await refusal(undoLastMove(owner.db, card.id))).toBeDefined();
 
     psqlRows(`update public.cards set comes_back_on = current_date - 1 where id = '${card.id}'`);
