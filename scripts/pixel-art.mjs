@@ -646,6 +646,18 @@ const GARDEN = [
   { name: "tui-glide", times: true, width: 12, height: 7, note: "The tui, wings out." },
   { name: "tui-sing", times: true, width: 11, height: 9, note: "The tui, singing." },
   { name: "tui", times: true, width: 11, height: 9, note: "A tui, sitting." },
+  { name: "frost", times: true, width: 480, height: 80, note: "Frost on the ground, the pine and the shrubs, for a winter morning." },
+  { name: "lantern-row", times: true, width: 72, height: 15, note: "Paper lanterns on a string, for the new year." },
+  { name: "lantern-row-lights", width: 72, height: 15, note: "Those lanterns' light, laid over them after dark." },
+  { name: "matariki", width: 26, height: 16, note: "The nine stars of Matariki, as they stand in the southern sky." },
+  { name: "moon-full", width: 16, height: 16, note: "The moon, full." },
+  { name: "moon-gibbous", width: 16, height: 16, note: "The moon, nearly full." },
+  { name: "moon-half", width: 16, height: 16, note: "The moon, half." },
+  { name: "path-stones-down", width: 14, height: 20, note: "Stepping stones, as a tile that repeats down a phone's Look back." },
+  { name: "path-stones", width: 40, height: 7, note: "Stepping stones, as a tile that repeats along Look back's path." },
+  { name: "pohutukawa-small-lights", width: 15, height: 21, note: "The small pohutukawa's lights, laid over it after dark." },
+  { name: "pohutukawa-small", times: true, width: 15, height: 21, note: "A small pohutukawa in a pot, dressed for the end of December." },
+  { name: "pumpkin", times: true, width: 11, height: 10, note: "A pumpkin with a face, lit from dusk like the stone lantern." },
 ];
 
 /**
@@ -700,6 +712,9 @@ const ICONS = [
   { name: "target", width: 16, height: 16, note: "A target." },
   { name: "tick", width: 16, height: 16, note: "A tick." },
   { name: "watering-can", width: 16, height: 16, note: "A watering can: a doing column with nothing in it." },
+  { name: "bamboo-small", width: 16, height: 16, note: "Three canes of bamboo: Thursday, on Look back's path." },
+  { name: "cairn-small", width: 16, height: 16, note: "Balanced stones: Sunday, on the path." },
+  { name: "pine-small", width: 16, height: 16, note: "The garden's pine: Saturday, on the path." },
 ];
 const LIT_PALETTE = { ...PALETTE, I: PALETTE.S };
 
@@ -722,6 +737,14 @@ function lanternGlow(front) {
       return reach > 6 && reach < 62 && (x + y) % 2 === 0 && "ghpst.".includes(front[y][x]) ? "S" : ".";
     }).join(""),
   );
+}
+
+/**
+ * Where the ground is open sand, below the grass: the shape Home's garden cuts a raked ripple to
+ * (as a mask, so its colour doesn't show), so it runs under the rocks and stops at the pond.
+ */
+function openSand(ground) {
+  return ground.map((row, y) => (y < 57 ? ".".repeat(row.length) : row.replace(/[^st]/g, ".").replace(/t/g, "s")));
 }
 
 /** Read a garden or icon grid from its text file and check its size and every character. */
@@ -859,6 +882,10 @@ export function renderOutputs() {
   outputs.push({
     path: "public/art/zen/garden/lantern-glow.svg",
     content: toPathSvg("lantern-glow", lanternGlow(gardenGrid(GARDEN.find((art) => art.name === "front"), gardenIn)), ...GLOW.slice(2)),
+  });
+  outputs.push({
+    path: "public/art/zen/garden/sand.svg",
+    content: toPathSvg("sand", openSand(gardenGrid(GARDEN.find((art) => art.name === "ground"), gardenIn)), 480, 80),
   });
   const iconsIn = resolve(dirname(fileURLToPath(import.meta.url)), "pixel-art/icons");
   for (const icon of ICONS) {
