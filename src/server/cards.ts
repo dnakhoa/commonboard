@@ -3,6 +3,7 @@
 
 import { type CardState, cardState, type ColumnType } from "@/lib/boards/column-types";
 import type { FieldValues } from "@/lib/boards/fields";
+import type { LatestChange } from "@/lib/cards/board-changes";
 import type { MoveTarget } from "@/lib/cards/card-moves";
 import type { Database } from "@/lib/supabase/database.types";
 import type { Db } from "@/lib/supabase/db";
@@ -289,6 +290,36 @@ export async function listCardHistory(db: Db, cardId: string): Promise<CardHisto
     at: row.happened_at,
   }));
 }
+
+/**
+ * The last thing that happened to each of `cardIds`, for telling what an app just did to a board
+ * someone is looking at. A card out of reach is left out.
+ */
+export async function listLatestChanges(db: Db, cardIds: string[]): Promise<LatestChange[]> {
+  if (cardIds.length === 0) return [];
+  const { data, error } = await db
+    .from("card_history")
+    .select("id, card_id, event, app_name, happened_at")
+    .in("card_id", cardIds)
+    .order("id", { ascending: false })
+    .limit(LATEST_ROWS);
+  if (error) throw error;
+  const latest = new Map<string, LatestChange>();
+  for (const row of data) {
+    if (latest.has(row.card_id)) continue;
+    latest.set(row.card_id, {
+      id: row.id,
+      cardId: row.card_id,
+      event: row.event,
+      appName: row.app_name,
+      at: row.happened_at,
+    });
+  }
+  return [...latest.values()];
+}
+
+/** Enough recent rows to hold the last one of every card an app would change in one go. */
+const LATEST_ROWS = 200;
 
 /** Renames a card. Throws a blank or overlong title (22023) or a card out of reach (P0002). */
 export async function renameCard(db: Db, cardId: string, title: string): Promise<void> {

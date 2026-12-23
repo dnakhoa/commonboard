@@ -62,7 +62,7 @@ export function sessionStorageIn(path: string, base: Omit<SavedSession, "auth">)
     removeItem: (key: string): void => {
       const session = readSession(path);
       if (!session || !(key in session.auth)) return;
-      const { [key]: _gone, ...auth } = session.auth;
+      const auth = Object.fromEntries(Object.entries(session.auth).filter(([name]) => name !== key));
       writeSession(path, { ...session, auth });
     },
   };

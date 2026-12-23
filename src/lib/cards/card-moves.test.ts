@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardAbove, HOLD_TO_DRAG_MS, movedText, pressState, withCardMoved } from "./card-moves";
+import { cardsText, HOLD_TO_DRAG_MS, movedText, pressState, withCardMoved, withCardsMoved } from "./card-moves";
 
 const board = [
   { id: "a", columnId: "todo" },
@@ -38,24 +38,17 @@ describe("the board as it looks the moment a card is dropped", () => {
   });
 });
 
-describe("which card a dragged card lands above", () => {
-  // Cards stacked down a column: each is 40px tall with 8px between.
-  const slots = [
-    { id: "a", top: 100, height: 40 },
-    { id: "b", top: 148, height: 40 },
-    { id: "c", top: 196, height: 40 },
-  ];
-
-  it("is the first card whose middle is below the pointer", () => {
-    expect(cardAbove(slots, 90)).toBe("a");
-    expect(cardAbove(slots, 125)).toBe("b");
-    expect(cardAbove(slots, 167)).toBe("b");
-    expect(cardAbove(slots, 170)).toBe("c");
+describe("several cards moved at once", () => {
+  it("land together in the order given, above the card they were dropped on", () => {
+    const moved = withCardsMoved(board, ["a", "c"], { columnId: "doing", beforeCardId: "x" })!;
+    expect(order(moved, "doing")).toEqual(["a", "c", "x"]);
+    expect(order(moved, "todo")).toEqual(["b"]);
   });
 
-  it("is none (the foot) below the last card's middle, or in an empty column", () => {
-    expect(cardAbove(slots, 230)).toBeNull();
-    expect(cardAbove([], 100)).toBeNull();
+  it("move only the ones that aren't there yet", () => {
+    expect(order(withCardsMoved(board, ["x", "a"], { columnId: "doing" })!, "doing")).toEqual(["x", "a"]);
+    expect(withCardsMoved(board, ["x"], { columnId: "doing" })).toBeNull();
+    expect(withCardsMoved(board, [], { columnId: "doing" })).toBeNull();
   });
 });
 
@@ -80,6 +73,8 @@ describe("when a press on a card becomes a drag", () => {
 
 describe("the toast after a move", () => {
   it("names the card and the column it went to", () => {
-    expect(movedText("Book the hall", "Doing")).toBe("Moved “Book the hall” to Doing");
+    expect(movedText(["Book the hall"], "Doing")).toBe("Moved “Book the hall” to Doing");
+    expect(movedText(["Book the hall", "Order tea"], "Doing")).toBe("Moved 2 cards to Doing");
+    expect(cardsText(["Order tea"])).toBe("“Order tea”");
   });
 });

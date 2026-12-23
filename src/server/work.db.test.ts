@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { seedPerson } from "../../test/db/harness";
 import { column } from "../../test/db/team";
-import { createBoard, getBoard } from "./boards";
+import { archiveBoard, createBoard, getBoard } from "./boards";
 import { createCard, moveCard } from "./cards";
+import { shareBoard } from "./sharing";
 import { listAddTargets, listMyWork } from "./work";
 import { ensureMyWorkspace } from "./workspaces";
 
@@ -67,6 +68,20 @@ describe("a person's work across boards", () => {
       [plain.code, "Maybe", "mint"],
     ]);
     expect(await listAddTargets((await seedPerson("stranger")).db)).toEqual([]);
+  });
+
+  it("leaves out boards that take no cards: archived ones, and ones the person only reads", async () => {
+    const { mai, reading, errands } = await personWithTwoBoards();
+    const reader = await seedPerson("reader");
+    await shareBoard(mai.db, reading.id, reader.email, "viewer");
+    await shareBoard(mai.db, errands.id, reader.email, "editor");
+    const names = async (db: typeof mai.db) => (await listAddTargets(db)).map((target) => target.board.name);
+    expect(await names(reader.db)).toEqual(["Errands"]);
+
+    await archiveBoard(mai.db, errands.id);
+
+    expect(await names(mai.db)).toEqual(["Reading"]);
+    expect(await names(reader.db)).toEqual([]);
   });
 });
 

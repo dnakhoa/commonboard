@@ -19,7 +19,8 @@ type Adding = { key: number; title: string };
  * which is why the field's open state belongs to the board. Enter adds the card and keeps the
  * field open for the next one; Esc closes it. On touch, Add and Close buttons stand in for the
  * keys. Each new card shows faded until the server confirms it; a refused title goes back into
- * the field with the reason. An empty column is just its Add a card row.
+ * the field with the reason. The drag measures the list and opens a gap at its end by the two data
+ * attributes here.
  */
 export function ColumnCards({
   columnId,
@@ -27,6 +28,7 @@ export function ColumnCards({
   open,
   onOpenChange,
   readOnly = false,
+  empty,
   children,
 }: {
   columnId: string;
@@ -35,6 +37,9 @@ export function ColumnCards({
   onOpenChange: (open: boolean) => void;
   /** Someone who can only view the board gets no Add a card row. */
   readOnly?: boolean;
+  /** Shown while the column has no cards. */
+  empty?: ReactNode;
+  /** The cards, each with `data-card-id`. */
   children: ReactNode;
 }) {
   const [draft, setDraft] = useState("");
@@ -68,8 +73,10 @@ export function ColumnCards({
   }
 
   return (
-    <div className="flex flex-col gap-[10px]">
+    <div data-lane-cards className="flex flex-col gap-[10px]">
       {children}
+      <div data-lane-end aria-hidden="true" className="al-end" />
+      {adding.length === 0 && empty}
       {adding.map((card) => (
         <CardTile key={card.key} variant="board" title={card.title} face={ADDING_FACE} pending />
       ))}

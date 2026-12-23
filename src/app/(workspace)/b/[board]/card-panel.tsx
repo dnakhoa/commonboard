@@ -24,6 +24,7 @@ import { AFTER_DAYS, AFTER_QUICK_PICKS, afterNext, REPEAT_LABELS, type RepeatRul
 import { UploadCancelled, sendFile } from "@/lib/cards/upload";
 import { isEnter } from "@/lib/keys";
 import type { OnBoard } from "@/lib/people/on-board";
+import { rememberCard } from "@/lib/search/last-card";
 import type { Column, Label } from "@/server/boards";
 import type { CardFile } from "@/server/card-files";
 import type { Card, CardDetails } from "@/server/cards";
@@ -188,6 +189,9 @@ function PanelBody({
   // When the details were read: what "Today" on a file means.
   const [readAt, setReadAt] = useState(() => new Date(0));
   const [version, setVersion] = useState(0);
+
+  // Search then offers what comes next for this one.
+  useEffect(() => rememberCard(card.id), [card.id]);
 
   // Read again whenever the card changes here or elsewhere, so the history stays true.
   useEffect(() => {
