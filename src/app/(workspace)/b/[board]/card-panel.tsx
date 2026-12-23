@@ -20,10 +20,10 @@ import {
   fileSize,
   tooBigReason,
 } from "@/lib/cards/files";
-import { historyText, historyWhen } from "@/lib/cards/history-text";
 import { AFTER_DAYS, AFTER_QUICK_PICKS, afterNext, REPEAT_LABELS, type RepeatRule } from "@/lib/cards/repeats";
 import { UploadCancelled, sendFile } from "@/lib/cards/upload";
 import { isEnter } from "@/lib/keys";
+import type { OnBoard } from "@/lib/people/on-board";
 import type { Column, Label } from "@/server/boards";
 import type { CardFile } from "@/server/card-files";
 import type { Card, CardDetails } from "@/server/cards";
@@ -46,18 +46,21 @@ import {
   setChecklistItemDoneAction,
 } from "../../card-actions";
 import { lookUpLink } from "../../link-actions";
+import { CardComments } from "./card-comments";
+import { CardHistory } from "./card-history";
 import { CardLabels } from "./card-labels";
+import { CardWho } from "./card-who";
 
 /** Takes files dropped on the open card; set by its Files section once the card has loaded. */
 type FileDrop = RefObject<((files: File[]) => void) | null>;
 
 /**
- * A card, open: its title, column, due and start days, how it repeats, My Day and focus, notes,
- * checklist, links, files and history. Every change saves as it is made. On a wide screen it floats
+ * A card, open: its title, column, who has it, due and start days, how it repeats, My Day and focus, notes,
+ * checklist, links, files, comments and history. Every change saves as it is made. On a wide screen it floats
  * over the window's right edge (the board makes room for it); narrower, it is a sheet that rises
  * from the bottom. Esc, the close button and a click outside close it; focus stays inside.
  * Files can be dropped anywhere on it. With `readOnly` (someone who can only view the board)
- * every field is shown and none can be changed; its links and files still open.
+ * every field is shown and none can be changed; its links and files still open, and they can comment.
  */
 export function CardPanel({
   card,
@@ -69,6 +72,9 @@ export function CardPanel({
   onFocus,
   onArchive,
   labels,
+  people,
+  hasLetter,
+  canManage,
   onClose,
   readOnly = false,
 }: {
@@ -83,6 +89,12 @@ export function CardPanel({
   onArchive: () => void;
   /** The board's labels. */
   labels: Label[];
+  /** Everyone on the board. */
+  people: OnBoard[];
+  /** A letter about this card is waiting for the person; opening the card reads it. */
+  hasLetter: boolean;
+  /** The person owns the board, so may remove anyone's comment. */
+  canManage: boolean;
   onClose: () => void;
   readOnly?: boolean;
 }) {
@@ -119,20 +131,22 @@ export function CardPanel({
           </div>
           <div className={PANEL.body}>
             {card && (
-              <fieldset disabled={readOnly} className="m-0 flex min-w-0 flex-col gap-[22px] border-0 p-0">
-                <PanelBody
-                  key={card.id}
-                  card={card}
-                  columns={columns}
-                  timeZone={timeZone}
-                  myDay={myDay}
-                  onMove={onMove}
-                  onFocus={onFocus}
-                  onArchive={onArchive}
-                  labels={labels}
-                  fileDropRef={fileDropRef}
-                />
-              </fieldset>
+              <PanelBody
+                key={card.id}
+                card={card}
+                columns={columns}
+                timeZone={timeZone}
+                myDay={myDay}
+                onMove={onMove}
+                onFocus={onFocus}
+                onArchive={onArchive}
+                labels={labels}
+                people={people}
+                hasLetter={hasLetter}
+                canManage={canManage}
+                fileDropRef={fileDropRef}
+                readOnly={readOnly}
+              />
             )}
           </div>
         </Dialog.Popup>
@@ -150,7 +164,11 @@ function PanelBody({
   onFocus,
   onArchive,
   labels,
+  people,
+  hasLetter,
+  canManage,
   fileDropRef,
+  readOnly,
 }: {
   card: Card;
   columns: Column[];
@@ -160,7 +178,11 @@ function PanelBody({
   onFocus: () => void;
   onArchive: () => void;
   labels: Label[];
+  people: OnBoard[];
+  hasLetter: boolean;
+  canManage: boolean;
   fileDropRef: FileDrop;
+  readOnly: boolean;
 }) {
   const [details, setDetails] = useState<CardDetails | null>(null);
   // When the details were read: what "Today" on a file means.
@@ -181,7 +203,7 @@ function PanelBody({
     return () => {
       stale = true;
     };
-  }, [card.id, card.columnId, card.dueOn, card.startOn, card.title, card.repeats, version]);
+  }, [card.id, card.columnId, card.dueOn, card.startOn, card.title, card.repeats, card.assigneeId, version]);
 
   function save(change: () => Promise<ActionResult>) {
     startTransition(async () => {
@@ -193,150 +215,151 @@ function PanelBody({
 
   return (
     <>
-      <Dialog.Title render={<div />} className="m-0">
-        <Title title={card.title} onSave={(title) => save(() => renameCardAction(card.id, title))} />
-      </Dialog.Title>
+      <fieldset disabled={readOnly} className="m-0 flex min-w-0 flex-col gap-[22px] border-0 p-0">
+        <Dialog.Title render={<div />} className="m-0">
+          <Title title={card.title} onSave={(title) => save(() => renameCardAction(card.id, title))} />
+        </Dialog.Title>
 
-      <div className="flex flex-col gap-[18px]">
-        <div className="flex flex-col gap-2">
-          <label className={FIELD.label} htmlFor="card-column">
-            Column
-          </label>
-          <SelectBox
-            id="card-column"
-            icon={<Columns3 size={18} strokeWidth={2.2} />}
-            value={card.columnId}
-            onChange={(value) => onMove(value)}
-          >
-            {columns.map((each) => (
-              <option key={each.id} value={each.id}>
-                {each.name}
-              </option>
-            ))}
-          </SelectBox>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <div className="flex min-w-0 flex-col gap-2">
-            <label className={FIELD.label} htmlFor="card-due">
-              Due
+        <div className="flex flex-col gap-[18px]">
+          <div className="flex flex-col gap-2">
+            <label className={FIELD.label} htmlFor="card-column">
+              Column
             </label>
-            <DayField
-              id="card-due"
-              day={card.dueOn}
-              empty="No due date"
-              clearLabel="Take off the due date"
-              onPick={(day) => save(() => setCardDueAction(card.id, day))}
-            />
-          </div>
-          <div className="flex min-w-0 flex-col gap-2">
-            <label className={FIELD.label} htmlFor="card-start">
-              Starts
-            </label>
-            <DayField
-              id="card-start"
-              day={card.startOn}
-              empty="No start date"
-              clearLabel="Take off the start date"
-              onPick={(day) => save(() => setCardStartAction(card.id, day))}
-            />
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <label className={FIELD.label} htmlFor="card-repeat">
-            Repeats
-          </label>
-          <SelectBox
-            id="card-repeat"
-            icon={<Repeat size={18} strokeWidth={2.2} />}
-            value={card.repeats ?? "never"}
-            onChange={(value) => {
-              const rule = value === "never" ? null : (value as RepeatRule);
-              const days = rule === "after" ? (card.repeatDays ?? AFTER_DAYS.first) : undefined;
-              save(() => setCardRepeatAction(card.id, rule, days));
-            }}
-          >
-            <option value="never">Never</option>
-            {(Object.keys(REPEAT_LABELS) as RepeatRule[]).map((rule) => (
-              <option key={rule} value={rule}>
-                {REPEAT_LABELS[rule]}
-              </option>
-            ))}
-          </SelectBox>
-          {card.repeats === "after" && (
-            <AfterDone
-              // Shows the saved days afresh once a change has gone through.
-              key={card.repeatDays}
-              days={card.repeatDays ?? AFTER_DAYS.first}
-              comesBackOn={card.state === "done" ? card.comesBackOn : null}
-              lastDone={card.doneDays}
-              today={todayIn(new Date(), timeZone)}
-              onDays={(days) => save(() => setCardRepeatAction(card.id, "after", days))}
-            />
-          )}
-        </div>
-
-        <CardLabels cardId={card.id} labelIds={card.labelIds} labels={labels} />
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          aria-pressed={myDay.picked}
-          onClick={myDay.onToggle}
-          className={`inline-flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold whitespace-nowrap lg:pointer-fine:h-10 ${myDay.picked ? "bg-sun-soft text-sun-ink" : "bg-panel-field text-ink hover:bg-ghost-hover"}`}
-        >
-          <SunIcon />
-          {myDay.picked ? "On My Day" : "Add to My Day"}
-        </button>
-        <button
-          type="button"
-          onClick={onFocus}
-          className="inline-flex h-11 items-center gap-2 rounded-full bg-panel-field px-4 text-[13px] font-semibold whitespace-nowrap text-ink hover:bg-ghost-hover lg:pointer-fine:h-10"
-        >
-          <TimerIcon size={15} />
-          Start a 25-min focus
-        </button>
-      </div>
-
-      {details ? (
-        <>
-          <Notes notes={details.notes} onSave={(notes) => save(() => setCardNotesAction(card.id, notes))} />
-          <Checklist details={details} cardId={card.id} save={save} />
-          <Links details={details} cardId={card.id} save={save} />
-          <Files
-            files={details.files}
-            cardId={card.id}
-            timeZone={timeZone}
-            now={readAt}
-            fileDropRef={fileDropRef}
-            save={save}
-            onAdded={() => setVersion((v) => v + 1)}
-          />
-          <section className="flex flex-col gap-2">
-            <h3 className={`m-0 ${FIELD.label}`}>History</h3>
-            <ol className="m-0 flex list-none flex-col p-0">
-              {details.history.toReversed().map((entry, i) => (
-                <li key={i} className="flex items-start gap-[10px] py-[6px] text-[13px] leading-[18px] font-normal text-ink-soft">
-                  <span aria-hidden="true" className="flex h-[18px] w-[22px] flex-none items-center justify-center">
-                    <span className="size-[7px] rounded-full bg-field-line" />
-                  </span>
-                  <span className="min-w-0 flex-1">{historyText(entry)}</span>
-                  <span className="text-[12px] whitespace-nowrap text-ink-faint tabular-nums">{historyWhen(entry.at, timeZone)}</span>
-                </li>
+            <SelectBox
+              id="card-column"
+              icon={<Columns3 size={18} strokeWidth={2.2} />}
+              value={card.columnId}
+              onChange={(value) => onMove(value)}
+            >
+              {columns.map((each) => (
+                <option key={each.id} value={each.id}>
+                  {each.name}
+                </option>
               ))}
-            </ol>
-          </section>
-          <div className="flex border-t border-line pt-4">
-            <button type="button" onClick={onArchive} className={`${FIELD.ghost} -ml-[10px] flex-none whitespace-nowrap`}>
-              <Archive size={16} aria-hidden="true" />
-              Archive card
-            </button>
+            </SelectBox>
           </div>
-        </>
-      ) : (
-        <p className="text-[13px] text-ink-muted">Loading…</p>
+
+          <CardWho card={card} people={people} />
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="flex min-w-0 flex-col gap-2">
+              <label className={FIELD.label} htmlFor="card-due">
+                Due
+              </label>
+              <DayField
+                id="card-due"
+                day={card.dueOn}
+                empty="No due date"
+                clearLabel="Take off the due date"
+                onPick={(day) => save(() => setCardDueAction(card.id, day))}
+              />
+            </div>
+            <div className="flex min-w-0 flex-col gap-2">
+              <label className={FIELD.label} htmlFor="card-start">
+                Starts
+              </label>
+              <DayField
+                id="card-start"
+                day={card.startOn}
+                empty="No start date"
+                clearLabel="Take off the start date"
+                onPick={(day) => save(() => setCardStartAction(card.id, day))}
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label className={FIELD.label} htmlFor="card-repeat">
+              Repeats
+            </label>
+            <SelectBox
+              id="card-repeat"
+              icon={<Repeat size={18} strokeWidth={2.2} />}
+              value={card.repeats ?? "never"}
+              onChange={(value) => {
+                const rule = value === "never" ? null : (value as RepeatRule);
+                const days = rule === "after" ? (card.repeatDays ?? AFTER_DAYS.first) : undefined;
+                save(() => setCardRepeatAction(card.id, rule, days));
+              }}
+            >
+              <option value="never">Never</option>
+              {(Object.keys(REPEAT_LABELS) as RepeatRule[]).map((rule) => (
+                <option key={rule} value={rule}>
+                  {REPEAT_LABELS[rule]}
+                </option>
+              ))}
+            </SelectBox>
+            {card.repeats === "after" && (
+              <AfterDone
+                // Shows the saved days afresh once a change has gone through.
+                key={card.repeatDays}
+                days={card.repeatDays ?? AFTER_DAYS.first}
+                comesBackOn={card.state === "done" ? card.comesBackOn : null}
+                lastDone={card.doneDays}
+                today={todayIn(new Date(), timeZone)}
+                onDays={(days) => save(() => setCardRepeatAction(card.id, "after", days))}
+              />
+            )}
+          </div>
+
+          <CardLabels cardId={card.id} labelIds={card.labelIds} labels={labels} />
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            aria-pressed={myDay.picked}
+            onClick={myDay.onToggle}
+            className={`inline-flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold whitespace-nowrap lg:pointer-fine:h-10 ${myDay.picked ? "bg-sun-soft text-sun-ink" : "bg-panel-field text-ink hover:bg-ghost-hover"}`}
+          >
+            <SunIcon />
+            {myDay.picked ? "On My Day" : "Add to My Day"}
+          </button>
+          <button
+            type="button"
+            onClick={onFocus}
+            className="inline-flex h-11 items-center gap-2 rounded-full bg-panel-field px-4 text-[13px] font-semibold whitespace-nowrap text-ink hover:bg-ghost-hover lg:pointer-fine:h-10"
+          >
+            <TimerIcon size={15} />
+            Start a 25-min focus
+          </button>
+        </div>
+
+        {details ? (
+          <>
+            <Notes notes={details.notes} onSave={(notes) => save(() => setCardNotesAction(card.id, notes))} />
+            <Checklist details={details} cardId={card.id} save={save} />
+            <Links details={details} cardId={card.id} save={save} />
+            <Files
+              files={details.files}
+              cardId={card.id}
+              timeZone={timeZone}
+              now={readAt}
+              fileDropRef={fileDropRef}
+              save={save}
+              onAdded={() => setVersion((v) => v + 1)}
+            />
+          </>
+        ) : (
+          <p className="text-[13px] text-ink-muted">Loading…</p>
+        )}
+      </fieldset>
+      {/* Outside the fieldset: someone who can only view the board can still comment. */}
+      <CardComments
+        card={card}
+        people={people}
+        isOwner={canManage}
+        hasLetter={hasLetter}
+        timeZone={timeZone}
+      />
+      {details && <CardHistory history={details.history} people={people} timeZone={timeZone} />}
+      {!readOnly && (
+        <div className="flex border-t border-line pt-4">
+          <button type="button" onClick={onArchive} className={`${FIELD.ghost} -ml-[10px] flex-none whitespace-nowrap`}>
+            <Archive size={16} aria-hidden="true" />
+            Archive card
+          </button>
+        </div>
       )}
     </>
   );

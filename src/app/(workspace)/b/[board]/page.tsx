@@ -4,6 +4,7 @@ import { createRequestDb } from "@/lib/supabase/server";
 import { todayIn } from "@/lib/calendar/calendar";
 import { getBoard } from "@/server/boards";
 import { listMyDay } from "@/server/my-day";
+import { listCardsWithLetters } from "@/server/notifications";
 import { listBoardInvites, listBoardPeople } from "@/server/sharing";
 import { BoardView } from "./board-view";
 import type { BoardSharing } from "./share-board";
@@ -26,10 +27,11 @@ export default async function BoardPage({ params, searchParams }: PageProps<"/b/
   if (path !== `/b/${slug}`) redirect(withQuery(path, await searchParams));
 
   const today = todayIn(new Date(), board.timeZone);
-  const [myDay, { people, welcomes }, invites] = await Promise.all([
+  const [myDay, { people, welcomes }, invites, letters] = await Promise.all([
     listMyDay(db, today),
     listBoardPeople(db, board.id),
     listBoardInvites(db, board.id),
+    listCardsWithLetters(db, board.id),
   ]);
   const me = people.find((person) => person.isMe);
   // A workspace admin who isn't on the board's list owns it all the same.
@@ -40,7 +42,7 @@ export default async function BoardPage({ params, searchParams }: PageProps<"/b/
     myRole: me?.role ?? "owner",
     addedBy: welcomes[0]?.addedBy ?? null,
   };
-  return <BoardView board={board} today={today} myDay={myDay} sharing={sharing} />;
+  return <BoardView board={board} today={today} myDay={myDay} sharing={sharing} letters={letters} />;
 }
 
 function withQuery(path: string, query: Record<string, string | string[] | undefined>): string {

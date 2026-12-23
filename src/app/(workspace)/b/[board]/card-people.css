@@ -1,0 +1,24 @@
+/*
+ * A card's comments in its panel. A comment just written, or just arrived, settles in; everything
+ * else stands still.
+ */
+.cp-arrive {
+  animation: cp-arrive 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes cp-arrive {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+/* The letter by a comment that is new to this person bobs once, a pixel at a time. */
+.cp-letter {
+  animation: cp-letter 0.6s steps(4) 0.25s 1;
+}
+@keyframes cp-letter {
+  50% { transform: translateY(-4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cp-arrive,
+  .cp-letter {
+    animation: none;
+  }
+}

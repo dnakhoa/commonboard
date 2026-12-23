@@ -26,19 +26,22 @@ export function greeting(now: Date, timeZone: string, name: string | null) {
   };
 }
 
-type Groupable = { finishedAt: string | null; column: { type: ColumnType } };
+type Groupable = { finishedAt: string | null; assigneeId?: string | null; column: { type: ColumnType } };
 
 /**
  * The cards in doing and waiting columns, the first few to do (in board order), and what was
- * finished in the last seven days, newest first. Set-aside cards appear nowhere.
+ * finished in the last seven days, newest first. Set-aside cards appear nowhere. Given `me`, a card
+ * someone else is doing, or waiting on, is theirs to follow and left out; one nobody has stays.
  */
-export function todaySections<T extends Groupable>(cards: T[], now: Date) {
+export function todaySections<T extends Groupable>(cards: T[], now: Date, me?: string) {
   const of = (type: ColumnType) => cards.filter((card) => card.column.type === type);
+  const inHand = (type: ColumnType) =>
+    of(type).filter((card) => !card.assigneeId || me === undefined || card.assigneeId === me);
   const toDo = of("todo");
   const since = now.getTime() - WEEK_MS;
   return {
-    doing: of("doing"),
-    waiting: of("waiting"),
+    doing: inHand("doing"),
+    waiting: inHand("waiting"),
     upNext: toDo.slice(0, UP_NEXT),
     toDoCount: toDo.length,
     doneThisWeek: of("done")

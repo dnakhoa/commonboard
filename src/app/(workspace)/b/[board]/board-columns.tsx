@@ -34,6 +34,7 @@ import {
   pressState,
   withCardMoved,
 } from "@/lib/cards/card-moves";
+import { onBoard } from "@/lib/people/on-board";
 import type { Board, Column, Label } from "@/server/boards";
 import type { Card } from "@/server/cards";
 import {
@@ -102,17 +103,21 @@ export function BoardColumns({
   today,
   myDay,
   sharing,
+  letters,
 }: {
   board: Board;
   today: string;
   myDay: string[];
   sharing: BoardSharing;
+  /** The cards with a letter waiting for the person. */
+  letters: string[];
 }) {
   const { name, icon, colour, columns, cards, timeZone, labels } = board;
   // The owner changes the board itself; an editor its cards; a viewer only reads.
   const canEdit = sharing.myRole !== "viewer";
   const canManage = sharing.myRole === "owner";
   const query = useSearchParams();
+  const people = useMemo(() => sharing.people.map(onBoard), [sharing.people]);
   const openCardId = query.get("card");
   const chosen = chosenLabels(query.get("label"), labels);
   const mode = query.get("view") === "timeline" ? "timeline" : "board";
@@ -746,6 +751,8 @@ export function BoardColumns({
                             checklist={card.checklist}
                             labels={labelsOf(card)}
                             repeat={repeatLine(card, column.type)}
+                            who={people.find((person) => person.id === card.assigneeId)}
+                            letter={letters.includes(card.id)}
                             onCheck={
                               canEdit && card.repeats ? () => check(card) : undefined
                             }
@@ -802,6 +809,7 @@ export function BoardColumns({
               checklist={ghost.card.checklist}
               labels={labelsOf(ghost.card)}
               repeat={repeatLine(ghost.card, ghostColumn.type)}
+              who={people.find((person) => person.id === ghost.card.assigneeId)}
             />
           </div>
         </div>
@@ -820,6 +828,9 @@ export function BoardColumns({
         onFocus={() => openCard && startFocus(openCard)}
         onArchive={() => openCard && archive(openCard)}
         labels={labels}
+        people={people}
+        hasLetter={Boolean(openCard && letters.includes(openCard.id))}
+        canManage={canManage}
         onClose={() => setQuery({ card: null })}
         readOnly={!canEdit}
       />

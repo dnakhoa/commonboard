@@ -16,6 +16,7 @@ import {
   removeCardLink,
   removeChecklistItem,
   renameCard,
+  setCardAssignee,
   setCardDue,
   setCardNotes,
   setCardRepeat,
@@ -26,6 +27,8 @@ import { addCardFile, discardCardFileUpload, removeCardFile, startCardFileUpload
 import { type MyDayPart, pickForMyDay, unpickFromMyDay } from "@/server/my-day";
 import { archiveCard, finishCard, restoreCard } from "@/server/cards";
 import { addCardLabel, removeCardLabel } from "@/server/labels";
+import { addComment, type CommentThread, deleteComment, editComment, listCardComments } from "@/server/comments";
+import { markAllNotificationsRead, markNotificationRead, readLettersAbout } from "@/server/notifications";
 import type { Db } from "@/lib/supabase/db";
 import { isRefusal } from "@/lib/supabase/refusal";
 
@@ -162,4 +165,52 @@ export async function addCardLabelAction(cardId: string, label: { id: string } |
 
 export async function removeCardLabelAction(cardId: string, labelId: string) {
   return run("take the label off", (db) => removeCardLabel(db, cardId, labelId));
+}
+
+/** Gives the card to someone on its board, or to nobody. */
+export async function setCardAssigneeAction(cardId: string, personId: string | null) {
+  return run("change who has the card", (db) => setCardAssignee(db, cardId, personId));
+}
+
+/** The card's comments by thread, oldest first. */
+export async function cardCommentsAction(cardId: string): Promise<CommentThread[]> {
+  return listCardComments(await createRequestDb(), cardId);
+}
+
+/** Adds a comment to the card, or to the thread of `replyTo`, telling the people it mentions. */
+export async function addCommentAction(cardId: string, body: string, about: { replyTo?: string; mentions: string[] }) {
+  return run("add the comment", (db) => addComment(db, cardId, body, about));
+}
+
+export async function editCommentAction(commentId: string, body: string, mentions: string[]) {
+  return run("change the comment", (db) => editComment(db, commentId, body, mentions));
+}
+
+export async function deleteCommentAction(commentId: string) {
+  return run("remove the comment", (db) => deleteComment(db, commentId));
+}
+
+/**
+ * Opening a card reads the letters about it: they leave the letterbox and the card's front. Returns
+ * the comments they were about, to mark as new this once; none if they couldn't be read.
+ */
+export async function readLettersAboutAction(cardId: string): Promise<{ commentIds: string[] }> {
+  try {
+    return await readLettersAbout(await createRequestDb(), cardId);
+  } catch (error) {
+    console.error("read the letters about a card failed", error);
+    return { commentIds: [] };
+  } finally {
+    refresh();
+  }
+}
+
+/** Empties the letterbox, up to the newest letter it showed; one that came since stays. */
+export async function putLettersAwayAction(upTo: number) {
+  return run("put the letters away", (db) => markAllNotificationsRead(db, upTo));
+}
+
+/** Puts one letter away without opening its card, which has been archived. */
+export async function putLetterAwayAction(id: number) {
+  return run("put the letter away", (db) => markNotificationRead(db, id));
 }

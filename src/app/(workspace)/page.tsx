@@ -64,8 +64,8 @@ async function Today() {
     );
   }
 
-  const { boards, work, targets, timeZone, now, picks, leftOpenPicks, day } = today;
-  const sections = todaySections(work, now);
+  const { me, boards, work, targets, timeZone, now, picks, leftOpenPicks, day } = today;
+  const sections = todaySections(work, now, me);
   const more = sections.toDoCount - sections.upNext.length;
   const stillOpen = leftOpen(work, leftOpenPicks, [...picks.day, ...picks.evening]);
   // The work column's sections settle in one after another, after My Day and This evening.
@@ -213,6 +213,7 @@ async function readToday() {
   const day = todayIn(now, workspace.timeZone);
   const [picks, leftOpenPicks] = await Promise.all([listMyDayByPart(db, day), listLeftOpenPicks(db, day)]);
   return {
+    me: data.claims.sub,
     person,
     boards,
     work,

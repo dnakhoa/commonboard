@@ -84,3 +84,26 @@ export async function markAllNotificationsRead(db: Db, upTo?: number): Promise<v
   const { error } = await db.rpc("mark_all_notifications_read", { up_to: upTo });
   if (error) throw error;
 }
+
+/** The cards on a board with a letter waiting for the person: something about them, still unread. */
+export async function listCardsWithLetters(db: Db, boardId: string): Promise<string[]> {
+  const { data, error } = await db
+    .from("notifications")
+    .select("card_id")
+    .eq("board_id", boardId)
+    .is("read_at", null);
+  if (error) throw error;
+  return [...new Set(data.map((row) => row.card_id))];
+}
+
+/** Marks what's unread about a card read, and returns the comments it was about. */
+export async function readLettersAbout(db: Db, cardId: string): Promise<{ commentIds: string[] }> {
+  const { data, error } = await db
+    .from("notifications")
+    .select("id, comment_id")
+    .eq("card_id", cardId)
+    .is("read_at", null);
+  if (error) throw error;
+  await Promise.all(data.map((row) => markNotificationRead(db, row.id)));
+  return { commentIds: data.flatMap((row) => row.comment_id ?? []) };
+}
