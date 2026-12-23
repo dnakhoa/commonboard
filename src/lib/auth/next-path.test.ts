@@ -20,6 +20,12 @@ describe("where to land after signing in", () => {
     "/\\evil.example/steal",
     "javascript:alert(1)",
     "b/relative",
+    // Each of these is a path here until its dots are worked out, and then "//evil.example/steal".
+    "/.//evil.example/steal",
+    "/b/..//evil.example/steal",
+    "/%2e//evil.example/steal",
+    "/./\\evil.example/steal",
+    "/b/x/../..///evil.example/steal",
   ])("never leaves the app: %s", (raw) => {
     expect(safeNextPath(raw)).toBe("/");
   });
