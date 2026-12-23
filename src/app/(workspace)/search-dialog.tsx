@@ -165,7 +165,13 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
         return change(
           `Put “${act.card.title}” in ${act.part === "day" ? "My Day" : "This evening"}`,
           () => pickForMyDayAction(act.card.id, act.part),
+          () => backToPart(act.card),
+        );
+      case "unpick":
+        return change(
+          `Took “${act.card.title}” off ${act.card.pickedFor === "evening" ? "This evening" : "My Day"}`,
           () => unpickFromMyDayAction(act.card.id),
+          () => backToPart(act.card),
         );
       case "focus":
         return focus.start({ id: act.card.id, title: act.card.title, href: hrefOf(act.card) });
@@ -256,6 +262,11 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
   );
 }
 
+/** Puts a card back where it was in today's plan, which may be nowhere. */
+function backToPart({ id, pickedFor }: SearchCard): Promise<Outcome> {
+  return pickedFor ? pickForMyDayAction(id, pickedFor) : unpickFromMyDayAction(id);
+}
+
 /** One answer. `named` is false under a heading that already names the card. */
 function Row({ answer, named, onRun }: { answer: Answer; named: boolean; onRun: () => void }) {
   const isChange = answer.before !== "";
@@ -309,6 +320,7 @@ const PICTURES = {
 function pictureOf({ act, id }: Answer): keyof typeof PICTURES {
   if (act.does === "due") return act.day ? "due" : "no-due";
   if (act.does === "pick") return act.part;
+  if (act.does === "unpick") return act.card.pickedFor ?? "day";
   if (act.does === "go" || act.does === "move") return id in PICTURES ? (id as keyof typeof PICTURES) : "board";
   return act.does;
 }

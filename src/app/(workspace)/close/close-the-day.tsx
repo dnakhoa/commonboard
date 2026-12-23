@@ -56,8 +56,12 @@ export function CloseTheDay({
 
   async function chooseSomeday(card: OpenPick) {
     choose(card.id, "someday");
-    const ask = await somedayAskAction(card.id);
     const backToTomorrow = () => choose(card.id, "tomorrow");
+    const { reason, ask } = await answered(somedayAskAction(card.id), { ask: null });
+    if (reason) {
+      backToTomorrow();
+      toast.error(reason);
+    }
     if (ask) askAboutSomeday(ask, { onKept: backToTomorrow, onUndone: backToTomorrow });
   }
 

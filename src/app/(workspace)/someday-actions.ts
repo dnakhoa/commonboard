@@ -48,9 +48,9 @@ export async function sendToSomedayAction(cardId: string): Promise<{ reason: str
  * The Someday question for a card, or null when none is needed (its board has a set-aside column,
  * or the card is out of reach). Moves nothing: for a flow that sends the card later.
  */
-export async function somedayAskAction(cardId: string): Promise<SomedayAsk | null> {
+export async function somedayAskAction(cardId: string): Promise<{ reason: null; ask: SomedayAsk | null }> {
   const ask = await readSomedayAsk(await createRequestDb(), cardId);
-  return ask && !ask.columns.some((column) => column.type === "set_aside") ? ask : null;
+  return { reason: null, ask: ask && !ask.columns.some((column) => column.type === "set_aside") ? ask : null };
 }
 
 /** "Add a Someday column": adds it at the board's right end and moves the card; `added` is for Undo. */

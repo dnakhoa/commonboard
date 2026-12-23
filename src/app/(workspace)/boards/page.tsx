@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { todayIn } from "@/lib/calendar/calendar";
 import { createRequestDb } from "@/lib/supabase/server";
 import { listArchivedBoards, listMyBoards } from "@/server/boards";
 import { listMyWork } from "@/server/work";
@@ -23,7 +24,7 @@ export default async function BoardsPage() {
     <div className="flex w-full max-w-[720px] flex-col gap-5 px-4 pt-5 pb-10 md:px-12 md:pt-10">
       <h1 className="text-[24px] leading-[30px] font-semibold tracking-[-0.02em] md:text-[28px] md:leading-[34px]">Boards</h1>
       <BoardTiles boards={boards} work={work} />
-      <ArchivedBoards boards={archived} timeZone={workspace.timeZone} />
+      <ArchivedBoards boards={archived} timeZone={workspace.timeZone} today={todayIn(new Date(), workspace.timeZone)} />
     </div>
   );
 }

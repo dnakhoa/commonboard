@@ -57,14 +57,13 @@ export function CardTemplates({
 
   function remove(template: CardTemplate) {
     setOpenId(null);
-    save(
-      () => removeTemplateAction(template.id),
-      () =>
+    save(() => removeTemplateAction(template.id), {
+      after: () =>
         toast(`Removed the template “${template.name}”`, {
           duration: 10_000,
           action: { label: "Undo", onClick: () => save(() => saveTemplateAction(boardId, null, template)) },
         }),
-    );
+    });
   }
 
   return (

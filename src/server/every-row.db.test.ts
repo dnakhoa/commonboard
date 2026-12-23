@@ -21,7 +21,7 @@ it("reads every card when there are more than a thousand", async () => {
   const titles = (cards: { title: string }[]) => new Set(cards.map((card) => card.title)).size;
   expect(titles((await getBoard(db, board.code))!.cards)).toBe(1005);
   expect(titles(await listMyWork(db, workspace.id))).toBe(1005);
-  expect(titles((await readSearchIndex(db)).cards)).toBe(1005);
+  expect(titles((await readSearchIndex(db, "2026-12-24")).cards)).toBe(1005);
 
   // A label on this many cards is too long a list to send back as ids.
   const kept = await findCards(db, { label: "kept", limit: 500 });

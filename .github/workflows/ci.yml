@@ -30,6 +30,24 @@ jobs:
       - run: npm run typecheck
       - run: npm run test
 
+  # Branches named claude/* get no preview on Vercel (vercel.json), where each one kept about 23 MB of
+  # functions, so this is where a page that can't be built is found before it is merged.
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # The build reads no data, so the local stack's address and key from .env.example will do.
+      - run: cp .env.example .env.local
+      - run: npm run build
+      - run: node scripts/function-size.mjs
+
   database:
     name: Database tests
     runs-on: ubuntu-latest

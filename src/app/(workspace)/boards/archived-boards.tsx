@@ -5,11 +5,20 @@ import { toast } from "sonner";
 import { BoardMark } from "@/components/board-mark";
 import { answered } from "@/lib/answered";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
+import { dateIn } from "@/lib/calendar/calendar";
 import type { ArchivedBoard } from "@/server/boards";
 import { restoreBoardAction } from "../b/[board]/board-edit-actions";
 
 /** The workspace's archived boards, under the rest, each with Restore. Nothing when there are none. */
-export function ArchivedBoards({ boards, timeZone }: { boards: ArchivedBoard[]; timeZone: string }) {
+export function ArchivedBoards({
+  boards,
+  timeZone,
+  today,
+}: {
+  boards: ArchivedBoard[];
+  timeZone: string;
+  today: string;
+}) {
   const [shown, hide] = useOptimistic(boards, (current: ArchivedBoard[], id: string) =>
     current.filter((board) => board.id !== id),
   );
@@ -24,7 +33,6 @@ export function ArchivedBoards({ boards, timeZone }: { boards: ArchivedBoard[]; 
     });
   }
 
-  const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone });
   return (
     <section aria-labelledby="archived-boards" className="flex flex-col gap-1">
       <h2
@@ -46,7 +54,7 @@ export function ArchivedBoards({ boards, timeZone }: { boards: ArchivedBoard[]; 
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-[14px] leading-5 font-semibold text-ink-soft">{board.name}</span>
               <span className="mt-px text-[12px] leading-4 text-ink-muted">
-                Archived {day.format(new Date(board.archivedAt))}
+                Archived {dateIn(board.archivedAt, timeZone, today)}
               </span>
             </span>
             <button

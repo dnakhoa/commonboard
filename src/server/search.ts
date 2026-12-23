@@ -5,10 +5,12 @@
 import type { SearchIndex } from "@/lib/search/answers";
 import type { Db } from "@/lib/supabase/db";
 import { everyRow } from "./every-row";
+import { listMyDayByPart } from "./my-day";
 import { listBoardPeople } from "./sharing";
 
-export async function readSearchIndex(db: Db): Promise<SearchIndex> {
-  const [boards, cards, { people }] = await Promise.all([
+/** `today` is the workspace's day, whose My Day says which cards are picked. */
+export async function readSearchIndex(db: Db, today: string): Promise<SearchIndex> {
+  const [boards, cards, { people }, picks] = await Promise.all([
     db
       .from("boards")
       .select("id, code, name, icon, board_columns(id, name, type, position)")
@@ -26,6 +28,7 @@ export async function readSearchIndex(db: Db): Promise<SearchIndex> {
         .range(from, to),
     ),
     listBoardPeople(db),
+    listMyDayByPart(db, today),
   ]);
   if (boards.error) throw boards.error;
 
@@ -49,6 +52,7 @@ export async function readSearchIndex(db: Db): Promise<SearchIndex> {
       columnId: card.column_id,
       dueOn: card.due_on,
       assigneeId: card.assignee_id,
+      pickedFor: picks.day.includes(card.id) ? "day" : picks.evening.includes(card.id) ? "evening" : null,
     })),
   };
 }

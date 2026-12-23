@@ -165,7 +165,8 @@ export function dueLabel(
 ): { text: string; late: boolean } | null {
   if (card.dueOn !== null) {
     const late = isOverdue(card, today);
-    return { text: late ? `Was due ${shortDay(card.dueOn)}` : shortDay(card.dueOn), late };
+    const day = shortDay(card.dueOn, today);
+    return { text: late ? `Was due ${day}` : day, late };
   }
   return card.repeats ? { text: repeatText(card.repeats, card.repeatDays ?? null), late: false } : null;
 }

@@ -38,6 +38,7 @@ const card = (id: string, title: string, columnId: string, extra: Partial<Search
   columnId,
   dueOn: null,
   assigneeId: null,
+  pickedFor: null,
   ...extra,
 });
 const index: SearchIndex = {
@@ -56,6 +57,28 @@ const now = { today: "2026-12-24", boardId: "office" };
 const says = ({ before, title, after }: Answer) => [before, title, after].filter(Boolean).join(" ");
 const asked = (text: string, at: Parameters<typeof answersFor>[2] = now, from = index) => answersFor(text, from, at);
 const first = (text: string, at = now) => says(asked(text, at)[0]);
+
+describe("a card in today's plan already", () => {
+  const picked = (pickedFor: "day" | "evening") => ({
+    ...index,
+    cards: index.cards.map((each) => (each.id === "movers" ? { ...each, pickedFor } : each)),
+  });
+
+  it("can be taken off it", () => {
+    expect(says(asked("movers off my day", now, picked("day"))[0])).toBe("Take Book the movers off My Day");
+    expect(says(asked("movers off this evening", now, picked("evening"))[0])).toBe("Take Book the movers off This evening");
+  });
+
+  it("isn't taken off it by the words that put it there", () => {
+    expect(says(asked("movers my day", now, picked("day"))[0])).toBe("Put Book the movers in My Day");
+  });
+
+  it("isn't offered to go there again when nothing is typed", () => {
+    const at = { ...now, lastCardId: "movers" };
+    expect(asked("", at).map(says)).toContain("Put Book the movers in My Day");
+    expect(asked("", at, picked("evening")).map(says)).not.toContain("Put Book the movers in My Day");
+  });
+});
 
 describe("naming a card and what to do with it", () => {
   it("takes the words in any order, with or without the small ones", () => {
@@ -147,6 +170,7 @@ describe("adding", () => {
   it("can make a card of anything, on this board or the first one", () => {
     expect(adds("buy milk").map(says)).toEqual(["Add Buy milk to Office move", "Add Buy milk to Personal"]);
     expect(adds("buy milk", { today: now.today, boardId: "home" }).map(says)).toEqual(["Add Buy milk to Personal"]);
+    expect(adds("buy milk #pers").map(says)).toEqual(["Add Buy milk to Personal"]);
   });
 
   it("reads the plan words as Home's quick add does", () => {

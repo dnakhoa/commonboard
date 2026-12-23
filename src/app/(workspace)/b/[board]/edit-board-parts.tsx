@@ -1,7 +1,7 @@
 "use client";
 
-// The parts of Edit board added with archiving, column limits and labels: a column's Max field,
-// the board's labels, its archived cards, and archiving the board itself.
+// Parts of Edit board: a column's Max field and its arrows, the board's labels (and the pill a
+// label or a field's choice is edited in), its archived cards, and archiving the board itself.
 
 import { Popover } from "@base-ui/react/popover";
 import { Archive, Plus } from "lucide-react";
@@ -12,6 +12,8 @@ import { FIELD } from "@/components/drawer";
 import { trimmed, useDraft } from "@/components/use-draft";
 import { answered } from "@/lib/answered";
 import { BOARD_COLOUR_CLASSES, BOARD_COLOURS, type BoardColour } from "@/lib/boards/colours";
+import type { ListChange } from "@/lib/boards/list-change";
+import { dateIn } from "@/lib/calendar/calendar";
 import { isEnter } from "@/lib/keys";
 import type { Label } from "@/server/boards";
 import type { ArchivedCard } from "@/server/cards";
@@ -26,7 +28,11 @@ import {
   updateLabelAction,
 } from "./board-edit-actions";
 
-export type Save = (change: () => Promise<EditResult>, after?: () => void) => void;
+/**
+ * Makes a change to the board. `show` puts it on the page before it is saved (it goes back if the
+ * change is refused); `after` runs once it is saved.
+ */
+export type Save = (change: () => Promise<EditResult>, then?: { show?: () => void; after?: () => void }) => void;
 
 /** A limit as it would be saved: "" for none, a whole number from 1 to 999, or null for neither. */
 function tidyLimit(typed: string): string | null {
@@ -114,12 +120,14 @@ export function BoardLabels({
   boardId,
   labels,
   labelCounts,
+  show,
   save,
 }: {
   boardId: string;
   labels: Label[];
   /** How many cards wear each label, by label id. */
   labelCounts: Record<string, number>;
+  show: (change: ListChange<Label>) => void;
   save: Save;
 }) {
   return (
@@ -137,12 +145,16 @@ export function BoardLabels({
             pill={label}
             what="label"
             worn={labelCounts[label.id] ?? 0}
-            onSave={(name, colour) => save(() => updateLabelAction(label.id, name, colour))}
+            onSave={(name, colour) =>
+              save(() => updateLabelAction(label.id, name, colour), {
+                show: () => show({ id: label.id, set: { name, colour } }),
+              })
+            }
             onRemove={() =>
-              save(
-                () => removeLabelAction(label.id),
-                () => toast(`Removed the label “${label.name}”`),
-              )
+              save(() => removeLabelAction(label.id), {
+                show: () => show({ id: label.id, gone: true }),
+                after: () => toast(`Removed the label “${label.name}”`),
+              })
             }
           />
         ))}
@@ -288,8 +300,19 @@ export function PillEditor({
 }
 
 /** The board's archived cards, each with Restore. Read whenever Edit board opens. */
-export function ArchivedCards({ boardId, open, timeZone }: { boardId: string; open: boolean; timeZone: string }) {
+export function ArchivedCards({
+  boardId,
+  open,
+  timeZone,
+  today,
+}: {
+  boardId: string;
+  open: boolean;
+  timeZone: string;
+  today: string;
+}) {
   const [cards, setCards] = useState<ArchivedCard[] | null>(null);
+  const [failed, setFailed] = useState(false);
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
@@ -297,7 +320,7 @@ export function ArchivedCards({ boardId, open, timeZone }: { boardId: string; op
     let stale = false;
     archivedCardsAction(boardId).then(
       (found) => !stale && setCards(found),
-      () => !stale && toast.error("Couldn't load the archived cards. Close this and try again."),
+      () => !stale && setFailed(true),
     );
     return () => {
       stale = true;
@@ -314,14 +337,27 @@ export function ArchivedCards({ boardId, open, timeZone }: { boardId: string; op
     });
   }
 
-  const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone });
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-baseline gap-x-2">
         <span className={FIELD.label}>Archived cards</span>
         <span className={FIELD.hint}>Off the board, kept here.</span>
       </div>
-      {cards === null ? (
+      {failed ? (
+        <div role="alert" className="flex items-center gap-2 text-[13px]">
+          <span className="font-medium text-danger">Couldn&rsquo;t load the archived cards.</span>
+          <button
+            type="button"
+            onClick={() => {
+              setFailed(false);
+              setVersion(version + 1);
+            }}
+            className={`${FIELD.ghost} font-semibold`}
+          >
+            Try again
+          </button>
+        </div>
+      ) : cards === null ? (
         <p className={`m-0 ${FIELD.hint}`}>Loading…</p>
       ) : cards.length === 0 ? (
         <p className={`m-0 ${FIELD.hint}`}>None yet. A card&rsquo;s ⋯ menu archives it.</p>
@@ -332,7 +368,7 @@ export function ArchivedCards({ boardId, open, timeZone }: { boardId: string; op
               <div className="min-w-0 flex-1">
                 <p className="m-0 truncate text-[14px] text-ink">{card.title}</p>
                 <p className="m-0 text-[12px] leading-4 text-ink-faint">
-                  Was in {card.columnName} · archived {day.format(new Date(card.archivedAt))}
+                  Was in {card.columnName} · archived {dateIn(card.archivedAt, timeZone, today)}
                 </p>
               </div>
               <button

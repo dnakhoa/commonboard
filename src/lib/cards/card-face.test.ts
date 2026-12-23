@@ -18,6 +18,14 @@ describe("a card's face", () => {
     });
   });
 
+  it("says which year when the day is most of a year from today", () => {
+    const label = (dueOn: string) => cardFace({ ...open, dueOn }, doing, "UTC", "2026-12-24").meta?.label;
+    expect(label("2027-01-03")).toBe("Sun 3 Jan");
+    expect(label("2027-12-10")).toBe("Fri 10 Dec 2027");
+    const finished = { ...open, finishedAt: "2025-12-03T09:30:00Z" };
+    expect(cardFace(finished, done, "UTC", "2026-12-24").meta?.label).toBe("Done 3 Dec 2025");
+  });
+
   it("shows a due date as the calendar day it is, in any time zone", () => {
     const card = { ...open, dueOn: "2026-12-10" };
     expect(cardFace(card, doing, "Pacific/Auckland").meta?.label).toBe("Thu 10 Dec");

@@ -7,6 +7,7 @@
 import { boardPath, cardPath } from "@/lib/boards/board-link";
 import { type CardState, cardState, type ColumnType } from "@/lib/boards/column-types";
 import { addDays, dayNumber, shortDay, weekdayName } from "@/lib/calendar/calendar";
+import { REPEAT_LABELS } from "@/lib/cards/repeats";
 import { type Capture, parseCapture } from "@/lib/home/capture";
 
 export type SearchColumn = { id: string; name: string; type: ColumnType };
@@ -32,6 +33,8 @@ export type SearchCard = {
   columnId: string;
   dueOn: string | null;
   assigneeId: string | null;
+  /** Where the person has it in today's plan, if they do. */
+  pickedFor: PickPart | null;
 };
 
 /** Everything the person can open. */
@@ -45,6 +48,7 @@ export type Act =
   | { does: "due"; card: SearchCard; day: string | null }
   | { does: "give"; card: SearchCard; person: SearchPerson | null }
   | { does: "pick"; card: SearchCard; part: PickPart }
+  | { does: "unpick"; card: SearchCard }
   | { does: "focus"; card: SearchCard }
   | { does: "add"; columnId: string; capture: Capture };
 
@@ -235,6 +239,21 @@ function pickFor(card: SearchCard, part: PickPart): Change {
   };
 }
 
+function takeOffToday(card: SearchCard): Change {
+  return {
+    words: wordsOf("take off remove from my day this evening tonight today"),
+    answer: {
+      id: `unpick-${card.id}`,
+      group: "Do",
+      before: "Take",
+      title: card.title,
+      after: card.pickedFor === "evening" ? "off This evening" : "off My Day",
+      where: "",
+      act: { does: "unpick", card },
+    },
+  };
+}
+
 function focusOn(card: SearchCard): Change {
   return {
     words: wordsOf("start a 25 min minute minutes focus on timer pomodoro"),
@@ -308,6 +327,8 @@ function changesTo(card: SearchCard, board: SearchBoard, typed: string[], now: S
         ]
       : []),
     pickFor(card, "evening"),
+    // Under the two above, so that "movers my day" never takes it off.
+    ...(card.pickedFor ? [takeOffToday(card)] : []),
     focusOn(card),
     ...board.people.filter((person) => person.id !== card.assigneeId).map((person) => giveTo(card, person)),
     ...(card.assigneeId ? [giveTo(card, null)] : []),
@@ -329,7 +350,7 @@ function nextFor(card: SearchCard, board: SearchBoard | undefined, now: SearchNo
   return [
     ...(doing ? [moveTo(card, doing).answer] : []),
     ...(done ? [moveTo(card, done).answer] : []),
-    pickFor(card, "day").answer,
+    ...(card.pickedFor ? [] : [pickFor(card, "day").answer]),
     ...(card.dueOn === tomorrow ? [] : [dueOn(card, tomorrow, "tomorrow", "").answer]),
     focusOn(card).answer,
   ];
@@ -393,23 +414,27 @@ function pages(boards: SearchBoard[], now: SearchNow, typed: string[] = []): Ans
   ];
 }
 
-/** What was typed as a new card: on the board on the screen first, then on the person's first board. */
+/**
+ * What was typed as a new card: on the board named with #, or else on the board on the screen
+ * first, then on the person's first board.
+ */
 function newCards(text: string, boards: SearchBoard[], now: SearchNow): Answer[] {
-  const capture = parseCapture(text, now.today);
-  if (!capture.title) return [];
   const editable = boards.filter((board) => board.canEdit && board.columns.length > 0);
-  const here = editable.find((board) => board.id === now.boardId);
-  const into = [...new Set([here, editable[0]])].filter((board) => board !== undefined);
+  const capture = parseCapture(text, now.today, editable);
+  if (!capture.title) return [];
+  const on = (id: string | null | undefined) => editable.find((board) => board.id === id);
+  const named = on(capture.boardId);
+  const into = [...new Set(named ? [named] : [on(now.boardId), editable[0]])].filter((board) => board !== undefined);
   return into.map((board) => {
     const column = board.columns.find((each) => each.type === "todo") ?? board.columns[0];
     const someday = capture.someday ? board.columns.find((each) => each.type === "set_aside") : undefined;
-    const when = capture.due
-      ? `due ${shortDay(capture.due)}`
-      : capture.pickFor
-        ? capture.pickFor === "day"
-          ? "in My Day"
-          : "in This evening"
-        : "";
+    const when = [
+      capture.due && `due ${shortDay(capture.due, now.today)}`,
+      capture.repeats && REPEAT_LABELS[capture.repeats].toLowerCase(),
+      capture.pickFor && (capture.pickFor === "day" ? "in My Day" : "in This evening"),
+    ]
+      .filter(Boolean)
+      .join(", ");
     return {
       id: `add-${board.id}`,
       group: "Add",

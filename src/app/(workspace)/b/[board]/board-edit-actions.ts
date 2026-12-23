@@ -117,12 +117,7 @@ export async function restoreBoardAction(boardId: string) {
   return run("restore the board", (db) => restoreBoard(db, boardId));
 }
 
-/** The board's archived cards, for Edit board; empty when they can't be read. */
+/** The board's archived cards, for Edit board. */
 export async function archivedCardsAction(boardId: string): Promise<ArchivedCard[]> {
-  try {
-    return await listArchivedCards(await createRequestDb(), boardId);
-  } catch (error) {
-    console.error("reading archived cards failed", error);
-    return [];
-  }
+  return listArchivedCards(await createRequestDb(), boardId);
 }
