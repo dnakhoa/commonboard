@@ -13,7 +13,7 @@ describe("repeating cards", () => {
   });
 
   it("shows two weeks of days: done, missed, not due, and today", () => {
-    const dots = repeatDots("weekdays", ["2026-12-07", "2026-12-08"], today, "2026-11-01", false);
+    const dots = repeatDots("weekdays", ["2026-12-07", "2026-12-08"], today, { made: "2026-11-01", due: null }, false);
     expect(dots).toHaveLength(14);
     expect(dots[0].day).toBe("2026-11-26");
     expect(dots.slice(-5).map((dot) => dot.kind)).toEqual(["off", "off", "done", "done", "now"]);
@@ -22,8 +22,20 @@ describe("repeating cards", () => {
   });
 
   it("counts nothing as missed before the card was made", () => {
-    const dots = repeatDots("daily", [], today, "2026-12-08", true);
+    const dots = repeatDots("daily", [], today, { made: "2026-12-08", due: null }, true);
     expect(dots.slice(-3).map((dot) => dot.kind)).toEqual(["off", "miss", "done"]);
+  });
+
+  it("holds a weekly card to the weekday it is due, not the one it was made on", () => {
+    // Made on Thursday 19 November, due on Fridays.
+    const card = { made: "2026-11-19", due: "2026-12-11" };
+    const missed = (doneDays: string[]) =>
+      repeatDots("weekly", doneDays, today, card, false)
+        .filter((dot) => dot.kind === "miss")
+        .map((dot) => dot.day);
+    expect(missed([])).toEqual(["2026-11-27", "2026-12-04"]);
+    expect(missed(["2026-12-04"])).toEqual(["2026-11-27"]);
+    expect(missed(["2026-12-03"])).toEqual(["2026-11-27"]); // a day early is not a miss
   });
 
   it("says when a done card comes back", () => {

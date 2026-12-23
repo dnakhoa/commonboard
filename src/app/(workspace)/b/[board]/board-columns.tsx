@@ -286,7 +286,7 @@ export function BoardColumns({
   ): RepeatLine | null {
     if (!card.repeats) return null;
     const done = columnType === "done";
-    const created = todayIn(new Date(card.createdAt), timeZone);
+    const made = todayIn(new Date(card.createdAt), timeZone);
     return {
       label:
         done && card.comesBackOn
@@ -296,7 +296,7 @@ export function BoardColumns({
       dots:
         card.repeats === "after"
           ? null
-          : repeatDots(card.repeats, card.doneDays, today, created, done),
+          : repeatDots(card.repeats, card.doneDays, today, { made, due: card.dueOn }, done),
     };
   }
 
