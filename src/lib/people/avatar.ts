@@ -1,7 +1,11 @@
 // A person's round face on a shared board: one capital letter on a colour picked from their id,
-// so the same person wears the same colour everywhere. White text reads on each (WCAG AA).
+// so the same person wears the same colour everywhere, and few enough people share one that a small
+// team can be told apart. White text reads on each (WCAG AA).
 
-const COLOURS = ["#3c5163", "#a24f47", "#3b745a", "#6b549b", "#8f5b1f", "#33698f"];
+const COLOURS = [
+  "#3c5163", "#a24f47", "#3b745a", "#6b549b", "#8f5b1f", "#33698f",
+  "#9a4470", "#4f6b2a", "#1f7078", "#7a4a2e", "#5a5f9e", "#6d5a6e",
+];
 
 export function avatarColour(id: string): string {
   let hash = 0;

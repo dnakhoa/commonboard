@@ -74,7 +74,7 @@ export function CardWho({ card, people }: { card: { id: string; title: string; a
                     key={person?.id ?? NOBODY}
                     value={person?.id ?? NOBODY}
                     label={person?.name ?? "Nobody"}
-                    className="flex h-9 w-full cursor-pointer items-center gap-[10px] rounded-lg px-[10px] text-[14px] outline-none select-none data-[highlighted]:bg-soft pointer-coarse:h-11"
+                    className="flex h-9 w-full cursor-pointer items-center gap-[10px] rounded-lg px-[10px] text-[14px] outline-none select-none focus-visible:shadow-none data-[highlighted]:bg-soft pointer-coarse:h-11"
                   >
                     <WhoFace person={person ?? undefined} size={22} />
                     <Select.ItemText className="min-w-0 flex-1 truncate">{person ? fullName(person) : "Nobody"}</Select.ItemText>
