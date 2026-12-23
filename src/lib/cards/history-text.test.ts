@@ -11,6 +11,9 @@ describe("a card's history, in words", () => {
       "Moved from To do to Doing",
     );
     expect(historyText(entry({ event: "move_undone", toColumn: "To do" }))).toBe("Move undone: back in To do");
+    expect(historyText(entry({ event: "moved_board", field: "board", oldValue: "Ideas", newValue: "Launch", toColumn: "Doing" }))).toBe(
+      "Moved here from Ideas, to Doing",
+    );
   });
 
   it("says what changed", () => {

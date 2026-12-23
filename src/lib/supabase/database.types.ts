@@ -1015,6 +1015,44 @@ export type Database = {
         }
         Relationships: []
       }
+      saved_views: {
+        Row: {
+          board_id: string
+          created_at: string
+          id: string
+          is_shared: boolean
+          name: string
+          person_id: string
+          query: string
+        }
+        Insert: {
+          board_id: string
+          created_at?: string
+          id?: string
+          is_shared?: boolean
+          name: string
+          person_id: string
+          query?: string
+        }
+        Update: {
+          board_id?: string
+          created_at?: string
+          id?: string
+          is_shared?: boolean
+          name?: string
+          person_id?: string
+          query?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_views_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       workspace_members: {
         Row: {
           created_at: string
@@ -1263,6 +1301,10 @@ export type Database = {
         Returns: undefined
       }
       ensure_my_workspace: { Args: never; Returns: string }
+      import_cards: {
+        Args: { new_cards: Json; target_board: string }
+        Returns: string[]
+      }
       log_focus: {
         Args: { focus_minutes: number; target_card: string }
         Returns: undefined
@@ -1282,6 +1324,19 @@ export type Database = {
           target_column: string
         }
         Returns: number
+      }
+      move_card_to_board: {
+        Args: { target_board: string; target_card: string }
+        Returns: {
+          board_code: string
+          card_number: number
+          column_id: string
+          column_matched: boolean
+          column_name: string
+          left_assignee: string
+          left_fields: Json
+          left_labels: string[]
+        }[]
       }
       move_column: {
         Args: { before_column?: string; target_column: string }
@@ -1363,6 +1418,7 @@ export type Database = {
         Returns: undefined
       }
       remove_label: { Args: { target_label: string }; Returns: undefined }
+      remove_view: { Args: { target_view: string }; Returns: undefined }
       rename_card: {
         Args: { card_title: string; target_card: string }
         Returns: undefined
@@ -1374,6 +1430,15 @@ export type Database = {
       reopen_day: { Args: { closing_day: string }; Returns: undefined }
       restore_board: { Args: { target_board: string }; Returns: undefined }
       restore_card: { Args: { target_card: string }; Returns: undefined }
+      save_view: {
+        Args: {
+          shared?: boolean
+          target_board: string
+          view_name: string
+          view_query: string
+        }
+        Returns: string
+      }
       send_to_someday: {
         Args: { target_card: string }
         Returns: {
@@ -1515,6 +1580,25 @@ export type Database = {
         }
         Returns: undefined
       }
+      update_view: {
+        Args: {
+          shared: boolean
+          target_view: string
+          view_name: string
+          view_query: string
+        }
+        Returns: undefined
+      }
+      views_on_board: {
+        Args: { target_board: string }
+        Returns: {
+          id: string
+          is_mine: boolean
+          is_shared: boolean
+          name: string
+          query: string
+        }[]
+      }
     }
     Enums: {
       board_colour: "lavender" | "mint" | "peach" | "lime" | "sky" | "rose"
@@ -1527,6 +1611,7 @@ export type Database = {
         | "archived"
         | "restored"
         | "focused"
+        | "moved_board"
       card_repeat: "daily" | "weekdays" | "weekly" | "after"
       column_type: "todo" | "doing" | "waiting" | "done" | "set_aside"
       day_feeling: "calm" | "good" | "tired" | "meh" | "stressed"
@@ -1678,6 +1763,7 @@ export const Constants = {
         "archived",
         "restored",
         "focused",
+        "moved_board",
       ],
       card_repeat: ["daily", "weekdays", "weekly", "after"],
       column_type: ["todo", "doing", "waiting", "done", "set_aside"],

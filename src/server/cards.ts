@@ -143,6 +143,52 @@ export async function duplicateCard(db: Db, cardId: string): Promise<Card> {
   return readCard(db, id);
 }
 
+export type MovedToBoard = {
+  boardCode: string;
+  columnId: string;
+  columnName: string;
+  /** The card's number on its new board. */
+  number: number;
+  /**
+   * False when the new board has no column of the card's type, so the card went to its first to-do
+   * column (or its leftmost) instead.
+   */
+  columnMatched: boolean;
+  /** What could not come along, to tell the person. All empty when everything did. */
+  leftBehind: {
+    /** The names of labels the new board doesn't have. */
+    labels: string[];
+    /** Custom fields the new board doesn't have by that name and type, or whose value it can't take. */
+    fields: { name: string; value: string }[];
+    /** The name of the assignee, who isn't on the new board, or null. */
+    assignee: string | null;
+  };
+};
+
+/**
+ * Moves a card to another board the person can edit, to the foot of the column of the same type (by
+ * the same name if there is one). It keeps its notes, checklist, links, files, comments, days and
+ * history. Labels are matched by name, custom fields by name and type. Throws a card or board out of
+ * reach (P0002), a board the person can only view or an archived one (55000), or the card's own
+ * board (22023). A move between boards has no undo: move it back.
+ */
+export async function moveCardToBoard(db: Db, cardId: string, boardId: string): Promise<MovedToBoard> {
+  const { data, error } = await db.rpc("move_card_to_board", { target_card: cardId, target_board: boardId }).single();
+  if (error) throw error;
+  return {
+    boardCode: data.board_code,
+    columnId: data.column_id,
+    columnName: data.column_name,
+    number: data.card_number,
+    columnMatched: data.column_matched,
+    leftBehind: {
+      labels: data.left_labels,
+      fields: data.left_fields as { name: string; value: string }[],
+      assignee: data.left_assignee,
+    },
+  };
+}
+
 /**
  * Moves a card to another column, or to another place in its own, in one step. Returns the
  * id of the move, for `undoLastMove`: null for a reorder within the card's column (only a change
@@ -208,7 +254,7 @@ export type CardHistoryEntry = {
   /**
    * For a change of field or a focus: which field ("due_on", "start_on", "title", "assignee",
    * "minutes", "custom"). An assignee's values are the person's name as it was then, null for
-   * nobody.
+   * nobody. For a move to another board: "board", with the boards' names.
    */
   field: string | null;
   /** For a custom field: its name as it was then. Its values are as a person reads them. */

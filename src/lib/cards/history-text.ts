@@ -3,7 +3,7 @@
 import { shortDay } from "@/lib/calendar/calendar";
 
 export type HistoryEntry = {
-  event: "created" | "moved" | "field_changed" | "archived" | "restored" | "move_undone" | "focused";
+  event: "created" | "moved" | "field_changed" | "archived" | "restored" | "move_undone" | "moved_board" | "focused";
   fromColumn: string | null;
   toColumn: string | null;
   field: string | null;
@@ -22,6 +22,8 @@ export function historyText(entry: HistoryEntry): string {
       return `Moved from ${entry.fromColumn ?? "another column"} to ${entry.toColumn ?? "another column"}`;
     case "move_undone":
       return `Move undone: back in ${entry.toColumn ?? "its column"}`;
+    case "moved_board":
+      return `Moved here from ${entry.oldValue ?? "another board"}, to ${entry.toColumn ?? "another column"}`;
     case "archived":
       return "Archived";
     case "restored":

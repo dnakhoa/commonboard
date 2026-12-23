@@ -41,6 +41,7 @@ done carefully underneath: how a card moves, what counts as done, and what the b
   them go.
 - Cards that come back a set number of days after you finish them.
 - Search across cards and boards, and a few keyboard shortcuts.
+- An open page keeps up by itself with what other people, your other screens and agents change.
 - Sharing a board by email. People can edit it or only view it, see only that board, and can
   leave it. Its maker changes its columns and decides who's on it.
 - A phone layout.
