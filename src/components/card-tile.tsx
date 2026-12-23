@@ -8,6 +8,7 @@ import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { MENU_ITEM, MENU_LABEL, MENU_POPUP } from "@/components/ui/styles";
 import { BOARD_COLOUR_CLASSES, type BoardColour } from "@/lib/boards/colours";
 import { COLUMN_TYPES, type ColumnType } from "@/lib/boards/column-types";
+import type { FieldFact } from "@/lib/boards/fields";
 import type { CardFace } from "@/lib/cards/card-face";
 import type { RepeatDot } from "@/lib/cards/repeats";
 import type { OnBoard } from "@/lib/people/on-board";
@@ -53,6 +54,7 @@ export function CardTile({
   onSelect,
   foot,
   labels,
+  facts,
   who,
   letter = false,
   sun,
@@ -98,6 +100,8 @@ export function CardTile({
   foot?: React.ReactNode;
   /** The board labels the card wears, shown after its due date. */
   labels?: { id: string; name: string; colour: BoardColour }[];
+  /** What the board's custom fields say about the card, in a few words each. */
+  facts?: FieldFact[];
   /** Who has the card: their face, at the end of its details. */
   who?: OnBoard;
   /** A letter about the card is waiting for the person looking. */
@@ -177,7 +181,7 @@ export function CardTile({
         </h3>
       </div>
 
-      {(showDoneLabel || metaLine || where || focusing || checklist || repeat || who || letter || (labels?.length ?? 0) > 0) && (
+      {(showDoneLabel || metaLine || where || focusing || checklist || repeat || who || letter || (labels?.length ?? 0) > 0 || (facts?.length ?? 0) > 0) && (
         <div
           className={`flex flex-wrap items-center text-[12px] leading-4 font-medium text-ink-muted ${board ? "gap-[6px]" : "gap-x-[10px] gap-y-1"}`}
         >
@@ -207,6 +211,19 @@ export function CardTile({
             >
               <span className="sr-only">Label: </span>
               <span className="truncate">{label.name}</span>
+            </span>
+          ))}
+          {facts?.map((fact) => (
+            <span
+              key={fact.id}
+              title={fact.hidden ? `${fact.hidden}: ${fact.text}` : fact.text}
+              className={`inline-flex max-w-full items-center gap-[6px] tabular-nums ${pill} ${board ? "bg-soft text-ink-soft" : ""}`}
+            >
+              {fact.colour && (
+                <span aria-hidden="true" className={`size-2 flex-none rounded-full ${BOARD_COLOUR_CLASSES[fact.colour].mark}`} />
+              )}
+              {fact.hidden && <span className="sr-only">{fact.hidden}: </span>}
+              <span className="truncate">{fact.text}</span>
             </span>
           ))}
           {checklist && (

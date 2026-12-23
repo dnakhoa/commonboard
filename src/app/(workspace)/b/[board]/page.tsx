@@ -5,8 +5,9 @@ import { todayIn } from "@/lib/calendar/calendar";
 import { getBoard } from "@/server/boards";
 import { listMyDay } from "@/server/my-day";
 import { listCardsWithLetters } from "@/server/notifications";
+import { listSavedViews } from "@/server/saved-views";
 import { listBoardInvites, listBoardPeople } from "@/server/sharing";
-import { BoardView } from "./board-view";
+import { BoardColumns } from "./board-columns";
 import type { BoardSharing } from "./share-board";
 
 // One board, found by the code at the end of its link. A board that doesn't exist and one the
@@ -27,11 +28,12 @@ export default async function BoardPage({ params, searchParams }: PageProps<"/b/
   if (path !== `/b/${slug}`) redirect(withQuery(path, await searchParams));
 
   const today = todayIn(new Date(), board.timeZone);
-  const [myDay, { people, welcomes }, invites, letters] = await Promise.all([
+  const [myDay, { people, welcomes }, invites, letters, views] = await Promise.all([
     listMyDay(db, today),
     listBoardPeople(db, board.id),
     listBoardInvites(db, board.id),
     listCardsWithLetters(db, board.id),
+    listSavedViews(db, board.id),
   ]);
   const me = people.find((person) => person.isMe);
   // A workspace admin who isn't on the board's list owns it all the same.
@@ -42,7 +44,7 @@ export default async function BoardPage({ params, searchParams }: PageProps<"/b/
     myRole: me?.role ?? "owner",
     addedBy: welcomes[0]?.addedBy ?? null,
   };
-  return <BoardView board={board} today={today} myDay={myDay} sharing={sharing} letters={letters} />;
+  return <BoardColumns board={board} today={today} myDay={myDay} sharing={sharing} letters={letters} views={views} />;
 }
 
 function withQuery(path: string, query: Record<string, string | string[] | undefined>): string {

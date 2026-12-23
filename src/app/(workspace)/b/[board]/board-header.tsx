@@ -1,12 +1,11 @@
 "use client";
 
-import { Menu } from "@base-ui/react/menu";
-import { CalendarRange, Check, LayoutGrid, ListFilter, Plus, Settings2 } from "lucide-react";
-import { MENU_ITEM, MENU_LABEL, MENU_POPUP } from "@/components/ui/styles";
+import { CalendarRange, LayoutGrid, Plus, Settings2 } from "lucide-react";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
-import type { Board, Label } from "@/server/boards";
-import type { Card } from "@/server/cards";
+import type { Board } from "@/server/boards";
+import type { SavedView } from "@/server/saved-views";
 import { type BoardSharing, ShareButton } from "./share-board";
+import { type Look, ViewMenu } from "./view-menu";
 
 export type BoardMode = "board" | "timeline";
 
@@ -18,8 +17,7 @@ const WORDS_MIDDLE = "@max-[900px]:sr-only";
 const WORDS_FIRST = "@max-[1000px]:sr-only";
 // A phone always shows the names of its two views.
 const VIEW_WORDS = "md:@max-[820px]:sr-only";
-// With labels the header has a filter too. A phone under 412 px then has no room for the view
-// buttons' icons beside their words.
+// A phone under 412 px has no room for these two buttons' icons beside their words.
 const NARROW_VIEW_BUTTON = "max-[411px]:px-2 max-[411px]:[&>svg]:hidden";
 
 /** The board's name and what can be done with the whole of it. On a phone the top bar has the name. */
@@ -28,24 +26,27 @@ export function BoardHeader({
   sharing,
   mode,
   onMode,
-  chosen,
-  onLabels,
+  look,
+  views,
+  onLook,
   onEdit,
   onNewCard,
 }: {
-  board: Pick<Board, "name" | "icon" | "colour" | "labels" | "cards">;
+  board: Pick<Board, "id" | "name" | "icon" | "colour" | "labels" | "fields" | "cards">;
   sharing: BoardSharing;
   mode: BoardMode;
   onMode: (mode: BoardMode) => void;
-  /** The labels the board is filtered by. */
-  chosen: Label[];
-  onLabels: (chosen: Label[]) => void;
+  /** What shows of the board, and how it is grouped and sorted. */
+  look: Look;
+  /** The views the person can choose by name. */
+  views: SavedView[];
+  onLook: (changes: Record<string, string | null>) => void;
   /** Left out for someone who can't change the board itself. */
   onEdit?: () => void;
   /** Left out where cards can't be added. */
   onNewCard?: () => void;
 }) {
-  const { name, icon, colour, labels, cards } = board;
+  const { id, name, icon, colour, labels, fields, cards } = board;
   return (
     <div className="@container">
       <header className="flex items-center gap-2 px-4 pt-4 md:gap-[10px] md:px-8 md:pt-7">
@@ -74,7 +75,7 @@ export function BoardHeader({
               aria-pressed={mode === each}
               title={each === "board" ? "Board" : "Timeline"}
               onClick={() => onMode(each)}
-              className={`flex h-11 items-center gap-[6px] rounded-[10px] px-3 text-[13px] font-semibold md:pointer-fine:h-[34px] ${labels.length > 0 ? NARROW_VIEW_BUTTON : ""} ${mode === each ? "bg-surface text-ink shadow-segment-on" : "text-ink-muted hover:text-ink"}`}
+              className={`flex h-11 items-center gap-[6px] rounded-[10px] px-3 text-[13px] font-semibold md:pointer-fine:h-[34px] ${NARROW_VIEW_BUTTON} ${mode === each ? "bg-surface text-ink shadow-segment-on" : "text-ink-muted hover:text-ink"}`}
             >
               {each === "board" ? (
                 <LayoutGrid size={15} strokeWidth={2} aria-hidden="true" />
@@ -85,10 +86,19 @@ export function BoardHeader({
             </button>
           ))}
         </div>
-        {labels.length > 0 && <LabelFilter labels={labels} cards={cards} chosen={chosen} onChange={onLabels} />}
-        <span className={`flex ${labels.length > 0 ? "" : "ml-auto md:ml-0"}`}>
-          <ShareButton sharing={sharing} boardName={name} />
-        </span>
+        <ViewMenu
+          boardId={id}
+          labels={labels}
+          cards={cards}
+          fields={fields}
+          look={look}
+          saved={views}
+          isTimeline={mode === "timeline"}
+          onChange={onLook}
+          className="ml-auto flex h-11 min-w-11 flex-none items-center justify-center gap-2 rounded-[13px] px-3 text-[13px] font-semibold shadow-[inset_0_0_0_1px_var(--color-line)] md:ml-0 md:pointer-fine:h-10 md:pointer-fine:min-w-10"
+          wordsClassName={`max-md:sr-only ${WORDS_MIDDLE}`}
+        />
+        <ShareButton sharing={sharing} boardName={name} />
         {onEdit && (
           <button
             type="button"
@@ -112,87 +122,5 @@ export function BoardHeader({
         )}
       </header>
     </div>
-  );
-}
-
-/**
- * The Filter button: shows only the cards wearing any of the ticked labels. The choice lives in
- * the board's link. On a phone it's just the icon.
- */
-function LabelFilter({
-  labels,
-  cards,
-  chosen,
-  onChange,
-}: {
-  labels: Label[];
-  cards: Card[];
-  chosen: Label[];
-  onChange: (chosen: Label[]) => void;
-}) {
-  const active = chosen.length > 0;
-  return (
-    <Menu.Root>
-      <Menu.Trigger
-        aria-label={active ? `Filter: ${chosen.map((label) => label.name).join(", ")}` : "Filter by label"}
-        title="Filter by label"
-        className={`ml-auto flex h-11 min-w-11 flex-none items-center justify-center gap-2 rounded-[13px] px-3 text-[13px] font-semibold shadow-[inset_0_0_0_1px_var(--color-line)] md:ml-0 md:pointer-fine:h-10 md:pointer-fine:min-w-10 ${active ? "bg-accent-soft text-accent-ink" : "bg-surface/70 text-ink hover:bg-surface"}`}
-      >
-        <ListFilter size={16} aria-hidden="true" />
-        <span className={`max-md:sr-only ${WORDS_MIDDLE}`}>Filter</span>
-        {active && (
-          <span className="rounded-full bg-accent px-[6px] text-[11px] leading-4 text-on-accent tabular-nums">
-            {chosen.length}
-          </span>
-        )}
-      </Menu.Trigger>
-      <Menu.Portal>
-        <Menu.Positioner side="bottom" align="end" sideOffset={6} collisionPadding={8} className="z-50 outline-none">
-          <Menu.Popup className={`${MENU_POPUP} w-[248px]`}>
-            <Menu.Group>
-              <Menu.GroupLabel className={MENU_LABEL}>Show cards labelled</Menu.GroupLabel>
-              {labels.map((label) => {
-                const on = chosen.some((each) => each.id === label.id);
-                const count = cards.filter((card) => card.labelIds.includes(label.id)).length;
-                return (
-                  <Menu.CheckboxItem
-                    key={label.id}
-                    checked={on}
-                    closeOnClick={false}
-                    onCheckedChange={(checked) =>
-                      onChange(labels.filter((each) => (each.id === label.id ? checked : chosen.includes(each))))
-                    }
-                    className={`${MENU_ITEM} pointer-coarse:h-11`}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`flex size-4 flex-none items-center justify-center rounded-[5px] border ${on ? "border-accent bg-accent text-on-accent" : "border-field-line bg-surface"}`}
-                    >
-                      <Menu.CheckboxItemIndicator>
-                        <Check size={12} strokeWidth={3} />
-                      </Menu.CheckboxItemIndicator>
-                    </span>
-                    <span
-                      className={`min-w-0 truncate rounded-full px-2 text-[13px] leading-6 font-medium ${BOARD_COLOUR_CLASSES[label.colour].fill} ${BOARD_COLOUR_CLASSES[label.colour].ink}`}
-                    >
-                      {label.name}
-                    </span>
-                    <span className="ml-auto text-[12px] text-ink-faint tabular-nums">{count}</span>
-                  </Menu.CheckboxItem>
-                );
-              })}
-            </Menu.Group>
-            {active && (
-              <>
-                <Menu.Separator className="mx-[6px] my-[6px] h-px bg-line" />
-                <Menu.Item className={`${MENU_ITEM} pointer-coarse:h-11`} onClick={() => onChange([])}>
-                  Show all cards
-                </Menu.Item>
-              </>
-            )}
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
-    </Menu.Root>
   );
 }

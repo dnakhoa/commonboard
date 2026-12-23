@@ -12,9 +12,11 @@ import {
   listLatestChanges,
   moveCard,
   restoreCard,
+  setCardAssignee,
   setCardDue,
   undoLastMove,
 } from "@/server/cards";
+import { setCardField } from "@/server/fields";
 import { addCardLabel, removeCardLabel } from "@/server/labels";
 
 export type QuickAddResult = { reason: string | null };
@@ -82,6 +84,15 @@ export async function labelCardsAction(cardIds: string[], labelId: string, on: b
 export async function dueCardsAction(days: { cardId: string; day: string | null }[]) {
   const dayOf = new Map(days.map(({ cardId, day }) => [cardId, day]));
   return forEachCard("change", [...dayOf.keys()], (db, cardId) => setCardDue(db, cardId, dayOf.get(cardId) ?? null));
+}
+
+/** Puts cards under a group: gives each a value for the field, or with no field, someone who has it. */
+export async function groupCardsAction(fieldId: string | null, groups: { cardId: string; group: string }[]) {
+  const groupOf = new Map(groups.map(({ cardId, group }) => [cardId, group || null]));
+  return forEachCard("change", [...groupOf.keys()], (db, cardId) => {
+    const group = groupOf.get(cardId) ?? null;
+    return fieldId ? setCardField(db, cardId, fieldId, group) : setCardAssignee(db, cardId, group);
+  });
 }
 
 export async function archiveCardsAction(cardIds: string[]) {

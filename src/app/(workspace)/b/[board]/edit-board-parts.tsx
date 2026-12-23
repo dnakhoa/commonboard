@@ -26,7 +26,7 @@ import {
   updateLabelAction,
 } from "./board-edit-actions";
 
-type Save = (change: () => Promise<EditResult>, after?: () => void) => void;
+export type Save = (change: () => Promise<EditResult>, after?: () => void) => void;
 
 /** A limit as it would be saved: "" for none, a whole number from 1 to 999, or null for neither. */
 function tidyLimit(typed: string): string | null {
@@ -34,6 +34,30 @@ function tidyLimit(typed: string): string | null {
   if (clean === "") return "";
   const value = Number(clean);
   return Number.isInteger(value) && value >= 1 && value <= 999 ? String(value) : null;
+}
+
+export function ReorderButton({
+  disabled,
+  label,
+  onClick,
+  children,
+}: {
+  disabled: boolean;
+  label: string;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-disabled={disabled}
+      onClick={() => !disabled && onClick()}
+      className="flex h-11 w-9 items-center justify-center rounded-md text-ink-muted hover:bg-ghost-hover hover:text-ink aria-disabled:cursor-default aria-disabled:opacity-35 aria-disabled:hover:bg-transparent md:pointer-fine:h-[18px] md:pointer-fine:w-7"
+    >
+      {children}
+    </button>
+  );
 }
 
 /**
@@ -98,8 +122,40 @@ export function BoardLabels({
   labelCounts: Record<string, number>;
   save: Save;
 }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-baseline gap-x-2">
+        <span className={FIELD.label} id="board-labels">
+          Labels
+        </span>
+        <span className={FIELD.hint}>Cards wear them, and View can show just the cards that do.</span>
+      </div>
+      <div role="group" aria-labelledby="board-labels" className="flex flex-wrap items-center gap-2">
+        {labels.map((label) => (
+          <PillEditor
+            key={label.id}
+            pill={label}
+            what="label"
+            worn={labelCounts[label.id] ?? 0}
+            onSave={(name, colour) => save(() => updateLabelAction(label.id, name, colour))}
+            onRemove={() =>
+              save(
+                () => removeLabelAction(label.id),
+                () => toast(`Removed the label “${label.name}”`),
+              )
+            }
+          />
+        ))}
+        <AddPill what="label" onAdd={(name) => save(() => addLabelAction(boardId, name))} />
+      </div>
+    </div>
+  );
+}
+
+/** "Add a label", or a choice: a button that turns into a field for its name. */
+export function AddPill({ what, onAdd }: { what: string; onAdd: (name: string) => void }) {
   const [adding, setAdding] = useState(false);
-  const { draft, setDraft, commit } = useDraft("", (name) => save(() => addLabelAction(boardId, name)), trimmed);
+  const { draft, setDraft, commit } = useDraft("", onAdd, trimmed);
 
   function add() {
     commit();
@@ -107,83 +163,84 @@ export function BoardLabels({
     setAdding(false);
   }
 
-  return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-baseline gap-x-2">
-        <span className={FIELD.label} id="board-labels">
-          Labels
-        </span>
-        <span className={FIELD.hint}>Cards wear them, and Filter shows the cards that do.</span>
-      </div>
-      <div role="group" aria-labelledby="board-labels" className="flex flex-wrap items-center gap-2">
-        {labels.map((label) => (
-          <LabelEditor key={label.id} label={label} worn={labelCounts[label.id] ?? 0} save={save} />
-        ))}
-        {adding ? (
-          <input
-            autoFocus
-            aria-label="New label's name"
-            placeholder="Label name"
-            value={draft}
-            maxLength={40}
-            onChange={(event) => setDraft(event.target.value)}
-            onBlur={add}
-            onKeyDown={(event) => {
-              if (isEnter(event)) event.currentTarget.blur();
-              if (event.key === "Escape") {
-                event.stopPropagation();
-                setDraft("");
-                setAdding(false);
-              }
-            }}
-            className="h-11 w-[160px] rounded-full border border-accent bg-surface px-3 text-[16px] text-ink shadow-[0_0_0_3px_var(--color-accent-ring)] outline-none md:h-9 md:text-[13px]"
-          />
-        ) : (
-          <button
-            type="button"
-            onClick={() => setAdding(true)}
-            className="inline-flex h-11 items-center gap-[6px] rounded-full border border-dashed border-field-line px-3 text-[13px] font-medium text-ink-muted hover:bg-ghost-hover hover:text-ink md:h-9"
-          >
-            <Plus size={14} strokeWidth={2.4} aria-hidden="true" />
-            Add a label
-          </button>
-        )}
-      </div>
-    </div>
+  return adding ? (
+    <input
+      autoFocus
+      aria-label={`New ${what}’s name`}
+      placeholder={`${what.charAt(0).toUpperCase()}${what.slice(1)} name`}
+      value={draft}
+      maxLength={40}
+      onChange={(event) => setDraft(event.target.value)}
+      onBlur={add}
+      onKeyDown={(event) => {
+        if (isEnter(event)) event.currentTarget.blur();
+        if (event.key === "Escape") {
+          event.stopPropagation();
+          setDraft("");
+          setAdding(false);
+        }
+      }}
+      className="h-11 w-[160px] rounded-full border border-accent bg-surface px-3 text-[16px] text-ink shadow-[0_0_0_3px_var(--color-accent-ring)] outline-none md:h-9 md:text-[13px]"
+    />
+  ) : (
+    <button
+      type="button"
+      onClick={() => setAdding(true)}
+      className="inline-flex h-11 items-center gap-[6px] rounded-full border border-dashed border-field-line px-3 text-[13px] font-medium text-ink-muted hover:bg-ghost-hover hover:text-ink md:h-9"
+    >
+      <Plus size={14} strokeWidth={2.4} aria-hidden="true" />
+      Add a {what}
+    </button>
   );
 }
 
-function LabelEditor({ label, worn, save }: { label: Label; worn: number; save: Save }) {
-  const [name, setName] = useState(label.name);
+/** A label, or a field's choice: opens a small editor for its name and colour, and to remove it. */
+export function PillEditor({
+  pill,
+  what,
+  worn,
+  onSave,
+  onRemove,
+}: {
+  pill: { id: string; name: string; colour: BoardColour };
+  /** "label" or "choice". */
+  what: string;
+  /** How many cards have it. */
+  worn: number;
+  onSave: (name: string, colour: BoardColour) => void;
+  onRemove: () => void;
+}) {
+  const [name, setName] = useState(pill.name);
   // The name last sent, so closing the editor after Enter doesn't send it again.
-  const sent = useRef(label.name);
-  const { fill, ink } = BOARD_COLOUR_CLASSES[label.colour];
+  const sent = useRef(pill.name);
+  const What = `${what.charAt(0).toUpperCase()}${what.slice(1)}`;
+  const { fill, ink } = BOARD_COLOUR_CLASSES[pill.colour];
 
   function rename() {
     const clean = name.trim();
     if (!clean) setName(sent.current);
     else if (clean !== sent.current) {
       sent.current = clean;
-      save(() => updateLabelAction(label.id, clean, label.colour));
+      onSave(clean, pill.colour);
     }
   }
 
   return (
     <Popover.Root onOpenChange={(open) => !open && rename()}>
       <Popover.Trigger
-        aria-label={`Edit label ${label.name}`}
+        aria-label={`Edit ${what} ${pill.name}`}
         className={`inline-flex h-11 max-w-full items-center rounded-full px-3 text-[13px] font-medium md:h-9 ${fill} ${ink}`}
       >
-        <span className="truncate">{label.name}</span>
+        <span className="truncate">{pill.name}</span>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner side="bottom" align="start" sideOffset={6} collisionPadding={12} className="z-50">
           <Popover.Popup
-            aria-label={`Label ${label.name}`}
+            aria-label={`${What} ${pill.name}`}
             className="flex w-[248px] flex-col gap-3 rounded-xl border border-line bg-surface p-3 text-ink shadow-[0_12px_32px_rgba(16,24,40,0.16)] outline-none"
           >
             <input
-              aria-label="Label name"
+              aria-label={`${What} name`}
               value={name}
               maxLength={40}
               onChange={(event) => setName(event.target.value)}
@@ -199,9 +256,9 @@ function LabelEditor({ label, worn, save }: { label: Label; worn: number; save: 
                     <label key={choice} className="relative flex size-11 cursor-pointer items-center justify-center rounded-full md:size-9">
                       <input
                         type="radio"
-                        name={`label-colour-${label.id}`}
-                        checked={label.colour === choice}
-                        onChange={() => save(() => updateLabelAction(label.id, sent.current, choice))}
+                        name={`colour-${pill.id}`}
+                        checked={pill.colour === choice}
+                        onChange={() => onSave(sent.current, choice)}
                         aria-label={swatch.label}
                         className="peer absolute inset-0 m-0 cursor-pointer appearance-none rounded-full"
                       />
@@ -218,12 +275,7 @@ function LabelEditor({ label, worn, save }: { label: Label; worn: number; save: 
             </fieldset>
             <button
               type="button"
-              onClick={() =>
-                save(
-                  () => removeLabelAction(label.id),
-                  () => toast(`Removed the label “${label.name}”`),
-                )
-              }
+              onClick={onRemove}
               className="flex h-11 items-center justify-start rounded-lg px-2 text-left text-[13px] font-medium text-danger hover:bg-danger-soft md:h-9"
             >
               {worn > 0 ? `Remove it from the board and ${worn} ${worn === 1 ? "card" : "cards"}` : "Remove from the board"}

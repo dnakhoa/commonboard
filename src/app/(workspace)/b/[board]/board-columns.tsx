@@ -3,6 +3,7 @@
 import "./board-alive.css";
 import {
   type MouseEvent as ReactMouseEvent,
+  type ReactNode,
   startTransition,
   useEffect,
   useEffectEvent,
@@ -15,12 +16,23 @@ import {
 import { Check } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { CardTile, type RepeatLine } from "@/components/card-tile";
+import { CardTile, type MoveChoice, type RepeatLine } from "@/components/card-tile";
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { useFocus } from "@/components/focus/focus-timer";
 import { answered } from "@/lib/answered";
+import {
+  type CardGroup,
+  chosenGrouping,
+  chosenSorting,
+  compareCards,
+  groupIdOf,
+  groupsOf,
+  sortCards,
+  withGroupId,
+} from "@/lib/boards/board-view";
 import { COLUMN_TYPES, columnTypeNote } from "@/lib/boards/column-types";
-import { chosenLabels, labelParam, showsUnder } from "@/lib/boards/labels";
+import { fieldFacts } from "@/lib/boards/fields";
+import { chosenLabels, showsUnder } from "@/lib/boards/labels";
 import { isDay, shortDay, todayIn } from "@/lib/calendar/calendar";
 import { CARD_FINISHED_EVENT, type CardFinished } from "@/lib/cards/finished-event";
 import { NEW_CARD_EVENT } from "@/lib/new-card-event";
@@ -31,10 +43,12 @@ import { backText, repeatDots, repeatText } from "@/lib/cards/repeats";
 import { onBoard } from "@/lib/people/on-board";
 import type { Board, Column, Label } from "@/server/boards";
 import type { Card } from "@/server/cards";
+import type { SavedView } from "@/server/saved-views";
 import { pickForMyDayAction, unpickFromMyDayAction } from "../../card-actions";
 import {
   archiveCardsAction,
   dueCardsAction,
+  groupCardsAction,
   labelCardsAction,
   moveCardsAction,
   restoreCardsAction,
@@ -47,6 +61,7 @@ import { CardHand } from "./card-hand";
 import { CardPanel } from "./card-panel";
 import { ColumnCards } from "./column-cards";
 import { ColumnTabs } from "./column-tabs";
+import { LaneGroup } from "./lane-group";
 import { EditBoard } from "./edit-board";
 import { SelectionBar } from "./selection-bar";
 import { type BoardSharing, WelcomeStrip } from "./share-board";
@@ -88,6 +103,9 @@ function withChange(view: View, change: Change): View {
  * ten seconds (a reorder within a column shows none); Esc dismisses it. What an app such as Claude
  * changes while the board is open says so on the card. On a phone one column shows at a time,
  * picked from tabs above it.
+ *
+ * The View button filters, groups and sorts what shows. In groups, a card dropped under another
+ * heading takes what that heading says; sorted, a dropped card goes where the sorting puts it.
  */
 export function BoardColumns({
   board,
@@ -95,6 +113,7 @@ export function BoardColumns({
   myDay,
   sharing,
   letters,
+  views,
 }: {
   board: Board;
   today: string;
@@ -102,8 +121,10 @@ export function BoardColumns({
   sharing: BoardSharing;
   /** The cards with a letter waiting for the person. */
   letters: string[];
+  /** The views of this board the person can choose by name. */
+  views: SavedView[];
 }) {
-  const { name, icon, colour, columns, cards, timeZone, labels } = board;
+  const { name, icon, colour, columns, cards, timeZone, labels, fields } = board;
   // The owner changes the board itself; an editor its cards; a viewer only reads.
   const canEdit = sharing.myRole !== "viewer";
   const canManage = sharing.myRole === "owner";
@@ -111,6 +132,8 @@ export function BoardColumns({
   const people = useMemo(() => sharing.people.map(onBoard), [sharing.people]);
   const openCardId = query.get("card");
   const chosen = chosenLabels(query.get("label"), labels);
+  const grouping = chosenGrouping(query.get("group"), fields);
+  const sorting = chosenSorting(query.get("sort"), fields);
   const mode = query.get("view") === "timeline" ? "timeline" : "board";
   const fromParam = query.get("from");
   const timelineFrom = fromParam && isDay(fromParam) ? fromParam : null;
@@ -138,7 +161,11 @@ export function BoardColumns({
   const lanes = useRef<HTMLDivElement>(null);
   const toastId = useRef<string | number | null>(null);
   // What the board shows: under a label filter, only the cards wearing a chosen label.
-  const showing = view.cards.filter((card) => showsUnder(card.labelIds, chosen));
+  const showing = sortCards(
+    view.cards.filter((card) => showsUnder(card.labelIds, chosen)),
+    sorting,
+  );
+  const groups = grouping && groupsOf(grouping, people, view.cards);
   const selected = showing.filter((card) => selection.includes(card.id));
   // The cards the last drop finishes. They are celebrated when they land.
   const arriving = useRef<string[]>([]);
@@ -146,6 +173,7 @@ export function BoardColumns({
     lanes,
     heldWith: (cardId) =>
       selection.includes(cardId) ? selected.map((card) => card.id) : [cardId],
+    settle: sortedPlace,
     onDrop: (ids, target) => {
       arriving.current = finishedBy(ids, target);
       return move(ids, target, { celebrate: false });
@@ -154,9 +182,11 @@ export function BoardColumns({
     onTab: setPhoneColumnId,
   });
 
-  // Another column came into view under a card held on a phone.
-  const onColumnShown = useEffectEvent(() => drag.remeasure());
-  useLayoutEffect(() => onColumnShown(), [phoneColumnId]);
+  // The lanes changed under a held card: on a phone another column came into view, and in groups the
+  // empty ones show while there is a card to put in them.
+  const onLanesChanged = useEffectEvent(() => drag.remeasure());
+  const isHolding = held !== null;
+  useLayoutEffect(() => onLanesChanged(), [phoneColumnId, isHolding]);
 
   function dismissToast() {
     if (toastId.current !== null) toast.dismiss(toastId.current);
@@ -265,10 +295,45 @@ export function BoardColumns({
     );
   }
 
+  /** The cards showing in a column, from the top: group by group on a board in groups. */
+  function cardsIn(columnId: string): Card[] {
+    const here = showing.filter((card) => card.columnId === columnId);
+    return grouping && groups
+      ? groups.flatMap((group) => here.filter((card) => groupIdOf(card, grouping) === group.id))
+      : here;
+  }
+
+  /** On a sorted board, the place in `target`'s column and group that the sorting gives the card. */
+  function sortedPlace(ids: string[], target: MoveTarget): MoveTarget {
+    const card = view.cards.find((each) => each.id === ids[0]);
+    if (!sorting || !card) return target;
+    const next = cardsIn(target.columnId).find(
+      (each) =>
+        !ids.includes(each.id) &&
+        (target.group === undefined || !grouping || groupIdOf(each, grouping) === target.group) &&
+        compareCards(card, each, sorting) < 0,
+    );
+    return { ...target, beforeCardId: next?.id ?? null };
+  }
+
   /** Moves cards, with one Undo for them all. False when they are all where they would go. */
   function move(ids: string[], target: MoveTarget, { celebrate: now = true } = {}): boolean {
-    if (!withCardsMoved(view.cards, ids, target)) return false;
-    const columnName = columns.find((column) => column.id === target.columnId)?.name ?? "";
+    const { columnId, group } = target;
+    const has = (cardId: string) => view.cards.find((card) => card.id === cardId);
+    // On a sorted board the order isn't the person's to change, so only a new column moves a card.
+    const going = sorting ? ids.filter((id) => has(id)?.columnId !== columnId) : ids;
+    const place = sorting ? { columnId } : { columnId, beforeCardId: target.beforeCardId };
+    const moves = withCardsMoved(view.cards, going, place) !== null;
+    const regrouped =
+      grouping && group !== undefined
+        ? ids.flatMap((cardId) => {
+            const card = has(cardId);
+            return card && groupIdOf(card, grouping) !== group ? [{ cardId, group: groupIdOf(card, grouping) }] : [];
+          })
+        : [];
+    if (!moves && regrouped.length === 0) return false;
+    const columnName = columns.find((column) => column.id === columnId)?.name ?? "";
+    const groupName = regrouped.length > 0 && groups?.find((each) => each.id === group)?.name;
     if (now) celebrate(finishedBy(ids, target), target.columnId);
     setProblems((current) => without(current, ids));
     setSelection([]);
@@ -276,20 +341,38 @@ export function BoardColumns({
     if (ids.length === 1) rememberCard(ids[0]);
     dismissToast();
     startTransition(async () => {
-      show({ kind: "move", ids, target });
-      const { moved, refused, reason } = await answered(moveCardsAction(ids, target), { moved: [], refused: [] });
+      if (moves) show({ kind: "move", ids: going, target: place });
+      if (regrouped.length > 0 && grouping) {
+        const edit = (card: Card) => withGroupId(card, grouping, group!);
+        show({ kind: "edit", ids: regrouped.map((each) => each.cardId), edit });
+      }
+      const fieldId = grouping?.field?.id ?? null;
+      const { moved, refused, reason } = moves
+        ? await answered(moveCardsAction(going, place), { moved: [], refused: [] })
+        : { moved: [], refused: [], reason: null };
+      const put =
+        regrouped.length > 0
+          ? await answered(groupCardsAction(fieldId, regrouped.map(({ cardId }) => ({ cardId, group: group! }))))
+          : { reason: null };
       startTransition(() => {
-        const failed = refused.length > 0 || !reason ? refused : ids.map((cardId) => ({ cardId, reason }));
+        if (put.reason) toast.error(put.reason);
+        const failed = refused.length > 0 || !reason ? refused : going.map((cardId) => ({ cardId, reason }));
         if (failed.length > 0) {
           setProblems((current) => ({
             ...current,
             ...Object.fromEntries(failed.map((each) => [each.cardId, { reason: each.reason, target }])),
           }));
         }
-        if (moved.length > 0) {
-          const titles = moved.map(({ cardId }) => cards.find((card) => card.id === cardId)?.title ?? "");
-          sayWithUndo(movedText(titles, columnName), () => undoMovesAction(moved));
-        }
+        const isPut = regrouped.length > 0 && !put.reason;
+        const changed = new Set([...moved, ...(isPut ? regrouped : [])].map((each) => each.cardId));
+        if (changed.size === 0) return;
+        const titles = Array.from(changed, (cardId) => cards.find((card) => card.id === cardId)?.title ?? "");
+        const where = [moved.length > 0 && columnName, isPut && groupName].filter(Boolean).join(", ");
+        sayWithUndo(movedText(titles, where), async () => {
+          const back = moved.length > 0 ? await undoMovesAction(moved) : { reason: null };
+          const was = isPut ? await groupCardsAction(fieldId, regrouped) : { reason: null };
+          return { reason: back.reason ?? was.reason };
+        });
       });
     });
     return true;
@@ -407,9 +490,7 @@ export function BoardColumns({
     const shownColumns = columns.filter(
       (column) => !isPhone() || column.id === phoneColumnId,
     );
-    const grid = shownColumns.map((column) =>
-      showing.filter((card) => card.columnId === column.id),
-    );
+    const grid = shownColumns.map((column) => cardsIn(column.id));
     const at = locate(grid, selectedId);
     const picked = at && grid[at.col][at.row];
     const key = event.key;
@@ -501,6 +582,9 @@ export function BoardColumns({
 
   const labelsOf = (card: Card) =>
     labels.filter((label) => card.labelIds.includes(label.id));
+  const personName = (id: string) => people.find((person) => person.id === id)?.name;
+  // The heading already says what the cards under it have for the field they are grouped by.
+  const factsOf = (card: Card) => fieldFacts(fields, card.fields, personName, grouping?.field?.id);
   const openCard =
     (openCardId && view.cards.find((card) => card.id === openCardId)) || null;
   const focusingId =
@@ -523,9 +607,92 @@ export function BoardColumns({
         face={cardFace(card, column, timeZone)}
         checklist={card.checklist}
         labels={labelsOf(card)}
+        facts={factsOf(card)}
         repeat={repeatLine(card, column.type)}
         who={people.find((person) => person.id === card.assigneeId)}
       />
+    );
+  }
+
+  /** A card in its column, with everything that can be done to it there. */
+  function tileInLane(card: Card, column: Column, elsewhere: MoveChoice[]) {
+    const problem = problems[card.id];
+    const crane = cranes.on(card.id);
+    const isSelected = selection.includes(card.id);
+    const isFinished = finished.ids.includes(card.id);
+    return (
+      <div
+        key={card.id}
+        data-card-id={card.id}
+        onPointerDown={canEdit ? (event) => drag.start(event, card.id) : undefined}
+        onClickCapture={(event) => selectOnClick(event, card)}
+        // A held finger lifts the card; it shouldn't also open the long-press menu.
+        onContextMenu={(event) => {
+          if (drag.isPressed()) event.preventDefault();
+        }}
+        className="al-card"
+      >
+        <CardTile
+          variant="board"
+          title={card.title}
+          face={cardFace(card, column, timeZone)}
+          moving={view.busy.includes(card.id)}
+          selected={selectedId === card.id || isSelected}
+          focusing={focusingId === card.id}
+          burst={isFinished}
+          checklist={card.checklist}
+          labels={labelsOf(card)}
+          facts={factsOf(card)}
+          repeat={repeatLine(card, column.type)}
+          who={people.find((person) => person.id === card.assigneeId)}
+          letter={letters.includes(card.id)}
+          onCheck={
+            canEdit && card.repeats ? () => check(card) : undefined
+          }
+          onOpen={() => open(card)}
+          problem={
+            problem && {
+              reason: problem.reason,
+              onRetry: () => move([card.id], problem.target),
+            }
+          }
+          moveTo={
+            canEdit
+              ? { choices: elsewhere, onMove: (columnId) => move([card.id], { columnId }) }
+              : undefined
+          }
+          myDay={
+            canEdit
+              ? { picked: picks.includes(card.id), onToggle: () => toggleMyDay(card) }
+              : undefined
+          }
+          onFocus={canEdit ? () => startFocus(card) : undefined}
+          onArchive={canEdit ? () => archive([card]) : undefined}
+          onSelect={canEdit && !isSelected ? () => toggleSelected(card.id) : undefined}
+          foot={
+            crane && (
+              <CraneLine
+                text={crane.text}
+                onUndo={
+                  canEdit && crane.moveId !== null
+                    ? () => {
+                        cranes.leave([card.id]);
+                        takeBack(() => undoMovesAction([{ cardId: card.id, moveId: crane.moveId! }]));
+                      }
+                    : undefined
+                }
+              />
+            )
+          }
+        />
+        {isSelected && (
+          <span className="al-tick">
+            <Check size={12} strokeWidth={3} aria-hidden="true" />
+            <span className="sr-only">Selected</span>
+          </span>
+        )}
+        {isFinished && <Petals />}
+      </div>
     );
   }
 
@@ -542,8 +709,9 @@ export function BoardColumns({
         sharing={sharing}
         mode={mode}
         onMode={(next) => setQuery({ view: next === "board" ? null : next, from: null })}
-        chosen={chosen}
-        onLabels={(next) => setQuery({ label: labelParam(next) })}
+        look={{ labels: chosen, grouping, sorting }}
+        views={views}
+        onLook={setQuery}
         onEdit={canManage ? () => setEditOpen(true) : undefined}
         onNewCard={canEdit && firstOpenColumn && mode === "board" ? startNewCard : undefined}
       />
@@ -580,9 +748,7 @@ export function BoardColumns({
                 const count = cards.filter(
                   (card) => card.columnId === column.id,
                 ).length;
-                const shown = showing.filter(
-                  (card) => card.columnId === column.id,
-                );
+                const shown = cardsIn(column.id);
                 const overLimit = column.limit !== null && count > column.limit;
                 const elsewhere = columns
                   .filter((other) => other.id !== column.id)
@@ -629,87 +795,20 @@ export function BoardColumns({
                         setAddingIn(open ? column.id : null)
                       }
                       readOnly={!canEdit}
-                      empty={shown.length === 0 && <EmptyColumn type={column.type} filtered={count > 0} />}
+                      empty={shown.length === 0 && !(groups && held) && <EmptyColumn type={column.type} filtered={count > 0} />}
                     >
-                      {shown.map((card) => {
-                        const problem = problems[card.id];
-                        const crane = cranes.on(card.id);
-                        const isSelected = selection.includes(card.id);
-                        const isFinished = finished.ids.includes(card.id);
-                        return (
-                          <div
-                            key={card.id}
-                            data-card-id={card.id}
-                            onPointerDown={canEdit ? (event) => drag.start(event, card.id) : undefined}
-                            onClickCapture={(event) => selectOnClick(event, card)}
-                            // A held finger lifts the card; it shouldn't also open the long-press menu.
-                            onContextMenu={(event) => {
-                              if (drag.isPressed()) event.preventDefault();
-                            }}
-                            className="al-card"
-                          >
-                            <CardTile
-                              variant="board"
-                              title={card.title}
-                              face={cardFace(card, column, timeZone)}
-                              moving={view.busy.includes(card.id)}
-                              selected={selectedId === card.id || isSelected}
-                              focusing={focusingId === card.id}
-                              burst={isFinished}
-                              checklist={card.checklist}
-                              labels={labelsOf(card)}
-                              repeat={repeatLine(card, column.type)}
-                              who={people.find((person) => person.id === card.assigneeId)}
-                              letter={letters.includes(card.id)}
-                              onCheck={
-                                canEdit && card.repeats ? () => check(card) : undefined
-                              }
-                              onOpen={() => open(card)}
-                              problem={
-                                problem && {
-                                  reason: problem.reason,
-                                  onRetry: () => move([card.id], problem.target),
-                                }
-                              }
-                              moveTo={
-                                canEdit
-                                  ? { choices: elsewhere, onMove: (columnId) => move([card.id], { columnId }) }
-                                  : undefined
-                              }
-                              myDay={
-                                canEdit
-                                  ? { picked: picks.includes(card.id), onToggle: () => toggleMyDay(card) }
-                                  : undefined
-                              }
-                              onFocus={canEdit ? () => startFocus(card) : undefined}
-                              onArchive={canEdit ? () => archive([card]) : undefined}
-                              onSelect={canEdit && !isSelected ? () => toggleSelected(card.id) : undefined}
-                              foot={
-                                crane && (
-                                  <CraneLine
-                                    text={crane.text}
-                                    onUndo={
-                                      canEdit && crane.moveId !== null
-                                        ? () => {
-                                            cranes.leave([card.id]);
-                                            takeBack(() => undoMovesAction([{ cardId: card.id, moveId: crane.moveId! }]));
-                                          }
-                                        : undefined
-                                    }
-                                  />
-                                )
-                              }
-                            />
-                            {isSelected && (
-                              <span className="al-tick">
-                                <Check size={12} strokeWidth={3} aria-hidden="true" />
-                                <span className="sr-only">Selected</span>
-                              </span>
-                            )}
-                            {isFinished && <Petals />}
-                          </div>
-                        );
-                      })}
+                      {grouping && groups
+                        ? groups.map((group) => (
+                            <GroupOfCards
+                              key={group.id}
+                              group={group}
+                              cards={shown.filter((card) => groupIdOf(card, grouping) === group.id)}
+                              isHolding={isHolding}
+                            >
+                              {(card) => tileInLane(card, column, elsewhere)}
+                            </GroupOfCards>
+                          ))
+                        : shown.map((card) => tileInLane(card, column, elsewhere))}
                     </ColumnCards>
                   </section>
                 );
@@ -752,6 +851,7 @@ export function BoardColumns({
         onFocus={() => openCard && startFocus(openCard)}
         onArchive={() => openCard && archive([openCard])}
         labels={labels}
+        fields={fields}
         people={people}
         hasLetter={Boolean(openCard && letters.includes(openCard.id))}
         canManage={canManage}
@@ -764,21 +864,31 @@ export function BoardColumns({
         board={{ id: board.id, name, icon, colour }}
         columns={columns}
         labels={labels}
-        cardCounts={Object.fromEntries(
-          columns.map((column) => [
-            column.id,
-            cards.filter((card) => card.columnId === column.id).length,
-          ]),
-        )}
-        labelCounts={Object.fromEntries(
-          labels.map((label) => [
-            label.id,
-            cards.filter((card) => card.labelIds.includes(label.id)).length,
-          ]),
-        )}
+        fields={fields}
+        cards={cards}
         timeZone={timeZone}
       />
     </div>
+  );
+}
+
+/** One heading's cards. A heading with none shows only while there is a card in the hand to put there. */
+function GroupOfCards({
+  group,
+  cards,
+  isHolding,
+  children,
+}: {
+  group: CardGroup;
+  cards: Card[];
+  isHolding: boolean;
+  children: (card: Card) => ReactNode;
+}) {
+  if (cards.length === 0 && !isHolding) return null;
+  return (
+    <LaneGroup group={group} count={cards.length}>
+      {cards.map(children)}
+    </LaneGroup>
   );
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
-import { Archive, Check, ChevronDown, Columns3, File as FileIcon, Minus, Plus, Repeat, X } from "lucide-react";
+import { Archive, Check, Columns3, File as FileIcon, Minus, Plus, Repeat, X } from "lucide-react";
 import { type RefObject, startTransition, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { SunIcon, TimerIcon } from "@/components/card-tile";
@@ -25,6 +25,7 @@ import { UploadCancelled, sendFile } from "@/lib/cards/upload";
 import { isEnter } from "@/lib/keys";
 import type { OnBoard } from "@/lib/people/on-board";
 import { rememberCard } from "@/lib/search/last-card";
+import type { BoardField } from "@/lib/boards/fields";
 import type { Column, Label } from "@/server/boards";
 import type { CardFile } from "@/server/card-files";
 import type { Card, CardDetails } from "@/server/cards";
@@ -48,9 +49,11 @@ import {
 } from "../../card-actions";
 import { lookUpLink } from "../../link-actions";
 import { CardComments } from "./card-comments";
+import { CardFields } from "./card-fields";
 import { CardHistory } from "./card-history";
 import { CardLabels } from "./card-labels";
 import { CardWho } from "./card-who";
+import { DayField, SelectBox } from "./panel-controls";
 
 /** Takes files dropped on the open card; set by its Files section once the card has loaded. */
 type FileDrop = RefObject<((files: File[]) => void) | null>;
@@ -73,6 +76,7 @@ export function CardPanel({
   onFocus,
   onArchive,
   labels,
+  fields,
   people,
   hasLetter,
   canManage,
@@ -90,6 +94,8 @@ export function CardPanel({
   onArchive: () => void;
   /** The board's labels. */
   labels: Label[];
+  /** The board's custom fields. */
+  fields: BoardField[];
   /** Everyone on the board. */
   people: OnBoard[];
   /** A letter about this card is waiting for the person; opening the card reads it. */
@@ -142,6 +148,7 @@ export function CardPanel({
                 onFocus={onFocus}
                 onArchive={onArchive}
                 labels={labels}
+                fields={fields}
                 people={people}
                 hasLetter={hasLetter}
                 canManage={canManage}
@@ -165,6 +172,7 @@ function PanelBody({
   onFocus,
   onArchive,
   labels,
+  fields,
   people,
   hasLetter,
   canManage,
@@ -179,6 +187,7 @@ function PanelBody({
   onFocus: () => void;
   onArchive: () => void;
   labels: Label[];
+  fields: BoardField[];
   people: OnBoard[];
   hasLetter: boolean;
   canManage: boolean;
@@ -307,6 +316,7 @@ function PanelBody({
           </div>
 
           <CardLabels cardId={card.id} labelIds={card.labelIds} labels={labels} />
+          <CardFields card={card} fields={fields} people={people} onSaved={() => setVersion((v) => v + 1)} />
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -500,43 +510,6 @@ function AfterDone({
   );
 }
 
-/** A native select dressed as the panel's field: an icon before the choice, a chevron after. */
-function SelectBox({
-  id,
-  icon,
-  value,
-  onChange,
-  children,
-}: {
-  id: string;
-  icon: React.ReactNode;
-  value: string;
-  onChange: (value: string) => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="relative">
-      <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-[14px] flex -translate-y-1/2 text-ink-soft">
-        {icon}
-      </span>
-      <select
-        id={id}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="h-12 w-full appearance-none truncate rounded-[14px] bg-panel-field pr-10 pl-11 text-[16px] font-semibold text-ink outline-none lg:text-[15px]"
-      >
-        {children}
-      </select>
-      <ChevronDown
-        size={16}
-        strokeWidth={2.2}
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 right-[14px] -translate-y-1/2 text-ink-muted"
-      />
-    </div>
-  );
-}
-
 function Title({ title, onSave }: { title: string; onSave: (title: string) => void }) {
   const { draft, setDraft, commit } = useDraft(title, onSave, trimmed);
   return (
@@ -560,43 +533,6 @@ function Title({ title, onSave }: { title: string; onSave: (title: string) => vo
         className="-mx-2 w-[calc(100%+16px)] resize-none rounded-[14px] border border-transparent bg-transparent px-2 py-1 font-display text-[24px] leading-[30px] font-semibold tracking-[-0.02em] text-ink [field-sizing:content] outline-none pointer-coarse:py-2 hover:border-line focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-ring)] lg:text-[30px] lg:leading-[34px]"
       />
     </>
-  );
-}
-
-/** A day picked with the browser's own date picker, shown as a chip; × takes it off. */
-function DayField({
-  id,
-  day,
-  empty,
-  clearLabel,
-  onPick,
-}: {
-  id: string;
-  day: string | null;
-  empty: string;
-  clearLabel: string;
-  onPick: (day: string | null) => void;
-}) {
-  return (
-    <div className="relative flex h-12 min-w-0 items-center gap-2 rounded-[14px] bg-panel-field pl-3 text-[14px] font-semibold text-ink sm:gap-[10px] sm:pl-[14px] sm:text-[15px] has-[input:focus-visible]:shadow-[0_0_0_3px_var(--color-accent-ring)]">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" className="flex-none text-ink-soft">
-        <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
-        <path d="M3.5 10h17M8 3v4M16 3v4" />
-      </svg>
-      <span className={`min-w-0 flex-1 truncate ${day ? "" : "font-medium text-ink-muted"}`}>{day ? shortDay(day) : empty}</span>
-      <input
-        id={id}
-        type="date"
-        value={day ?? ""}
-        onChange={(event) => event.target.value && onPick(event.target.value)}
-        className="absolute inset-0 cursor-pointer opacity-0"
-      />
-      {day && (
-        <button type="button" aria-label={clearLabel} onClick={() => onPick(null)} className="relative z-10 -ml-2 flex size-11 flex-none items-center justify-center rounded-[12px] text-ink-muted hover:text-ink sm:ml-0">
-          <X size={14} aria-hidden="true" />
-        </button>
-      )}
-    </div>
   );
 }
 

@@ -5,6 +5,8 @@ export type MoveTarget = {
   columnId: string;
   /** The card to land just above; null or omitted (or no longer in that column) means the foot. */
   beforeCardId?: string | null;
+  /** On a board shown in groups, the group it goes under: what its cards have, "" for nothing. */
+  group?: string;
 };
 
 type Placed = { id: string; columnId: string };
@@ -68,7 +70,12 @@ export function movedText(titles: string[], columnName: string): string {
   return `Moved ${cardsText(titles)} to ${columnName}`;
 }
 
+/** The most of a title a toast shows: what happened to the card comes after it, and has to fit. */
+const LONGEST_TITLE = 28;
+
 /** What a toast calls the cards it is about: “Book the movers”, or "3 cards". */
 export function cardsText(titles: string[]): string {
-  return titles.length === 1 ? `“${titles[0]}”` : `${titles.length} cards`;
+  if (titles.length !== 1) return `${titles.length} cards`;
+  const [title] = titles;
+  return `“${title.length > LONGEST_TITLE ? `${title.slice(0, LONGEST_TITLE - 1).trimEnd()}…` : title}”`;
 }
