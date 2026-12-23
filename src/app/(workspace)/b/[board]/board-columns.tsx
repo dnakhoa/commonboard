@@ -18,7 +18,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { CardTile, type MoveChoice, type RepeatLine } from "@/components/card-tile";
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
-import { useFocus } from "@/components/focus/focus-timer";
+import { useFocus } from "@/components/focus/focus-provider";
 import { answered, NO_ANSWER } from "@/lib/answered";
 import { cardPath } from "@/lib/boards/board-link";
 import {
@@ -267,7 +267,7 @@ export function BoardColumns({
   }
 
   function startFocus(card: Card) {
-    focus.start({ id: card.id, title: card.title });
+    focus.start({ id: card.id, title: card.title, href: cardPath(board, card.id) });
   }
 
   /** A repeating card's round check: done goes to the first done column, and back again. */

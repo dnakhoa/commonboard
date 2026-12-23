@@ -14,5 +14,5 @@ export const readSignedIn = cache(async () => {
   if (!data?.claims.email) redirect("/sign-in");
   const person = personFromClaims(data.claims);
   const workspace = await ensureMyWorkspace(db);
-  return { db, person, workspace };
+  return { db, me: data.claims.sub, person, workspace };
 });

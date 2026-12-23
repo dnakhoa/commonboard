@@ -535,9 +535,10 @@ html:not(.dark) [data-sky="night"] {
       backdrop-filter: none;
     }
   }
-  /* A page that stands on the sky itself (Close the day, Day closed) marks its root
-     [data-on-sky], and the window around it steps aside. */
-  .glass-window:has([data-on-sky]) {
+  /* A page that stands on the sky itself (Close the day, Day closed, the focus room) marks its root
+     [data-on-sky], and the window around it steps aside. The page someone just left stays in the
+     document, hidden by an inline display: none, and must not count. */
+  .glass-window:has([data-on-sky]:not([style*="display: none"])) {
     background: transparent;
     border-color: transparent;
     box-shadow: none;
@@ -819,6 +820,11 @@ html.dark .pixel-ink-light {
 .zen-lift:hover {
   transform: translateY(-2px);
 }
+/* The focus room has the screen to itself: the navigation makes way for it. */
+:has(> main [data-focus-room]:not([style*="display: none"])) .steps-aside {
+  display: none;
+}
+
 /*
  * The garden across Home's head (src/app/(workspace)/home-garden.tsx): one 480 × 80 scene that
  * stands on the window's top edge, tucked 18px behind it, right-aligned and fading in from the

@@ -364,6 +364,7 @@ const PAGES: { id: string; title: string; words: string; href: string }[] = [
   { id: "calendar", title: "Calendar", words: "calendar month week", href: "/calendar" },
   { id: "list", title: "List", words: "list all cards everything", href: "/list" },
   { id: "new-board", title: "New board", words: "new board add make create", href: "/boards/new" },
+  { id: "focus", title: "Focus room", words: "focus room timer quiet sounds rain garden", href: "/focus" },
   { id: "close", title: "Close the day", words: "close the day finish evening end", href: "/close" },
   { id: "you", title: "You", words: "you settings account profile name apps", href: "/you" },
 ];

@@ -65,6 +65,24 @@ export function Shower({ falls }: { falls: Falling }) {
   );
 }
 
+/** Rain down a whole page rather than the garden's stage: the same three sheets, each a tile. */
+export function Downpour() {
+  return (
+    <span aria-hidden="true" className="lg-rain lg-downpour">
+      {FALLS.rain.seconds.map((seconds, n) => (
+        <svg key={n} style={{ animationDuration: `${seconds}s` }}>
+          <defs>
+            <pattern id={`downpour-${n}`} width={480} height={SHEET} patternUnits="userSpaceOnUse" patternTransform="scale(3)">
+              <path d={SHEETS.rain[n]} fill="currentColor" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill={`url(#downpour-${n})`} />
+        </svg>
+      ))}
+    </span>
+  );
+}
+
 /** Lines of mist low over the garden: how high each lies, how thick it is, and its own slow pace. */
 const MIST: [y: number, thick: number, duration: string, delay: string][] = [
   [38, 1, "150s", "-20s"],

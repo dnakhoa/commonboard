@@ -332,6 +332,25 @@ html.dark .lg-raked {
   25%, 75% { transform: translateX(var(--u)); }
   50% { transform: translateX(calc(var(--u) * 2)); }
 }
+/* The same rain down a whole page (Downpour), at three pixels to one. */
+.lg-downpour {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  color: #8fb3c7;
+  opacity: 0.55;
+}
+.lg-downpour > svg {
+  position: absolute;
+  inset: -252px 0 0;
+  width: 100%;
+  height: calc(100% + 252px);
+  animation: lg-downpour 1.1s steps(28) infinite;
+}
+@keyframes lg-downpour {
+  to { transform: translateY(252px); }
+}
 /* The sky over the whole page greys a little with it: laid straight over the sky (globals.css,
    .sky-backdrop), behind everything else. */
 .lg-grey {
