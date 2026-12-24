@@ -26,6 +26,14 @@ describe("a card's face", () => {
     expect(cardFace(finished, done, "UTC", "2026-12-24").meta?.label).toBe("Done 3 Dec 2025");
   });
 
+  it("says a day that has passed is late, and not on the day itself", () => {
+    const meta = (column: Parameters<typeof cardFace>[1]) =>
+      cardFace({ ...open, dueOn: "2026-12-22" }, column, "UTC", "2026-12-24").meta;
+    expect(meta(doing)).toEqual({ kind: "overdue", label: "Was due Tue 22 Dec" });
+    expect(meta({ name: "Parked", type: "set_aside" })).toEqual({ kind: "set_aside", label: "Parked" });
+    expect(cardFace({ ...open, dueOn: "2026-12-24" }, doing, "UTC", "2026-12-24").meta?.kind).toBe("due");
+  });
+
   it("shows a due date as the calendar day it is, in any time zone", () => {
     const card = { ...open, dueOn: "2026-12-10" };
     expect(cardFace(card, doing, "Pacific/Auckland").meta?.label).toBe("Thu 10 Dec");

@@ -61,7 +61,7 @@ export function ReorderButton({
       aria-label={label}
       aria-disabled={disabled}
       onClick={() => !disabled && onClick()}
-      className="flex h-11 w-9 items-center justify-center rounded-md text-ink-muted hover:bg-ghost-hover hover:text-ink aria-disabled:cursor-default aria-disabled:opacity-35 aria-disabled:hover:bg-transparent md:pointer-fine:h-[18px] md:pointer-fine:w-7"
+      className="flex h-11 w-9 items-center justify-center rounded-md text-ink-muted hover:bg-ghost-hover hover:text-ink aria-disabled:cursor-default aria-disabled:opacity-35 aria-disabled:hover:bg-transparent md:pointer-fine:h-6 md:pointer-fine:w-7"
     >
       {children}
     </button>

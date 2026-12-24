@@ -101,202 +101,204 @@ export default function WelcomePage() {
 
   return (
     <div className="zl-page min-h-screen overflow-hidden text-ink">
-      <div className="zl-sky">
-        <nav className={`${SECTION} flex items-center justify-between gap-4 py-[22px]`}>
-          <span className="flex items-center gap-[10px] text-[16px] font-semibold">
-            <LogoMark size={30} />
-            CommonBoard
-          </span>
-          <span className="flex items-center gap-[22px] text-[14px] font-medium">
-            <a href="#why" className="text-ink-soft hover:text-ink max-sm:hidden">
-              Why
-            </a>
-            <a href="#fork" className="text-ink-soft hover:text-ink max-sm:hidden">
-              Fork it
-            </a>
-            <Link href="/sign-in" className="inline-flex h-11 items-center rounded-xl bg-ink px-4 font-semibold text-canvas sm:h-[38px]">
-              {askUrl ? "Sign in" : "Get started"}
-            </Link>
-          </span>
-        </nav>
-
-        <header className={`${SECTION} relative z-[1] flex flex-col items-center gap-[18px] pt-7 text-center sm:gap-[22px] sm:pt-16`}>
-          <h1 className="m-0 max-w-[350px] font-display text-[clamp(36px,6.2vw,76px)] leading-[1.04] font-semibold tracking-[-0.02em] text-balance sm:max-w-[900px]">
-            A task board anyone can pick&nbsp;up.
-          </h1>
-          <p className="m-0 max-w-[620px] text-[clamp(16px,1.6vw,19px)] leading-[1.55] text-pretty text-ink-soft">
-            Jira is a pain, so I made my own. Name your own columns, pick three things for today, and close the day when
-            you’re done.
-          </p>
-          <div className="flex flex-wrap justify-center gap-3 pt-1">
-            <MainAction askUrl={askUrl} />
-            <ForkOnGitHub className="glass-window text-ink" />
-          </div>
-          {askUrl ? (
-            <p className="m-0 flex flex-wrap items-center justify-center gap-x-[6px] text-[13px] text-ink-muted">
-              <span>Invite-only for now.</span>
-              <Link href="/sign-in" className={TEXT_LINK}>
-                Already invited? Sign in
+      <main>
+        <div className="zl-sky">
+          <nav className={`${SECTION} flex items-center justify-between gap-4 py-[22px]`}>
+            <span className="flex items-center gap-[10px] text-[16px] font-semibold">
+              <LogoMark size={30} />
+              CommonBoard
+            </span>
+            <span className="flex items-center gap-[22px] text-[14px] font-medium">
+              <a href="#why" className="text-ink-soft hover:text-ink max-sm:hidden">
+                Why
+              </a>
+              <a href="#fork" className="text-ink-soft hover:text-ink max-sm:hidden">
+                Fork it
+              </a>
+              <Link href="/sign-in" className="inline-flex h-11 items-center rounded-xl bg-ink px-4 font-semibold text-canvas sm:h-[38px]">
+                {askUrl ? "Sign in" : "Get started"}
               </Link>
+            </span>
+          </nav>
+
+          <header className={`${SECTION} relative z-[1] flex flex-col items-center gap-[18px] pt-7 text-center sm:gap-[22px] sm:pt-16`}>
+            <h1 className="m-0 max-w-[350px] font-display text-[clamp(36px,6.2vw,76px)] leading-[1.04] font-semibold tracking-[-0.02em] text-balance sm:max-w-[900px]">
+              A task board anyone can pick&nbsp;up.
+            </h1>
+            <p className="m-0 max-w-[620px] text-[clamp(16px,1.6vw,19px)] leading-[1.55] text-pretty text-ink-soft">
+              Jira is a pain, so I made my own. Name your own columns, pick three things for today, and close the day when
+              you’re done.
             </p>
-          ) : (
-            <p className="m-0 text-[13px] text-ink-muted">Sign in with your email. No password.</p>
-          )}
-        </header>
-
-        <div className="zl-garden" data-light="day">
-          <GardenScene sun={[300, 2]} />
-        </div>
-      </div>
-
-      <div className={`${SECTION} relative -mt-14 md:-mt-24`}>
-        <HomePreview />
-      </div>
-
-      <section id="why" className={`${SECTION} reveal flex flex-col gap-7 pt-28`}>
-        <div className="flex max-w-[640px] flex-col gap-3">
-          <span className={KICKER}>Why I made it</span>
-          <h2 className={H2}>I tried the usual four first.</h2>
-        </div>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
-          {FOUR_WAYS.map(([title, text]) => (
-            <div key={title} className="glass-window flex flex-col gap-2 rounded-[22px] p-[22px] pb-6">
-              <h3 className="m-0 font-display text-[19px] font-semibold tracking-[-0.02em]">{title}</h3>
-              <p className="m-0 text-[15px] leading-[23px] text-ink-soft">{text}</p>
+            <div className="flex flex-wrap justify-center gap-3 pt-1">
+              <MainAction askUrl={askUrl} />
+              <ForkOnGitHub className="glass-window text-ink" />
             </div>
-          ))}
-        </div>
-        <p className="m-0 max-w-[760px] text-[clamp(18px,2vw,22px)] leading-normal font-medium">
-          So I made a simple board, and took care over the boring parts: how a card moves, what counts as done, and what
-          the board never shows.
-        </p>
-      </section>
+            {askUrl ? (
+              <p className="m-0 flex flex-wrap items-center justify-center gap-x-[6px] text-[13px] text-ink-muted">
+                <span>Invite-only for now.</span>
+                <Link href="/sign-in" className={TEXT_LINK}>
+                  Already invited? Sign in
+                </Link>
+              </p>
+            ) : (
+              <p className="m-0 text-[13px] text-ink-muted">Sign in with your email. No password.</p>
+            )}
+          </header>
 
-      <section className={`${SECTION} reveal flex flex-col gap-8 pt-28`}>
-        <div className="flex max-w-[940px] flex-col gap-3">
-          <span className={KICKER}>What’s in it</span>
-          <h2 className={H2}>A day on the board, in three moments.</h2>
-          <p className="m-0 text-[16px] leading-relaxed text-ink-soft">
-            Columns you name yourself, each with a type, so the board knows what “done” means. And a Home page for the
-            day.
-          </p>
+          <div className="zl-garden" data-light="day">
+            <GardenScene sun={[300, 2]} />
+          </div>
         </div>
-        <div className="grid gap-9 md:grid-cols-3 md:gap-7">
-          {MOMENTS.map(([when, title, text, sky]) => (
-            <div key={title} className="flex min-w-0 flex-col gap-[14px]">
-              <div aria-hidden="true" className={`${sky} grid h-[180px] place-items-center overflow-hidden rounded-[22px] md:h-[210px]`}>
-                {sky === "zl-dawn" && <Art name="garden/vignette" width={288} height={120} />}
-                {sky === "zl-dusk" && <PixelSprite sprite={tea} className="size-24" />}
-                {sky === "zl-night" && <Art name="garden/lantern-night" width={70} height={119} className="zl-lamp" />}
+
+        <div className={`${SECTION} relative -mt-14 md:-mt-24`}>
+          <HomePreview />
+        </div>
+
+        <section id="why" className={`${SECTION} reveal flex flex-col gap-7 pt-28`}>
+          <div className="flex max-w-[640px] flex-col gap-3">
+            <span className={KICKER}>Why I made it</span>
+            <h2 className={H2}>I tried the usual four first.</h2>
+          </div>
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
+            {FOUR_WAYS.map(([title, text]) => (
+              <div key={title} className="glass-window flex flex-col gap-2 rounded-[22px] p-[22px] pb-6">
+                <h3 className="m-0 font-display text-[19px] font-semibold tracking-[-0.02em]">{title}</h3>
+                <p className="m-0 text-[15px] leading-[23px] text-ink-soft">{text}</p>
               </div>
-              <span className={`${KICKER} text-ink-muted`}>{when}</span>
-              <h3 className="m-0 font-display text-[21px] font-semibold tracking-[-0.02em]">{title}</h3>
-              <p className="m-0 text-[15px] leading-[23px] text-ink-soft">{text}</p>
-            </div>
-          ))}
-        </div>
-        <div className="flex flex-wrap gap-[18px] border-t border-ink/10 pt-[22px] md:gap-10">
-          {FEATURES.map(([title, text]) => (
-            <div key={title} className="flex flex-[1_1_240px] flex-col gap-1">
-              <span className="text-[15px] font-semibold">{title}</span>
-              <span className="text-[14px] leading-[21px] text-ink-soft">{text}</span>
-            </div>
-          ))}
-        </div>
-      </section>
+            ))}
+          </div>
+          <p className="m-0 max-w-[760px] text-[clamp(18px,2vw,22px)] leading-normal font-medium">
+            So I made a simple board, and took care over the boring parts: how a card moves, what counts as done, and what
+            the board never shows.
+          </p>
+        </section>
 
-      <section className={`${SECTION} reveal flex flex-col gap-3 pt-28`}>
-        <h2 className={`${H2} pb-2`}>A few rules it sticks to.</h2>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-x-8">
-          {RULES.map(([title, text], i) => (
-            <div key={title} className="flex flex-col gap-2 border-t border-ink/10 py-[22px]">
-              <span className="text-[13px] font-semibold text-accent">{String(i + 1).padStart(2, "0")}</span>
-              <h3 className="m-0 font-display text-[21px] font-semibold tracking-[-0.02em]">{title}</h3>
-              <p className="m-0 text-[15px] leading-[23px] text-ink-soft">{text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="fork" className={`${SECTION} reveal pt-28`}>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] items-center gap-9 rounded-window border border-white/8 bg-[rgb(17_26_43/0.82)] p-[clamp(28px,5vw,56px)] text-[#f5f6f8] shadow-[0_30px_80px_rgb(0_0_0/0.25)]">
-          <div className="flex flex-col gap-4">
-            <h2 className={H2}>Fork it.</h2>
-            <p className="m-0 text-[16px] leading-relaxed opacity-[0.78]">
-              MIT licensed. It’s a typed Next.js app on Supabase and Postgres, and the whole thing runs on your laptop.
-              You’ll need Docker, Node and the Supabase CLI.
+        <section className={`${SECTION} reveal flex flex-col gap-8 pt-28`}>
+          <div className="flex max-w-[940px] flex-col gap-3">
+            <span className={KICKER}>What’s in it</span>
+            <h2 className={H2}>A day on the board, in three moments.</h2>
+            <p className="m-0 text-[16px] leading-relaxed text-ink-soft">
+              Columns you name yourself, each with a type, so the board knows what “done” means. And a Home page for the
+              day.
             </p>
-            <div className="flex flex-wrap gap-2 text-[13px] font-medium">
-              {STACK.map((item) => (
-                <span key={item} className="rounded-full bg-white/10 px-3 py-[6px]">
-                  {item}
-                </span>
-              ))}
+          </div>
+          <div className="grid gap-9 md:grid-cols-3 md:gap-7">
+            {MOMENTS.map(([when, title, text, sky]) => (
+              <div key={title} className="flex min-w-0 flex-col gap-[14px]">
+                <div aria-hidden="true" className={`${sky} grid h-[180px] place-items-center overflow-hidden rounded-[22px] md:h-[210px]`}>
+                  {sky === "zl-dawn" && <Art name="garden/vignette" width={288} height={120} />}
+                  {sky === "zl-dusk" && <PixelSprite sprite={tea} className="size-24" />}
+                  {sky === "zl-night" && <Art name="garden/lantern-night" width={70} height={119} className="zl-lamp" />}
+                </div>
+                <span className={`${KICKER} text-ink-muted`}>{when}</span>
+                <h3 className="m-0 font-display text-[21px] font-semibold tracking-[-0.02em]">{title}</h3>
+                <p className="m-0 text-[15px] leading-[23px] text-ink-soft">{text}</p>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-[18px] border-t border-ink/10 pt-[22px] md:gap-10">
+            {FEATURES.map(([title, text]) => (
+              <div key={title} className="flex flex-[1_1_240px] flex-col gap-1">
+                <span className="text-[15px] font-semibold">{title}</span>
+                <span className="text-[14px] leading-[21px] text-ink-soft">{text}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className={`${SECTION} reveal flex flex-col gap-3 pt-28`}>
+          <h2 className={`${H2} pb-2`}>A few rules it sticks to.</h2>
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-x-8">
+            {RULES.map(([title, text], i) => (
+              <div key={title} className="flex flex-col gap-2 border-t border-ink/10 py-[22px]">
+                <span className="text-[13px] font-semibold text-accent">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="m-0 font-display text-[21px] font-semibold tracking-[-0.02em]">{title}</h3>
+                <p className="m-0 text-[15px] leading-[23px] text-ink-soft">{text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section id="fork" className={`${SECTION} reveal pt-28`}>
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] items-center gap-9 rounded-window border border-white/8 bg-[rgb(17_26_43/0.82)] p-[clamp(28px,5vw,56px)] text-[#f5f6f8] shadow-[0_30px_80px_rgb(0_0_0/0.25)]">
+            <div className="flex flex-col gap-4">
+              <h2 className={H2}>Fork it.</h2>
+              <p className="m-0 text-[16px] leading-relaxed opacity-[0.78]">
+                MIT licensed. It’s a typed Next.js app on Supabase and Postgres, and the whole thing runs on your laptop.
+                You’ll need Docker, Node and the Supabase CLI.
+              </p>
+              <div className="flex flex-wrap gap-2 text-[13px] font-medium">
+                {STACK.map((item) => (
+                  <span key={item} className="rounded-full bg-white/10 px-3 py-[6px]">
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="flex min-w-0 flex-col gap-[14px]">
+              {/* On a phone the commands break one to a line, so none is cut off. */}
+              <pre className="m-0 overflow-x-auto rounded-[18px] border border-white/15 bg-white/[0.07] p-4 font-mono text-[12px] leading-6 sm:p-5 sm:text-[13px]">
+                git clone<span className="max-sm:hidden"> https://</span>
+                <br className="sm:hidden" />
+                {REPO.replace("https://", "")}
+                {"\n"}cd commonboard<span className="max-sm:hidden"> && </span>
+                <br className="sm:hidden" />
+                npm install{"\n"}cp .env.example .env.local
+                {"\n"}supabase start<span className="max-sm:hidden"> && </span>
+                <br className="sm:hidden" />
+                npm run dev
+              </pre>
+              <ForkOnGitHub className="h-11 self-start bg-[#f5f6f8] px-[18px] text-[14px] text-[#26303b]" />
             </div>
           </div>
-          <div className="flex min-w-0 flex-col gap-[14px]">
-            {/* On a phone the commands break one to a line, so none is cut off. */}
-            <pre className="m-0 overflow-x-auto rounded-[18px] border border-white/15 bg-white/[0.07] p-4 font-mono text-[12px] leading-6 sm:p-5 sm:text-[13px]">
-              git clone<span className="max-sm:hidden"> https://</span>
-              <br className="sm:hidden" />
-              {REPO.replace("https://", "")}
-              {"\n"}cd commonboard<span className="max-sm:hidden"> && </span>
-              <br className="sm:hidden" />
-              npm install{"\n"}cp .env.example .env.local
-              {"\n"}supabase start<span className="max-sm:hidden"> && </span>
-              <br className="sm:hidden" />
-              npm run dev
-            </pre>
-            <ForkOnGitHub className="h-11 self-start bg-[#f5f6f8] px-[18px] text-[14px] text-[#26303b]" />
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <section className={`${SECTION} reveal pt-28`}>
-        <div className="glass-window flex flex-wrap items-center gap-7 rounded-window p-[clamp(24px,4vw,44px)]">
-          <span
-            aria-hidden="true"
-            className="flex size-24 flex-none items-center justify-center rounded-full bg-ink font-display text-[36px] font-semibold text-canvas"
-          >
-            K
-          </span>
-          <div className="flex min-w-60 flex-1 flex-col gap-[10px]">
-            <span className={KICKER}>Made by</span>
-            <h2 className="m-0 font-display text-[30px] font-semibold tracking-[-0.02em]">Khoa Doan</h2>
-            <p className="m-0 text-[14px] leading-[1.5] font-medium text-ink">
-              PhD student in AI at Auckland University of Technology · Senior AI/ML engineer · Auckland, New Zealand
-            </p>
-            <p className="m-0 max-w-[620px] text-[16px] leading-relaxed text-ink-soft">
-              I build AI products, mostly on my own. CommonBoard is the board I plan my days on. If you fork it or want
-              something from it, message me.
-            </p>
-            <div className="flex flex-wrap gap-x-[22px] text-[15px]">
-              <a href={LINKEDIN} className={TEXT_LINK}>
-                LinkedIn
-              </a>
-              <a href={GITHUB} className={TEXT_LINK}>
-                GitHub
-              </a>
-              <a href={WEBSITE} className={TEXT_LINK}>
-                dnakhoa.github.io
-              </a>
+        <section className={`${SECTION} reveal pt-28`}>
+          <div className="glass-window flex flex-wrap items-center gap-7 rounded-window p-[clamp(24px,4vw,44px)]">
+            <span
+              aria-hidden="true"
+              className="flex size-24 flex-none items-center justify-center rounded-full bg-ink font-display text-[36px] font-semibold text-canvas"
+            >
+              K
+            </span>
+            <div className="flex min-w-60 flex-1 flex-col gap-[10px]">
+              <span className={KICKER}>Made by</span>
+              <h2 className="m-0 font-display text-[30px] font-semibold tracking-[-0.02em]">Khoa Doan</h2>
+              <p className="m-0 text-[14px] leading-[1.5] font-medium text-ink">
+                PhD student in AI at Auckland University of Technology · Senior AI/ML engineer · Auckland, New Zealand
+              </p>
+              <p className="m-0 max-w-[620px] text-[16px] leading-relaxed text-ink-soft">
+                I build AI products, mostly on my own. CommonBoard is the board I plan my days on. If you fork it or want
+                something from it, message me.
+              </p>
+              <div className="flex flex-wrap gap-x-[22px] text-[15px]">
+                <a href={LINKEDIN} className={TEXT_LINK}>
+                  LinkedIn
+                </a>
+                <a href={GITHUB} className={TEXT_LINK}>
+                  GitHub
+                </a>
+                <a href={WEBSITE} className={TEXT_LINK}>
+                  dnakhoa.github.io
+                </a>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="zl-night-end mt-[88px] flex flex-col items-center gap-[18px] pt-10 text-center md:mt-[120px] md:pt-20">
-        <h2 className="m-0 max-w-[720px] px-6 font-display text-[clamp(32px,4.2vw,52px)] leading-[1.05] font-semibold tracking-[-0.02em] text-[#f5f6f8]">
-          Try it, or take the code.
-        </h2>
-        <p className="m-0 px-6 text-[16px] text-balance text-[#f5f6f8]/78">
-          {askUrl ? "The site is invite-only for now. The code is open." : "Sign in with your email. No password."}
-        </p>
-        <MainAction askUrl={askUrl} night />
-        <div className="zl-garden mt-5 self-stretch md:mt-[10px]" data-light="night">
-          <GardenScene />
-        </div>
-      </section>
+        <section className="zl-night-end mt-[88px] flex flex-col items-center gap-[18px] pt-10 text-center md:mt-[120px] md:pt-20">
+          <h2 className="m-0 max-w-[720px] px-6 font-display text-[clamp(32px,4.2vw,52px)] leading-[1.05] font-semibold tracking-[-0.02em] text-[#f5f6f8]">
+            Try it, or take the code.
+          </h2>
+          <p className="m-0 px-6 text-[16px] text-balance text-[#f5f6f8]/78">
+            {askUrl ? "The site is invite-only for now. The code is open." : "Sign in with your email. No password."}
+          </p>
+          <MainAction askUrl={askUrl} night />
+          <div className="zl-garden mt-5 self-stretch md:mt-[10px]" data-light="night">
+            <GardenScene />
+          </div>
+        </section>
+      </main>
 
       <footer className="zl-ground relative flex flex-wrap items-center justify-between gap-x-[18px] gap-y-[6px] px-6 pb-[30px] text-[13px] text-[#f5f6f8] sm:px-[max(24px,calc((100%-1112px)/2))]">
         <span className="inline-flex min-h-11 items-center">© 2026 Khoa Doan · MIT licence</span>

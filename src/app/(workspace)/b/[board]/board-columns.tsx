@@ -871,7 +871,8 @@ export function BoardColumns({
                     data-column-id={column.id}
                     className={`flex min-w-0 flex-col md:max-w-[340px] md:min-w-[220px] md:flex-[1_1_240px] md:rounded-lane md:p-3 md:shadow-[inset_0_0_0_1px_var(--color-lane-line)] ${column.type === "set_aside" ? "md:bg-lane-set-aside" : "md:bg-lane"} ${column.id === phoneColumnId ? "flex-1" : "max-md:hidden print:flex"}`}
                   >
-                    <div className="hidden items-center gap-2 px-[6px] pt-1 pb-3 md:flex print:flex">
+                    {/* On a phone the tabs show the names, and this one is only heard. */}
+                    <div className="flex items-center gap-2 px-[6px] pt-1 pb-3 max-md:not-print:sr-only">
                       {column.type === "set_aside" ? (
                         <PixelIcon name="box" scale={1} />
                       ) : (
