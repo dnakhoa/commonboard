@@ -33,6 +33,7 @@
   [role="menu"],
   [role="presentation"],
   [role="dialog"]:not([data-print="alone"]),
+  [data-print="none"],
   :is(input, textarea):placeholder-shown,
   button:not([data-print="keep"], [data-print="keep"] *, [data-card-open]),
   [data-print="hello"] > :not(:has(h1)) {

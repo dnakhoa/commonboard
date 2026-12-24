@@ -175,7 +175,7 @@ export function CardFiles({
   const shown = files.filter((file) => file.id !== removed?.id);
 
   return (
-    <section className="flex flex-col gap-2">
+    <section data-print={shown.length === 0 ? "none" : undefined} className="flex flex-col gap-2">
       <h3 className={`m-0 ${FIELD.label}`}>Files</h3>
 
       {shown.map((file) => (

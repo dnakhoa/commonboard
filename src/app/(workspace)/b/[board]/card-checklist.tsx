@@ -90,7 +90,7 @@ export function CardChecklist({
   }
 
   return (
-    <section className="flex flex-col gap-2">
+    <section data-print={items.length === 0 ? "none" : undefined} className="flex flex-col gap-2">
       <h3 className={`m-0 flex items-center gap-2 ${FIELD.label}`}>
         Checklist
         {items.length > 0 && (

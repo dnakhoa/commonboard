@@ -162,7 +162,7 @@ export function CardComments({
   );
 
   return (
-    <section aria-label="Comments" className="flex flex-col gap-3">
+    <section aria-label="Comments" data-print={threads?.length === 0 ? "none" : undefined} className="flex flex-col gap-3">
       <h3 className={`m-0 ${FIELD.label}`}>Comments</h3>
       {threads === null && <p className="m-0 text-[13px] text-ink-muted">Loading…</p>}
       {threads === "failed" && (
