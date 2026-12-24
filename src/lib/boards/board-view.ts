@@ -24,6 +24,13 @@ export function chosenOnly(search: { get(key: string): string | null }): Only {
 /** What to change in a link so that it shows every card. */
 export const EVERY_CARD = { label: null, who: null, due: null };
 
+/** What a board says when a view leaves it with no card at all. `byLabel` when it shows only some labels too. */
+export function noneText({ mine, due }: Only, byLabel: boolean): string {
+  if (byLabel) return "No cards match this view.";
+  if (!due) return "None of these cards are yours.";
+  return `${mine ? "None of yours are" : "Nothing on this board is"} ${due === "late" ? "late" : "late or due this week"}.`;
+}
+
 /** Whether a card in a column of `type` is one of those. Only open cards are late, or due. */
 export function isOneOf(
   { mine, due }: Only,
