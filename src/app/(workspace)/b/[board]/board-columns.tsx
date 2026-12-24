@@ -24,10 +24,14 @@ import { boardPath, cardPath } from "@/lib/boards/board-link";
 import {
   type CardGroup,
   chosenGrouping,
+  chosenOnly,
   chosenSorting,
   compareCards,
+  EVERY_CARD,
   groupIdOf,
   groupsOf,
+  isOneOf,
+  type Only,
   sortCards,
   withGroupId,
 } from "@/lib/boards/board-view";
@@ -150,6 +154,7 @@ export function BoardColumns({
   const people = useMemo(() => sharing.people.map(onBoard), [sharing.people]);
   const openCardId = query.get("card");
   const chosen = chosenLabels(query.get("label"), labels);
+  const only = chosenOnly(query);
   const grouping = chosenGrouping(query.get("group"), fields);
   const sorting = chosenSorting(query.get("sort"), fields);
   const mode = query.get("view") === "timeline" ? "timeline" : "board";
@@ -182,11 +187,14 @@ export function BoardColumns({
   const phoneColumnId = (columns.find((column) => column.id === pickedColumnId) ?? columns[0])?.id;
   const lanes = useRef<HTMLDivElement>(null);
   const toastId = useRef<string | number | null>(null);
-  // What the board shows: under a label filter, only the cards wearing a chosen label.
-  const showing = sortCards(
-    view.cards.filter((card) => showsUnder(card.labelIds, chosen)),
-    sorting,
-  );
+  // What the board shows: only the cards wearing a chosen label, the person's own, or the late ones.
+  const isNarrowed = chosen.length > 0 || only.mine || only.due !== null;
+  const me = people.find((person) => person.isMe)?.id ?? null;
+  const isAmong = (these: Only, card: Card) =>
+    isOneOf(these, card, columns.find((column) => column.id === card.columnId)?.type ?? "todo", { me, today });
+  const matching = view.cards.filter((card) => showsUnder(card.labelIds, chosen) && isAmong(only, card));
+  const showing = sortCards(matching, sorting);
+  const countOf = (these: Only) => view.cards.filter((card) => isAmong(these, card)).length;
   const groups = grouping && groupsOf(grouping, people, view.cards);
   const selected = showing.filter((card) => selection.includes(card.id));
   // The cards the last drop finishes. They are celebrated when they land.
@@ -480,16 +488,16 @@ export function BoardColumns({
     const { cardIds, reason } = await addList(board.id, columnId, titles);
     if (reason) return reason;
     dismissToast();
-    sayWithUndo(`Added ${cardsText(titles)}${chosen.length > 0 ? ", which this view hides" : ""}`, () => archiveCardsAction(cardIds));
+    sayWithUndo(`Added ${cardsText(titles)}${isNarrowed ? ", which this view hides" : ""}`, () => archiveCardsAction(cardIds));
     return null;
   }
 
-  /** A board showing only some labels doesn't show a new card, unless its template put one on it. */
+  /** A board showing only some cards doesn't show a new one, unless its template gave it the label. */
   function sayHidden(title: string, template: CardTemplate | null) {
-    if (template && showsUnder(template.labelIds, chosen)) return;
+    if (template && showsUnder(template.labelIds, chosen) && !only.mine && !only.due) return;
     toast(`Added ${cardsText([title])}, which this view hides`, {
       duration: TOAST_MS,
-      action: { label: "Show every card", onClick: () => setQuery({ label: null }) },
+      action: { label: "Show every card", onClick: () => setQuery(EVERY_CARD) },
     });
   }
 
@@ -811,7 +819,17 @@ export function BoardColumns({
         sharing={sharing}
         mode={mode}
         onMode={(next) => setQuery({ view: next === "board" ? null : next, from: null })}
-        look={{ labels: chosen, grouping, sorting }}
+        look={{
+          labels: chosen,
+          only,
+          counts: {
+            mine: people.length > 1 ? countOf({ mine: true, due: null }) : null,
+            late: countOf({ mine: false, due: "late" }),
+            week: countOf({ mine: false, due: "week" }),
+          },
+          grouping,
+          sorting,
+        }}
         views={views}
         onLook={setQuery}
         onEdit={canManage ? () => editBoard(null) : undefined}
@@ -821,7 +839,7 @@ export function BoardColumns({
       {mode === "timeline" ? (
         <Timeline
           columns={columns}
-          cards={view.cards.filter((card) => showsUnder(card.labelIds, chosen))}
+          cards={matching}
           busy={view.busy}
           today={today}
           from={timelineFrom}
@@ -903,7 +921,7 @@ export function BoardColumns({
                       }
                       readOnly={!canEdit}
                       templates={cardTemplates}
-                      onAdded={chosen.length > 0 ? sayHidden : undefined}
+                      onAdded={isNarrowed ? sayHidden : undefined}
                       onList={(titles) => pasteList(column.id, titles)}
                       empty={shown.length === 0 && !(groups && held) && <EmptyColumn type={column.type} filtered={count > 0} />}
                     >
