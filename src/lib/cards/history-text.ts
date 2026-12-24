@@ -3,7 +3,17 @@
 import { shortDay } from "@/lib/calendar/calendar";
 
 export type HistoryEntry = {
-  event: "created" | "moved" | "field_changed" | "archived" | "restored" | "move_undone" | "moved_board" | "focused";
+  event:
+    | "created"
+    | "moved"
+    | "field_changed"
+    | "archived"
+    | "restored"
+    | "move_undone"
+    | "moved_board"
+    | "focused"
+    /** A repeating card back in its column because its day came: nobody's doing. */
+    | "came_back";
   fromColumn: string | null;
   toColumn: string | null;
   field: string | null;
@@ -12,6 +22,11 @@ export type HistoryEntry = {
   oldValue: string | null;
   newValue: string | null;
 };
+
+/** Whether an event is told without a name: time spent isn't anybody's news, and coming back is nobody's act. */
+export function isNobodysDoing(event: HistoryEntry["event"]): boolean {
+  return event === "focused" || event === "came_back";
+}
 
 /** "Moved from To do to Doing", "Due Thu 10 Dec", "Focused for 25 min". */
 export function historyText(entry: HistoryEntry): string {
@@ -30,6 +45,8 @@ export function historyText(entry: HistoryEntry): string {
       return "Restored";
     case "focused":
       return `Focused for ${entry.newValue ?? "?"} min`;
+    case "came_back":
+      return `Came back to ${entry.toColumn ?? "its column"}`;
     case "field_changed":
       return fieldText(entry);
   }
@@ -65,7 +82,7 @@ export function historyLine(
   whoIs: (personId: string) => string | null,
   fullName: (personId: string) => string | null = () => null,
 ): string {
-  if (entry.event === "focused") return historyText(entry);
+  if (isNobodysDoing(entry.event)) return historyText(entry);
   const person = (entry.actorId && whoIs(entry.actorId)) || "Someone";
   if (entry.field === "assignee" && entry.actorId && !entry.appName) {
     const self = fullName(entry.actorId);
@@ -91,6 +108,8 @@ function didText(entry: HistoryEntry): string {
       return "brought this back";
     case "focused":
       return `focused for ${entry.newValue ?? "?"} min`;
+    case "came_back":
+      return `came back to ${entry.toColumn ?? "its column"}`;
     case "field_changed":
       return changedText(entry);
   }

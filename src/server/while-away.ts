@@ -1,6 +1,7 @@
 // What others did on a board while someone wasn't looking, from the cards' history and comments.
 // The database shows each only to people who can open the board.
 
+import { isNobodysDoing } from "@/lib/cards/history-text";
 import { type AwayCard, netChanges } from "@/lib/cards/while-away";
 import type { Db } from "@/lib/supabase/db";
 
@@ -13,7 +14,8 @@ const NEWS_ROWS = 400;
  * The cards on `boardId` that anyone but `me` changed or commented on since `since`, the latest
  * first; one changed and put back again is left out. An app working for `me` counts as someone else.
  * Time spent on a card is nobody's news, and neither is a repeating card back from a done column:
- * it comes back by itself, and its history names whoever opened the board first that day.
+ * it comes back by itself, and history written as a move names whoever opened the board first that
+ * day.
  */
 export async function listWhileAway(db: Db, boardId: string, since: Date, me: string): Promise<AwayCard[]> {
   const from = new Date(Math.max(since.getTime(), Date.now() - NEWS_DAYS * 86_400_000)).toISOString();
@@ -55,7 +57,7 @@ export async function listWhileAway(db: Db, boardId: string, since: Date, me: st
   };
   for (const row of history.data.toReversed()) {
     const cameBack = row.event === "moved" && !row.app_name && row.cards.repeats && row.from?.type === "done" && row.to?.type !== "done";
-    if (cameBack) continue;
+    if (cameBack || isNobodysDoing(row.event)) continue;
     cardOf(row, row.happened_at).entries.push({
       event: row.event,
       fromColumn: row.from_column_name,
