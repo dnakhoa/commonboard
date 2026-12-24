@@ -44,6 +44,12 @@ export function withCardsMoved<T extends Placed>(cards: T[], cardIds: string[], 
   return next;
 }
 
+/** Those of `cardIds` that `target` moves: with only a column named, the ones not in it already. */
+export function cardsGoing<T extends Placed>(cards: T[], cardIds: string[], target: MoveTarget): string[] {
+  if (target.beforeCardId !== undefined) return cardIds;
+  return cardIds.filter((cardId) => cards.find((card) => card.id === cardId)?.columnId !== target.columnId);
+}
+
 /**
  * Whether moving `cardIds` to `target` changes anything on show. `shown` are the ids of the cards on
  * show there: a view can leave cards out, and groups can part them. A card put back between the two
