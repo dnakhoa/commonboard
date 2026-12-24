@@ -3,7 +3,7 @@ import { addDays, todayIn } from "@/lib/calendar/calendar";
 import { backdateLatestHistory, psqlRows, seedDb } from "../../test/db/harness";
 import { boardWithTeam, column, refusal } from "../../test/db/team";
 import { type Board, getBoard } from "./boards";
-import { createCard, moveCard, setCardDue, setCardRepeat, setCardStart } from "./cards";
+import { createCard, listCardHistory, moveCard, setCardDue, setCardRepeat, setCardStart } from "./cards";
 import { listMyWork } from "./work";
 
 describe("repeating cards", () => {
@@ -27,6 +27,26 @@ describe("repeating cards", () => {
     expect(work.find((k) => k.id === card.id)).toMatchObject({ column: { id: doing.id }, comesBackOn: null });
     read = ((await getBoard(member.db, board.code)) as Board).cards[0];
     expect(read).toMatchObject({ columnId: doing.id, state: "open", finishedAt: null });
+  });
+
+  it("says in its history that it came back, on one line and by nobody", async () => {
+    const { member, board, workspace } = await boardWithTeam();
+    const today = todayIn(new Date(), board.timeZone);
+    const card = await createCard(member.db, column(board, "Doing").id, "Stretch");
+    await setCardDue(member.db, card.id, today);
+    await setCardStart(member.db, card.id, today);
+    await setCardRepeat(member.db, card.id, "daily");
+    await moveCard(member.db, card.id, { columnId: column(board, "Done").id });
+    const before = (await listCardHistory(member.db, card.id)).length;
+
+    const { error } = await seedDb().from("cards").update({ comes_back_on: today }).eq("id", card.id);
+    if (error) throw error;
+    await listMyWork(member.db, workspace.id);
+
+    const history = await listCardHistory(member.db, card.id);
+    expect(history).toHaveLength(before + 1);
+    const cameBack = history.filter((entry) => entry.event === "came_back");
+    expect(cameBack).toMatchObject([{ fromColumn: "Done", toColumn: "Doing", actorId: null, appName: null }]);
   });
 
   it("comes back the given number of days after it was finished", async () => {

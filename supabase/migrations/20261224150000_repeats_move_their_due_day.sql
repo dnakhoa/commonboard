@@ -69,7 +69,7 @@ begin
 end;
 $$;
 
--- As before, and the card's due day moves on, its start day with it. The first day it was ever due
+-- As before, and its history says it came back. The card's due day moves on, its start day with it. The first day it was ever due
 -- starts afresh too: how far a day was pushed is about this round, not the last one.
 create or replace function public.bring_back_repeating_cards(target_workspace uuid, target_board uuid default null)
 returns integer
@@ -85,6 +85,7 @@ declare
   brought integer := 0;
 begin
   perform private.require_sign_in();
+  perform set_config('commonboard.card_event', 'came_back', true);
   for one in
     select k.id, k.board_id, k.comes_back_to, k.repeats, k.repeat_days, k.due_on
     from public.cards k
@@ -118,6 +119,7 @@ begin
     where id = one.id;
     brought := brought + 1;
   end loop;
+  perform set_config('commonboard.card_event', '', true);
   return brought;
 end;
 $$;

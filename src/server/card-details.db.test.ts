@@ -49,6 +49,17 @@ describe("a card's details", () => {
     expect(await notes()).toBe("Van at 10\n- [ ] Tape\nCall first");
   });
 
+  it("keeps both people's notes when they save at the same moment", async () => {
+    const { member, otherMember, card } = await boardCard();
+    const before = "Van at 9\n- [ ] Boxes\n- [ ] Tape";
+    await setCardNotes(member.db, card.id, before);
+    await Promise.all([
+      saveCardNotes(member.db, card.id, before.replace("9", "10"), before),
+      saveCardNotes(otherMember.db, card.id, before.replace("[ ] Tape", "[x] Tape"), before),
+    ]);
+    expect((await getCardDetails(member.db, card.id))?.notes).toBe("Van at 10\n- [ ] Boxes\n- [x] Tape");
+  });
+
   it("keeps notes, a start day, a checklist and links", async () => {
     const { member, board, card } = await boardCard();
 
