@@ -237,10 +237,9 @@ export default function WelcomePage() {
             </div>
             <div className="flex min-w-0 flex-col gap-[14px]">
               {/* On a phone the commands break one to a line, so none is cut off. */}
-              <pre className="m-0 overflow-x-auto rounded-[18px] border border-white/15 bg-white/[0.07] p-4 font-mono text-[12px] leading-6 sm:p-5 sm:text-[13px]">
-                git clone<span className="max-sm:hidden"> https://</span>
-                <br className="sm:hidden" />
-                {REPO.replace("https://", "")}
+              <pre className="m-0 overflow-x-auto rounded-[18px] border border-white/15 bg-white/[0.07] px-3 py-4 font-mono text-[11px] leading-6 sm:p-5 sm:text-[13px]">
+                git clone <span className="sm:hidden">{"\\\n"}</span>
+                {REPO}
                 {"\n"}cd commonboard<span className="max-sm:hidden"> && </span>
                 <br className="sm:hidden" />
                 npm install{"\n"}cp .env.example .env.local
