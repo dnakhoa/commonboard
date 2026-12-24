@@ -31,6 +31,7 @@ import {
   groupIdOf,
   groupsOf,
   isOneOf,
+  noneText,
   type Only,
   sortCards,
   withGroupId,
@@ -66,7 +67,7 @@ import {
 } from "./actions";
 import { addList } from "./bring-in/add-list";
 import { BoardHeader } from "./board-header";
-import { CraneLine, EmptyColumn, Petals, PETALS_MS } from "./board-life";
+import { CraneLine, EmptyColumn, NothingMatches, Petals, PETALS_MS } from "./board-life";
 import { CardGlide } from "@/components/drag/card-glide";
 import { CardHand } from "@/components/drag/card-hand";
 import { CardNotHere, type MissingCard } from "./card-not-here";
@@ -836,6 +837,13 @@ export function BoardColumns({
         onNewCard={canEdit && firstOpenColumn && mode === "board" ? startNewCard : undefined}
       />
 
+      {isNarrowed && matching.length === 0 && (
+        <NothingMatches
+          line={noneText(only, chosen.length > 0)}
+          isGood={only.due !== null && chosen.length === 0}
+          onEvery={() => setQuery(EVERY_CARD)}
+        />
+      )}
       {mode === "timeline" ? (
         <Timeline
           columns={columns}

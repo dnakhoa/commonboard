@@ -7,6 +7,7 @@ import {
   groupsOf,
   groupChoices,
   isOneOf,
+  noneText,
   sortCards,
   sortChoices,
   sortParam,
@@ -128,6 +129,15 @@ describe("showing only some cards", () => {
     expect(shows("due=week", "todo", { dueOn: "2026-12-28" })).toBe(false);
     expect(shows("due=week", "todo", { dueOn: "2026-11-02" })).toBe(true);
     expect(shows("due=week", "todo", { dueOn: "2026-12-27" }, { me: "mara", today: "2026-12-27" })).toBe(true);
+  });
+
+  it("says what there is none of", () => {
+    const says = (link: string, byLabel = false) => noneText(chosenOnly(new URLSearchParams(link)), byLabel);
+    expect(says("due=late")).toBe("Nothing on this board is late.");
+    expect(says("due=week")).toBe("Nothing on this board is late or due this week.");
+    expect(says("who=me")).toBe("None of these cards are yours.");
+    expect(says("who=me&due=late")).toBe("None of yours are late.");
+    expect(says("due=late", true)).toBe("No cards match this view.");
   });
 
   it("asks for both at once", () => {

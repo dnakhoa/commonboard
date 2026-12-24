@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { PixelIcon, type PixelIconName } from "@/components/pixel-art/pixel-icon";
+import { FIELD } from "@/components/drawer";
 import type { ColumnType } from "@/lib/boards/column-types";
 
 /** How long the petals are on the page. */
@@ -64,6 +65,22 @@ export const EMPTY_COLUMN: Record<ColumnType, { icon: PixelIconName; line: strin
   done: { icon: "blossom", line: "Finished cards land here." },
   set_aside: { icon: "box", line: "Nothing set aside." },
 };
+
+/** Above a board whose view leaves no card: what there is none of, and a way back to them all. */
+export function NothingMatches({ line, isGood, onEvery }: { line: string; isGood: boolean; onEvery: () => void }) {
+  return (
+    <div
+      role="status"
+      className="arrive-soft mx-4 mt-3 flex items-center gap-3 rounded-[14px] bg-soft py-2 pr-2 pl-[14px] text-[14px] text-ink-soft md:mx-8 md:mt-6"
+    >
+      <PixelIcon name={isGood ? "tea" : "box"} scale={2} />
+      <span className="min-w-0 flex-1">{line}</span>
+      <button type="button" onClick={onEvery} className={`${FIELD.ghost} flex-none`}>
+        Show every card
+      </button>
+    </div>
+  );
+}
 
 export function EmptyColumn({ type, filtered }: { type: ColumnType; filtered: boolean }) {
   const { icon, line } = EMPTY_COLUMN[type];
