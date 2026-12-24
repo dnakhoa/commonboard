@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Board, getBoard } from "./boards";
-import { boardWithTeam, column, refusal } from "../../test/db/team";
+import { boardWithTeam, column, refusal, sharedBoard } from "../../test/db/team";
 import {
   addCardLink,
   addChecklistItem,
@@ -50,14 +50,15 @@ describe("a card's details", () => {
   });
 
   it("keeps both people's notes when they save at the same moment", async () => {
-    const { member, otherMember, card } = await boardCard();
+    const { owner, editor, board } = await sharedBoard();
+    const card = await createCard(owner.db, column(board, "To do").id, "Book the movers");
     const before = "Van at 9\n- [ ] Boxes\n- [ ] Tape";
-    await setCardNotes(member.db, card.id, before);
+    await setCardNotes(owner.db, card.id, before);
     await Promise.all([
-      saveCardNotes(member.db, card.id, before.replace("9", "10"), before),
-      saveCardNotes(otherMember.db, card.id, before.replace("[ ] Tape", "[x] Tape"), before),
+      saveCardNotes(owner.db, card.id, before.replace("9", "10"), before),
+      saveCardNotes(editor.db, card.id, before.replace("[ ] Tape", "[x] Tape"), before),
     ]);
-    expect((await getCardDetails(member.db, card.id))?.notes).toBe("Van at 10\n- [ ] Boxes\n- [x] Tape");
+    expect((await getCardDetails(owner.db, card.id))?.notes).toBe("Van at 10\n- [ ] Boxes\n- [x] Tape");
   });
 
   it("keeps notes, a start day, a checklist and links", async () => {
