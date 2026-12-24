@@ -1,0 +1,6 @@
+# Everything else needs signing in.
+User-agent: *
+Disallow: /api/
+Disallow: /auth/
+Disallow: /files/
+Disallow: /oauth/
