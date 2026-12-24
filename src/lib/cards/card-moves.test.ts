@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardsText, HOLD_TO_DRAG_MS, movedText, movesOnShow, pressState, withCardMoved, withCardsMoved } from "./card-moves";
+import { cardsGoing, cardsText, HOLD_TO_DRAG_MS, movedText, movesOnShow, pressState, withCardMoved, withCardsMoved } from "./card-moves";
 
 const board = [
   { id: "a", columnId: "todo" },
@@ -49,6 +49,17 @@ describe("several cards moved at once", () => {
     expect(order(withCardsMoved(board, ["x", "a"], { columnId: "doing" })!, "doing")).toEqual(["x", "a"]);
     expect(withCardsMoved(board, ["x"], { columnId: "doing" })).toBeNull();
     expect(withCardsMoved(board, [], { columnId: "doing" })).toBeNull();
+  });
+});
+
+describe("cards sent to a column by its name or number", () => {
+  it("leave the ones already there where they are", () => {
+    expect(cardsGoing(board, ["a"], { columnId: "todo" })).toEqual([]);
+    expect(cardsGoing(board, ["a", "x"], { columnId: "todo" })).toEqual(["x"]);
+  });
+
+  it("all go when a place in the column is named, its foot included", () => {
+    expect(cardsGoing(board, ["a", "x"], { columnId: "todo", beforeCardId: null })).toEqual(["a", "x"]);
   });
 });
 
