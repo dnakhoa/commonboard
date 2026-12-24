@@ -11,7 +11,9 @@ const NEWS_ROWS = 400;
 
 /**
  * The cards on `boardId` that anyone but `me` changed or commented on since `since`, the latest
- * first; one changed and put back again is left out. An app working for `me` counts as someone else. Time spent on a card is nobody's news.
+ * first; one changed and put back again is left out. An app working for `me` counts as someone else.
+ * Time spent on a card is nobody's news, and neither is a repeating card back from a done column:
+ * it comes back by itself, and its history names whoever opened the board first that day.
  */
 export async function listWhileAway(db: Db, boardId: string, since: Date, me: string): Promise<AwayCard[]> {
   const from = new Date(Math.max(since.getTime(), Date.now() - NEWS_DAYS * 86_400_000)).toISOString();
@@ -19,7 +21,7 @@ export async function listWhileAway(db: Db, boardId: string, since: Date, me: st
     db
       .from("card_history")
       .select(
-        "card_id, event, from_column_name, to_column_name, field, field_name, old_value, new_value, actor_id, app_name, happened_at, cards(title, archived_at)",
+        "card_id, event, from_column_name, to_column_name, field, field_name, old_value, new_value, actor_id, app_name, happened_at, cards(title, archived_at, repeats), from:board_columns!card_history_from_column_id_fkey(type), to:board_columns!card_history_to_column_id_fkey(type)",
       )
       .eq("board_id", boardId)
       .neq("event", "focused")
@@ -52,6 +54,8 @@ export async function listWhileAway(db: Db, boardId: string, since: Date, me: st
     return card;
   };
   for (const row of history.data.toReversed()) {
+    const cameBack = row.event === "moved" && !row.app_name && row.cards.repeats && row.from?.type === "done" && row.to?.type !== "done";
+    if (cameBack) continue;
     cardOf(row, row.happened_at).entries.push({
       event: row.event,
       fromColumn: row.from_column_name,

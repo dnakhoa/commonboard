@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { backdateLatestHistory } from "../../test/db/harness";
 import { column, sharedBoard } from "../../test/db/team";
-import { createCard, logFocus, moveCard, renameCard } from "./cards";
+import { createCard, logFocus, moveCard, renameCard, setCardRepeat } from "./cards";
 import { addComment } from "./comments";
 import { listWhileAway } from "./while-away";
 
@@ -31,6 +31,21 @@ describe("while someone was away", () => {
       ["Moved", ["Doing"], []],
     ]);
     expect(await listWhileAway(stranger.db, board.id, since, stranger.id)).toEqual([]);
+  });
+
+  it("leaves out a repeating card that came back, and not one that is brought back from Done", async () => {
+    const { owner, editor, board } = await sharedBoard();
+    const since = new Date(Date.now() - HOUR);
+    const [todo, done] = [column(board, "To do").id, column(board, "Done").id];
+    const daily = await createCard(editor.db, todo, "Water the plants");
+    const once = await createCard(editor.db, todo, "Order the van");
+    await setCardRepeat(editor.db, daily.id, "daily");
+    for (const card of [daily, once]) {
+      await moveCard(editor.db, card.id, { columnId: done });
+      await moveCard(owner.db, card.id, { columnId: todo });
+    }
+    const news = await listWhileAway(editor.db, board.id, since, editor.id);
+    expect(news.map((card) => card.title)).toEqual(["Order the van"]);
   });
 
   it("goes back two weeks at most", async () => {

@@ -22,11 +22,27 @@ const seenKey = (boardId: string) => `cb-seen:${boardId}`;
  * and on asking, what happened to each. It stays until it is read or put away, however often they
  * come and go. With nothing new, or when it can't be read, there is nothing to see.
  */
-export function WhileAway({ boardId, people, onOpen }: { boardId: string; people: OnBoard[]; onOpen: (cardId: string) => void }) {
+export function WhileAway({
+  boardId,
+  read: lastRead,
+  people,
+  onOpen,
+}: {
+  boardId: string;
+  /** What the server last said is on the board: another object each time the page is read. */
+  read: object;
+  people: OnBoard[];
+  onOpen: (cardId: string) => void;
+}) {
   const [news, setNews] = useState<{ now: string; cards: AwayCard[] } | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   // Whether everything up to this moment has been seen. Not while news waits, or is still being read.
   const isUpToDate = useRef(false);
+  // An open page nobody touches stops being read, so what is on it can be older than now.
+  const readAt = useRef(0);
+  useEffect(() => {
+    readAt.current = Date.now();
+  }, [lastRead]);
 
   useEffect(() => {
     const key = seenKey(boardId);
@@ -34,7 +50,7 @@ export function WhileAway({ boardId, people, onOpen }: { boardId: string; people
     let leftAt = 0;
     // How far this device's clock is from the server's, whose times the history has.
     let ahead = 0;
-    const seenNow = () => localStorage.setItem(key, new Date(Date.now() - ahead).toISOString());
+    const seenNow = () => localStorage.setItem(key, new Date(readAt.current - ahead).toISOString());
 
     async function look() {
       const since = localStorage.getItem(key);
