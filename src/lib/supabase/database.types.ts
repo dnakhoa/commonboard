@@ -1428,6 +1428,10 @@ export type Database = {
         Returns: undefined
       }
       reopen_day: { Args: { closing_day: string }; Returns: undefined }
+      replace_card_notes: {
+        Args: { notes: string; target_card: string; was: string }
+        Returns: boolean
+      }
       restore_board: { Args: { target_board: string }; Returns: undefined }
       restore_card: { Args: { target_card: string }; Returns: undefined }
       save_view: {
@@ -1612,6 +1616,7 @@ export type Database = {
         | "restored"
         | "focused"
         | "moved_board"
+        | "came_back"
       card_repeat: "daily" | "weekdays" | "weekly" | "after"
       column_type: "todo" | "doing" | "waiting" | "done" | "set_aside"
       day_feeling: "calm" | "good" | "tired" | "meh" | "stressed"
@@ -1764,6 +1769,7 @@ export const Constants = {
         "restored",
         "focused",
         "moved_board",
+        "came_back",
       ],
       card_repeat: ["daily", "weekdays", "weekly", "after"],
       column_type: ["todo", "doing", "waiting", "done", "set_aside"],

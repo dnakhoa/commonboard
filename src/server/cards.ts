@@ -360,14 +360,23 @@ export async function saveCardNotes(
   notes: string,
   startedFrom: string,
 ): Promise<{ overlap: boolean }> {
-  const { data, error } = await db.from("cards").select("description").eq("id", cardId).maybeSingle();
-  if (error) throw error;
   // The database keeps notes without the spaces around them, so spaces alone are nobody's change.
-  const from = withoutSpacesAround(startedFrom);
-  const joined = joinNotes(from, withoutSpacesAround(notes), data?.description ?? from);
-  await setCardNotes(db, cardId, joined.notes);
-  return { overlap: joined.overlap };
+  const [from, mine] = [startedFrom, notes].map(withoutSpacesAround);
+  for (let tries = 0; tries < MOST_TRIES; tries++) {
+    const { data, error } = await db.from("cards").select("description").eq("id", cardId).maybeSingle();
+    if (error) throw error;
+    const was = data?.description ?? from;
+    const joined = joinNotes(from, mine, was);
+    const saved = await db.rpc("replace_card_notes", { target_card: cardId, was, notes: joined.notes });
+    if (saved.error) throw saved.error;
+    if (saved.data) return { overlap: joined.overlap };
+    // Someone else's were saved in between: join them as well.
+  }
+  throw new Error("The notes changed each time they were being saved.");
 }
+
+/** How often notes are joined again when someone else's are saved at the same moment. */
+const MOST_TRIES = 5;
 
 /** Replaces a card's notes. Throws overlong notes (22023) or a card out of reach (P0002). */
 export async function setCardNotes(db: Db, cardId: string, notes: string): Promise<void> {

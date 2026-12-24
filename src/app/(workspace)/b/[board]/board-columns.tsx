@@ -301,7 +301,7 @@ export function BoardColumns({
       label:
         done && card.comesBackOn
           ? backText(card.comesBackOn, today)
-          : repeatText(card.repeats, card.repeatDays),
+          : repeatText(card.repeats, card.repeatDays, card.dueOn),
       // An "after" card has no days it is due on, so no dots.
       dots:
         card.repeats === "after"

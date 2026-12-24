@@ -7,7 +7,7 @@
 import { boardPath, cardPath } from "@/lib/boards/board-link";
 import { type CardState, cardState, type ColumnType } from "@/lib/boards/column-types";
 import { addDays, dayNumber, shortDay, weekdayName } from "@/lib/calendar/calendar";
-import { REPEAT_LABELS } from "@/lib/cards/repeats";
+import { repeatText } from "@/lib/cards/repeats";
 import { type Capture, parseCapture } from "@/lib/home/capture";
 
 export type SearchColumn = { id: string; name: string; type: ColumnType };
@@ -430,7 +430,7 @@ function newCards(text: string, boards: SearchBoard[], now: SearchNow): Answer[]
     const someday = capture.someday ? board.columns.find((each) => each.type === "set_aside") : undefined;
     const when = [
       capture.due && `due ${shortDay(capture.due, now.today)}`,
-      capture.repeats && REPEAT_LABELS[capture.repeats].toLowerCase(),
+      capture.repeats && repeatText(capture.repeats, null, capture.due).replace(/^E/, "e"),
       capture.pickFor && (capture.pickFor === "day" ? "in My Day" : "in This evening"),
     ]
       .filter(Boolean)

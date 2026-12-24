@@ -45,6 +45,9 @@ describe("repeating cards", () => {
 
   it("names each rule, and how long after done an after card comes back", () => {
     expect(repeatText("weekdays", null)).toBe("Every weekday");
+    expect(repeatText("weekly", null)).toBe("Every week");
+    expect(repeatText("weekly", null, "2026-12-11")).toBe("Every Friday");
+    expect(repeatText("daily", null, "2026-12-11")).toBe("Every day");
     expect(repeatText("after", 5)).toBe("5 days after done");
     expect(repeatText("after", 1)).toBe("A day after done");
     expect(repeatText("after", 7)).toBe("A week after done");

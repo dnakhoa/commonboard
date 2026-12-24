@@ -55,7 +55,7 @@ describe("a card's history", () => {
     if (error) throw error;
 
     expect(await bringBackRepeatingCards(await allowedAppDb(person), workspace.id)).toBe(1);
-    expect((await listCardHistory(person.db, card.id)).at(-1)).toMatchObject({ event: "moved", appName: null });
+    expect((await listCardHistory(person.db, card.id)).at(-1)).toMatchObject({ event: "came_back", appName: null });
   });
 
   it("keeps a long name short, and a blank one out", async () => {

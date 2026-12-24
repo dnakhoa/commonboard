@@ -89,7 +89,18 @@ function readPhrase(words: string[], i: number): Phrase | null {
   }
   if (word === "every" && next) {
     const repeats = ({ day: "daily", weekday: "weekdays", week: "weekly" } as const)[next];
-    return repeats ? { length: 2, plan: (capture) => void (capture.repeats = repeats) } : null;
+    if (repeats) return { length: 2, plan: (capture) => void (capture.repeats = repeats) };
+    // "every friday": weekly, due on the first one there is, which may be today.
+    const weekday = WEEKDAYS.get(next);
+    if (weekday === undefined) return null;
+    return {
+      length: 2,
+      anywhere: next.endsWith("day"), // as "friday" does by itself
+      plan: (capture, today) => {
+        capture.repeats = "weekly";
+        capture.due = addDays(today, daysUntil(weekday, today));
+      },
+    };
   }
   if (word === "in" && next) {
     const count = next === "a" || next === "an" ? 1 : /^\d{1,3}$/.test(next) ? Number(next) : 0;
@@ -163,6 +174,11 @@ function boardPhrase(word: string | undefined, boards: { id: string; name: strin
   return found ? { length: 1, anywhere: true, plan: (capture) => void (capture.boardId = found.id) } : null;
 }
 
+/** How many days from `today` to the next `weekday`: 0 when it is one. */
+function daysUntil(weekday: number, today: string): number {
+  return (weekday - new Date(`${today}T00:00:00Z`).getUTCDay() + 7) % 7;
+}
+
 /** Small words that lead to a day. */
 const LEADS = new Set(["on", "by", "due", "for", "this"]);
 
@@ -202,8 +218,7 @@ for (const [word, weekday] of WEEKDAYS) {
     anywhere: word.endsWith("day"),
     plan: (capture, today) => {
       // The next such day, one to seven days on: today's own name means a week from today.
-      const ahead = (weekday - new Date(`${today}T00:00:00Z`).getUTCDay() + 7) % 7 || 7;
-      capture.due = addDays(today, ahead);
+      capture.due = addDays(today, daysUntil(weekday, today) || 7);
     },
   };
 }

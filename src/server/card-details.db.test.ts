@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Board, getBoard } from "./boards";
-import { boardWithTeam, column, refusal } from "../../test/db/team";
+import { boardWithTeam, column, refusal, sharedBoard } from "../../test/db/team";
 import {
   addCardLink,
   addChecklistItem,
@@ -47,6 +47,18 @@ describe("a card's details", () => {
     expect(await notes()).toBe("Van at 9\n- [ ] Tape\nCall first");
     expect(await saveCardNotes(member.db, card.id, "Van at 10\n- [ ] Boxes", startedFrom)).toMatchObject({ overlap: false });
     expect(await notes()).toBe("Van at 10\n- [ ] Tape\nCall first");
+  });
+
+  it("keeps both people's notes when they save at the same moment", async () => {
+    const { owner, editor, board } = await sharedBoard();
+    const card = await createCard(owner.db, column(board, "To do").id, "Book the movers");
+    const before = "Van at 9\n- [ ] Boxes\n- [ ] Tape";
+    await setCardNotes(owner.db, card.id, before);
+    await Promise.all([
+      saveCardNotes(owner.db, card.id, before.replace("9", "10"), before),
+      saveCardNotes(editor.db, card.id, before.replace("[ ] Tape", "[x] Tape"), before),
+    ]);
+    expect((await getCardDetails(owner.db, card.id))?.notes).toBe("Van at 10\n- [ ] Boxes\n- [x] Tape");
   });
 
   it("keeps notes, a start day, a checklist and links", async () => {
