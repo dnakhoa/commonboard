@@ -360,7 +360,11 @@ export function ArchivedCards({
     if (!open) return;
     let stale = false;
     archivedCardsAction(boardId).then(
-      (found) => !stale && setCards(found),
+      (found) => {
+        if (stale) return;
+        setCards(found);
+        setFailed(false);
+      },
       () => !stale && setFailed(true),
     );
     return () => {
