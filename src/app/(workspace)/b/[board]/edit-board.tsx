@@ -377,7 +377,7 @@ function ColumnRow({
       className={`flex flex-col gap-[6px] rounded-xl bg-panel-field p-[10px] ${flash ? "shadow-[inset_0_0_0_2px_var(--color-accent),0_0_0_3px_var(--color-accent-ring)]" : ""}`}
     >
       <div className="flex items-center gap-[6px] max-md:flex-wrap">
-        <div className="flex flex-col gap-[2px] max-md:flex-row pointer-coarse:flex-row">
+        <div className="flex flex-col max-md:flex-row pointer-coarse:flex-row md:pointer-fine:-my-[6px]">
           <ReorderButton disabled={first} label={`Move ${column.name} left`} onClick={onUp}>
             <ChevronUp size={14} strokeWidth={3} aria-hidden="true" />
           </ReorderButton>
