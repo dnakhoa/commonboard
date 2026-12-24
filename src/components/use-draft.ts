@@ -10,7 +10,8 @@ export function trimmed(typed: string): string | null {
 /**
  * A text field that saves when it is left. It also saves when it is taken away with something
  * unsaved in it: Esc, Back and a swipe close a panel while the field still has the focus, and
- * React reports no blur for a field it removes. When the saved text changes, here or on another
+ * React reports no blur for a field it removes. And it saves when the page itself goes with something
+ * unsaved in it: another app on a phone, a reload, a closed tab. When the saved text changes, here or on another
  * screen, the field follows, unless it holds something not saved yet.
  *
  * `onSave` is told what was saved when the typing began too, so two people's changes can be put
@@ -38,9 +39,9 @@ export function useDraft(
   // What was last sent to be saved, so a panel closed right after the field was left doesn't send
   // it again.
   const sent = useRef<string | null>(null);
-  const latest = useRef({ draft, saved, startedFrom, onSave, tidy });
+  const latest = useRef({ draft, saved, startedFrom, onSave, tidy, save });
   useEffect(() => {
-    latest.current = { draft, saved, startedFrom, onSave, tidy };
+    latest.current = { draft, saved, startedFrom, onSave, tidy, save };
   });
   useEffect(() => {
     sent.current = null;
@@ -53,6 +54,33 @@ export function useDraft(
     },
     [],
   );
+
+  const isTyped = draft !== saved;
+  useEffect(() => {
+    if (!isTyped) return;
+    /** Saves what hasn't been sent yet; false when there is nothing. */
+    const saveNow = () => {
+      const field = latest.current;
+      const text = field.tidy(field.draft);
+      if (text === null || text === field.saved || text === sent.current) return false;
+      field.save(field.draft);
+      return true;
+    };
+    const onHidden = () => {
+      if (document.hidden) saveNow();
+    };
+    // A page on its way out may not finish sending, so the browser asks first; by the time that is
+    // answered, it's saved.
+    const onLeaving = (event: BeforeUnloadEvent) => {
+      if (saveNow()) event.preventDefault();
+    };
+    document.addEventListener("visibilitychange", onHidden);
+    window.addEventListener("beforeunload", onLeaving);
+    return () => {
+      document.removeEventListener("visibilitychange", onHidden);
+      window.removeEventListener("beforeunload", onLeaving);
+    };
+  }, [isTyped]);
 
   /** Puts a text in the field and saves it, if it differs from what's saved. */
   function save(typed: string) {
