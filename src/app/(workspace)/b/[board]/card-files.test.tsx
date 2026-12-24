@@ -4,7 +4,8 @@ import { createRoot, type Root } from "react-dom/client";
 import { type ExternalToast, toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CardFile } from "@/server/card-files";
-import { removeCardFileAction } from "../../card-actions";
+import { MAX_FILES_PER_CARD } from "@/lib/cards/files";
+import { removeCardFileAction, startCardFileUploadAction } from "../../card-actions";
 import { CardFiles } from "./card-files";
 
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { dismiss: vi.fn() }) }));
@@ -17,7 +18,24 @@ vi.mock("../../card-actions", () => ({
 
 const file = (id: string, name: string) =>
   ({ id, name, sizeBytes: 2048, addedAt: "2026-12-24T00:00:00Z" }) as CardFile;
+const pair = [file("a", "plan.png"), file("b", "quote.pdf")];
 let root: Root;
+const drop = createRef<((files: File[]) => void) | null>();
+
+const show = (files: CardFile[]) =>
+  act(async () =>
+    root.render(
+      <CardFiles
+        files={files}
+        cardId="card"
+        timeZone="UTC"
+        now={new Date("2026-12-24T01:00:00Z")}
+        fileDropRef={drop}
+        save={async (action) => (await action()).reason === null}
+        onAdded={() => {}}
+      />,
+    ),
+  );
 
 const names = () => [...document.querySelectorAll("a")].map((link) => link.firstElementChild!.textContent);
 const remove = (name: string) =>
@@ -33,22 +51,12 @@ beforeEach(async () => {
   let id = 0;
   vi.mocked(toast).mockImplementation(() => ++id);
   root = createRoot(document.body.appendChild(document.createElement("div")));
-  await act(async () =>
-    root.render(
-      <CardFiles
-        files={[file("a", "plan.png"), file("b", "quote.pdf")]}
-        cardId="card"
-        timeZone="UTC"
-        now={new Date("2026-12-24T01:00:00Z")}
-        fileDropRef={createRef()}
-        save={async (action) => (await action()).reason === null}
-        onAdded={() => {}}
-      />,
-    ),
-  );
+  await show(pair);
 });
 
 afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.clearAllMocks();
   document.body.replaceChildren();
@@ -80,6 +88,33 @@ describe("taking a file off a card", () => {
     await toastGoes(1);
     expect(names()).toContain("plan.png");
     expect(removeCardFileAction).toHaveBeenCalledExactlyOnceWith("b");
+  });
+
+  it("finishes by itself in a tab nobody is looking at, but not if they come back first", async () => {
+    vi.useFakeTimers();
+    const hidden = vi.spyOn(document, "hidden", "get");
+    const look = (away: boolean) => {
+      hidden.mockReturnValue(away);
+      document.dispatchEvent(new Event("visibilitychange"));
+    };
+    await remove("plan.png");
+    look(true);
+    await act(async () => vi.advanceTimersByTime(9_000));
+    look(false);
+    await act(async () => vi.advanceTimersByTime(60_000));
+    expect(removeCardFileAction).not.toHaveBeenCalled();
+    look(true);
+    await act(async () => vi.advanceTimersByTime(10_000));
+    expect(removeCardFileAction).toHaveBeenCalledExactlyOnceWith("a");
+  });
+
+  it("makes room on a full card for the files that follow", async () => {
+    await show(Array.from({ length: MAX_FILES_PER_CARD }, (_, n) => file(`f${n}`, `${n}.png`)));
+    await remove("3.png");
+    vi.mocked(startCardFileUploadAction).mockResolvedValue({ reason: "Not in this test." } as never);
+    await act(async () => drop.current!([new File(["x"], "new.txt")]));
+    expect(removeCardFileAction).toHaveBeenCalledExactlyOnceWith("f3");
+    expect(startCardFileUploadAction).toHaveBeenCalledOnce();
   });
 
   it("finishes when the card closes, and takes the offer away with it", async () => {

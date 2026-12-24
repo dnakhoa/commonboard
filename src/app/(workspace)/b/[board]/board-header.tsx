@@ -10,7 +10,7 @@ import { onBoard, shortNames } from "@/lib/people/on-board";
 import type { Board } from "@/server/boards";
 import type { SavedView } from "@/server/saved-views";
 import { type BoardSharing, ShareButton } from "./share-board";
-import { type Look, ViewMenu } from "./view-menu";
+import { type Look, lookText, sentence, ViewMenu } from "./view-menu";
 
 export type BoardMode = "board" | "timeline";
 
@@ -56,6 +56,7 @@ export function BoardHeader({
     const names = shortNames(sharing.people.map(onBoard));
     return boardText(board, todayIn(new Date(), board.timeZone), link, (personId) => names.get(personId) ?? null);
   };
+  const says = lookText(look, mode === "timeline");
   return (
     <div className="@container">
       <header className="flex items-center gap-2 px-4 pt-4 md:gap-[10px] md:px-8 md:pt-7 print:p-0">
@@ -130,6 +131,8 @@ export function BoardHeader({
           </button>
         )}
       </header>
+      {/* On paper there is no View button to say that some cards are left out. */}
+      {says && <p className="m-0 hidden pt-2 text-[13px] text-ink-soft print:block">{sentence(says)}.</p>}
     </div>
   );
 }

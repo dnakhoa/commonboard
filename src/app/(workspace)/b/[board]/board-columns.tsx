@@ -45,7 +45,7 @@ import { CARD_FINISHED_EVENT, type CardFinished } from "@/lib/cards/finished-eve
 import { NEW_CARD_EVENT } from "@/lib/new-card-event";
 import { rememberCard } from "@/lib/search/last-card";
 import { cardFace } from "@/lib/cards/card-face";
-import { cardsText, type MoveTarget, movedText, withCardsMoved } from "@/lib/cards/card-moves";
+import { cardsText, type MoveTarget, movedText, movesOnShow, withCardsMoved } from "@/lib/cards/card-moves";
 import type { MoveTargetBoard } from "@/lib/cards/move-preview";
 import { backText, repeatDots, repeatText } from "@/lib/cards/repeats";
 import { onBoard } from "@/lib/people/on-board";
@@ -354,7 +354,8 @@ export function BoardColumns({
     // On a sorted board the order isn't the person's to change, so only a new column moves a card.
     const going = sorting ? ids.filter((id) => has(id)?.columnId !== columnId) : ids;
     const place = sorting ? { columnId } : { columnId, beforeCardId: target.beforeCardId };
-    const moves = withCardsMoved(view.cards, going, place) !== null;
+    const there = cardsIn(columnId).filter((card) => !grouping || group === undefined || groupIdOf(card, grouping) === group);
+    const moves = movesOnShow(view.cards, new Set(there.map((card) => card.id)), going, place);
     const regrouped =
       grouping && group !== undefined
         ? ids.flatMap((cardId) => {
