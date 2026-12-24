@@ -60,6 +60,18 @@ function onlyText({ mine, due }: Only): string | null {
   return due && `only cards that are ${when}`;
 }
 
+/** How the board is being looked at, in words: "only yours, grouped by Floor". "" when it is as it is. */
+export function lookText({ labels, only, grouping, sorting }: Look, isTimeline: boolean): string {
+  return [
+    onlyText(only),
+    labels.length > 0 && `labelled ${labels.map((label) => label.name).join(", ")}`,
+    !isTimeline && grouping && `grouped by ${grouping.name}`,
+    !isTimeline && sorting && `sorted by ${sorting.name}`,
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
 /**
  * The View button: which cards show, what the cards are grouped and sorted by, and the views kept
  * under a name. All of it lives in the board's link, so a view can be sent, and Back undoes a change.
@@ -95,12 +107,7 @@ export function ViewMenu({
   const current = query ? views.find((view) => view.query === query) : undefined;
   const { labels: chosen, only, counts, grouping, sorting } = look;
   const count = chosen.length + Number(only.mine) + Number(only.due !== null) + (isTimeline ? 0 : Number(Boolean(grouping)) + Number(Boolean(sorting)));
-  const says = [
-    onlyText(only),
-    chosen.length > 0 && `labelled ${chosen.map((label) => label.name).join(", ")}`,
-    !isTimeline && grouping && `grouped by ${grouping.name}`,
-    !isTimeline && sorting && `sorted by ${sorting.name}`,
-  ].filter(Boolean);
+  const says = lookText(look, isTimeline);
 
   function change(next: SavedView[], act: () => Promise<{ reason: string | null }>, after?: () => void) {
     startTransition(async () => {
@@ -146,8 +153,8 @@ export function ViewMenu({
   return (
     <Popover.Root>
       <Popover.Trigger
-        aria-label={says.length > 0 ? `View${current ? `, ${current.name}` : ""}: ${says.join(", ")}` : "View"}
-        title={says.length > 0 ? sentence(says.join(", ")) : "Filter, group and sort"}
+        aria-label={says ? `View${current ? `, ${current.name}` : ""}: ${says}` : "View"}
+        title={says ? sentence(says) : "Filter, group and sort"}
         className={`${className} ${count > 0 ? "bg-accent-soft text-accent-ink" : "bg-surface/70 text-ink hover:bg-surface"}`}
       >
         <ListFilter size={16} aria-hidden="true" className="flex-none" />
@@ -274,7 +281,7 @@ export function ViewMenu({
   );
 }
 
-const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+export const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 function Part({ label, children }: { label: string; children: React.ReactNode }) {
   return (

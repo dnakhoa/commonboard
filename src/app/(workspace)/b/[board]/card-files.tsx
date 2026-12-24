@@ -71,10 +71,15 @@ export function CardFiles({
   const onCard = (upload: Upload) => upload.fileId !== null && files.some((file) => file.id === upload.fileId);
   const inFlight = uploads.filter((upload) => !onCard(upload));
 
-  function addFiles(chosen: File[]) {
+  async function addFiles(chosen: File[]) {
     if (chosen.length === 0) return;
     setProblem(null);
     let room = MAX_FILES_PER_CARD - files.length - inFlight.length;
+    if (chosen.length > room) {
+      // A file waiting for Undo still takes up a place, so on a full card it goes now.
+      room += removals.current.size;
+      await finishRemovals();
+    }
     for (const file of chosen) {
       const big = tooBigReason(file.name, file.size);
       if (big) {
@@ -139,24 +144,27 @@ export function CardFiles({
     return true;
   }
 
-  function finishRemoval(fileId: string) {
+  async function finishRemoval(fileId: string) {
     if (!endWait(fileId)) return;
-    void save(() => removeCardFileAction(fileId), {
+    await save(() => removeCardFileAction(fileId), {
       details: (now) => ({ ...now, files: now.files.filter((file) => file.id !== fileId) }),
     });
   }
 
-  function finishRemovals() {
-    for (const [fileId, toastId] of [...removals.current]) {
-      finishRemoval(fileId);
-      toast.dismiss(toastId);
-    }
+  async function finishRemovals() {
+    await Promise.all(
+      [...removals.current].map(([fileId, toastId]) => {
+        const finished = finishRemoval(fileId);
+        toast.dismiss(toastId);
+        return finished;
+      }),
+    );
   }
 
   function remove(file: CardFile) {
     setProblem(null);
     setUploads((all) => all.filter((each) => each.fileId !== file.id));
-    const finish = () => latest.current.finishRemoval(file.id);
+    const finish = () => void latest.current.finishRemoval(file.id);
     const toastId = toast(`Removed “${file.name}”`, {
       duration: TOAST_MS,
       action: { label: "Undo", onClick: () => endWait(file.id) },
@@ -174,12 +182,30 @@ export function CardFiles({
   });
   useEffect(() => {
     const handlers = latest;
-    fileDropRef.current = (dropped) => handlers.current.addFiles(dropped);
+    fileDropRef.current = (dropped) => void handlers.current.addFiles(dropped);
     return () => {
       fileDropRef.current = null;
-      handlers.current.finishRemovals();
+      void handlers.current.finishRemovals();
     };
   }, [fileDropRef]);
+
+  // A toast's time stops while the page is hidden. The person asked for the file to go, so then it
+  // goes by a clock of its own, or at once when the page does.
+  useEffect(() => {
+    const finish = () => void latest.current.finishRemovals();
+    let timer: number | undefined;
+    const onHidden = () => {
+      window.clearTimeout(timer);
+      if (document.hidden) timer = window.setTimeout(finish, TOAST_MS);
+    };
+    document.addEventListener("visibilitychange", onHidden);
+    window.addEventListener("pagehide", finish);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onHidden);
+      window.removeEventListener("pagehide", finish);
+    };
+  }, []);
 
   const shown = files.filter((file) => !removed.has(file.id));
 
@@ -227,7 +253,7 @@ export function CardFiles({
           multiple
           hidden
           onChange={(event) => {
-            addFiles([...(event.target.files ?? [])]);
+            void addFiles([...(event.target.files ?? [])]);
             event.target.value = "";
           }}
         />

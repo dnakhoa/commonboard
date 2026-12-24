@@ -44,6 +44,23 @@ export function withCardsMoved<T extends Placed>(cards: T[], cardIds: string[], 
   return next;
 }
 
+/**
+ * Whether moving `cardIds` to `target` changes anything on show. `shown` are the ids of the cards on
+ * show there: a view can leave cards out, and groups can part them. A card put back between the two
+ * it was between hasn't moved, whatever else is between them.
+ */
+export function movesOnShow<T extends Placed>(
+  cards: T[],
+  shown: ReadonlySet<string>,
+  cardIds: string[],
+  target: MoveTarget,
+): boolean {
+  const { beforeCardId } = target;
+  const isAllOnShow = !beforeCardId || shown.has(beforeCardId);
+  const seen = isAllOnShow ? cards.filter((card) => shown.has(card.id) || cardIds.includes(card.id)) : cards;
+  return withCardsMoved(seen, cardIds, target) !== null;
+}
+
 /** How far (in px, across plus down) a mouse travels before a press becomes a drag. */
 export const DRAG_THRESHOLD = 6;
 /** How long a finger holds a card before it lifts for dragging. */
