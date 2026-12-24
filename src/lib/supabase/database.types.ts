@@ -1615,8 +1615,8 @@ export type Database = {
         | "archived"
         | "restored"
         | "focused"
-        | "came_back"
         | "moved_board"
+        | "came_back"
       card_repeat: "daily" | "weekdays" | "weekly" | "after"
       column_type: "todo" | "doing" | "waiting" | "done" | "set_aside"
       day_feeling: "calm" | "good" | "tired" | "meh" | "stressed"
@@ -1768,8 +1768,8 @@ export const Constants = {
         "archived",
         "restored",
         "focused",
-        "came_back",
         "moved_board",
+        "came_back",
       ],
       card_repeat: ["daily", "weekdays", "weekly", "after"],
       column_type: ["todo", "doing", "waiting", "done", "set_aside"],
