@@ -347,6 +347,8 @@ export async function renameCard(db: Db, cardId: string, title: string): Promise
   if (error) throw error;
 }
 
+const withoutSpacesAround = (text: string) => text.replace(/^ +| +$/g, "");
+
 /**
  * Saves notes that were written from `startedFrom`. When someone else, or an app, has changed them
  * since, both changes are kept; `overlap` says they were to the same lines. Throws as `setCardNotes`
@@ -360,7 +362,9 @@ export async function saveCardNotes(
 ): Promise<{ overlap: boolean }> {
   const { data, error } = await db.from("cards").select("description").eq("id", cardId).maybeSingle();
   if (error) throw error;
-  const joined = joinNotes(startedFrom, notes, data?.description ?? startedFrom);
+  // The database keeps notes without the spaces around them, so spaces alone are nobody's change.
+  const from = withoutSpacesAround(startedFrom);
+  const joined = joinNotes(from, withoutSpacesAround(notes), data?.description ?? from);
   await setCardNotes(db, cardId, joined.notes);
   return { overlap: joined.overlap };
 }

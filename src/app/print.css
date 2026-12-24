@@ -96,6 +96,13 @@
     backdrop-filter: none;
   }
 
+  /* Long notes are folded on the screen, and paper has no button to unfold them. */
+  [data-print="alone"] .note[data-folded] {
+    max-height: none;
+    overflow: visible;
+    mask-image: none;
+  }
+
   /* The night card: ink on paper, not a sheet of night. */
   .night-card {
     --color-night-card-ink: var(--color-ink);

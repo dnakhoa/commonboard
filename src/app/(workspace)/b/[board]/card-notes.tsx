@@ -263,6 +263,7 @@ function Item({ item, onTick }: { item: ListItem; onTick: (done: boolean) => voi
           aria-checked={done}
           aria-label={plain(item.spans)}
           onClick={() => onTick(!done)}
+          data-print="keep"
           className="note-box"
         >
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
