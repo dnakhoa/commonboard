@@ -16,9 +16,10 @@ describe("parseCapture", () => {
     expect(parseCapture("water plants tonight", TODAY)).toEqual({ ...NOTHING, title: "Water plants", pickFor: "evening" });
   });
 
-  it("reads evening and eve as This evening too", () => {
+  it("reads evening as This evening too, and leaves New Year's Eve and Eve alone", () => {
     expect(parseCapture("stretch evening", TODAY).pickFor).toBe("evening");
-    expect(parseCapture("eve stretch", TODAY)).toMatchObject({ title: "Stretch", pickFor: "evening" });
+    expect(parseCapture("food for New Year's Eve", TODAY)).toEqual({ ...NOTHING, title: "Food for New Year's Eve" });
+    expect(parseCapture("call Eve about rent", TODAY)).toEqual({ ...NOTHING, title: "Call Eve about rent" });
   });
 
   it("reads today as My Day", () => {
@@ -145,6 +146,7 @@ describe("parseCapture", () => {
     expect(parseCapture("plan trip next friday", TODAY).due).toBe("2026-12-18");
     expect(parseCapture("plan trip next sun", TODAY).due).toBe("2026-12-20");
     expect(parseCapture("mow lawn this weekend", TODAY)).toMatchObject({ title: "Mow lawn", due: "2026-12-12" });
+    expect(parseCapture("mow lawn this weekend", "2026-12-13").due).toBe("2026-12-13"); // a Sunday: not the day before
     expect(parseCapture("weekend bag", TODAY)).toMatchObject({ title: "Weekend bag", due: null });
     expect(parseCapture("what comes next", TODAY).title).toBe("What comes next");
   });

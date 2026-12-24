@@ -58,6 +58,8 @@ describe("custom fields", () => {
   it("reads a typed number with or without its commas", () => {
     expect(typedNumber(" 4,150.50 ")).toBe(4150.5);
     expect(typedNumber("-3")).toBe(-3);
+    expect(typedNumber("12,50")).toBe(12.5);
+    expect(typedNumber("1,250")).toBe(1250);
     for (const typed of ["", "  ", "about 5", "1e999"]) expect(typedNumber(typed)).toBeNull();
     expect(numberText(4150.5)).toBe("4,150.5");
   });

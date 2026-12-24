@@ -96,6 +96,8 @@ describe("a card's notes", () => {
     expect(withTodo(notes, 1, false)).toBe("- [ ] Desks [ ]\n- [ ] Lamps\nplain [ ]");
     expect(withTodo(notes, 2, true)).toBe(notes);
     expect(withTodo(notes, 9, true)).toBe(notes);
+    // Written on Windows, by an app or in a file.
+    expect(withTodo("Plan\r\n- [ ] Desks\r\n- [ ] Lamps", 1, true)).toBe("Plan\n- [x] Desks\n- [ ] Lamps");
   });
 });
 
@@ -121,6 +123,14 @@ describe("writing notes", () => {
     const off = wrapped("two **desks**", 6, 11, "**");
     expect(apply("two **desks**", off)).toBe("two desks");
     expect(off.select).toEqual([4, 9]);
+  });
+
+  it("makes bold words italic too, and takes off only the one asked for", () => {
+    const toggled = (notes: string, mark: "*" | "**") => apply(notes, wrapped(notes, notes.indexOf("x"), notes.indexOf("x") + 1, mark));
+    expect(toggled("a **x** b", "*")).toBe("a ***x*** b");
+    expect(toggled("a ***x*** b", "*")).toBe("a **x** b");
+    expect(toggled("a ***x*** b", "**")).toBe("a *x* b");
+    expect(toggled("a *x* b", "**")).toBe("a ***x*** b");
   });
 
   it("makes the selected lines a list, changes its kind, and takes it off", () => {

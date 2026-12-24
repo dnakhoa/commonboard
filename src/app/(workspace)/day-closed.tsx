@@ -3,26 +3,30 @@ import { PixelSprite } from "@/components/pixel-art/pixel-sprite";
 import { tea } from "@/components/pixel-art/sprites";
 import { addDays } from "@/lib/calendar/calendar";
 import { closedLine, FEELINGS, feltLine } from "@/lib/home/close-day";
-import type { DayClosing } from "@/server/day-closings";
+import { dayText } from "@/lib/home/day-text";
+import { type DayClosing, listDoneToday } from "@/server/day-closings";
 import { listMyDayByPart } from "@/server/my-day";
 import { listMyWork } from "@/server/work";
+import { CopyTheDay } from "./copy-the-day";
 import { OpenTheDayAgain } from "./open-the-day-again";
 import { readSignedIn } from "./signed-in";
 
 /**
  * Day closed: what Home (and Close the day's own link) shows once the day has a closing, until the
  * next day. It stands on the sky, not in the window: a bowl of tea, the words for what tomorrow starts
- * with, the cards waiting for tomorrow, how the day felt and the person's line, and a way to open
- * the day again.
+ * with, the cards waiting for tomorrow, how the day felt and the person's line, and ways to copy
+ * the day as text and to open it again.
  */
 export async function DayClosed({ closing }: { closing: DayClosing }) {
-  const { db, workspace } = await readSignedIn();
-  const [work, tomorrow] = await Promise.all([
+  const { db, me, workspace } = await readSignedIn();
+  const [work, tomorrow, done] = await Promise.all([
     listMyWork(db, workspace.id),
     listMyDayByPart(db, addDays(closing.day, 1)),
+    listDoneToday(db, workspace.id, closing.day, me),
   ]);
   const byId = new Map(work.map((card) => [card.id, card]));
   const kept = [...tomorrow.day, ...tomorrow.evening].flatMap((id) => byId.get(id) ?? []);
+  const text = dayText(closing.day, done, kept);
   const face = FEELINGS.find((f) => f.value === closing.feeling);
 
   return (
@@ -75,7 +79,10 @@ export async function DayClosed({ closing }: { closing: DayClosing }) {
           </div>
         )}
 
-        <OpenTheDayAgain day={closing.day} />
+        <div className="mt-[22px] flex flex-wrap justify-center gap-[10px]">
+          {text && <CopyTheDay text={text} />}
+          <OpenTheDayAgain day={closing.day} />
+        </div>
       </div>
     </div>
   );

@@ -10,6 +10,7 @@ import {
   removeCardLink,
   removeChecklistItem,
   renameCard,
+  saveCardNotes,
   setCardNotes,
   setCardStart,
   setChecklistItemDone,
@@ -35,6 +36,17 @@ describe("a card's details", () => {
       oldValue: "Read Smith 2021",
       newValue: "Read Smith et al. 2021",
     });
+  });
+
+  it("keeps what two people wrote in the notes at once", async () => {
+    const { member, card } = await boardCard();
+    const notes = async () => (await getCardDetails(member.db, card.id))?.notes;
+    await setCardNotes(member.db, card.id, "Van at 9\n- [ ] Tape");
+    const startedFrom = "Van at 9\n- [ ] Boxes";
+    expect(await saveCardNotes(member.db, card.id, "Van at 9\n- [ ] Boxes\nCall first", startedFrom)).toEqual({ overlap: false });
+    expect(await notes()).toBe("Van at 9\n- [ ] Tape\nCall first");
+    expect(await saveCardNotes(member.db, card.id, "Van at 10\n- [ ] Boxes", startedFrom)).toMatchObject({ overlap: false });
+    expect(await notes()).toBe("Van at 10\n- [ ] Tape\nCall first");
   });
 
   it("keeps notes, a start day, a checklist and links", async () => {

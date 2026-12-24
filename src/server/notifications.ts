@@ -76,6 +76,11 @@ export async function markNotificationRead(db: Db, notificationId: number): Prom
   if (error) throw error;
 }
 
+/** Marks several read, `ids` as they were shown: 100 at most, as many as are ever listed at once. */
+export async function markNotificationsRead(db: Db, ids: number[]): Promise<void> {
+  await Promise.all(ids.slice(0, 100).map((id) => markNotificationRead(db, id)));
+}
+
 /**
  * Marks all the person's notifications read. Given `upTo`, the id of the newest one they were shown,
  * one that arrived since stays unread.

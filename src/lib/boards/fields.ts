@@ -20,6 +20,10 @@ export const FIELD_TYPE_LABELS: Record<FieldType, string> = {
   checkbox: "Checkbox",
 };
 
+/** The most fields a board keeps, and the most choices a field has (the database refuses more). */
+export const MAX_FIELDS = 20;
+export const MAX_FIELD_OPTIONS = 50;
+
 /** One thing a choice field can be set to. */
 export type FieldOption = { id: string; name: string; colour: BoardColour };
 
@@ -82,9 +86,13 @@ export function numberText(value: number): string {
   return NUMBER.format(value);
 }
 
-/** The number someone typed, with or without commas; null when it isn't one. */
+/**
+ * The number someone typed; null when it isn't one. Commas stand between thousands, except in
+ * "12,5" or "12,50", which can only be a decimal comma.
+ */
 export function typedNumber(typed: string): number | null {
-  const clean = typed.replace(/[\s,]/g, "");
+  const bare = typed.replace(/\s/g, "");
+  const clean = /^[+-]?\d+,\d{1,2}$/.test(bare) ? bare.replace(",", ".") : bare.replaceAll(",", "");
   const value = Number(clean);
   return clean && Number.isFinite(value) ? value : null;
 }

@@ -6,7 +6,7 @@
 import { todayIn } from "@/lib/calendar/calendar";
 import { clockIn } from "@/lib/calendar/clock";
 import { type Light, lightFor } from "@/lib/theme/sky";
-import { type GardenDay, gardenDay } from "./garden-days";
+import { type GardenDay, gardenDay, isNewYearsDay } from "./garden-days";
 import { type Moon, moonAt } from "./moon";
 import { isSouth, type Season, seasonOn } from "./season";
 
@@ -47,6 +47,8 @@ export type Garden = {
   /** Whether the moon is seen from the south, where it lies the other way round. */
   south: boolean;
   day: GardenDay | null;
+  /** Whether this is the first day of a year, which a white heron flies over. */
+  firstDay: boolean;
 };
 
 /** A number from 0 up to 1 made from words: scattered like a dice roll, and always the same roll. */
@@ -105,6 +107,7 @@ export function gardenAt(now: Date, timeZone: string): Garden {
     moon: moonAt(now),
     south: isSouth(today, timeZone),
     day: gardenDay(today),
+    firstDay: isNewYearsDay(today),
   };
 }
 

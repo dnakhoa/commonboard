@@ -647,6 +647,8 @@ const GARDEN = [
   { name: "tui-sing", times: true, width: 11, height: 9, note: "The tui, singing." },
   { name: "tui", times: true, width: 11, height: 9, note: "A tui, sitting." },
   { name: "frost", times: true, width: 480, height: 80, note: "Frost on the ground, the pine and the shrubs, for a winter morning." },
+  { name: "kotuku-down", times: true, width: 24, height: 15, note: "The kotuku, wings down." },
+  { name: "kotuku-up", times: true, width: 24, height: 15, note: "The kotuku, wings up." },
   { name: "lantern-row", times: true, width: 72, height: 15, note: "Paper lanterns on a string, for the new year." },
   { name: "lantern-row-lights", width: 72, height: 15, note: "Those lanterns' light, laid over them after dark." },
   { name: "matariki", width: 26, height: 16, note: "The nine stars of Matariki, as they stand in the southern sky." },

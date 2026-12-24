@@ -1,10 +1,11 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import { type ReactNode, useOptimistic, useRef, useState, useTransition } from "react";
+import { type ClipboardEvent, type ReactNode, useOptimistic, useRef, useState, useTransition } from "react";
 import { CardTile } from "@/components/card-tile";
 import { answered } from "@/lib/answered";
 import type { CardFace } from "@/lib/cards/card-face";
+import { listLines } from "@/lib/cards/note-format";
 import { isEnter } from "@/lib/keys";
 import type { CardTemplate } from "@/server/templates";
 import { quickAddCardAction } from "./actions";
@@ -22,7 +23,8 @@ type Adding = { key: number; title: string };
  * which is why the field's open state belongs to the board. Enter adds the card and keeps the
  * field open for the next one; Esc closes it. On touch, Add and Close buttons stand in for the
  * keys. Each new card shows faded until the server confirms it; a refused title goes back into
- * the field with the reason. On a board with templates the card can start from one of them. The
+ * the field with the reason. A list pasted into the empty field makes a card of each line. On a
+ * board with templates the card can start from one of them. The
  * drag measures the list and opens a gap at its end by the two data attributes here.
  */
 export function ColumnCards({
@@ -33,6 +35,7 @@ export function ColumnCards({
   readOnly = false,
   templates,
   onAdded,
+  onList,
   empty,
   children,
 }: {
@@ -46,6 +49,8 @@ export function ColumnCards({
   templates: BoardTemplates;
   /** A card went on: its title, and the template it came from. */
   onAdded?: (title: string, template: CardTemplate | null) => void;
+  /** Adds a card for each title, all or none. Answers with the reason if they were refused. */
+  onList: (titles: string[]) => Promise<string | null>;
   /** Shown while the column has no cards. */
   empty?: ReactNode;
   /** The cards, each with `data-card-id`. */
@@ -83,6 +88,21 @@ export function ColumnCards({
         setTemplate((current) => current ?? template);
         onOpenChange(true);
       } else onAdded?.(title, template);
+    });
+  }
+
+  function onPaste(event: ClipboardEvent) {
+    const lines = listLines(event.clipboardData.getData("text"));
+    // Beside words already there, or in a card from a template, it is the rest of one title.
+    if (lines.length < 2 || draft.trim() || template) return;
+    event.preventDefault();
+    setReason(null);
+    startTransition(async () => {
+      for (const title of lines) addAdding({ key: nextKey.current++, title });
+      const refused = await onList(lines);
+      if (!refused) return;
+      setReason(refused);
+      onOpenChange(true);
     });
   }
 
@@ -128,6 +148,7 @@ export function ColumnCards({
             maxLength={200}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
+            onPaste={onPaste}
             onKeyDown={(event) => {
               if (isEnter(event)) {
                 event.preventDefault();

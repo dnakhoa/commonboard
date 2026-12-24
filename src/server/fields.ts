@@ -6,9 +6,6 @@ import type { BoardColour } from "@/lib/boards/colours";
 import type { BoardField, FieldOption, FieldType, NewFieldValue } from "@/lib/boards/fields";
 import type { Db } from "@/lib/supabase/db";
 
-export const MAX_FIELDS = 20;
-export const MAX_FIELD_OPTIONS = 50;
-
 /** What a field needs, for a select on board_fields or one that embeds it. */
 export const BOARD_FIELD_COLUMNS =
   "id, name, type, position, board_field_options(id, name, colour, position)";

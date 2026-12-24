@@ -20,7 +20,7 @@ import { CardTile, type MoveChoice, type RepeatLine } from "@/components/card-ti
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { useFocus } from "@/components/focus/focus-provider";
 import { answered, NO_ANSWER } from "@/lib/answered";
-import { cardPath } from "@/lib/boards/board-link";
+import { boardPath, cardPath } from "@/lib/boards/board-link";
 import {
   type CardGroup,
   chosenGrouping,
@@ -45,6 +45,7 @@ import type { MoveTargetBoard } from "@/lib/cards/move-preview";
 import { backText, repeatDots, repeatText } from "@/lib/cards/repeats";
 import { onBoard } from "@/lib/people/on-board";
 import { type CardDays, daysText } from "@/lib/timeline/timeline";
+import { TOAST_MS } from "@/lib/undo-last";
 import type { Board, Column, Label } from "@/server/boards";
 import type { Card } from "@/server/cards";
 import type { SavedView } from "@/server/saved-views";
@@ -59,27 +60,27 @@ import {
   restoreCardsAction,
   undoMovesAction,
 } from "./actions";
+import { addList } from "./bring-in/add-list";
 import { BoardHeader } from "./board-header";
 import { CraneLine, EmptyColumn, Petals, PETALS_MS } from "./board-life";
 import { CardGlide } from "@/components/drag/card-glide";
 import { CardHand } from "@/components/drag/card-hand";
 import { CardNotHere, type MissingCard } from "./card-not-here";
-import { CardPanel } from "./card-panel";
+import { CardPanel, dueFieldId } from "./card-panel";
 import { ColumnCards } from "./column-cards";
 import { ColumnTabs } from "./column-tabs";
 import { LaneGroup } from "./lane-group";
 import { EditBoard } from "./edit-board";
 import { MoveBoardDialog, type MoveFrom } from "./move-board-dialog";
 import { SelectionBar } from "./selection-bar";
+import { SheetDrop } from "./sheet-drop";
 import { type BoardSharing, WelcomeStrip } from "./share-board";
 import type { BoardTemplates } from "./template-pick";
 import { Timeline } from "./timeline";
 import { duplicateCardAction, moveToBoardAction } from "./travel-actions";
 import { useCardDrag } from "./use-card-drag";
 import { useCranes } from "./use-cranes";
-
-/** How long the toast after a move stays up. */
-const TOAST_MS = 10_000;
+import { WhileAway } from "./while-away";
 
 type Problem = { reason: string; target: MoveTarget };
 
@@ -438,7 +439,7 @@ export function BoardColumns({
       startTransition(() => {
         if (!made) return void toast.error(reason ?? NO_ANSWER);
         setCopyId(made);
-        sayWithUndo(`Made a copy of ${card.title}, just below it`, () => archiveCardsAction([made]));
+        sayWithUndo(`Copied ${cardsText([card.title])}, just below it`, () => archiveCardsAction([made]));
       });
     });
   }
@@ -474,10 +475,19 @@ export function BoardColumns({
     onChange: canManage ? () => editBoard("templates") : undefined,
   };
 
+  /** Adds a pasted list, and answers with the reason if it was refused. */
+  async function pasteList(columnId: string, titles: string[]): Promise<string | null> {
+    const { cardIds, reason } = await addList(board.id, columnId, titles);
+    if (reason) return reason;
+    dismissToast();
+    sayWithUndo(`Added ${cardsText(titles)}${chosen.length > 0 ? ", which this view hides" : ""}`, () => archiveCardsAction(cardIds));
+    return null;
+  }
+
   /** A board showing only some labels doesn't show a new card, unless its template put one on it. */
   function sayHidden(title: string, template: CardTemplate | null) {
     if (template && showsUnder(template.labelIds, chosen)) return;
-    toast(`Added ${title}. It has none of the labels showing here.`, {
+    toast(`Added ${cardsText([title])}, which this view hides`, {
       duration: TOAST_MS,
       action: { label: "Show every card", onClick: () => setQuery({ label: null }) },
     });
@@ -614,9 +624,7 @@ export function BoardColumns({
     } else if (key === "d") {
       open(picked);
       window.setTimeout(() => {
-        const field = document.getElementById(
-          "card-due",
-        ) as HTMLInputElement | null;
+        const field = document.getElementById(dueFieldId(picked.id)) as HTMLInputElement | null;
         field?.focus();
         try {
           field?.showPicker();
@@ -791,9 +799,10 @@ export function BoardColumns({
     // wide screen the board makes room for it: the columns shrink beside the panel, never running
     // under it. Narrower screens show the panel as a sheet from the bottom instead.
     <div
-      className={`flex min-w-0 flex-1 flex-col transition-[padding] duration-200 ease-out motion-reduce:transition-none ${openCard || editOpen ? "lg:pr-[468px]" : ""}`}
+      className={`flex min-w-0 flex-1 flex-col transition-[padding] duration-200 ease-out motion-reduce:transition-none print:pr-0 ${openCard || editOpen ? "lg:pr-[468px]" : ""}`}
     >
       <WelcomeStrip sharing={sharing} />
+      {people.length > 1 && <WhileAway boardId={board.id} read={board} people={people} onOpen={(cardId) => setQuery({ card: cardId })} />}
       {missing && missing.id === openCardId && !openCard && (
         <CardNotHere missing={missing} canEdit={canEdit} onClose={() => setQuery({ card: null })} />
       )}
@@ -822,7 +831,7 @@ export function BoardColumns({
           onDays={setDays}
         />
       ) : (
-        <>
+        <SheetDrop boardId={board.id} boardName={name} path={boardPath(board)} canEdit={canEdit}>
           <ColumnTabs
             columns={columns}
             cards={cards}
@@ -835,6 +844,7 @@ export function BoardColumns({
             {/* Positioned, so it also clips the headings' screen-reader notes, which are. */}
             <div
               ref={lanes}
+              data-print="lanes"
               className="no-scrollbar relative flex items-start gap-4 overflow-x-auto px-4 pt-3 pb-6 md:px-8 md:pt-6"
             >
               {columns.map((column) => {
@@ -859,9 +869,9 @@ export function BoardColumns({
                     key={column.id}
                     aria-label={column.name}
                     data-column-id={column.id}
-                    className={`flex min-w-0 flex-col md:max-w-[340px] md:min-w-[220px] md:flex-[1_1_240px] md:rounded-lane md:p-3 md:shadow-[inset_0_0_0_1px_var(--color-lane-line)] ${column.type === "set_aside" ? "md:bg-lane-set-aside" : "md:bg-lane"} ${column.id === phoneColumnId ? "flex-1" : "max-md:hidden"}`}
+                    className={`flex min-w-0 flex-col md:max-w-[340px] md:min-w-[220px] md:flex-[1_1_240px] md:rounded-lane md:p-3 md:shadow-[inset_0_0_0_1px_var(--color-lane-line)] ${column.type === "set_aside" ? "md:bg-lane-set-aside" : "md:bg-lane"} ${column.id === phoneColumnId ? "flex-1" : "max-md:hidden print:flex"}`}
                   >
-                    <div className="hidden items-center gap-2 px-[6px] pt-1 pb-3 md:flex">
+                    <div className="hidden items-center gap-2 px-[6px] pt-1 pb-3 md:flex print:flex">
                       {column.type === "set_aside" ? (
                         <PixelIcon name="box" scale={1} />
                       ) : (
@@ -893,6 +903,7 @@ export function BoardColumns({
                       readOnly={!canEdit}
                       templates={cardTemplates}
                       onAdded={chosen.length > 0 ? sayHidden : undefined}
+                      onList={(titles) => pasteList(column.id, titles)}
                       empty={shown.length === 0 && !(groups && held) && <EmptyColumn type={column.type} filtered={count > 0} />}
                     >
                       {grouping && groups
@@ -913,7 +924,7 @@ export function BoardColumns({
               })}
             </div>
           </CardGlide>
-        </>
+        </SheetDrop>
       )}
 
       {canEdit && mode === "board" && selected.length > 0 && !held && (

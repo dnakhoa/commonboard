@@ -5,10 +5,12 @@ import { type CardState, cardState, type ColumnType } from "@/lib/boards/column-
 import type { FieldValues } from "@/lib/boards/fields";
 import type { LatestChange } from "@/lib/cards/board-changes";
 import type { MoveTarget } from "@/lib/cards/card-moves";
+import { joinNotes } from "@/lib/cards/join-notes";
 import type { Database } from "@/lib/supabase/database.types";
 import type { Db } from "@/lib/supabase/db";
 import { isUuid } from "@/lib/uuid";
 import { type CardFile, listCardFiles } from "./card-files";
+import { everyRow } from "./every-row";
 
 export type Card = {
   id: string;
@@ -345,6 +347,28 @@ export async function renameCard(db: Db, cardId: string, title: string): Promise
   if (error) throw error;
 }
 
+const withoutSpacesAround = (text: string) => text.replace(/^ +| +$/g, "");
+
+/**
+ * Saves notes that were written from `startedFrom`. When someone else, or an app, has changed them
+ * since, both changes are kept; `overlap` says they were to the same lines. Throws as `setCardNotes`
+ * does.
+ */
+export async function saveCardNotes(
+  db: Db,
+  cardId: string,
+  notes: string,
+  startedFrom: string,
+): Promise<{ overlap: boolean }> {
+  const { data, error } = await db.from("cards").select("description").eq("id", cardId).maybeSingle();
+  if (error) throw error;
+  // The database keeps notes without the spaces around them, so spaces alone are nobody's change.
+  const from = withoutSpacesAround(startedFrom);
+  const joined = joinNotes(from, withoutSpacesAround(notes), data?.description ?? from);
+  await setCardNotes(db, cardId, joined.notes);
+  return { overlap: joined.overlap };
+}
+
 /** Replaces a card's notes. Throws overlong notes (22023) or a card out of reach (P0002). */
 export async function setCardNotes(db: Db, cardId: string, notes: string): Promise<void> {
   const { error } = await db.rpc("set_card_notes", { target_card: cardId, notes });
@@ -513,15 +537,17 @@ export type ArchivedCard = { id: string; title: string; columnName: string; arch
 
 /** The archived cards of `boardId`, the most recently archived first. */
 export async function listArchivedCards(db: Db, boardId: string): Promise<ArchivedCard[]> {
-  const { data, error } = await db
-    .from("cards")
-    .select("id, title, archived_at, board_columns!cards_column_id_board_id_fkey(name)")
-    .eq("board_id", boardId)
-    .not("archived_at", "is", null)
-    .order("archived_at", { ascending: false })
-    .order("id");
-  if (error) throw error;
-  return data.map((row) => ({
+  const rows = await everyRow((from, to) =>
+    db
+      .from("cards")
+      .select("id, title, archived_at, board_columns!cards_column_id_board_id_fkey(name)")
+      .eq("board_id", boardId)
+      .not("archived_at", "is", null)
+      .order("archived_at", { ascending: false })
+      .order("id")
+      .range(from, to),
+  );
+  return rows.map((row) => ({
     id: row.id,
     title: row.title,
     columnName: row.board_columns.name,

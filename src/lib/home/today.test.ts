@@ -5,9 +5,9 @@ import { greeting, todaySections } from "./today";
 describe("greeting", () => {
   it("says the day and the time of day where the workspace is", () => {
     // 07:30 UTC is 20:30 in Auckland (NZDT, UTC+13) on the same day.
-    expect(greeting(new Date("2026-12-08T07:30:00Z"), "Pacific/Auckland", "Khoa")).toEqual({
+    expect(greeting(new Date("2026-12-08T07:30:00Z"), "Pacific/Auckland", "Mara")).toEqual({
       day: "Tuesday 8 December",
-      hello: "Good evening, Khoa",
+      hello: "Good evening, Mara",
     });
   });
 

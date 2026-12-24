@@ -1,7 +1,8 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { BoardMark } from "@/components/board-mark";
 import { longDay } from "@/lib/calendar/calendar";
 import type { AddTarget } from "@/server/work";
@@ -37,6 +38,13 @@ export function AddOnDay({
   const [isOpen, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [reason, setReason] = useState<string | null>(null);
+  const isHere = useRef(false);
+  useEffect(() => {
+    isHere.current = true;
+    return () => {
+      isHere.current = false;
+    };
+  }, []);
 
   if (!isOpen) {
     return (
@@ -59,6 +67,10 @@ export function AddOnDay({
     setReason(null);
     const refused = await onAdd(title, day);
     if (!refused) return;
+    // The calendar was turned to other days, or left, before the answer came.
+    if (!isHere.current) return void toast.error(`“${title}” wasn’t added. ${refused}`);
+    // The line may have been closed by now, empty as it was.
+    setOpen(true);
     setReason(refused);
     // Not over what is being typed by now.
     setDraft((now) => now || title);

@@ -62,6 +62,17 @@ describe("guessing what the columns are", () => {
     expect(guessPlan(sheet).roles).toEqual<Role[]>(["title", "due"]);
   });
 
+  it("keeps phone numbers, postcodes and long references as they are written", () => {
+    const sheet = readSheet([
+      ["Name", "Phone", "Postcode", "Order", "Cost"],
+      ["Ana", "021 555 1234", "1010", "1234567890123456789", "12"],
+      ["Ben", "09 555 7788", "0620", "1234567890123456781", "7.50"],
+    ])!;
+    const plan = guessPlan(sheet);
+    expect(plan.roles).toEqual(["title", "text", "text", "text", "number"]);
+    expect(boardFromSheet(sheet, plan).cards[0].fields).toEqual({ 0: "021 555 1234", 1: "1010", 2: "1234567890123456789", 3: 12 });
+  });
+
   it("asks about a day only when nothing in the file settles it", () => {
     expect(askDayOrder(office())).toBeNull();
     const sheet = readSheet([["Task", "Due"], ["Tea", "08/01/2027"], ["Milk", "09/02/2027"]])!;
@@ -92,6 +103,12 @@ describe("the board a sheet makes", () => {
     });
     expect(board.cards).toHaveLength(6);
     expect(board.untitled).toEqual([6]);
+  });
+
+  it("rounds a long decimal, and writes a link's start small, as the database takes them", () => {
+    const sheet = readSheet([["Task", "Share", "Link"], ["Tea", "333.333333333333", "Https://example.com/A"]])!;
+    const { cards } = boardFromSheet(sheet, { roles: ["title", "number", "link"], statuses: {}, dayFirst: true, keepUntitled: false });
+    expect(cards[0].fields).toEqual({ 0: 333.333333, 1: "https://example.com/A" });
   });
 
   it("keeps what doesn't fit in the card's notes, and says so", () => {

@@ -32,13 +32,11 @@ import { movedText } from "@/lib/cards/card-moves";
 import { CARD_FINISHED_EVENT, type CardFinished } from "@/lib/cards/finished-event";
 import { type Act, type Answer, answersFor, type SearchCard, type SearchIndex } from "@/lib/search/answers";
 import { lastCard, rememberCard } from "@/lib/search/last-card";
+import { TOAST_MS } from "@/lib/undo-last";
 import { searchIndexAction } from "./actions";
 import { moveCardsAction, undoMovesAction } from "./b/[board]/actions";
 import { captureCardAction } from "./capture-actions";
 import { pickForMyDayAction, setCardAssigneeAction, setCardDueAction, unpickFromMyDayAction } from "./card-actions";
-
-/** How long a toast with Undo stays up. */
-const UNDO_MS = 10_000;
 
 type Outcome = { reason: string | null };
 
@@ -103,7 +101,7 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
     startTransition(async () => {
       const { reason } = await answered(act());
       if (reason) toast.error(reason);
-      else toast(said, { duration: UNDO_MS, action: { label: "Undo", onClick: () => undo(back) } });
+      else toast(said, { duration: TOAST_MS, action: { label: "Undo", onClick: () => undo(back) } });
     });
   }
 
@@ -143,7 +141,7 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
             window.dispatchEvent(new CustomEvent(CARD_FINISHED_EVENT, { detail }));
           }
           toast(movedText([act.card.title], act.column.name), {
-            duration: UNDO_MS,
+            duration: TOAST_MS,
             action: { label: "Undo", onClick: () => undo(() => undoMovesAction(moved)) },
           });
         });
@@ -186,7 +184,7 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
           const board = index?.boards.find((each) => each.columns.some((column) => column.id === act.columnId));
           rememberCard(cardId);
           toast([`Added to ${captured.where}.`, ...captured.notes].join(" "), {
-            duration: UNDO_MS,
+            duration: TOAST_MS,
             action: board && {
               label: "Open",
               onClick: () => startTransition(() => router.push(cardPath(board, cardId))),

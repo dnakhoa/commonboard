@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { type CsvBoard, type ImportCard, readCardsCsv } from "@/lib/csv/board-csv";
+import type { ImportCard } from "@/lib/csv/board-csv";
+import { rowsOfText } from "@/lib/csv/read-file";
+import { cardsFromSheet, guessCardsPlan } from "@/lib/csv/sheet-cards";
+import { readSheet } from "@/lib/csv/sheet-plan";
 import type { Db } from "@/lib/supabase/db";
 import { signedOutDb } from "../../test/db/harness";
 import { column, refusal, sharedBoard } from "../../test/db/team";
 import { getBoard } from "./boards";
 import { archiveCard, createCard, getCardDetails, listCardHistory } from "./cards";
-import { exportBoardCsv, getCsvBoard, importCards } from "./csv";
+import { exportBoardCsv, getSheetTarget, importCards } from "./csv";
 import { addField, listFields } from "./fields";
 import { addLabel } from "./labels";
 import { listNotifications } from "./notifications";
@@ -137,15 +140,28 @@ describe("a board as a file", () => {
     // Anyone who can open the board can take it with them.
     const file = (await exportBoardCsv(viewer.db, board.id)) as string;
     expect(file).toContain("'=1+1,Doing");
-    const read = readCardsCsv(file, (await getCsvBoard(viewer.db, board.id)) as CsvBoard);
-    expect(read.problems).toEqual([]);
+    const target = (await getSheetTarget(owner.db, board.code))!;
+    const sheet = readSheet(rowsOfText(file))!;
+    const plan = guessCardsPlan(sheet, target);
+    expect(cardsFromSheet(sheet, plan, target)).toMatchObject({ cards: [], repeated: [2, 3] });
+    const read = cardsFromSheet(sheet, { ...plan, keepRepeated: true }, target);
+    expect(read.inNotes).toEqual([]);
     expect(read.cards.map((card) => card.title)).toEqual(["Second", "=1+1"]);
     expect({ ...read.cards[1], labels: read.cards[1].labels?.toSorted() }).toEqual(first);
+  });
+
+  it("takes cards in from anyone but a viewer", async () => {
+    const { owner, editor, viewer, admin, board } = await sharedBoard();
+    const canEdit = async (db: Db) => (await getSheetTarget(db, board.code))?.canEdit;
+    expect(await canEdit(owner.db)).toBe(true);
+    expect(await canEdit(editor.db)).toBe(true);
+    expect(await canEdit(viewer.db)).toBe(false);
+    expect(await canEdit(admin.db)).toBe(true); // who isn't on the list, and owns every board
   });
 
   it("is nothing to someone who can't open the board", async () => {
     const { stranger, board } = await sharedBoard();
     expect(await exportBoardCsv(stranger.db, board.id)).toBeNull();
-    expect(await getCsvBoard(stranger.db, board.id)).toBeNull();
+    expect(await getSheetTarget(stranger.db, board.code)).toBeNull();
   });
 });

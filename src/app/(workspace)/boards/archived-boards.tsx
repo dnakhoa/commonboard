@@ -34,7 +34,7 @@ export function ArchivedBoards({
   }
 
   return (
-    <section aria-labelledby="archived-boards" className="flex flex-col gap-1">
+    <section aria-labelledby="archived-boards" className="flex max-w-[640px] flex-col gap-1">
       <h2
         id="archived-boards"
         className="m-0 px-[10px] text-[12px] leading-4 font-semibold tracking-[0.02em] text-ink-muted uppercase"

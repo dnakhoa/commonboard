@@ -52,7 +52,7 @@ export function Letterbox({ letters: waiting }: { letters: Letter[] }) {
   function putAllAway() {
     startTransition(async () => {
       keep("none");
-      const { reason } = await answered(putLettersAwayAction(newest));
+      const { reason } = await answered(putLettersAwayAction(waiting.map((letter) => letter.id)));
       if (reason) toast.error(reason);
     });
   }

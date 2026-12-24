@@ -9,6 +9,7 @@ import {
   listNotifications,
   markAllNotificationsRead,
   markNotificationRead,
+  markNotificationsRead,
 } from "./notifications";
 import { removeFromBoard, setBoardRole } from "./sharing";
 
@@ -143,7 +144,7 @@ describe("reading and settling notifications", () => {
     expect(await countUnreadNotifications(editor.db)).toBe(2);
 
     // One that arrived after the list was read stays unread.
-    await markAllNotificationsRead(editor.db, all[1].id);
+    await markNotificationsRead(editor.db, [all[1].id, all[2].id]);
     expect(await countUnreadNotifications(editor.db)).toBe(1);
     await markAllNotificationsRead(editor.db);
     expect(await countUnreadNotifications(editor.db)).toBe(0);

@@ -3,7 +3,8 @@
 import "./card-panel.css";
 import { Dialog } from "@base-ui/react/dialog";
 import { Columns3, Repeat } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
+import { toast } from "sonner";
 import { BoardMark } from "@/components/board-mark";
 import { SunIcon, TimerIcon } from "@/components/card-tile";
 import { type DrawerDrop, DropOverlay, FIELD, PANEL, PanelClose, useDropZone } from "@/components/drawer";
@@ -39,6 +40,9 @@ import { CardNotes } from "./card-notes";
 import { CardWho } from "./card-who";
 import { DayField, SelectBox } from "./panel-controls";
 import { useCardDetails } from "./use-card-details";
+
+/** The Due field of a card's panel, for D to go to. The panel of a board left with a card open is still in the page. */
+export const dueFieldId = (cardId: string) => `card-due-${cardId}`;
 
 /**
  * A card, open: its title, column, who has it, due and start days, how it repeats, My Day and
@@ -108,7 +112,7 @@ export function CardPanel({
     <Dialog.Root open={Boolean(card)} onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
         <Dialog.Backdrop className={PANEL.backdrop} />
-        <Dialog.Popup aria-label={card?.title ?? "Card"} {...dropZone.handlers} className={PANEL.popup}>
+        <Dialog.Popup data-print="alone" aria-label={card?.title ?? "Card"} {...dropZone.handlers} className={PANEL.popup}>
           {dropZone.over && <DropOverlay drop={fileDrop} />}
           <span aria-hidden="true" className={PANEL.grab} />
           <div className={PANEL.head}>
@@ -195,6 +199,7 @@ function PanelBody({
   fileDropRef: FileDrop;
   readOnly: boolean;
 }) {
+  const id = useId();
   const today = todayIn(new Date(), timeZone);
   const { read, readAgain, save } = useCardDetails(card, onFace);
   const details = read && typeof read === "object" ? read.details : null;
@@ -212,11 +217,11 @@ function PanelBody({
 
         <div className="flex flex-col gap-[18px]">
           <div className="flex flex-col gap-2">
-            <label className={FIELD.label} htmlFor="card-column">
+            <label className={FIELD.label} htmlFor={`${id}-column`}>
               Column
             </label>
             <SelectBox
-              id="card-column"
+              id={`${id}-column`}
               icon={<Columns3 size={18} strokeWidth={2.2} />}
               value={card.columnId}
               onChange={(value) => onMove(value)}
@@ -233,11 +238,11 @@ function PanelBody({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="flex min-w-0 flex-col gap-2">
-              <label className={FIELD.label} htmlFor="card-due">
+              <label className={FIELD.label} htmlFor={dueFieldId(card.id)}>
                 Due
               </label>
               <DayField
-                id="card-due"
+                id={dueFieldId(card.id)}
                 day={card.dueOn}
                 today={today}
                 empty="No due date"
@@ -246,11 +251,11 @@ function PanelBody({
               />
             </div>
             <div className="flex min-w-0 flex-col gap-2">
-              <label className={FIELD.label} htmlFor="card-start">
+              <label className={FIELD.label} htmlFor={`${id}-start`}>
                 Starts
               </label>
               <DayField
-                id="card-start"
+                id={`${id}-start`}
                 day={card.startOn}
                 today={today}
                 empty="No start date"
@@ -261,11 +266,11 @@ function PanelBody({
           </div>
 
           <div className="flex flex-col gap-2">
-            <label className={FIELD.label} htmlFor="card-repeat">
+            <label className={FIELD.label} htmlFor={`${id}-repeat`}>
               Repeats
             </label>
             <SelectBox
-              id="card-repeat"
+              id={`${id}-repeat`}
               icon={<Repeat size={18} strokeWidth={2.2} />}
               value={card.repeats ?? "never"}
               onChange={(value) => {
@@ -337,8 +342,15 @@ function PanelBody({
             <CardNotes
               notes={read.details.notes}
               readOnly={readOnly}
-              onSave={(notes) =>
-                void save(() => setCardNotesAction(card.id, notes), { details: (now) => ({ ...now, notes }) })
+              onSave={(notes, startedFrom) =>
+                save(
+                  async () => {
+                    const saved = await setCardNotesAction(card.id, notes, startedFrom);
+                    if (saved.overlap) toast("Someone else changed these notes too, so both are here.");
+                    return saved;
+                  },
+                  { details: (now) => ({ ...now, notes }) },
+                )
               }
             />
             <CardChecklist
@@ -369,6 +381,7 @@ function PanelBody({
         card={card}
         people={people}
         isOwner={canManage}
+        canEdit={!readOnly}
         hasLetter={hasLetter}
         timeZone={timeZone}
       />
@@ -388,14 +401,15 @@ function PanelBody({
 }
 
 function Title({ title, onSave }: { title: string; onSave: (title: string) => void }) {
+  const id = useId();
   const { draft, setDraft, commit } = useDraft(title, onSave, trimmed);
   return (
     <>
-      <label className="sr-only" htmlFor="card-title">
+      <label className="sr-only" htmlFor={id}>
         Title
       </label>
       <textarea
-        id="card-title"
+        id={id}
         rows={1}
         value={draft}
         maxLength={200}

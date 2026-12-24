@@ -4,7 +4,7 @@
 // label or a field's choice is edited in), its archived cards, and archiving the board itself.
 
 import { Popover } from "@base-ui/react/popover";
-import { Archive, Plus } from "lucide-react";
+import { Archive, ArrowLeft, ArrowRight, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { startTransition, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -14,7 +14,9 @@ import { answered } from "@/lib/answered";
 import { BOARD_COLOUR_CLASSES, BOARD_COLOURS, type BoardColour } from "@/lib/boards/colours";
 import type { ListChange } from "@/lib/boards/list-change";
 import { dateIn } from "@/lib/calendar/calendar";
+import { cardsText } from "@/lib/cards/card-moves";
 import { isEnter } from "@/lib/keys";
+import { TOAST_MS } from "@/lib/undo-last";
 import type { Label } from "@/server/boards";
 import type { ArchivedCard } from "@/server/cards";
 import { restoreCardAction } from "../../card-actions";
@@ -206,11 +208,15 @@ export function AddPill({ what, onAdd }: { what: string; onAdd: (name: string) =
   );
 }
 
-/** A label, or a field's choice: opens a small editor for its name and colour, and to remove it. */
+/**
+ * A label, or a field's choice: opens a small editor for its name and colour, to remove it, and to
+ * move it when its order means something.
+ */
 export function PillEditor({
   pill,
   what,
   worn,
+  move,
   onSave,
   onRemove,
 }: {
@@ -219,6 +225,8 @@ export function PillEditor({
   what: string;
   /** How many cards have it. */
   worn: number;
+  /** One place earlier or later; null where it is already first or last. */
+  move?: { earlier: (() => void) | null; later: (() => void) | null };
   onSave: (name: string, colour: BoardColour) => void;
   onRemove: () => void;
 }) {
@@ -227,6 +235,12 @@ export function PillEditor({
   const sent = useRef(pill.name);
   const What = `${what.charAt(0).toUpperCase()}${what.slice(1)}`;
   const { fill, ink } = BOARD_COLOUR_CLASSES[pill.colour];
+
+  /** Opens with the name as it is, not one that was refused. */
+  function startOver() {
+    setName(pill.name);
+    sent.current = pill.name;
+  }
 
   function rename() {
     const clean = name.trim();
@@ -238,9 +252,10 @@ export function PillEditor({
   }
 
   return (
-    <Popover.Root onOpenChange={(open) => !open && rename()}>
+    <Popover.Root onOpenChange={(open) => (open ? startOver() : rename())}>
       <Popover.Trigger
         aria-label={`Edit ${what} ${pill.name}`}
+        data-pill={pill.id}
         className={`inline-flex h-11 max-w-full items-center rounded-full px-3 text-[13px] font-medium md:h-9 ${fill} ${ink}`}
       >
         <span className="truncate">{pill.name}</span>
@@ -270,7 +285,7 @@ export function PillEditor({
                         type="radio"
                         name={`colour-${pill.id}`}
                         checked={pill.colour === choice}
-                        onChange={() => onSave(sent.current, choice)}
+                        onChange={() => onSave(pill.name, choice)}
                         aria-label={swatch.label}
                         className="peer absolute inset-0 m-0 cursor-pointer appearance-none rounded-full"
                       />
@@ -285,6 +300,18 @@ export function PillEditor({
                 })}
               </div>
             </fieldset>
+            {move && (move.earlier || move.later) && (
+              <div role="group" aria-label="Its place" className="grid grid-cols-2 gap-2">
+                <MoveButton onClick={move.earlier}>
+                  <ArrowLeft size={14} strokeWidth={2.4} aria-hidden="true" />
+                  Earlier
+                </MoveButton>
+                <MoveButton onClick={move.later}>
+                  Later
+                  <ArrowRight size={14} strokeWidth={2.4} aria-hidden="true" />
+                </MoveButton>
+              </div>
+            )}
             <button
               type="button"
               onClick={onRemove}
@@ -296,6 +323,20 @@ export function PillEditor({
         </Popover.Positioner>
       </Popover.Portal>
     </Popover.Root>
+  );
+}
+
+/** Moves a pill one place. It stays put, greyed, at the end of the row, so the keyboard keeps its place. */
+function MoveButton({ onClick, children }: { onClick: (() => void) | null; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-disabled={!onClick}
+      onClick={() => onClick?.()}
+      className="flex h-11 items-center justify-center gap-[6px] rounded-lg border border-line text-[13px] font-medium text-ink-soft hover:bg-ghost-hover hover:text-ink aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:bg-transparent md:h-9"
+    >
+      {children}
+    </button>
   );
 }
 
@@ -319,7 +360,11 @@ export function ArchivedCards({
     if (!open) return;
     let stale = false;
     archivedCardsAction(boardId).then(
-      (found) => !stale && setCards(found),
+      (found) => {
+        if (stale) return;
+        setCards(found);
+        setFailed(false);
+      },
       () => !stale && setFailed(true),
     );
     return () => {
@@ -332,7 +377,7 @@ export function ArchivedCards({
     startTransition(async () => {
       const { reason } = await answered(restoreCardAction(card.id));
       if (reason) toast.error(reason);
-      else toast(`Restored “${card.title}” to ${card.columnName}`);
+      else toast(`Restored ${cardsText([card.title])} to ${card.columnName}`);
       setVersion((v) => v + 1);
     });
   }
@@ -400,7 +445,7 @@ export function ArchiveBoard({ board }: { board: { id: string; name: string } })
       }
       router.push("/boards");
       toast(`Archived “${board.name}”`, {
-        duration: 10_000,
+        duration: TOAST_MS,
         action: {
           label: "Undo",
           onClick: () =>

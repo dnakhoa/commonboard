@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { answered } from "@/lib/answered";
 import { BOARD_COLOUR_CLASSES, type BoardColour } from "@/lib/boards/colours";
+import { cardsText } from "@/lib/cards/card-moves";
 import { type Feeling, FEELINGS, LINE_MAX, lineCount } from "@/lib/home/close-day";
 import type { CloseChoice } from "@/server/day-closings";
 import { somedayAskAction } from "../someday-actions";
@@ -75,8 +76,8 @@ export function CloseTheDay({
         return;
       }
       for (const id of didNotFit) {
-        const title = open.find((card) => card.id === id)?.title ?? "A card";
-        toast(`${title} didn't fit tomorrow's My Day, so it stays on its board.`);
+        const card = open.find((each) => each.id === id);
+        toast(`${card ? cardsText([card.title]) : "A card"} didn't fit tomorrow's My Day, so it stays on its board.`);
       }
       router.push("/");
     });

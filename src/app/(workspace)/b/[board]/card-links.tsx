@@ -48,7 +48,7 @@ export function CardLinks({
   }
 
   return (
-    <section className="flex flex-col gap-2">
+    <section data-print={links.length === 0 ? "none" : undefined} className="flex flex-col gap-2">
       <h3 className={`m-0 ${FIELD.label}`}>Links</h3>
       {links.map((link) => {
         const host = hostOf(link.url);

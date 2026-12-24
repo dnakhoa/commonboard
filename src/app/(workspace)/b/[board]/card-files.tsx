@@ -175,7 +175,7 @@ export function CardFiles({
   const shown = files.filter((file) => file.id !== removed?.id);
 
   return (
-    <section className="flex flex-col gap-2">
+    <section data-print={shown.length === 0 ? "none" : undefined} className="flex flex-col gap-2">
       <h3 className={`m-0 ${FIELD.label}`}>Files</h3>
 
       {shown.map((file) => (
@@ -221,7 +221,7 @@ export function CardFiles({
           <Plus size={16} aria-hidden="true" />
           Add a file
         </button>
-        <span className={FIELD.hint}>
+        <span className={`${FIELD.hint} print:hidden`}>
           <span className="pointer-coarse:hidden">or drop files on this card · up to {fileSize(MAX_FILE_BYTES)} each</span>
           <span className="hidden pointer-coarse:inline">Up to {fileSize(MAX_FILE_BYTES)} each</span>
         </span>

@@ -9,7 +9,7 @@ export default function BoardNotFound() {
         <h1 className="text-[17px] font-semibold">Board not found</h1>
         <p className="max-w-[520px] text-[14px] leading-[22px] text-ink-soft">
           This board doesn&rsquo;t exist, or you haven&rsquo;t been added to it. If you think you
-          should see it, ask a workspace admin to add you.
+          should see it, ask someone on it to invite you.
         </p>
       </div>
       <Link

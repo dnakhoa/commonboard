@@ -1,6 +1,7 @@
 "use client";
 
 import "./card-people.css";
+import { ChevronDown } from "lucide-react";
 import { startTransition, useEffect, useOptimistic, useState } from "react";
 import { toast } from "sonner";
 import { FIELD } from "@/components/drawer";
@@ -19,6 +20,7 @@ import {
   deleteCommentAction,
   editCommentAction,
   readLettersAboutAction,
+  resolveThreadAction,
 } from "../../card-actions";
 import { CommentBox } from "./comment-box";
 
@@ -29,18 +31,21 @@ type Doing = { kind: "reply" | "edit" | "remove"; id: string } | null;
  * A card's comments, in threads one level deep. Everyone who can open the board may write, viewers
  * too; each person changes and removes their own, and the board's owner may remove any. A change
  * shows at once and is taken back, with the reason, if it is refused. What a letter was about is
- * marked as new, this once.
+ * marked as new, this once. A resolved thread folds into one line, to look back at or open again.
  */
 export function CardComments({
   card,
   people,
   isOwner,
+  canEdit,
   hasLetter,
   timeZone,
 }: {
   card: Card;
   people: OnBoard[];
   isOwner: boolean;
+  /** Whether this person may resolve any thread. Someone who can only view resolves their own. */
+  canEdit: boolean;
   /** A letter about this card is waiting; reading the card here puts it away. */
   hasLetter: boolean;
   timeZone: string;
@@ -48,6 +53,10 @@ export function CardComments({
   const [read, setRead] = useState<CommentThread[] | "failed" | null>(null);
   const [fresh, setFresh] = useState<string[]>([]);
   const [doing, setDoing] = useState<Doing>(null);
+  // The resolved threads being looked back at.
+  const [unfolded, setUnfolded] = useState<string[]>([]);
+  // The thread last resolved or opened here: its own button went, so the keyboard goes to the next.
+  const [turned, setTurned] = useState<string | null>(null);
   const [threads, show] = useOptimistic(read, (current, change: CommentChange) =>
     Array.isArray(current) ? withCommentChanged(current, change) : current,
   );
@@ -108,7 +117,15 @@ export function CardComments({
     );
   }
 
-  const one = (comment: Comment, threadId: string | null) => (
+  function resolve({ id }: CommentThread, isResolved: boolean) {
+    setDoing(null);
+    setTurned(id);
+    setUnfolded((current) => current.filter((each) => each !== id));
+    const resolved = isResolved ? { at: new Date().toISOString(), by: me?.name ?? null } : null;
+    void send({ kind: "resolve", id, resolved }, () => resolveThreadAction(id, isResolved));
+  }
+
+  const one = (comment: Comment, thread: CommentThread) => (
     <OneComment
       key={comment.id}
       comment={comment}
@@ -117,7 +134,9 @@ export function CardComments({
       timeZone={timeZone}
       doing={doing?.id === comment.id ? doing.kind : null}
       onDoing={(kind) => setDoing(kind && { kind, id: comment.id })}
-      canReply={threadId === null}
+      canReply={comment === thread && !thread.resolved}
+      onResolve={comment === thread && !thread.resolved && (canEdit || comment.isMine) ? () => resolve(thread, true) : undefined}
+      focusResolve={turned === thread.id}
       onRemove={() => {
         setDoing(null);
         void send({ kind: "remove", id: comment.id }, () => deleteCommentAction(comment.id));
@@ -143,7 +162,7 @@ export function CardComments({
   );
 
   return (
-    <section aria-label="Comments" className="flex flex-col gap-3">
+    <section aria-label="Comments" data-print={threads?.length === 0 ? "none" : undefined} className="flex flex-col gap-3">
       <h3 className={`m-0 ${FIELD.label}`}>Comments</h3>
       {threads === null && <p className="m-0 text-[13px] text-ink-muted">Loading…</p>}
       {threads === "failed" && (
@@ -155,31 +174,48 @@ export function CardComments({
         </p>
       )}
       {Array.isArray(threads) &&
-        threads.map((thread) => (
-          <div key={thread.id} className="flex flex-col gap-2">
-            {thread.isDeleted ? (
-              <p className="m-0 pl-[34px] text-[13px] leading-5 text-ink-muted italic">This comment was removed.</p>
-            ) : (
-              one(thread, null)
-            )}
-            {(thread.replies.length > 0 || (doing?.kind === "reply" && doing.id === thread.id)) && (
-              <div className="ml-[34px] flex flex-col gap-2">
-                {thread.replies.map((reply) => one(reply, thread.id))}
-                {doing?.kind === "reply" && doing.id === thread.id && (
-                  <CommentBox
-                    label={thread.author && !thread.isMine ? `Reply to ${thread.author.name}` : "Reply"}
-                    draftKey={`reply-${thread.id}`}
-                    people={others}
-                    sendLabel="Reply"
-                    focusFirst
-                    onCancel={() => setDoing(null)}
-                    onSend={(body) => add(body, thread.id)}
-                  />
-                )}
-              </div>
-            )}
-          </div>
-        ))}
+        threads.map((thread) => {
+          const { id, resolved } = thread;
+          // Folded away, news would be missed.
+          const hasNews = [thread, ...thread.replies].some((comment) => fresh.includes(comment.id));
+          const isOpen = !resolved || hasNews || unfolded.includes(id);
+          return (
+            <div key={id} className="flex flex-col gap-2">
+              {resolved && (
+                <ResolvedLine
+                  thread={thread}
+                  by={resolved.by && resolved.by === me?.name ? "you" : resolved.by}
+                  isOpen={isOpen}
+                  isNew={turned === id}
+                  onToggle={() => setUnfolded(isOpen ? unfolded.filter((each) => each !== id) : [...unfolded, id])}
+                  onReopen={canEdit || thread.isMine ? () => resolve(thread, false) : undefined}
+                />
+              )}
+              {isOpen &&
+                (thread.isDeleted ? (
+                  <p className="m-0 pl-[34px] text-[13px] leading-5 text-ink-muted italic">This comment was removed.</p>
+                ) : (
+                  one(thread, thread)
+                ))}
+              {isOpen && (thread.replies.length > 0 || (doing?.kind === "reply" && doing.id === thread.id)) && (
+                <div className="ml-[34px] flex flex-col gap-2">
+                  {thread.replies.map((reply) => one(reply, thread))}
+                  {doing?.kind === "reply" && doing.id === thread.id && (
+                    <CommentBox
+                      label={thread.author && !thread.isMine ? `Reply to ${thread.author.name}` : "Reply"}
+                      draftKey={`reply-${thread.id}`}
+                      people={others}
+                      sendLabel="Reply"
+                      focusFirst
+                      onCancel={() => setDoing(null)}
+                      onSend={(body) => add(body, thread.id)}
+                    />
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
       {Array.isArray(threads) && (
         <CommentBox
           key={card.id}
@@ -194,6 +230,74 @@ export function CardComments({
   );
 }
 
+/** A resolved thread, folded into one line: what it was about, and who resolved it. */
+function ResolvedLine({
+  thread,
+  by,
+  isOpen,
+  isNew,
+  onToggle,
+  onReopen,
+}: {
+  thread: CommentThread;
+  /** "you", a name, or null once their account is gone. */
+  by: string | null;
+  isOpen: boolean;
+  /** Resolved just now, by this person. */
+  isNew: boolean;
+  onToggle: () => void;
+  onReopen?: () => void;
+}) {
+  const { length: replies } = thread.replies;
+  return (
+    <div className="cp-arrive flex items-center gap-1 rounded-[12px] bg-panel-field pr-1">
+      <button
+        type="button"
+        autoFocus={isNew}
+        aria-expanded={isOpen}
+        onClick={onToggle}
+        className="flex min-h-11 min-w-0 flex-1 items-center gap-[10px] rounded-[12px] py-[6px] pr-2 pl-[2px] text-left hover:bg-ghost-hover"
+      >
+        <Enso drawn={isNew} />
+        <span className="flex min-w-0 flex-1 flex-col">
+          {!isOpen && (
+            <span className="truncate text-[13px] leading-[18px] text-ink-soft">
+              {thread.isDeleted ? "A comment that was removed" : thread.body}
+            </span>
+          )}
+          <span className="text-[12px] leading-4 text-ink-muted">
+            {by ? `Resolved by ${by}` : "Resolved"}
+            {!isOpen && replies > 0 && ` · ${replies === 1 ? "1 reply" : `${replies} replies`}`}
+          </span>
+        </span>
+        <ChevronDown size={15} aria-hidden="true" className={`flex-none text-ink-muted transition-transform ${isOpen ? "rotate-180" : ""}`} />
+      </button>
+      {isOpen && onReopen && (
+        <button type="button" onClick={onReopen} className={`${LINK} flex-none px-2`}>
+          Open again
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** An ensō, the circle a brush draws in one breath. `drawn` draws it as it arrives. */
+function Enso({ drawn }: { drawn: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6 flex-none text-accent">
+      <path
+        d="M16.4 5.3A8 8 0 1 0 19.4 9"
+        pathLength={1}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2.4}
+        strokeLinecap="round"
+        className={drawn ? "cp-enso" : undefined}
+      />
+    </svg>
+  );
+}
+
 const LINK = "min-h-11 text-[13px] font-semibold text-ink-muted hover:text-ink md:pointer-fine:min-h-7";
 
 function OneComment({
@@ -201,6 +305,8 @@ function OneComment({
   isFresh,
   canReply,
   canRemove,
+  onResolve,
+  focusResolve,
   timeZone,
   doing,
   onDoing,
@@ -211,6 +317,9 @@ function OneComment({
   isFresh: boolean;
   canReply: boolean;
   canRemove: boolean;
+  /** Resolves the thread this comment starts, where this person may. */
+  onResolve?: () => void;
+  focusResolve: boolean;
   timeZone: string;
   doing: NonNullable<Doing>["kind"] | null;
   onDoing: (kind: NonNullable<Doing>["kind"] | null) => void;
@@ -270,6 +379,11 @@ function OneComment({
                   {canReply && (
                     <button type="button" onClick={() => onDoing("reply")} className={LINK}>
                       Reply
+                    </button>
+                  )}
+                  {onResolve && (
+                    <button type="button" autoFocus={focusResolve} onClick={onResolve} className={LINK}>
+                      Resolve
                     </button>
                   )}
                   {comment.isMine && (

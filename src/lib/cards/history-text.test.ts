@@ -73,4 +73,8 @@ describe("a history line with who did it", () => {
   it("puts nobody's name on time spent", () => {
     expect(line({ event: "focused", newValue: "25" })).toBe("Focused for 25 min");
   });
+
+  it("names nobody when a repeating card comes back by itself", () => {
+    expect(line({ event: "came_back", fromColumn: "Done", toColumn: "To do" })).toBe("Came back to To do");
+  });
 });

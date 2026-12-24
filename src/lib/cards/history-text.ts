@@ -3,7 +3,17 @@
 import { shortDay } from "@/lib/calendar/calendar";
 
 export type HistoryEntry = {
-  event: "created" | "moved" | "field_changed" | "archived" | "restored" | "move_undone" | "moved_board" | "focused";
+  event:
+    | "created"
+    | "moved"
+    | "field_changed"
+    | "archived"
+    | "restored"
+    | "move_undone"
+    | "moved_board"
+    | "focused"
+    /** A repeating card back in its column because its day came: nobody's doing. */
+    | "came_back";
   fromColumn: string | null;
   toColumn: string | null;
   field: string | null;
@@ -12,6 +22,11 @@ export type HistoryEntry = {
   oldValue: string | null;
   newValue: string | null;
 };
+
+/** Whether an event is told without a name: time spent isn't anybody's news, and coming back is nobody's act. */
+export function isNobodysDoing(event: HistoryEntry["event"]): boolean {
+  return event === "focused" || event === "came_back";
+}
 
 /** "Moved from To do to Doing", "Due Thu 10 Dec", "Focused for 25 min". */
 export function historyText(entry: HistoryEntry): string {
@@ -30,6 +45,8 @@ export function historyText(entry: HistoryEntry): string {
       return "Restored";
     case "focused":
       return `Focused for ${entry.newValue ?? "?"} min`;
+    case "came_back":
+      return `Came back to ${entry.toColumn ?? "its column"}`;
     case "field_changed":
       return fieldText(entry);
   }
@@ -52,17 +69,25 @@ function fieldText({ field, fieldName, oldValue, newValue }: HistoryEntry): stri
   }
 }
 
-type Actor = { actorId: string | null; appName: string | null };
+export type Actor = { actorId: string | null; appName: string | null };
 
 /**
  * A history line with who did it: "Tom moved this from To do to Doing", or "Claude moved this ...,
  * for you" when an app did it for them. `whoIs` gives what to call someone ("You", "Tom"), or null
  * for a person who has come off the board. Time spent on a card is said without a name: nothing
- * here measures a person.
+ * here measures a person. `fullName` tells when the card was given to the one who gave it.
  */
-export function historyLine(entry: HistoryEntry & Actor, whoIs: (personId: string) => string | null): string {
-  if (entry.event === "focused") return historyText(entry);
+export function historyLine(
+  entry: HistoryEntry & Actor,
+  whoIs: (personId: string) => string | null,
+  fullName: (personId: string) => string | null = () => null,
+): string {
+  if (isNobodysDoing(entry.event)) return historyText(entry);
   const person = (entry.actorId && whoIs(entry.actorId)) || "Someone";
+  if (entry.field === "assignee" && entry.actorId && !entry.appName) {
+    const self = fullName(entry.actorId);
+    if (self && self === (entry.newValue ?? entry.oldValue)) return `${person} ${entry.newValue ? "took this on" : "came off this"}`;
+  }
   if (!entry.appName) return `${person} ${didText(entry)}`;
   return `${entry.appName} ${didText(entry)}, for ${person === "You" ? "you" : person === "Someone" ? "someone" : person}`;
 }
@@ -83,6 +108,8 @@ function didText(entry: HistoryEntry): string {
       return "brought this back";
     case "focused":
       return `focused for ${entry.newValue ?? "?"} min`;
+    case "came_back":
+      return `came back to ${entry.toColumn ?? "its column"}`;
     case "field_changed":
       return changedText(entry);
   }

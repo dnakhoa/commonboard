@@ -24,9 +24,9 @@ export async function readRows(file: Blob): Promise<string[][]> {
   return rowsOfText(textOf(bytes));
 }
 
-/** The rows of text copied out of a spreadsheet, or of a CSV file. */
-export function rowsOfText(text: string): string[][] {
-  return parseCsv(text).map((row) => row.map(unguardFormula));
+/** The rows of a CSV file's text, or of cells copied out of a spreadsheet, which have tabs between them. */
+export function rowsOfText(text: string, delimiter?: "\t"): string[][] {
+  return parseCsv(text, delimiter).map((row) => row.map((cell) => unguardFormula(cell).replace(/\r\n?/g, "\n")));
 }
 
 /** Excel saves CSV files in the computer's old encoding, not UTF-8, unless it is told otherwise. */

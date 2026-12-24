@@ -18,7 +18,7 @@ export function CardHistory({ history, people, timeZone }: { history: CardHistor
   const who = (id: string | null) => people.find((person) => person.id === id);
   const nameOf = (id: string) => (who(id)?.isMe ? "You" : (short.get(id) ?? null));
   return (
-    <section className="flex flex-col gap-2">
+    <section className="flex flex-col gap-2 print:hidden">
       <h3 className={`m-0 ${FIELD.label}`}>History</h3>
       <ol className="m-0 flex list-none flex-col p-0">
         {history.toReversed().slice(0, all ? undefined : SHOWN).map((entry, i) => {
@@ -34,7 +34,7 @@ export function CardHistory({ history, people, timeZone }: { history: CardHistor
                   <span className="size-[7px] rounded-full bg-field-line" />
                 )}
               </span>
-              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{historyLine(entry, nameOf)}</span>
+              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{historyLine(entry, nameOf, (id) => who(id)?.name ?? null)}</span>
               <time dateTime={entry.at} className="text-[12px] whitespace-nowrap text-ink-muted tabular-nums">
                 {historyWhen(entry.at, timeZone)}
               </time>

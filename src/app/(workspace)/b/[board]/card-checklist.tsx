@@ -9,6 +9,7 @@ import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { trimmed, useDraft } from "@/components/use-draft";
 import { listLines } from "@/lib/cards/note-format";
 import { isEnter } from "@/lib/keys";
+import { TOAST_MS } from "@/lib/undo-last";
 import type { ChecklistItem } from "@/server/cards";
 import { addChecklistItemsAction, removeChecklistItemAction, setChecklistItemDoneAction } from "../../card-actions";
 import type { SaveCard } from "./use-card-details";
@@ -82,11 +83,14 @@ export function CardChecklist({
       () => removeChecklistItemAction(item.id),
       (now) => now.filter((each) => each.id !== item.id),
     );
-    toast(`Removed “${item.text}”`, { action: { label: "Undo", onClick: () => addAll([item.text], item.done) } });
+    toast(`Removed “${item.text}”`, {
+      duration: TOAST_MS,
+      action: { label: "Undo", onClick: () => addAll([item.text], item.done) },
+    });
   }
 
   return (
-    <section className="flex flex-col gap-2">
+    <section data-print={items.length === 0 ? "none" : undefined} className="flex flex-col gap-2">
       <h3 className={`m-0 flex items-center gap-2 ${FIELD.label}`}>
         Checklist
         {items.length > 0 && (
@@ -112,6 +116,7 @@ export function CardChecklist({
                 <button
                   type="button"
                   role="checkbox"
+                  data-print="keep"
                   aria-checked={item.done}
                   aria-label={item.text}
                   disabled={isNew(item)}

@@ -4,6 +4,8 @@
 import type { BoardColour } from "@/lib/boards/colours";
 import type { ColumnType } from "@/lib/boards/column-types";
 import type { Db } from "@/lib/supabase/db";
+import { undoLastMove } from "./cards";
+import { unpickFromMyDay } from "./my-day";
 
 /** Where a card sent to Someday went, or that its board needs a Someday column first. */
 export type SomedaySend =
@@ -108,10 +110,35 @@ export async function listSomeday(db: Db, workspaceId: string): Promise<{ cards:
  * The sun on a Someday sticker: puts the card in today's My Day and moves it to its board's first
  * to-do column (its leftmost column when it has none), both or neither. A full My Day refuses
  * (22023, written for people) and nothing changes; a card out of reach is refused too (P0002).
+ * Answers with the move, for `undoBringToToday`; null when it was in that column already.
  */
-export async function bringToToday(db: Db, cardId: string): Promise<void> {
+export async function bringToToday(db: Db, cardId: string): Promise<{ moveId: number | null }> {
+  const before = await lastMoveOf(db, cardId);
   const { error } = await db.rpc("bring_to_today", { target_card: cardId });
   if (error) throw error;
+  const after = await lastMoveOf(db, cardId);
+  return { moveId: after === before ? null : after };
+}
+
+/**
+ * Undoes `bringToToday`: the card goes back to its place in the set-aside column, and off My Day.
+ * Throws a refusal written for people (55000) when it has moved since, and changes nothing.
+ */
+export async function undoBringToToday(db: Db, cardId: string, moveId: number): Promise<void> {
+  await undoLastMove(db, cardId, moveId);
+  await unpickFromMyDay(db, cardId);
+}
+
+async function lastMoveOf(db: Db, cardId: string): Promise<number | null> {
+  const { data, error } = await db
+    .from("card_history")
+    .select("id")
+    .eq("card_id", cardId)
+    .eq("event", "moved")
+    .order("id", { ascending: false })
+    .limit(1);
+  if (error) throw error;
+  return data[0]?.id ?? null;
 }
 
 /**

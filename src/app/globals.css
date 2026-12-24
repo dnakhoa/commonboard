@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* `dark:` follows the class the theme script puts on the html element, not the device: someone may
+   have chosen Dark on a light device, or Light on a dark one. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /*
  * Design tokens. The layout is the personal redesign's (8 Dec 2026) and the v2 shell's
  * (9 Dec 2026); the colours, corners and type are the garden look's (prototype approved
@@ -237,7 +241,8 @@
   --color-done-chip-ink: #2a5c4a;
   /* The nudge to close the day: a frosted line on the night sky (it only shows after 8:30 pm), and
      the "Nudge me at" select at the foot of Close the day. */
-  --color-nudge: rgb(255 255 255 / 0.12);
+  /* Night glass: the moon can stand right behind it. */
+  --color-nudge: rgb(38 52 73 / 0.82);
   --color-nudge-line: rgb(255 255 255 / 0.18);
   --color-nudge-note: rgb(255 255 255 / 0.72);
   --color-nudge-no: rgb(255 255 255 / 0.85);
@@ -1194,7 +1199,7 @@ html.dark .zl-sky {
 }
 /* The ground under the night garden: its sand, in the night palette. */
 .zl-ground {
-  background: #747982;
+  background: linear-gradient(180deg, #747982 0, #545a66 32px);
 }
 /* The skies of the three moments of a day, and the lantern that flickers in the last. */
 .zl-dawn {
@@ -1258,6 +1263,19 @@ html.dark .zl-sky {
  * Home's right rail: the boards settle in after the page, their bars grow from the left, and
  * the week's dots pop into place. Delays are set inline.
  */
+/* A board's weave (src/components/board-cloth.tsx): a tile that repeats, cut out of the board's
+   stronger colour. Under the pointer the cloth is straightened a little. */
+.weave {
+  opacity: 0.32;
+  mask: var(--weave) repeat;
+  transition: mask-position 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+html.dark .weave {
+  opacity: 0.4;
+}
+.group\/cloth:hover .weave {
+  mask-position: 9px 5px;
+}
 .zr-in {
   animation: zr-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
@@ -1435,6 +1453,7 @@ html.dark .zk {
   .zs-petal, .zs-ring, .zs-glint, .zs-fly, .zen-fly, .zen-carry { display: none !important; }
   .zs-lit > img, .zs-glow-lamp { transition: none; }
   .zl-lamp { animation: none; }
-  .zen-lift { transition: none; }
+  .zen-lift, .weave { transition: none; }
+  .group\/cloth:hover .weave { mask-position: 0 0; }
   .zen-lift:hover { transform: none; }
 }

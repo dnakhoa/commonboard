@@ -36,6 +36,13 @@ describe("a comment on its way", () => {
     });
   });
 
+  it("resolves one thread, and opens it again", () => {
+    const resolved = { at: "2026-12-24T01:00:00Z", by: "Tom Baxter" };
+    const done = withCommentChanged([thread("a", "b"), thread("c")], { kind: "resolve", id: "a", resolved });
+    expect(done.map((each) => each.resolved)).toEqual([resolved, null]);
+    expect(withCommentChanged(done, { kind: "resolve", id: "a", resolved: null })).toEqual([thread("a", "b"), thread("c")]);
+  });
+
   it("goes when it is removed, and keeps its place while it has replies", () => {
     expect(ids(withCommentChanged([thread("a"), thread("b")], { kind: "remove", id: "a" }))).toEqual([["b"]]);
     expect(ids(withCommentChanged([thread("a", "b", "c")], { kind: "remove", id: "b" }))).toEqual([["a", "c"]]);

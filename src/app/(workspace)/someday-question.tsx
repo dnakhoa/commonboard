@@ -8,6 +8,7 @@ import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { answered } from "@/lib/answered";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
 import { COLUMN_TYPES } from "@/lib/boards/column-types";
+import { TOAST_MS } from "@/lib/undo-last";
 import type { SomedayAsk, SomedayPicture } from "@/server/someday";
 import {
   addEmptySomedayColumnAction,
@@ -17,8 +18,6 @@ import {
   undoSomedayColumnAction,
 } from "./someday-actions";
 
-/** How long the toast after adding a Someday column stays up, with its Undo. */
-const TOAST_MS = 10_000;
 /** How many of the board's columns the miniature draws, nearest the new one. */
 const MINI_COLUMNS = 4;
 

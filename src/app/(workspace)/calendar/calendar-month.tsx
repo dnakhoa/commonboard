@@ -65,7 +65,7 @@ export function CalendarMonth({
                     data-card-id={card.id}
                     onPointerDown={isNew(card) ? undefined : (event) => onPress(event, card.id)}
                     aria-label={`${card.title}, ${card.board.name} · ${card.column.name}${isLate ? ", overdue" : ""}. Open its week`}
-                    className={`cal-card flex h-[22px] items-center gap-[6px] rounded-md px-1 hover:bg-soft ${isNew(card) ? "opacity-60" : ""}`}
+                    className={`cal-card flex h-[22px] items-center print:h-auto gap-[6px] rounded-md px-1 hover:bg-soft ${isNew(card) ? "opacity-60" : ""}`}
                   >
                     <span
                       aria-hidden="true"
@@ -73,7 +73,7 @@ export function CalendarMonth({
                       style={{ background: COLUMN_TYPES[card.column.type].accent }}
                     />
                     <span
-                      className={`min-w-0 flex-1 truncate text-[12px] font-medium ${isDone ? "text-ink-muted line-through" : isLate ? "text-danger" : "text-ink"}`}
+                      className={`min-w-0 flex-1 truncate text-[12px] font-medium print:whitespace-normal ${isDone ? "text-ink-muted line-through" : isLate ? "text-danger" : "text-ink"}`}
                     >
                       {card.title}
                     </span>

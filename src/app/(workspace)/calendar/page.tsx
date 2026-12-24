@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { readCalendarQuery, todayIn } from "@/lib/calendar/calendar";
 import { createRequestDb } from "@/lib/supabase/server";
@@ -6,6 +7,8 @@ import { listAddTargets, listMyWork } from "@/server/work";
 import { ensureMyWorkspace } from "@/server/workspaces";
 import { PageLoading } from "../page-loading";
 import { CalendarView } from "./calendar-view";
+
+export const metadata: Metadata = { title: "Calendar · CommonBoard" };
 
 // The calendar: every card with a due day, on its day, from every board or one. Which week or
 // month and which board come from the link (`?view=month&date=2026-12-01&board=PHD`), so each view

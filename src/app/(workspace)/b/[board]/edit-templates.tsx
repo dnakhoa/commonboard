@@ -3,7 +3,7 @@
 // Edit board's card templates: what a kind of card starts with on this board.
 
 import { Check, ChevronDown, LayoutTemplate, Plus, Trash2, X } from "lucide-react";
-import { type KeyboardEvent, useEffect, useId, useRef, useState, useTransition } from "react";
+import { type KeyboardEvent, type RefObject, useEffect, useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { FIELD } from "@/components/drawer";
 import { answered } from "@/lib/answered";
@@ -12,6 +12,7 @@ import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
 import { type BoardField, withFieldValue } from "@/lib/boards/fields";
 import { isEnter } from "@/lib/keys";
 import type { OnBoard } from "@/lib/people/on-board";
+import { TOAST_MS } from "@/lib/undo-last";
 import type { Label } from "@/server/boards";
 import type { CardTemplate, NewCardTemplate } from "@/server/templates";
 import { FieldGrid } from "./card-fields";
@@ -23,6 +24,71 @@ const MOST_ITEMS = 50;
 
 type Makeup = { labels: Label[]; fields: BoardField[]; people: OnBoard[] };
 
+/** The form that is open: a template's id, or "new". */
+type OpenForm = { id: string; from?: Typed };
+
+/** What the open form holds that isn't saved, and isn't on its way to be. */
+type Unsaved = RefObject<(() => { id: string; typed: Typed } | null) | null>;
+
+/**
+ * Which template's form is open. Edit board keeps this rather than the list of templates, which
+ * goes when Edit board closes: a half-written template can still be had back then, with Undo.
+ */
+export function useTemplateForms(showEditBoard: () => void) {
+  const [form, setForm] = useState<OpenForm | null>(null);
+  // The line that has the focus again after its form closed.
+  const [leftId, setLeftId] = useState<string | null>(null);
+  const unsavedRef: Unsaved = useRef(null);
+
+  /** Says why a form isn't there any more, with Undo to open it as it was. */
+  function offerBack(id: string, typed: Typed, why: string) {
+    toast(why, {
+      duration: TOAST_MS,
+      action: {
+        label: "Undo",
+        onClick: () => {
+          leave();
+          showEditBoard();
+          open(id, typed);
+        },
+      },
+    });
+  }
+
+  /** Closes the form that is open, whichever it is. */
+  function leave() {
+    const left = unsavedRef.current?.();
+    setForm(null);
+    setLeftId(null);
+    if (left) offerBack(left.id, left.typed, left.id === "new" ? "The new template wasn’t saved" : "The template stays as it was");
+  }
+
+  function open(id: string, from?: Typed) {
+    setLeftId(null);
+    setForm({ id, from });
+  }
+
+  return {
+    form,
+    leftId,
+    unsavedRef,
+    offerBack,
+    leave,
+    /** Opens a form in place of the one that is open. */
+    open: (id: string) => {
+      leave();
+      open(id);
+    },
+    /** Closes this form if it is still the one that is open, and gives its line the focus. */
+    close: (id: string) => {
+      setLeftId(id);
+      setForm((now) => (now?.id === id ? null : now));
+    },
+  };
+}
+
+type TemplateForms = ReturnType<typeof useTemplateForms>;
+
 /**
  * The board's templates, one line each. A line opens into a form that is saved as a whole with its
  * own button, unlike the rest of Edit board: half a template is no use to anyone adding a card.
@@ -32,35 +98,30 @@ export function CardTemplates({
   boardId,
   templates,
   makeup,
+  forms,
   first,
   save,
 }: {
   boardId: string;
   templates: CardTemplate[];
   makeup: Makeup;
+  forms: TemplateForms;
   /** Edit board was opened for these: bring them into view. */
   first: boolean;
   save: Save;
 }) {
-  const [openId, setOpenId] = useState<string | "new" | null>(null);
-  // The line that has the focus again after its form closed.
-  const [leftId, setLeftId] = useState<string | null>(null);
+  const { form, leftId } = forms;
   const section = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (first) section.current?.scrollIntoView({ block: "start" });
   }, [first]);
 
-  function close() {
-    setLeftId(openId);
-    setOpenId(null);
-  }
-
   function remove(template: CardTemplate) {
-    setOpenId(null);
+    forms.close(template.id);
     save(() => removeTemplateAction(template.id), {
       after: () =>
         toast(`Removed the template “${template.name}”`, {
-          duration: 10_000,
+          duration: TOAST_MS,
           action: { label: "Undo", onClick: () => save(() => saveTemplateAction(boardId, null, template)) },
         }),
     });
@@ -73,13 +134,14 @@ export function CardTemplates({
         <span className={FIELD.hint}>What a new card can start with.</span>
       </div>
       {templates.map((template) =>
-        openId === template.id ? (
+        form?.id === template.id ? (
           <TemplateForm
             key={template.id}
             boardId={boardId}
             template={template}
+            from={form.from}
             makeup={makeup}
-            onClose={close}
+            forms={forms}
             onRemove={() => remove(template)}
           />
         ) : (
@@ -89,7 +151,7 @@ export function CardTemplates({
             autoFocus={leftId === template.id}
             aria-expanded={false}
             aria-label={`Change ${template.name}`}
-            onClick={() => setOpenId(template.id)}
+            onClick={() => forms.open(template.id)}
             className="flex min-h-[52px] items-center gap-[10px] rounded-xl bg-panel-field px-3 py-2 text-left hover:bg-ghost-hover"
           >
             <LayoutTemplate size={16} aria-hidden="true" className="flex-none text-ink-muted" />
@@ -101,15 +163,15 @@ export function CardTemplates({
           </button>
         ),
       )}
-      {openId === "new" ? (
-        <TemplateForm boardId={boardId} makeup={makeup} onClose={close} />
+      {form?.id === "new" ? (
+        <TemplateForm boardId={boardId} from={form.from} makeup={makeup} forms={forms} />
       ) : templates.length >= MAX_TEMPLATES ? (
         <p className={`m-0 ${FIELD.hint}`}>A board keeps up to {MAX_TEMPLATES} templates.</p>
       ) : (
         <button
           type="button"
           autoFocus={leftId === "new"}
-          onClick={() => setOpenId("new")}
+          onClick={() => forms.open("new")}
           className="flex h-12 items-center justify-center gap-2 rounded-tile text-[14px] font-semibold text-ink-muted shadow-[inset_0_0_0_2px_var(--color-line)] hover:bg-surface/60 hover:text-ink"
         >
           <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
@@ -120,53 +182,83 @@ export function CardTemplates({
   );
 }
 
-const BLANK: NewCardTemplate = { name: "" };
+/** What the form holds: a template without an id, its fields as they are read. */
+type Typed = Omit<NewCardTemplate, "fields"> & { fields?: CardTemplate["fields"] };
+
+const BLANK: Typed = { name: "" };
 
 function TemplateForm({
   boardId,
   template,
+  from = template ?? BLANK,
   makeup,
-  onClose,
+  forms,
   onRemove,
 }: {
   boardId: string;
   /** The one to change; a new one when left out. */
   template?: CardTemplate;
+  /** What the form starts with, when it isn't the template as it is. */
+  from?: Typed;
   makeup: Makeup;
-  onClose: () => void;
+  forms: TemplateForms;
   onRemove?: () => void;
 }) {
   const id = useId();
-  const { name: savedName, title: savedTitle = "", notes: savedNotes = "", checklist = [] } = template ?? BLANK;
-  const [name, setName] = useState(savedName);
-  const [title, setTitle] = useState(savedTitle);
-  const [notes, setNotes] = useState(savedNotes);
-  const [steps, setSteps] = useState(() => checklist.map((text, key) => ({ key, text })));
-  const [labelIds, setLabelIds] = useState(template?.labelIds ?? []);
-  const [values, setValues] = useState(template?.fields ?? {});
+  const [name, setName] = useState(from.name);
+  const [title, setTitle] = useState(from.title ?? "");
+  const [notes, setNotes] = useState(from.notes ?? "");
+  const [steps, setSteps] = useState(() => (from.checklist ?? []).map((text, key) => ({ key, text })));
+  const [labelIds, setLabelIds] = useState(from.labelIds ?? []);
+  const [values, setValues] = useState(from.fields ?? {});
   const [reason, setReason] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
+  const formId = template?.id ?? "new";
+  const box = useRef<HTMLDivElement>(null);
+
+  const next = { name, title, notes, checklist: steps.map((step) => step.text.trim()).filter(Boolean), labelIds, fields: values };
+
   function submit() {
     startTransition(async () => {
-      const next = { name, title, notes, checklist: steps.map((step) => step.text.trim()).filter(Boolean), labelIds, fields: values };
       const result = await answered(saveTemplateAction(boardId, template?.id ?? null, next));
       startTransition(() => {
-        if (result.reason) setReason(result.reason);
-        else onClose();
+        if (!result.reason) forms.close(formId);
+        else if (box.current) setReason(result.reason);
+        // Closed while it was being saved, and then refused.
+        else forms.offerBack(formId, next, result.reason);
       });
     });
   }
 
+  function whatIsUnsaved() {
+    const { name: savedName, title = "", notes = "", checklist = [], labelIds = [], fields = {} } = template ?? BLANK;
+    const saved = { name: savedName, title, notes, checklist, labelIds, fields };
+    return pending || JSON.stringify(next) === JSON.stringify(saved) ? null : { id: formId, typed: next };
+  }
+  const { unsavedRef } = forms;
+  useEffect(() => {
+    unsavedRef.current = whatIsUnsaved;
+    return () => {
+      unsavedRef.current = null;
+    };
+  });
+
+  function leave() {
+    forms.leave();
+    forms.close(formId);
+  }
+
   return (
     <div
+      ref={box}
       role="group"
       aria-label={template ? `The template ${template.name}` : "A new template"}
       onKeyDown={(event) => {
         // Esc leaves the form, and Edit board stays open.
         if (event.key !== "Escape") return;
         event.stopPropagation();
-        onClose();
+        leave();
       }}
       className="arrive-soft flex flex-col gap-4 rounded-xl p-3 shadow-[inset_0_0_0_2px_var(--color-line)]"
     >
@@ -271,7 +363,7 @@ function TemplateForm({
         >
           Save template
         </button>
-        <button type="button" onClick={onClose} className={`${FIELD.ghost} md:h-11`}>
+        <button type="button" onClick={leave} className={`${FIELD.ghost} md:h-11`}>
           Cancel
         </button>
         {onRemove && (

@@ -75,7 +75,7 @@ function MainAction({ askUrl, night = false }: { askUrl: string | null; night?: 
   const className = `inline-flex h-12 items-center rounded-[14px] px-[22px] text-[15px] font-semibold ${
     night
       ? "bg-[#f5f6f8] text-[#26303b] shadow-[0_0_0_6px_rgb(246_207_115/0.12)] hover:bg-white"
-      : "bg-accent text-white shadow-[0_8px_24px_var(--color-accent-ring)] hover:bg-accent-hover"
+      : "bg-accent text-on-accent shadow-[0_8px_24px_var(--color-accent-ring)] hover:bg-accent-hover"
   }`;
   return askUrl ? (
     <a href={askUrl} className={className}>
@@ -298,7 +298,7 @@ export default function WelcomePage() {
         </div>
       </section>
 
-      <footer className="zl-ground relative flex flex-wrap items-center justify-between gap-x-[18px] gap-y-[6px] px-6 pb-[30px] text-[13px] text-[#f5f6f8]/72 sm:px-[max(24px,calc((100%-1112px)/2))]">
+      <footer className="zl-ground relative flex flex-wrap items-center justify-between gap-x-[18px] gap-y-[6px] px-6 pb-[30px] text-[13px] text-[#f5f6f8] sm:px-[max(24px,calc((100%-1112px)/2))]">
         <span className="inline-flex min-h-11 items-center">© 2026 Khoa Doan · MIT licence</span>
         <span className="flex items-center gap-[18px]">
           <a href={LINKEDIN} className="inline-flex min-h-11 items-center hover:text-[#f5f6f8]">

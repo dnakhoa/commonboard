@@ -16,6 +16,7 @@ import { withListChange } from "@/lib/boards/list-change";
 import { BOARD_ICON_NAMES, BOARD_ICONS } from "@/lib/boards/templates";
 import { isEnter } from "@/lib/keys";
 import type { OnBoard } from "@/lib/people/on-board";
+import { TOAST_MS } from "@/lib/undo-last";
 import type { Column, Label } from "@/server/boards";
 import type { Card } from "@/server/cards";
 import type { CardTemplate } from "@/server/templates";
@@ -29,7 +30,7 @@ import {
 } from "./board-edit-actions";
 import { ArchiveBoard, ArchivedCards, BoardLabels, LimitField, ReorderButton, type Save } from "./edit-board-parts";
 import { BoardFields } from "./edit-fields";
-import { CardTemplates } from "./edit-templates";
+import { CardTemplates, useTemplateForms } from "./edit-templates";
 
 /**
  * Edit board: its name, its icon, its colour, its labels, its fields, its columns (add, rename,
@@ -76,6 +77,7 @@ export function EditBoard({
   const [confirming, setConfirming] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
   const rows = useRef<HTMLDivElement>(null);
+  const templateForms = useTemplateForms(() => onOpenChange(true));
 
   const save: Save = (change, { show, after } = {}) =>
     startTransition(async () => {
@@ -118,7 +120,7 @@ export function EditBoard({
       show: () => showColumn({ id: column.id, gone: true }),
       after: () =>
         toast(`Removed “${column.name}”`, {
-          duration: 10_000,
+          duration: TOAST_MS,
           action: {
             label: "Undo",
             onClick: () => save(() => addColumnAction(board.id, column.name, column.type, next, column.limit)),
@@ -132,6 +134,7 @@ export function EditBoard({
       open={open}
       onOpenChange={(next) => {
         onOpenChange(next);
+        if (!next) templateForms.leave();
         // A column added this time is not news the next.
         setFlash(null);
         setConfirming(null);
@@ -238,6 +241,7 @@ export function EditBoard({
         boardId={board.id}
         templates={templates}
         makeup={{ labels, fields, people }}
+        forms={templateForms}
         first={first === "templates"}
         save={save}
       />
