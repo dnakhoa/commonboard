@@ -16,7 +16,8 @@ export type BoardMode = "board" | "timeline";
 
 // The header's own width decides what fits, not the window's: the same window is wide or narrow
 // with a panel open. The board's name always shows. Buttons give up their words for it, from the
-// one people need least; a screen reader still hears them.
+// one people need least; a screen reader still hears them. When that isn't enough, the buttons go to
+// a row of their own, together.
 const WORDS_LAST = "@max-[700px]:sr-only";
 const WORDS_MIDDLE = "@max-[900px]:sr-only";
 const WORDS_FIRST = "@max-[1000px]:sr-only";
@@ -59,77 +60,79 @@ export function BoardHeader({
   const says = lookText(look, mode === "timeline");
   return (
     <div className="@container">
-      <header className="flex items-center gap-2 px-4 pt-4 md:gap-[10px] md:px-8 md:pt-7 print:p-0">
+      <header className="flex items-center gap-2 px-4 pt-4 md:min-h-[84px] md:flex-wrap md:gap-x-[10px] md:gap-y-3 md:px-8 md:pt-7 print:min-h-0 print:p-0">
         <span
           aria-hidden="true"
-          className={`hidden size-14 flex-none items-center justify-center rounded-2xl md:flex print:flex ${BOARD_COLOUR_CLASSES[colour].fill}`}
+          className={`hidden size-14 flex-none items-center justify-center rounded-2xl md:flex lg:not-print:@max-[640px]:hidden print:flex ${BOARD_COLOUR_CLASSES[colour].fill}`}
         >
           {icon ? <BoardMark icon={icon} scale={2} /> : <span className={`size-5 rounded-[6px] ${BOARD_COLOUR_CLASSES[colour].mark}`} />}
         </span>
         <h1
           title={name}
-          className="hidden min-w-[140px] flex-1 truncate pl-1 font-display text-[28px] leading-[34px] font-semibold tracking-[-0.02em] md:block print:block"
+          className="hidden min-w-[180px] flex-1 truncate pl-1 lg:min-w-[140px] lg:@max-[640px]:min-w-[90px] font-display text-[28px] leading-[34px] font-semibold tracking-[-0.02em] md:block print:block"
         >
           {name}
         </h1>
         <h1 className="sr-only md:hidden print:hidden">{name}</h1>
-        <div
-          role="group"
-          aria-label="View"
-          className="flex flex-none gap-[2px] rounded-[13px] print:hidden bg-surface/70 p-[3px] shadow-[inset_0_0_0_1px_var(--color-line)]"
-        >
-          {(["board", "timeline"] as const).map((each) => (
+        <div className="flex min-w-0 items-center gap-2 max-md:w-full md:flex-wrap md:gap-[10px]">
+          <div
+            role="group"
+            aria-label="View"
+            className="flex flex-none gap-[2px] rounded-[13px] print:hidden bg-surface/70 p-[3px] shadow-[inset_0_0_0_1px_var(--color-line)]"
+          >
+            {(["board", "timeline"] as const).map((each) => (
+              <button
+                key={each}
+                type="button"
+                aria-pressed={mode === each}
+                title={each === "board" ? "Board" : "Timeline"}
+                onClick={() => onMode(each)}
+                className={`flex h-11 items-center gap-[6px] rounded-[10px] px-3 text-[13px] font-semibold md:pointer-fine:h-[34px] ${NARROW_VIEW_BUTTON} ${mode === each ? "bg-surface text-ink shadow-segment-on" : "text-ink-muted hover:text-ink"}`}
+              >
+                {each === "board" ? (
+                  <LayoutGrid size={15} strokeWidth={2} aria-hidden="true" />
+                ) : (
+                  <CalendarRange size={15} strokeWidth={2} aria-hidden="true" />
+                )}
+                <span className={VIEW_WORDS}>{each === "board" ? "Board" : "Timeline"}</span>
+              </button>
+            ))}
+          </div>
+          <ViewMenu
+            boardId={id}
+            labels={labels}
+            cards={cards}
+            fields={fields}
+            look={look}
+            saved={views}
+            isTimeline={mode === "timeline"}
+            onChange={onLook}
+            className="ml-auto flex h-11 min-w-11 flex-none items-center justify-center gap-2 rounded-[13px] px-3 text-[13px] font-semibold shadow-[inset_0_0_0_1px_var(--color-line)] md:ml-0 md:pointer-fine:h-10 md:pointer-fine:min-w-10"
+            wordsClassName={`max-md:sr-only ${WORDS_MIDDLE}`}
+          />
+          <ShareButton sharing={sharing} boardName={name} path={boardPath(board)} asText={asText} />
+          {onEdit && (
             <button
-              key={each}
               type="button"
-              aria-pressed={mode === each}
-              title={each === "board" ? "Board" : "Timeline"}
-              onClick={() => onMode(each)}
-              className={`flex h-11 items-center gap-[6px] rounded-[10px] px-3 text-[13px] font-semibold md:pointer-fine:h-[34px] ${NARROW_VIEW_BUTTON} ${mode === each ? "bg-surface text-ink shadow-segment-on" : "text-ink-muted hover:text-ink"}`}
+              onClick={onEdit}
+              title="Edit board"
+              className="flex h-11 flex-none items-center gap-2 rounded-[13px] bg-surface/70 px-3 text-[13px] font-semibold text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-surface md:pointer-fine:h-10"
             >
-              {each === "board" ? (
-                <LayoutGrid size={15} strokeWidth={2} aria-hidden="true" />
-              ) : (
-                <CalendarRange size={15} strokeWidth={2} aria-hidden="true" />
-              )}
-              <span className={VIEW_WORDS}>{each === "board" ? "Board" : "Timeline"}</span>
+              <Settings2 size={16} aria-hidden="true" />
+              <span className={`max-md:sr-only ${WORDS_FIRST}`}>Edit board</span>
             </button>
-          ))}
+          )}
+          {onNewCard && (
+            <button
+              type="button"
+              onClick={onNewCard}
+              className="hidden h-11 flex-none items-center gap-[6px] rounded-[13px] bg-accent px-[14px] text-[14px] font-semibold text-on-accent hover:bg-accent-hover md:flex md:pointer-fine:h-10"
+            >
+              <Plus size={16} strokeWidth={2.4} aria-hidden="true" />
+              <span className={WORDS_LAST}>New card</span>
+            </button>
+          )}
         </div>
-        <ViewMenu
-          boardId={id}
-          labels={labels}
-          cards={cards}
-          fields={fields}
-          look={look}
-          saved={views}
-          isTimeline={mode === "timeline"}
-          onChange={onLook}
-          className="ml-auto flex h-11 min-w-11 flex-none items-center justify-center gap-2 rounded-[13px] px-3 text-[13px] font-semibold shadow-[inset_0_0_0_1px_var(--color-line)] md:ml-0 md:pointer-fine:h-10 md:pointer-fine:min-w-10"
-          wordsClassName={`max-md:sr-only ${WORDS_MIDDLE}`}
-        />
-        <ShareButton sharing={sharing} boardName={name} path={boardPath(board)} asText={asText} />
-        {onEdit && (
-          <button
-            type="button"
-            onClick={onEdit}
-            title="Edit board"
-            className="flex h-11 flex-none items-center gap-2 rounded-[13px] bg-surface/70 px-3 text-[13px] font-semibold text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-surface md:pointer-fine:h-10"
-          >
-            <Settings2 size={16} aria-hidden="true" />
-            <span className={`max-md:sr-only ${WORDS_FIRST}`}>Edit board</span>
-          </button>
-        )}
-        {onNewCard && (
-          <button
-            type="button"
-            onClick={onNewCard}
-            className="hidden h-11 flex-none items-center gap-[6px] rounded-[13px] bg-accent px-[14px] text-[14px] font-semibold text-on-accent hover:bg-accent-hover md:flex md:pointer-fine:h-10"
-          >
-            <Plus size={16} strokeWidth={2.4} aria-hidden="true" />
-            <span className={WORDS_LAST}>New card</span>
-          </button>
-        )}
       </header>
       {/* On paper there is no View button to say that some cards are left out. */}
       {says && <p className="m-0 hidden pt-2 text-[13px] text-ink-soft print:block">{sentence(says)}.</p>}
