@@ -51,8 +51,9 @@ done carefully underneath: how a card moves, what counts as done, and what the b
 - Copy where a board stands as text, for a message or an email: done this week, in hand, next.
 - Print a board, its timeline, one open card, the calendar or your list: only what you would read,
   in ink on white, whatever theme you use.
-- A View menu: show only some labels, group cards by who has them or by a field, sort by a date or a
-  number. The link carries it all, and you can keep a view under a name.
+- A View menu: show only your own cards, what is late or due this week, or some labels; group cards
+  by who has them or by a field; sort by a date or a number. The link carries it all, and you can
+  keep a view under a name.
 - Archive a card or a whole board, and restore it later.
 - A card limit on any column, shown as a warning when the column goes over.
 - Drag and drop, with undo, on the board and from day to day on the calendar, with a mouse or a
