@@ -15,6 +15,21 @@ export const metadata: Metadata = {
   title: "CommonBoard",
   description: "A board for your own work, and for small teams, with columns that are your own.",
   appleWebApp: { capable: true, title: "CommonBoard", statusBarStyle: "default" },
+  // What a chat or a post shows for a link here; the words come from the page itself. The picture is
+  // in public/, not drawn by the server, so that no server function has to carry it.
+  openGraph: {
+    type: "website",
+    siteName: "CommonBoard",
+    images: [
+      {
+        url: "/link-picture.png",
+        width: 1200,
+        height: 630,
+        alt: "CommonBoard. A task board anyone can pick up, over a pixel-art garden with a mountain, a pond and a red gate.",
+      },
+    ],
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

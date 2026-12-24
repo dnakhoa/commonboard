@@ -8,7 +8,10 @@ pick three things, push the rest to this evening or someday, and close the day w
 It's the board I plan my own days on. The code is MIT licensed, so fork it and change whatever
 you like.
 
-![CommonBoard's Home page](public/landing/home.jpg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-dark.jpg">
+  <img src="docs/images/home.jpg" alt="CommonBoard's Home page: a pixel-art garden over My Day, This evening, Someday, the week and your boards">
+</picture>
 
 - **Site:** <https://commonboard-pi.vercel.app>. It's invite-only for now.
   [Message me](https://www.linkedin.com/in/kay-doan) if you'd like in.
