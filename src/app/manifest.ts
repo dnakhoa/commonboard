@@ -1,8 +1,10 @@
 import type { MetadataRoute } from "next";
 
 // What a browser needs to install CommonBoard as an app, and to offer it in the phone's share
-// sheet: whatever is shared opens /share with its title, text and link in the address. Its icons are
-// drawn by scripts/app-icons.mjs.
+// sheet: whatever is shared opens /share with its title, text and link in the address, and with
+// nothing shared that page adds a card. Its icons are drawn by scripts/app-icons.mjs.
+const SHORTCUT_ICONS = [{ src: "/icons/192.png", sizes: "192x192", type: "image/png" }];
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
@@ -19,6 +21,12 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/192.png", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/icons/512.png", sizes: "512x512", type: "image/png", purpose: "any" },
       { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
+    // What a long press on the app's icon offers (a right click on a computer).
+    shortcuts: [
+      { name: "Add a card", url: "/share", icons: SHORTCUT_ICONS },
+      { name: "Calendar", url: "/calendar", icons: SHORTCUT_ICONS },
+      { name: "List", url: "/list", icons: SHORTCUT_ICONS },
     ],
     share_target: {
       action: "/share",

@@ -2,6 +2,7 @@
 
 import { File as FileIcon, Plus, X } from "lucide-react";
 import { type RefObject, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { FIELD } from "@/components/drawer";
 import { answered } from "@/lib/answered";
 import {
@@ -14,6 +15,7 @@ import {
   tooBigReason,
 } from "@/lib/cards/files";
 import { UploadCancelled, sendFile } from "@/lib/cards/upload";
+import { TOAST_MS } from "@/lib/undo-last";
 import type { CardFile } from "@/server/card-files";
 import {
   addCardFileAction,
@@ -39,9 +41,6 @@ type Upload = {
   fileId: string | null;
 };
 
-/** How long a removed file waits for Undo before it is deleted. */
-const UNDO_MS = 8000;
-
 export function CardFiles({
   files,
   cardId,
@@ -60,12 +59,14 @@ export function CardFiles({
   onAdded: () => void;
 }) {
   const [uploads, setUploads] = useState<Upload[]>([]);
-  const [removed, setRemoved] = useState<CardFile | null>(null);
+  /** Files taken off the card whose Undo is still on offer, by id. */
+  const [removed, setRemoved] = useState<ReadonlySet<string>>(new Set());
   const [problem, setProblem] = useState<string | null>(null);
   const picker = useRef<HTMLInputElement>(null);
   const cancelled = useRef(new Set<string>());
   const stopSending = useRef(new Map<string, () => void>());
-  const removal = useRef<{ file: CardFile; timer: ReturnType<typeof setTimeout> } | null>(null);
+  /** Each removed file's toast. A file can't be put back once deleted, so it goes when its toast does. */
+  const removals = useRef(new Map<string, string | number>());
 
   const onCard = (upload: Upload) => upload.fileId !== null && files.some((file) => file.id === upload.fileId);
   const inFlight = uploads.filter((upload) => !onCard(upload));
@@ -131,48 +132,56 @@ export function CardFiles({
     setUploads((all) => all.filter((each) => each.key !== key));
   }
 
-  function finishRemoval() {
-    const pending = removal.current;
-    if (!pending) return;
-    clearTimeout(pending.timer);
-    removal.current = null;
-    setRemoved(null);
-    void save(() => removeCardFileAction(pending.file.id), {
-      details: (now) => ({ ...now, files: now.files.filter((file) => file.id !== pending.file.id) }),
+  /** Ends a file's wait for Undo. False when it had already ended. */
+  function endWait(fileId: string): boolean {
+    if (!removals.current.delete(fileId)) return false;
+    setRemoved(new Set(removals.current.keys()));
+    return true;
+  }
+
+  function finishRemoval(fileId: string) {
+    if (!endWait(fileId)) return;
+    void save(() => removeCardFileAction(fileId), {
+      details: (now) => ({ ...now, files: now.files.filter((file) => file.id !== fileId) }),
     });
   }
 
+  function finishRemovals() {
+    for (const [fileId, toastId] of [...removals.current]) {
+      finishRemoval(fileId);
+      toast.dismiss(toastId);
+    }
+  }
+
   function remove(file: CardFile) {
-    finishRemoval();
     setProblem(null);
     setUploads((all) => all.filter((each) => each.fileId !== file.id));
-    removal.current = { file, timer: setTimeout(finishRemoval, UNDO_MS) };
-    setRemoved(file);
+    const finish = () => latest.current.finishRemoval(file.id);
+    const toastId = toast(`Removed “${file.name}”`, {
+      duration: TOAST_MS,
+      action: { label: "Undo", onClick: () => endWait(file.id) },
+      onAutoClose: finish,
+      onDismiss: finish,
+    });
+    removals.current.set(file.id, toastId);
+    setRemoved(new Set(removals.current.keys()));
   }
 
-  function undo() {
-    const pending = removal.current;
-    if (!pending) return;
-    clearTimeout(pending.timer);
-    removal.current = null;
-    setRemoved(null);
-  }
-
-  // Dropped files come here, and a removal still waiting for Undo finishes when the card closes.
-  const latest = useRef({ addFiles, finishRemoval });
+  // Dropped files come here, and removals still waiting for Undo finish when the card closes.
+  const latest = useRef({ addFiles, finishRemoval, finishRemovals });
   useEffect(() => {
-    latest.current = { addFiles, finishRemoval };
+    latest.current = { addFiles, finishRemoval, finishRemovals };
   });
   useEffect(() => {
     const handlers = latest;
     fileDropRef.current = (dropped) => handlers.current.addFiles(dropped);
     return () => {
       fileDropRef.current = null;
-      handlers.current.finishRemoval();
+      handlers.current.finishRemovals();
     };
   }, [fileDropRef]);
 
-  const shown = files.filter((file) => file.id !== removed?.id);
+  const shown = files.filter((file) => !removed.has(file.id));
 
   return (
     <section data-print={shown.length === 0 ? "none" : undefined} className="flex flex-col gap-2">
@@ -196,19 +205,6 @@ export function CardFiles({
           action={upload.phase === "sending" ? { label: `Cancel upload of ${upload.name}`, run: () => cancel(upload.key) } : null}
         />
       ))}
-
-      {removed && (
-        <div role="status" className="flex items-center justify-between gap-[10px] rounded-[10px] bg-soft py-1 pr-1 pl-3">
-          <span className="min-w-0 truncate text-[12px] leading-4 text-ink-soft">Removed {removed.name}</span>
-          <button
-            type="button"
-            onClick={undo}
-            className="h-11 flex-none rounded-[10px] px-[10px] text-[13px] font-medium text-accent-ink hover:bg-ghost-hover md:pointer-fine:h-9"
-          >
-            Undo
-          </button>
-        </div>
-      )}
 
       {problem && (
         <span role="alert" className="text-[12px] leading-4 font-medium text-danger">
