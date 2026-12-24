@@ -504,7 +504,6 @@ export function FromTodaySection({ work }: { work: WorkCard[] }) {
   );
 }
 
-
 /** A card on Home: the one card design, saying which board it's on, opening there; ☀ picks it. */
 export function HomeCard({ card, timeZone }: { card: WorkCard; timeZone: string }) {
   const router = useRouter();

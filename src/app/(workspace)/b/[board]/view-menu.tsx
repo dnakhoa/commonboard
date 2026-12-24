@@ -26,7 +26,6 @@ import type { Card } from "@/server/cards";
 import type { SavedView } from "@/server/saved-views";
 import { removeViewAction, saveViewAction, updateViewAction } from "./view-actions";
 
-
 const ROW =
   "flex h-11 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-left text-[14px] text-ink outline-none hover:bg-soft focus-visible:bg-soft md:pointer-fine:h-9";
 const CHIP =

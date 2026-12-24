@@ -60,7 +60,7 @@ import {
   restoreCardsAction,
   undoMovesAction,
 } from "./actions";
-import { bringInCardsAction } from "./bring-in/actions";
+import { addList } from "./bring-in/add-list";
 import { BoardHeader } from "./board-header";
 import { CraneLine, EmptyColumn, Petals, PETALS_MS } from "./board-life";
 import { CardGlide } from "@/components/drag/card-glide";
@@ -81,9 +81,6 @@ import { duplicateCardAction, moveToBoardAction } from "./travel-actions";
 import { useCardDrag } from "./use-card-drag";
 import { useCranes } from "./use-cranes";
 import { WhileAway } from "./while-away";
-
-/** The most lines a pasted list may have. Undo takes them all off again in one go. */
-const MOST_PASTED = 100;
 
 type Problem = { reason: string; target: MoveTarget };
 
@@ -478,13 +475,9 @@ export function BoardColumns({
     onChange: canManage ? () => editBoard("templates") : undefined,
   };
 
-  /** A pasted list: a card for each line, at the foot of the column. */
-  async function addList(columnId: string, titles: string[]): Promise<string | null> {
-    if (titles.length > MOST_PASTED) {
-      return `That's ${titles.length} lines. Paste up to ${MOST_PASTED}, or bring them in as a spreadsheet.`;
-    }
-    const cards = titles.map((title) => ({ title, columnId }));
-    const { cardIds, reason } = await answered(bringInCardsAction(board.id, cards), { cardIds: [] });
+  /** Adds a pasted list, and answers with the reason if it was refused. */
+  async function pasteList(columnId: string, titles: string[]): Promise<string | null> {
+    const { cardIds, reason } = await addList(board.id, columnId, titles);
     if (reason) return reason;
     dismissToast();
     sayWithUndo(`Added ${cardsText(titles)}${chosen.length > 0 ? ", which this view hides" : ""}`, () => archiveCardsAction(cardIds));
@@ -910,7 +903,7 @@ export function BoardColumns({
                       readOnly={!canEdit}
                       templates={cardTemplates}
                       onAdded={chosen.length > 0 ? sayHidden : undefined}
-                      onList={(titles) => addList(column.id, titles)}
+                      onList={(titles) => pasteList(column.id, titles)}
                       empty={shown.length === 0 && !(groups && held) && <EmptyColumn type={column.type} filtered={count > 0} />}
                     >
                       {grouping && groups

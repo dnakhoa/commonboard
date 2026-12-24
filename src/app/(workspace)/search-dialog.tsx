@@ -38,7 +38,6 @@ import { moveCardsAction, undoMovesAction } from "./b/[board]/actions";
 import { captureCardAction } from "./capture-actions";
 import { pickForMyDayAction, setCardAssigneeAction, setCardDueAction, unpickFromMyDayAction } from "./card-actions";
 
-
 type Outcome = { reason: string | null };
 
 /**
