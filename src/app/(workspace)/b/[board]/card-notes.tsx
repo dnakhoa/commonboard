@@ -43,7 +43,7 @@ export function CardNotes({
 }: {
   notes: string;
   readOnly: boolean;
-  onSave: (notes: string) => void;
+  onSave: (notes: string, startedFrom: string) => Promise<boolean>;
 }) {
   const { draft, setDraft, commit, save } = useDraft(notes, onSave);
   const [writing, setWriting] = useState(false);
@@ -85,15 +85,19 @@ export function CardNotes({
     write(line < 0 ? draft.length : lines.slice(0, line + 1).join("\n").length);
   }
 
+  /** Esc leaves the text, from the field or a button over it, and keeps the card open. */
+  function onEscape(event: KeyboardEvent<HTMLElement>) {
+    if (event.key !== "Escape" || !writing) return;
+    event.stopPropagation();
+    if (isBlank) return (document.activeElement as HTMLElement | null)?.blur();
+    next.current = "button";
+    leave();
+  }
+
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     const { value, selectionStart: from, selectionEnd: to } = event.currentTarget;
     const isCommand = event.metaKey || event.ctrlKey;
-    if (event.key === "Escape") {
-      event.stopPropagation();
-      if (isBlank) return event.currentTarget.blur();
-      next.current = "button";
-      leave();
-    } else if (isEnter(event) && isCommand) {
+    if (isEnter(event) && isCommand) {
       event.preventDefault();
       event.currentTarget.blur();
     } else if (isEnter(event) && !event.shiftKey && from === to) {
@@ -111,7 +115,12 @@ export function CardNotes({
   const folded = !unfolded && !asText && draft.split("\n").length > FOLD_AT;
 
   return (
-    <section aria-labelledby={`${id}-name`} className="flex flex-col gap-2">
+    <section
+      aria-labelledby={`${id}-name`}
+      onKeyDown={onEscape}
+      onBlur={(event) => writing && !event.currentTarget.contains(event.relatedTarget) && leave()}
+      className="flex flex-col gap-2"
+    >
       <div className="flex min-h-7 items-center gap-1">
         <label id={`${id}-name`} htmlFor={asText ? id : undefined} className={`flex-1 ${FIELD.label}`}>
           Notes
@@ -128,6 +137,8 @@ export function CardNotes({
                 onPointerDown={(event) => event.preventDefault()}
                 onClick={() => {
                   const text = field.current;
+                  // Pressed with the keyboard, the button has the focus.
+                  text?.focus();
                   if (text) type(text, edit(text.value, text.selectionStart, text.selectionEnd));
                 }}
                 className={`${FIELD.iconButton} md:pointer-fine:size-8`}
@@ -162,7 +173,6 @@ export function CardNotes({
             setWriting(true);
           }}
           onFocus={() => setWriting(true)}
-          onBlur={leave}
           onKeyDown={onKeyDown}
           className={`${BOX} block min-h-[96px] resize-none [field-sizing:content] outline-none placeholder:text-ink-faint focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-ring)]`}
         />
@@ -253,6 +263,7 @@ function Item({ item, onTick }: { item: ListItem; onTick: (done: boolean) => voi
           aria-checked={done}
           aria-label={plain(item.spans)}
           onClick={() => onTick(!done)}
+          data-print="keep"
           className="note-box"
         >
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

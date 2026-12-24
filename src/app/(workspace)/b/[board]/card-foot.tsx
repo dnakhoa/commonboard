@@ -33,7 +33,7 @@ export function CardFoot({
   const button = `${FIELD.ghost} whitespace-nowrap`;
 
   return (
-    <div className="flex flex-col gap-3 border-t border-line pt-4">
+    <div className="flex flex-col gap-3 border-t border-line pt-4 print:hidden">
       <div className="-mx-[10px] flex flex-wrap gap-x-1">
         <button type="button" onClick={onDuplicate} className={button}>
           <Copy size={16} aria-hidden="true" />

@@ -71,18 +71,6 @@ export function ThisWeek({ work, today }: { work: WorkCard[]; today: string }) {
   );
 }
 
-/** Every board's full row, in the order given, then New board (the Boards page). */
-export function BoardTiles({ boards, work }: { boards: BoardSummary[]; work: WorkCard[] }) {
-  return (
-    <div className="flex flex-col gap-1">
-      {boards.map((board) => (
-        <BoardTile key={board.id} board={board} progress={progressOf(board, work)} />
-      ))}
-      <NewBoard />
-    </div>
-  );
-}
-
 /**
  * Home's rail: the boards under labels that say how each stands. In motion (something in a doing
  * column, or due by Sunday or late): the full row, with the next due day beside the name, soonest
@@ -143,7 +131,7 @@ export function RailBoards({ boards, work, today }: { boards: BoardSummary[]; wo
   );
 }
 
-function progressOf(board: BoardSummary, work: WorkCard[]): BoardProgress {
+export function progressOf(board: BoardSummary, work: WorkCard[]): BoardProgress {
   return boardProgress(work.filter((card) => card.board.id === board.id).map((card) => ({ type: card.column.type })));
 }
 
@@ -170,29 +158,67 @@ function GroupLabel({ dot, children }: { dot: string; children: React.ReactNode 
   );
 }
 
+/** When a board's next card is due: its short day, warm when that is today or gone. */
+export function NextDueChip({ due }: { due: NextDue }) {
+  const { short, full } = nextDueLabel(due);
+  return (
+    <span
+      title={full}
+      className={`flex-none rounded-full px-2 py-px text-[11px] leading-4 font-semibold ${
+        due.late
+          ? "bg-sun-soft text-sun-ink"
+          : due.today
+            ? "bg-[color-mix(in_srgb,var(--color-sun)_18%,transparent)] text-sun-ink"
+            : "bg-soft text-ink-soft"
+      }`}
+    >
+      <span aria-hidden="true">{short}</span>
+      <span className="sr-only">{full}</span>
+    </span>
+  );
+}
+
+/** How a board's cards stand, as a bar that grows in from the left. The line above it says the same in words. */
+export function ProgressBar({ segments, delay, className }: { segments: BoardProgress["segments"]; delay: string; className: string }) {
+  return (
+    <span aria-hidden="true" className={`flex h-[5px] w-full gap-[3px] ${className}`}>
+      {segments.length === 0 ? (
+        <span className="flex-1 rounded-full bg-line-soft" />
+      ) : (
+        segments.map((segment) => (
+          <span
+            key={segment.type}
+            className="zr-grow rounded-full"
+            style={{ flex: segment.share, background: COLUMN_TYPES[segment.type].accent, animationDelay: delay }}
+          />
+        ))
+      )}
+    </span>
+  );
+}
+
 /**
- * A board's full row: its icon on a tile of the board's pastel, its name (on Home's rail, with the
- * next due day beside it when one is due this week or late), a line saying how its cards stand
- * and a bar. Given `settle`, its place on the rail, it settles in and its bar grows in turn.
+ * A board's full row on Home's rail: its icon on a tile of the board's pastel, its name, with the
+ * next due day beside it when one is due this week or late, a line saying how its cards stand and
+ * a bar. By `settle`, its place on the rail, it settles in and its bar grows in turn.
  */
 function BoardTile({
   board,
   progress,
-  nextDue = null,
+  nextDue,
   settle,
 }: {
   board: BoardSummary;
   progress: BoardProgress;
-  nextDue?: NextDue | null;
-  settle?: number;
+  nextDue: NextDue | null;
+  settle: number;
 }) {
   const colour = BOARD_COLOUR_CLASSES[board.colour];
-  const delay = settle === undefined ? null : { row: rowDelay(settle), bar: barDelay(settle) };
   return (
     <Link
       href={boardPath(board)}
-      style={delay ? { animationDelay: delay.row } : undefined}
-      className={`${delay ? "zr-in" : ""} flex items-center gap-3 rounded-xl p-[10px] transition-colors duration-150 hover:bg-ghost-hover motion-reduce:transition-none`}
+      style={{ animationDelay: rowDelay(settle) }}
+      className="zr-in flex items-center gap-3 rounded-xl p-[10px] transition-colors duration-150 hover:bg-ghost-hover motion-reduce:transition-none"
     >
       <span aria-hidden="true" className={`flex size-11 flex-none items-center justify-center rounded-[14px] ${colour.fill}`}>
         {board.icon ? <BoardMark icon={board.icon} scale={2} /> : <span className={`size-4 rounded-[5px] ${colour.mark}`} />}
@@ -200,40 +226,10 @@ function BoardTile({
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex items-center gap-2">
           <span className="min-w-0 flex-1 truncate text-[14px] leading-5 font-semibold text-ink">{board.name}</span>
-          {nextDue && (
-            <span
-              title={nextDueLabel(nextDue).full}
-              className={`flex-none rounded-full px-2 py-px text-[11px] leading-4 font-semibold ${
-                nextDue.late
-                  ? "bg-sun-soft text-sun-ink"
-                  : nextDue.today
-                    ? "bg-[color-mix(in_srgb,var(--color-sun)_18%,transparent)] text-sun-ink"
-                    : "bg-soft text-ink-soft"
-              }`}
-            >
-              <span aria-hidden="true">{nextDueLabel(nextDue).short}</span>
-              <span className="sr-only">{nextDueLabel(nextDue).full}</span>
-            </span>
-          )}
+          {nextDue && <NextDueChip due={nextDue} />}
         </span>
         <span className="mt-px truncate text-[12px] leading-4 text-ink-muted">{progress.summary}</span>
-        <span aria-hidden="true" className="mt-[7px] flex h-[5px] w-full gap-[3px]">
-          {progress.segments.length === 0 ? (
-            <span className="flex-1 rounded-full bg-line-soft" />
-          ) : (
-            progress.segments.map((segment) => (
-              <span
-                key={segment.type}
-                className={`rounded-full ${delay ? "zr-grow" : ""}`}
-                style={{
-                  flex: segment.share,
-                  background: COLUMN_TYPES[segment.type].accent,
-                  ...(delay ? { animationDelay: delay.bar } : {}),
-                }}
-              />
-            ))
-          )}
-        </span>
+        <ProgressBar segments={progress.segments} delay={barDelay(settle)} className="mt-[7px]" />
       </span>
     </Link>
   );

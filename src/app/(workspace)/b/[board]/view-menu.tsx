@@ -8,8 +8,10 @@ import { toast } from "sonner";
 import { MENU_LABEL } from "@/components/ui/styles";
 import { answered } from "@/lib/answered";
 import {
+  EVERY_CARD,
   type Grouping,
   groupChoices,
+  type Only,
   type Sorting,
   sortChoices,
   sortParam,
@@ -20,12 +22,11 @@ import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
 import type { BoardField } from "@/lib/boards/fields";
 import { labelParam } from "@/lib/boards/labels";
 import { isEnter } from "@/lib/keys";
+import { TOAST_MS } from "@/lib/undo-last";
 import type { Label } from "@/server/boards";
 import type { Card } from "@/server/cards";
 import type { SavedView } from "@/server/saved-views";
 import { removeViewAction, saveViewAction, updateViewAction } from "./view-actions";
-
-const UNDO_MS = 10_000;
 
 const ROW =
   "flex h-11 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-left text-[14px] text-ink outline-none hover:bg-soft focus-visible:bg-soft md:pointer-fine:h-9";
@@ -38,10 +39,41 @@ const SMALL =
   "flex size-11 flex-none items-center justify-center rounded-lg text-ink-muted hover:bg-soft hover:text-ink md:pointer-fine:size-8";
 
 /** What the board is showing now. */
-export type Look = { labels: Label[]; grouping: Grouping | null; sorting: Sorting | null };
+export type Look = {
+  labels: Label[];
+  only: Only;
+  /** How many cards each "Show only" would show. `mine` is null where nobody else is on the board. */
+  counts: { mine: number | null; late: number; week: number };
+  grouping: Grouping | null;
+  sorting: Sorting | null;
+};
+
+const DUE_ONLY = [
+  { due: "late", name: "Late" },
+  { due: "week", name: "Late or due this week" },
+] as const;
+
+/** "only yours that are late" */
+function onlyText({ mine, due }: Only): string | null {
+  const when = due === "late" ? "late" : "late or due this week";
+  if (mine) return due ? `only yours that are ${when}` : "only yours";
+  return due && `only cards that are ${when}`;
+}
+
+/** How the board is being looked at, in words: "only yours, grouped by Floor". "" when it is as it is. */
+export function lookText({ labels, only, grouping, sorting }: Look, isTimeline: boolean): string {
+  return [
+    onlyText(only),
+    labels.length > 0 && `labelled ${labels.map((label) => label.name).join(", ")}`,
+    !isTimeline && grouping && `grouped by ${grouping.name}`,
+    !isTimeline && sorting && `sorted by ${sorting.name}`,
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
 
 /**
- * The View button: which labels show, what the cards are grouped and sorted by, and the views kept
+ * The View button: which cards show, what the cards are grouped and sorted by, and the views kept
  * under a name. All of it lives in the board's link, so a view can be sent, and Back undoes a change.
  * A kept view is its maker's own. On a phone the button is just the icon.
  */
@@ -73,13 +105,9 @@ export function ViewMenu({
   const query = viewQuery(useSearchParams());
   const [views, showViews] = useOptimistic(saved);
   const current = query ? views.find((view) => view.query === query) : undefined;
-  const { labels: chosen, grouping, sorting } = look;
-  const count = chosen.length + (isTimeline ? 0 : Number(Boolean(grouping)) + Number(Boolean(sorting)));
-  const says = [
-    chosen.length > 0 && `labelled ${chosen.map((label) => label.name).join(", ")}`,
-    !isTimeline && grouping && `grouped by ${grouping.name}`,
-    !isTimeline && sorting && `sorted by ${sorting.name}`,
-  ].filter(Boolean);
+  const { labels: chosen, only, counts, grouping, sorting } = look;
+  const count = chosen.length + Number(only.mine) + Number(only.due !== null) + (isTimeline ? 0 : Number(Boolean(grouping)) + Number(Boolean(sorting)));
+  const says = lookText(look, isTimeline);
 
   function change(next: SavedView[], act: () => Promise<{ reason: string | null }>, after?: () => void) {
     startTransition(async () => {
@@ -107,7 +135,7 @@ export function ViewMenu({
       () => removeViewAction(view.id),
       () =>
         toast(`Removed the view “${view.name}”`, {
-          duration: UNDO_MS,
+          duration: TOAST_MS,
           action: view.isMine
             ? {
                 label: "Undo",
@@ -125,8 +153,8 @@ export function ViewMenu({
   return (
     <Popover.Root>
       <Popover.Trigger
-        aria-label={says.length > 0 ? `View${current ? `, ${current.name}` : ""}: ${says.join(", ")}` : "View"}
-        title={says.length > 0 ? sentence(says.join(", ")) : "Filter, group and sort"}
+        aria-label={says ? `View${current ? `, ${current.name}` : ""}: ${says}` : "View"}
+        title={says ? sentence(says) : "Filter, group and sort"}
         className={`${className} ${count > 0 ? "bg-accent-soft text-accent-ink" : "bg-surface/70 text-ink hover:bg-surface"}`}
       >
         <ListFilter size={16} aria-hidden="true" className="flex-none" />
@@ -156,6 +184,22 @@ export function ViewMenu({
                 {query && !current && <KeepView onKeep={keep} />}
               </Part>
             )}
+            <Part label="Show only">
+              <div className="flex flex-wrap gap-[6px] px-2 pb-1">
+                {(counts.mine !== null || only.mine) && (
+                  <OnlyChip name="Mine" count={counts.mine ?? 0} on={only.mine} onPick={(on) => onChange({ who: on ? "me" : null })} />
+                )}
+                {DUE_ONLY.map(({ due, name }) => (
+                  <OnlyChip
+                    key={due}
+                    name={name}
+                    count={counts[due]}
+                    on={only.due === due}
+                    onPick={(on) => onChange({ due: on ? due : null })}
+                  />
+                ))}
+              </div>
+            </Part>
             {labels.length > 0 && (
               <Part label="Show cards labelled">
                 <div className="flex flex-wrap gap-[6px] px-2 pb-1">
@@ -225,7 +269,7 @@ export function ViewMenu({
               <button
                 type="button"
                 className={`${ROW} mt-1 border-t border-line text-ink-muted`}
-                onClick={() => onChange({ label: null, group: null, sort: null })}
+                onClick={() => onChange({ ...EVERY_CARD, group: null, sort: null })}
               >
                 Show the board as it is
               </button>
@@ -237,7 +281,7 @@ export function ViewMenu({
   );
 }
 
-const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+export const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 function Part({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -247,6 +291,17 @@ function Part({ label, children }: { label: string; children: React.ReactNode })
       </span>
       {children}
     </div>
+  );
+}
+
+/** One kind of card to show only, with how many there are. */
+function OnlyChip({ name, count, on, onPick }: { name: string; count: number; on: boolean; onPick: (on: boolean) => void }) {
+  return (
+    <button type="button" aria-pressed={on} onClick={() => onPick(!on)} className={`${CHIP} ${on ? CHIP_ON : ""}`}>
+      {on && <Check size={13} strokeWidth={3} aria-hidden="true" className="flex-none" />}
+      <span className="truncate">{name}</span>
+      <span className="tabular-nums opacity-70">{count}</span>
+    </button>
   );
 }
 

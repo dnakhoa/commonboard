@@ -1,24 +1,26 @@
 "use client";
 
 import { Archive, ChevronDown, Moon, Plus, Repeat, Sun } from "lucide-react";
-import { type RefObject, useEffect, useRef, useState, useTransition } from "react";
+import { type ClipboardEvent, type RefObject, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { BoardMark } from "@/components/board-mark";
 import { useWorkspaceTimeZone } from "@/components/sky-shell";
 import { answered } from "@/lib/answered";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
 import { shortDay, todayIn } from "@/lib/calendar/calendar";
+import { cardsText } from "@/lib/cards/card-moves";
+import { listLines } from "@/lib/cards/note-format";
 import { REPEAT_LABELS } from "@/lib/cards/repeats";
 import { type Capture, parseCapture } from "@/lib/home/capture";
 import { NEW_CARD_EVENT } from "@/lib/new-card-event";
+import { TOAST_MS } from "@/lib/undo-last";
 import type { SomedayPicture } from "@/server/someday";
 import type { AddTarget } from "@/server/work";
+import { archiveCardsAction } from "./b/[board]/actions";
+import { addList } from "./b/[board]/bring-in/add-list";
 import { captureCardAction } from "./capture-actions";
 import { undoSomedayColumnAction } from "./someday-actions";
 import { SomedayQuestion } from "./someday-question";
-
-/** How long the toast after adding a Someday column stays up, with its Undo. */
-const UNDO_MS = 10_000;
 
 /**
  * Home's capture: type a card, pick which board it lands on (each board's first to-do column),
@@ -89,8 +91,9 @@ export function HomeQuickAdd({
       setAsking(null);
       const { added, cardId } = captured;
       if (added) {
-        toast(`Added a Someday column to ${target.board.name}`, {
-          duration: UNDO_MS,
+        const { board } = targets.find((each) => each.columnId === into) ?? target;
+        toast(`Added a Someday column to ${board.name}`, {
+          duration: TOAST_MS,
           action: {
             label: "Undo",
             onClick: async () => {
@@ -115,12 +118,35 @@ export function HomeQuickAdd({
     send(text, target.columnId, capture);
   }
 
+  /** A list pasted into the empty field: a card for each line, as they are written. */
+  function onPaste(event: ClipboardEvent) {
+    const titles = listLines(event.clipboardData.getData("text"));
+    if (titles.length < 2 || text.trim()) return;
+    event.preventDefault();
+    startTransition(async () => {
+      const { cardIds, reason } = await addList(target.board.id, target.columnId, titles);
+      setReason(reason);
+      if (reason) return;
+      toast(`Added ${cardsText(titles)} to ${target.board.name}`, {
+        duration: TOAST_MS,
+        action: {
+          label: "Undo",
+          onClick: async () => {
+            const undone = await answered(archiveCardsAction(cardIds));
+            if (undone.reason) toast.error(undone.reason);
+          },
+        },
+      });
+      onAdded?.();
+    });
+  }
+
   const label = (each: AddTarget) => `${each.board.name} · ${each.columnName}`;
   const colours = BOARD_COLOUR_CLASSES[target.board.colour];
   const typed = text.trim() !== "";
 
   return (
-    <div className="flex flex-col gap-[10px]">
+    <div className="flex flex-col gap-[10px] print:hidden">
       <form
         onSubmit={add}
         style={{ animationDelay: "0.05s" }}
@@ -137,6 +163,7 @@ export function HomeQuickAdd({
             setText(event.target.value);
             setReason(null);
           }}
+          onPaste={onPaste}
           placeholder="Add something…"
           autoComplete="off"
           maxLength={500}

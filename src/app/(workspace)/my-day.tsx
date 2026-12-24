@@ -112,7 +112,7 @@ function whereIs(card: WorkCard) {
  * the moon moves it to This evening. Side by side on wide screens, a row to swipe through on
  * phones. It clears each morning.
  */
-export function MyDaySection({ work, timeZone }: { work: WorkCard[]; timeZone: string }) {
+export function MyDaySection({ work, timeZone, today }: { work: WorkCard[]; timeZone: string; today: string }) {
   const { toggle, move } = useMyDay();
   const { burst, check } = useFinish();
   const cards = usePicked("day", work);
@@ -142,6 +142,7 @@ export function MyDaySection({ work, timeZone }: { work: WorkCard[]; timeZone: s
             key={card.id}
             card={card}
             timeZone={timeZone}
+            today={today}
             burst={burst === card.id}
             onCheck={() => check(card)}
             onEvening={() => move(card, "evening")}
@@ -183,6 +184,7 @@ export function MyDaySection({ work, timeZone }: { work: WorkCard[]; timeZone: s
 function MyDayCard({
   card,
   timeZone,
+  today,
   burst,
   onCheck,
   onEvening,
@@ -190,13 +192,14 @@ function MyDayCard({
 }: {
   card: WorkCard;
   timeZone: string;
+  today: string;
   burst: boolean;
   onCheck: () => void;
   onEvening: () => void;
   onRemove: () => void;
 }) {
   const done = card.column.type === "done";
-  const face = cardFace(card, card.column, timeZone);
+  const face = cardFace(card, card.column, timeZone, today);
   const colour = BOARD_COLOUR_CLASSES[card.board.colour];
   const corner = `flex size-7 items-center justify-center rounded-full opacity-70 hover:bg-surface/60 hover:opacity-100 pointer-coarse:size-11 ${colour.ink}`;
 
@@ -299,7 +302,17 @@ const STARS: [right: number, top: number, delay: string][] = [
  * My Day; from five it leads Home as a big one, its two things side by side. Each has a round
  * tick, a sun that moves it back to My Day and × to take it off.
  */
-export function EveningSection({ work, timeZone, big = false }: { work: WorkCard[]; timeZone: string; big?: boolean }) {
+export function EveningSection({
+  work,
+  timeZone,
+  today,
+  big = false,
+}: {
+  work: WorkCard[];
+  timeZone: string;
+  today: string;
+  big?: boolean;
+}) {
   const { move } = useMyDay();
   const { burst, check } = useFinish();
   const cards = usePicked("evening", work);
@@ -342,6 +355,7 @@ export function EveningSection({ work, timeZone, big = false }: { work: WorkCard
               card={card}
               big={big}
               timeZone={timeZone}
+              today={today}
               burst={burst === card.id}
               onCheck={() => check(card)}
               onDay={() => move(card, "day")}
@@ -372,6 +386,7 @@ function EveningItem({
   card,
   big,
   timeZone,
+  today,
   burst,
   onCheck,
   onDay,
@@ -380,13 +395,14 @@ function EveningItem({
   card: WorkCard;
   big: boolean;
   timeZone: string;
+  today: string;
   burst: boolean;
   onCheck: () => void;
   onDay: () => void;
   onRemove: () => void;
 }) {
   const done = card.column.type === "done";
-  const face = cardFace(card, card.column, timeZone);
+  const face = cardFace(card, card.column, timeZone, today);
   const corner =
     "flex size-7 flex-none items-center justify-center rounded-full text-night-card-soft hover:bg-night-card-row hover:text-night-card-ink pointer-coarse:size-11";
 
@@ -504,15 +520,14 @@ export function FromTodaySection({ work }: { work: WorkCard[] }) {
   );
 }
 
-
 /** A card on Home: the one card design, saying which board it's on, opening there; ☀ picks it. */
-export function HomeCard({ card, timeZone }: { card: WorkCard; timeZone: string }) {
+export function HomeCard({ card, timeZone, today }: { card: WorkCard; timeZone: string; today: string }) {
   const router = useRouter();
   const { picks, toggle } = useMyDay();
   return (
     <CardTile
       title={card.title}
-      face={cardFace(card, card.column, timeZone)}
+      face={cardFace(card, card.column, timeZone, today)}
       where={{ icon: card.board.icon, label: `${card.board.name} · ${card.column.name}`, colour: card.board.colour }}
       checklist={card.checklist}
       onOpen={() => router.push(cardPath(card.board, card.id))}

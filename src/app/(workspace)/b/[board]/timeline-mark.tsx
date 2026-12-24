@@ -70,9 +70,10 @@ export function TimelineCard({
 
   useEffect(() => () => window.clearTimeout(settling.current), []);
 
+  /** A card can't be taken out of sight: the timeline's own buttons go to other weeks. */
+  const isOutside = (days: CardDays) => timelineMark(days, start)?.kind === "outside";
+
   function hold(days: CardDays) {
-    // It can't be taken out of sight: the timeline's own buttons go to other weeks.
-    if (timelineMark(days, start)?.kind === "outside") return;
     setHeld(days);
     onHold(days);
   }
@@ -93,7 +94,7 @@ export function TimelineCard({
     followPointer(event, {
       onMove: ({ clientX }) => {
         const next = daysAfter(card, grip, Math.round((clientX - from) / dayWidth));
-        if (sameDays(next, days) || timelineMark(next, start)?.kind === "outside") return;
+        if (sameDays(next, days) || isOutside(next)) return;
         days = next;
         hold(next);
       },
@@ -110,6 +111,7 @@ export function TimelineCard({
     if (!canEdit || (event.key !== "ArrowLeft" && event.key !== "ArrowRight") || event.metaKey || event.ctrlKey) return;
     event.preventDefault();
     const days = daysAfter(shown, event.shiftKey ? "due" : event.altKey ? "start" : "all", event.key === "ArrowLeft" ? -1 : 1);
+    if (isOutside(days)) return;
     hold(days);
     window.clearTimeout(settling.current);
     settling.current = window.setTimeout(() => letGo(days), SETTLE_MS);

@@ -3,11 +3,14 @@
 import { CalendarRange, LayoutGrid, Plus, Settings2 } from "lucide-react";
 import { BoardMark } from "@/components/board-mark";
 import { boardPath } from "@/lib/boards/board-link";
+import { boardText } from "@/lib/boards/board-text";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
+import { todayIn } from "@/lib/calendar/calendar";
+import { onBoard, shortNames } from "@/lib/people/on-board";
 import type { Board } from "@/server/boards";
 import type { SavedView } from "@/server/saved-views";
 import { type BoardSharing, ShareButton } from "./share-board";
-import { type Look, ViewMenu } from "./view-menu";
+import { type Look, lookText, sentence, ViewMenu } from "./view-menu";
 
 export type BoardMode = "board" | "timeline";
 
@@ -34,7 +37,7 @@ export function BoardHeader({
   onEdit,
   onNewCard,
 }: {
-  board: Pick<Board, "code" | "id" | "name" | "icon" | "colour" | "labels" | "fields" | "cards">;
+  board: Pick<Board, "code" | "id" | "name" | "icon" | "colour" | "timeZone" | "labels" | "fields" | "columns" | "cards">;
   sharing: BoardSharing;
   mode: BoardMode;
   onMode: (mode: BoardMode) => void;
@@ -49,26 +52,31 @@ export function BoardHeader({
   onNewCard?: () => void;
 }) {
   const { id, name, icon, colour, labels, fields, cards } = board;
+  const asText = (link: string) => {
+    const names = shortNames(sharing.people.map(onBoard));
+    return boardText(board, todayIn(new Date(), board.timeZone), link, (personId) => names.get(personId) ?? null);
+  };
+  const says = lookText(look, mode === "timeline");
   return (
     <div className="@container">
-      <header className="flex items-center gap-2 px-4 pt-4 md:gap-[10px] md:px-8 md:pt-7">
+      <header className="flex items-center gap-2 px-4 pt-4 md:gap-[10px] md:px-8 md:pt-7 print:p-0">
         <span
           aria-hidden="true"
-          className={`hidden size-14 flex-none items-center justify-center rounded-2xl md:flex ${BOARD_COLOUR_CLASSES[colour].fill}`}
+          className={`hidden size-14 flex-none items-center justify-center rounded-2xl md:flex print:flex ${BOARD_COLOUR_CLASSES[colour].fill}`}
         >
           {icon ? <BoardMark icon={icon} scale={2} /> : <span className={`size-5 rounded-[6px] ${BOARD_COLOUR_CLASSES[colour].mark}`} />}
         </span>
         <h1
           title={name}
-          className="hidden min-w-[140px] flex-1 truncate pl-1 font-display text-[28px] leading-[34px] font-semibold tracking-[-0.02em] md:block"
+          className="hidden min-w-[140px] flex-1 truncate pl-1 font-display text-[28px] leading-[34px] font-semibold tracking-[-0.02em] md:block print:block"
         >
           {name}
         </h1>
-        <h1 className="sr-only md:hidden">{name}</h1>
+        <h1 className="sr-only md:hidden print:hidden">{name}</h1>
         <div
           role="group"
           aria-label="View"
-          className="flex flex-none gap-[2px] rounded-[13px] bg-surface/70 p-[3px] shadow-[inset_0_0_0_1px_var(--color-line)]"
+          className="flex flex-none gap-[2px] rounded-[13px] print:hidden bg-surface/70 p-[3px] shadow-[inset_0_0_0_1px_var(--color-line)]"
         >
           {(["board", "timeline"] as const).map((each) => (
             <button
@@ -100,7 +108,7 @@ export function BoardHeader({
           className="ml-auto flex h-11 min-w-11 flex-none items-center justify-center gap-2 rounded-[13px] px-3 text-[13px] font-semibold shadow-[inset_0_0_0_1px_var(--color-line)] md:ml-0 md:pointer-fine:h-10 md:pointer-fine:min-w-10"
           wordsClassName={`max-md:sr-only ${WORDS_MIDDLE}`}
         />
-        <ShareButton sharing={sharing} boardName={name} path={boardPath(board)} />
+        <ShareButton sharing={sharing} boardName={name} path={boardPath(board)} asText={asText} />
         {onEdit && (
           <button
             type="button"
@@ -123,6 +131,8 @@ export function BoardHeader({
           </button>
         )}
       </header>
+      {/* On paper there is no View button to say that some cards are left out. */}
+      {says && <p className="m-0 hidden pt-2 text-[13px] text-ink-soft print:block">{sentence(says)}.</p>}
     </div>
   );
 }

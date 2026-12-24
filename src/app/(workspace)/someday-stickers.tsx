@@ -6,8 +6,9 @@ import { SunIcon } from "@/components/card-tile";
 import { answered } from "@/lib/answered";
 import { cardsText } from "@/lib/cards/card-moves";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
+import { TOAST_MS } from "@/lib/undo-last";
 import type { SomedayCard } from "@/server/someday";
-import { bringToTodayAction } from "./someday-actions";
+import { bringToTodayAction, undoBringToTodayAction } from "./someday-actions";
 
 /**
  * The Someday cards as stickers in a row: the board's colour as a dot, the title (cut short with an
@@ -20,9 +21,20 @@ export function SomedayStickers({ cards }: { cards: SomedayCard[] }) {
   function bring(card: SomedayCard) {
     startTransition(async () => {
       leave(card.id);
-      const { reason } = await answered(bringToTodayAction(card.id));
+      const { reason, moveId } = await answered(bringToTodayAction(card.id), { moveId: null });
       if (reason) toast(reason);
-      else toast(`${cardsText([card.title])} is in My Day`);
+      else
+        toast(`${cardsText([card.title])} is in My Day`, {
+          duration: TOAST_MS,
+          action: moveId === null ? undefined : { label: "Undo", onClick: () => putBack(card.id, moveId) },
+        });
+    });
+  }
+
+  function putBack(cardId: string, moveId: number) {
+    startTransition(async () => {
+      const { reason } = await answered(undoBringToTodayAction(cardId, moveId));
+      if (reason) toast.error(reason);
     });
   }
 

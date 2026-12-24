@@ -10,7 +10,7 @@ export const THEME_KEY = "commonboard:theme";
  * listening, so an open page follows the device as it turns dark for the night, and a choice made
  * in another tab.
  */
-export const THEME_SCRIPT = `(function(){try{var m=matchMedia("(prefers-color-scheme: dark)");var a=function(){var c=localStorage.getItem("${THEME_KEY}");document.documentElement.classList.toggle("dark",c==="dark"||(c!=="light"&&m.matches))};a();m.addEventListener("change",a);addEventListener("storage",function(e){if(e.key==="${THEME_KEY}"||e.key===null)a()})}catch(e){}})()`;
+export const THEME_SCRIPT = `(function(){try{var m=matchMedia("(prefers-color-scheme: dark)");var d=document.documentElement.classList;var a=function(){var c=localStorage.getItem("${THEME_KEY}");d.toggle("dark",c==="dark"||(c!=="light"&&m.matches))};a();m.addEventListener("change",a);addEventListener("storage",function(e){if(e.key==="${THEME_KEY}"||e.key===null)a()});addEventListener("beforeprint",function(){d.remove("dark")});addEventListener("afterprint",a)}catch(e){}})()`;
 
 export function readTheme(): ThemeChoice {
   const stored = window.localStorage.getItem(THEME_KEY);

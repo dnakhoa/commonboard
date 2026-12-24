@@ -33,6 +33,7 @@ import {
 import { freeName } from "@/lib/boards/free-name";
 import { type ListChange, withListChange } from "@/lib/boards/list-change";
 import { isEnter } from "@/lib/keys";
+import { TOAST_MS } from "@/lib/undo-last";
 import {
   addFieldAction,
   addFieldOptionAction,
@@ -100,7 +101,7 @@ export function BoardFields({
       show: () => show({ id: field.id, gone: true }),
       after: () =>
         toast(`Removed the field “${name}”`, {
-          duration: 10_000,
+          duration: TOAST_MS,
           // What the cards had is gone for good, so only an empty field can come back as it was.
           action: filled[field.id] ? undefined : { label: "Undo", onClick: () => save(() => addFieldAction(boardId, again)) },
         }),
@@ -228,7 +229,7 @@ function FieldRow({
       className={`flex flex-col gap-[6px] rounded-xl bg-panel-field p-[10px] ${flash ? "shadow-[inset_0_0_0_2px_var(--color-accent),0_0_0_3px_var(--color-accent-ring)]" : ""}`}
     >
       <div className="flex items-center gap-[6px]">
-        <div className="flex flex-col gap-[2px] max-md:flex-row pointer-coarse:flex-row">
+        <div className="flex flex-col max-md:flex-row pointer-coarse:flex-row md:pointer-fine:-my-[6px]">
           <ReorderButton disabled={first} label={`Move ${field.name} up`} onClick={onUp}>
             <ChevronUp size={14} strokeWidth={3} aria-hidden="true" />
           </ReorderButton>

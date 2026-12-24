@@ -10,7 +10,7 @@ const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const QUIET_UNTIL = 5;
 
 /**
- * "Tuesday 8 December" and "Good evening, Khoa", read on the workspace's clock. The evening
+ * "Tuesday 8 December" and "Good evening, Mara", read on the workspace's clock. The evening
  * starts when This evening comes first on Home; from midnight to five it is "Quiet hours".
  */
 export function greeting(now: Date, timeZone: string, name: string | null) {

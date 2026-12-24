@@ -8,7 +8,10 @@ pick three things, push the rest to this evening or someday, and close the day w
 It's the board I plan my own days on. The code is MIT licensed, so fork it and change whatever
 you like.
 
-![CommonBoard's Home page](public/landing/home.jpg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-dark.jpg">
+  <img src="docs/images/home.jpg" alt="CommonBoard's Home page: a pixel-art garden over My Day, This evening, Someday, the week and your boards">
+</picture>
 
 - **Site:** <https://commonboard-pi.vercel.app>. It's invite-only for now.
   [Message me](https://www.linkedin.com/in/kay-doan) if you'd like in.
@@ -40,23 +43,29 @@ done carefully underneath: how a card moves, what counts as done, and what the b
   hiring, someone new starting, a payroll month.
 - Start a board from a spreadsheet: choose an Excel or CSV file, drop it or paste the cells, check
   what each column becomes, then make the board.
+- Paste a list where you add a card, on a board or on Home, and each line becomes a card.
 - Card templates: what a kind of card starts with, picked as you add one. Save a good card as a
   template, or make a copy of it.
 - Move a card to another board, seeing first where it lands, what stays behind and who will see it.
 - Bring cards into a board you already have from a spreadsheet: its columns, fields and people are
   matched by name, rows already there are left out, and you check it all before anything is added.
 - Download a board as a spreadsheet.
-- A View menu: show only some labels, group cards by who has them or by a field, sort by a date or a
-  number. The link carries it all, and you can keep a view under a name.
+- A shared board says how many cards others changed while you were away, and lists it all if you ask.
+- Copy where a board stands as text, for a message or an email: done this week, in hand, next.
+- Print a board, its timeline, one open card, the calendar or your list: only what you would read,
+  in ink on white, whatever theme you use.
+- A View menu: show only your own cards, what is late or due this week, or some labels; group cards
+  by who has them or by a field; sort by a date or a number. The link carries it all, and you can
+  keep a view under a name.
 - Archive a card or a whole board, and restore it later.
 - A card limit on any column, shown as a warning when the column goes over.
 - Drag and drop, with undo, on the board and from day to day on the calendar, with a mouse or a
   finger. Select several cards with Shift-click or X to move, label, date or archive them together.
 - What an agent changes while a board is open says so on the card, with undo for a move.
 - Board, List, Calendar and Timeline views of the same cards.
-- Home: My Day, This evening, Someday, and Close the day. If you skip closing a day, Home offers
-  that day's unfinished picks back for a week: bring them to today, send them to Someday or let
-  them go.
+- Home: My Day, This evening, Someday, and Close the day, which copies as text for a message. If you
+  skip closing a day, Home offers that day's unfinished picks back for a week: bring them to today,
+  send them to Someday or let them go.
 - A garden on Home that follows the season where you are, with visitors and a little weather.
 - Cards that repeat every day, weekday or week, or come back a set number of days after you finish
   them.
@@ -109,6 +118,7 @@ These settle any argument about how a feature should behave.
 | Track something new on one board's cards | a field, in Edit board; no code |
 | Let an AI agent work the board | [AI agents](#ai-agents), then the tools in `src/mcp/` |
 | Draw the garden or the icons | the text grids in `scripts/pixel-art/`, then `node scripts/pixel-art.mjs` |
+| Change the weave a board colour wears | `scripts/weaves.mjs`, then run it with `node` |
 
 A card's history is written by the database, so it stays correct whether a change comes from the
 app, a script or an agent.

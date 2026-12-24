@@ -1,12 +1,48 @@
-// How a board is looked at: which labels show, how the cards in a column are grouped, and what they
-// are sorted by. All of it lives in the board's link (?label=…&group=floor&sort=-cost), so a view can
-// be shared, comes back on reload, and can be saved under a name.
+// How a board is looked at: which cards show, how the cards in a column are grouped, and what they
+// are sorted by. All of it lives in the board's link (?label=…&due=late&group=floor&sort=-cost), so a
+// view can be shared, comes back on reload, and can be saved under a name.
 
+import { addDays, mondayOf } from "@/lib/calendar/calendar";
 import type { BoardColour } from "./colours";
+import { cardState, type ColumnType } from "./column-types";
 import { type BoardField, type FieldValues, withFieldValue } from "./fields";
 import { labelSlug } from "./labels";
 
 type Viewed = { assigneeId: string | null; dueOn: string | null; fields: FieldValues };
+
+/**
+ * What a view shows only, besides labels. "Mine" is whoever is looking, so a view that is shared or
+ * kept shows each person their own. "week" is this week up to Sunday, and anything already late.
+ */
+export type Only = { mine: boolean; due: "late" | "week" | null };
+
+export function chosenOnly(search: { get(key: string): string | null }): Only {
+  const due = search.get("due");
+  return { mine: search.get("who") === "me", due: due === "late" || due === "week" ? due : null };
+}
+
+/** What to change in a link so that it shows every card. */
+export const EVERY_CARD = { label: null, who: null, due: null };
+
+/** What a board says when a view leaves it with no card at all. `byLabel` when it shows only some labels too. */
+export function noneText({ mine, due }: Only, byLabel: boolean): string {
+  if (byLabel) return "No cards match this view.";
+  if (!due) return "None of these cards are yours.";
+  return `${mine ? "None of yours are" : "Nothing on this board is"} ${due === "late" ? "late" : "late or due this week"}.`;
+}
+
+/** Whether a card in a column of `type` is one of those. Only open cards are late, or due. */
+export function isOneOf(
+  { mine, due }: Only,
+  card: Pick<Viewed, "assigneeId" | "dueOn">,
+  type: ColumnType,
+  { me, today }: { me: string | null; today: string },
+): boolean {
+  if (mine && (me === null || card.assigneeId !== me)) return false;
+  if (!due) return true;
+  const before = due === "late" ? today : addDays(mondayOf(today), 7);
+  return cardState(type) === "open" && card.dueOn !== null && card.dueOn < before;
+}
 
 /** What cards can be grouped by: who has them (no `field`), or a choice or person field. */
 export type Grouping = { key: string; name: string; field: BoardField | null };
@@ -109,7 +145,7 @@ export function sortCards<T extends Viewed>(cards: T[], sorting: Sorting | null)
 }
 
 /** The parts of a board's link that say how it is looked at. The open card and the like are not. */
-const VIEW_KEYS = ["view", "label", "group", "sort"] as const;
+const VIEW_KEYS = ["view", "label", "who", "due", "group", "sort"] as const;
 
 /** A link's view as it is saved: only what makes the view, always in the same order. */
 export function viewQuery(search: { get(key: string): string | null }): string {

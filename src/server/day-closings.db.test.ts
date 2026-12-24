@@ -3,7 +3,7 @@ import { addDays, todayIn } from "@/lib/calendar/calendar";
 import { backdateLatestHistory } from "../../test/db/harness";
 import { boardWithTeam, column, refusal } from "../../test/db/team";
 import { createBoard, getBoard, type Board } from "./boards";
-import { createCard, moveCard } from "./cards";
+import { createCard, moveCard, undoLastMove } from "./cards";
 import { closeDay, listDoneToday, readDayClosing, reopenDay } from "./day-closings";
 import { listMyDayByPart, pickForMyDay } from "./my-day";
 import { addEmptySomedayColumn, removeEmptySomedayColumn } from "./someday";
@@ -281,9 +281,33 @@ describe("Done today", () => {
     // The admin can work on every board; their finishes are theirs, not the member's.
     await moveCard(admin.db, notMine.id, { columnId: done });
 
-    expect(await listDoneToday(member.db, workspace.id, today)).toEqual([
+    expect(await listDoneToday(member.db, workspace.id, today, member.id)).toEqual([
       { id: stretch.id, title: "Stretch" },
       { id: plants.id, title: "Water the plants" },
+    ]);
+  });
+
+  it("leaves out a card the person put back, and keeps one somebody else moved on", async () => {
+    const { admin, member, workspace, board } = await boardWithTeam();
+    const today = todayIn(new Date(), board.timeZone);
+    const todo = column(board, "To do").id;
+    const done = column(board, "Done").id;
+    const [undone, reopened, again, reviewed] = await Promise.all(
+      ["Undone", "Reopened", "Finished twice", "Sent back by the admin"].map((t) => createCard(member.db, todo, t)),
+    );
+    const { moveId } = await moveCard(member.db, undone.id, { columnId: done });
+    await undoLastMove(member.db, undone.id, moveId!);
+    await moveCard(member.db, reopened.id, { columnId: done });
+    await moveCard(member.db, reopened.id, { columnId: todo });
+    await moveCard(member.db, again.id, { columnId: done });
+    await moveCard(member.db, again.id, { columnId: todo });
+    await moveCard(member.db, again.id, { columnId: done });
+    await moveCard(member.db, reviewed.id, { columnId: done });
+    await moveCard(admin.db, reviewed.id, { columnId: todo });
+
+    expect((await listDoneToday(member.db, workspace.id, today, member.id)).map((card) => card.title)).toEqual([
+      "Finished twice",
+      "Sent back by the admin",
     ]);
   });
 });

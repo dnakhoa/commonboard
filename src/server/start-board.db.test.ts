@@ -52,6 +52,20 @@ describe("starting a board with things on it", () => {
     }
   });
 
+  it("makes a board of more columns than are made at once, in their order", async () => {
+    const { db } = await seedPerson();
+    const workspace = await ensureMyWorkspace(db);
+    const names = Array.from({ length: 20 }, (_, i) => `Stage ${i + 1}`);
+    const { code } = await startBoard(db, workspace.id, {
+      name: "Many",
+      columns: names.map((name) => ({ name, type: "todo" })),
+      cards: [{ title: "Last", column: 19 }],
+    });
+    const board = (await getBoard(db, code))!;
+    expect(board.columns.map((column) => column.name)).toEqual(names);
+    expect(board.cards[0].columnId).toBe(board.columns[19].id);
+  });
+
   it("puts half a board away when a part of it is refused", async () => {
     const { db } = await seedPerson();
     const workspace = await ensureMyWorkspace(db);

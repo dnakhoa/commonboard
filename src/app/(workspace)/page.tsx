@@ -97,7 +97,7 @@ async function Today() {
 
         <div className="flex flex-wrap items-start gap-8">
           <div className="flex min-w-0 flex-[999_1_460px] flex-col gap-7">
-            <TodayPlan work={work} timeZone={timeZone} now={now} stillOpen={stillOpenStrip} />
+            <TodayPlan work={work} timeZone={timeZone} now={now} day={day} stillOpen={stillOpenStrip} />
             {quiet ? (
               <QuietWork delay={settle.doing} />
             ) : (
@@ -108,14 +108,14 @@ async function Today() {
                 empty="Nothing in progress. Pick something from Up next."
               >
                 {sections.doing.map((card) => (
-                  <HomeCard key={card.id} card={card} timeZone={timeZone} />
+                  <HomeCard key={card.id} card={card} timeZone={timeZone} today={day} />
                 ))}
               </Section>
             )}
             {sections.waiting.length > 0 && (
               <Section title="Waiting" type="waiting" delay={settle.waiting}>
                 {sections.waiting.map((card) => (
-                  <HomeCard key={card.id} card={card} timeZone={timeZone} />
+                  <HomeCard key={card.id} card={card} timeZone={timeZone} today={day} />
                 ))}
               </Section>
             )}
@@ -128,7 +128,7 @@ async function Today() {
                 empty="Nothing waiting to start."
               >
                 {sections.upNext.map((card) => (
-                  <HomeCard key={card.id} card={card} timeZone={timeZone} />
+                  <HomeCard key={card.id} card={card} timeZone={timeZone} today={day} />
                 ))}
               </Section>
             )}
@@ -139,7 +139,7 @@ async function Today() {
               empty="Nothing finished yet this week."
             >
               {sections.doneThisWeek.map((card) => (
-                <HomeCard key={card.id} card={card} timeZone={timeZone} />
+                <HomeCard key={card.id} card={card} timeZone={timeZone} today={day} />
               ))}
             </Section>
           </div>
@@ -168,17 +168,19 @@ function TodayPlan({
   work,
   timeZone,
   now,
+  day,
   stillOpen,
 }: {
   work: WorkCard[];
   timeZone: string;
   now: Date;
+  day: string;
   stillOpen: React.ReactNode;
 }) {
   if (planOrder(now, timeZone)[0] === "evening") {
     return (
       <div className="flex flex-col gap-4 md:gap-[22px]">
-        <EveningSection work={work} timeZone={timeZone} big />
+        <EveningSection work={work} timeZone={timeZone} today={day} big />
         {stillOpen}
         <FromTodaySection work={work} />
       </div>
@@ -187,9 +189,9 @@ function TodayPlan({
   return (
     <div className="flex flex-col gap-[14px] md:gap-[22px]">
       {stillOpen}
-      <MyDaySection work={work} timeZone={timeZone} />
+      <MyDaySection work={work} timeZone={timeZone} today={day} />
       <div className="grid items-start gap-[14px] md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-        <EveningSection work={work} timeZone={timeZone} />
+        <EveningSection work={work} timeZone={timeZone} today={day} />
         <SomedayShelf />
       </div>
     </div>

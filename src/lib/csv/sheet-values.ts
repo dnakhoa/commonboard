@@ -1,7 +1,7 @@
 // What a cell of somebody's spreadsheet says, when it may be written any of the ways people write a
 // day or a number. One cell can be read two ways; the rest of the file usually settles it.
 
-import { isDay } from "@/lib/calendar/calendar";
+import { isDay, todayIn } from "@/lib/calendar/calendar";
 
 /** Cells people leave as good as empty. */
 export function isBlankCell(cell: string): boolean {
@@ -30,6 +30,21 @@ export function readDayText(text: string, dayFirst: boolean): string | null {
   if (!numbers) return null;
   const [, first, second, year] = numbers;
   return dayFirst ? dayFrom(year, Number(second), first) : dayFrom(year, Number(first), second);
+}
+
+const MOMENT = /^\d{4}-\d\d-\d\dT(\d\d:\d\d)(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:?\d\d)$/;
+
+/**
+ * A moment as another app writes it ("2026-12-24T22:00:00Z") as the day and time it was in
+ * `timeZone` ("2026-12-25 11:00"); any other cell as it is. Midnight is left too: that is how many
+ * apps write a day that has no time.
+ */
+export function momentIn(cell: string, timeZone: string): string {
+  const time = MOMENT.exec(cell)?.[1];
+  const at = new Date(cell);
+  if (!time || time === "00:00" || Number.isNaN(at.getTime())) return cell;
+  const clock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone });
+  return `${todayIn(at, timeZone)} ${clock.format(at)}`;
 }
 
 const monthOf = (name: string) => MONTHS.indexOf(name.slice(0, 3).toLowerCase()) + 1;

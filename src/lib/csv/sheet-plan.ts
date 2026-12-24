@@ -5,7 +5,7 @@ import { COLUMN_TYPE_ORDER, type ColumnType } from "@/lib/boards/column-types";
 import type { FieldType, FieldValue } from "@/lib/boards/fields";
 import { freeName } from "@/lib/boards/free-name";
 import { builtInCalled, MAX_IMPORT_CARDS, readChecklist, readList, TICKED, UNTICKED } from "./board-csv";
-import { dayOrder, isBlankCell, isCode, readDayText, readNumberText, usesCommaDecimals } from "./sheet-values";
+import { dayOrder, isBlankCell, isCode, momentIn, readDayText, readNumberText, usesCommaDecimals } from "./sheet-values";
 
 /** The new fields a column can become. A person needs somebody on the board, and a new one has only you. */
 export type SheetFieldType = Exclude<FieldType, "person">;
@@ -69,7 +69,7 @@ export type SheetBoard = SheetCards<SheetCard> & {
   fields: { name: string; type: SheetFieldType; options: string[] }[];
 };
 
-const MOST = { columns: 20, fields: 20, options: 50, labels: 50, items: 50, name: 40, title: 200, text: 500, notes: 20_000 };
+const MOST = { columns: 20, fields: 20, options: 50, labels: 50, items: 50, name: 40, title: 200, text: 500, notes: 20_000, decimals: 6 };
 
 const lower = (text: string) => text.toLowerCase();
 const short = (text: string, most: number) => ([...text].length > most ? `${[...text].slice(0, most - 1).join("").trimEnd()}…` : text);
@@ -77,9 +77,10 @@ const short = (text: string, most: number) => ([...text].length > most ? `${[...
 /**
  * Finds the headings and the rows under them. Files often start with a title or an empty row, so the
  * headings are the first row that is about as wide as the rest. Null when there is nothing to read.
+ * Moments in it are read as the clocks in `timeZone` had them.
  */
-export function readSheet(rows: readonly (readonly string[])[]): Sheet | null {
-  const clean = rows.map((row) => row.map((cell) => cell.trim()));
+export function readSheet(rows: readonly (readonly string[])[], timeZone = "UTC"): Sheet | null {
+  const clean = rows.map((row) => row.map((cell) => momentIn(cell.trim(), timeZone)));
   const filled = clean.map((row) => row.filter((cell) => cell !== "").length);
   const widest = Math.max(0, ...filled.slice(0, 50));
   const at = filled.findIndex((count) => count > 0 && count >= widest * 0.6);
@@ -366,14 +367,16 @@ export function fieldValue(
   switch (type) {
     case "text":
       return [...cell].length <= MOST.text ? cell : undefined;
-    case "number":
-      return readNumberText(cell, commaDecimals) ?? undefined;
+    case "number": {
+      const number = readNumberText(cell, commaDecimals);
+      return number === null ? undefined : Number(number.toFixed(MOST.decimals));
+    }
     case "date":
       return readDayText(cell, dayFirst) ?? undefined;
     case "choice":
       return options.find((option) => lower(option) === lower(cell));
     case "link":
-      return /^https?:\/\/\S+$/i.test(cell) && cell.length <= MOST.text ? cell : undefined;
+      return /^https?:\/\/\S+$/i.test(cell) && cell.length <= MOST.text ? cell.replace(/^https?/i, lower) : undefined;
     case "checkbox":
       if (TICKED.includes(lower(cell))) return true;
       return UNTICKED.includes(lower(cell)) ? null : undefined;

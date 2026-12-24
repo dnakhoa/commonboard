@@ -24,7 +24,7 @@ import {
   restoreCard,
   setCardAssignee,
   setCardDue,
-  setCardNotes,
+  saveCardNotes,
   setCardRepeat,
   setCardStart,
   setChecklistItemDone,
@@ -40,7 +40,7 @@ import {
   listCardComments,
   setThreadResolved,
 } from "@/server/comments";
-import { markAllNotificationsRead, markNotificationRead, readLettersAbout } from "@/server/notifications";
+import { markNotificationsRead, markNotificationRead, readLettersAbout } from "@/server/notifications";
 import { isRefusal } from "@/lib/supabase/refusal";
 
 export type ActionResult = ChangeResult;
@@ -54,8 +54,20 @@ export async function renameCardAction(cardId: string, title: string) {
   return run("rename the card", (db) => renameCard(db, cardId, title));
 }
 
-export async function setCardNotesAction(cardId: string, notes: string) {
-  return run("save the notes", (db) => setCardNotes(db, cardId, notes));
+/**
+ * Saves notes written from `startedFrom`, together with what others changed in them meanwhile.
+ * `overlap` when that was the same lines, so the notes now hold both.
+ */
+export async function setCardNotesAction(
+  cardId: string,
+  notes: string,
+  startedFrom: string,
+): Promise<ActionResult & { overlap: boolean }> {
+  let overlap = false;
+  const result = await run("save the notes", async (db) => {
+    ({ overlap } = await saveCardNotes(db, cardId, notes, startedFrom));
+  });
+  return { ...result, overlap };
 }
 
 export async function setCardDueAction(cardId: string, due: string | null) {
@@ -223,9 +235,9 @@ export async function readLettersAboutAction(cardId: string): Promise<{ commentI
   }
 }
 
-/** Empties the letterbox, up to the newest letter it showed; one that came since stays. */
-export async function putLettersAwayAction(upTo: number) {
-  return run("put the letters away", (db) => markAllNotificationsRead(db, upTo));
+/** Empties the letterbox of the letters it showed. One it had no room for, or that came since, stays. */
+export async function putLettersAwayAction(ids: number[]) {
+  return run("put the letters away", (db) => markNotificationsRead(db, ids));
 }
 
 /** Puts one letter away without opening its card, which has been archived. */

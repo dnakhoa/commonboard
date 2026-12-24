@@ -2,6 +2,7 @@
 // how the day felt and writes one line. The closing is theirs alone; row-level security keeps it
 // from everyone else on their boards. Days are "YYYY-MM-DD" on the workspace's clock.
 
+import { addDays } from "@/lib/calendar/calendar";
 import type { Db } from "@/lib/supabase/db";
 import type { Feeling } from "@/lib/home/close-day";
 
@@ -64,11 +65,31 @@ export async function reopenDay(db: Db, day: string): Promise<void> {
 }
 
 /**
- * The cards in `workspaceId` the signed-in person moved into a done column on `day`, in the
- * order they finished them. Read from card history, so a card moved on again still counts.
+ * The cards in `workspaceId` the signed-in person (`me`) moved into a done column on `day`, in the
+ * order they finished them. Read from card history, so a card someone else has moved on since
+ * still counts. One they put back themselves doesn't.
  */
-export async function listDoneToday(db: Db, workspaceId: string, day: string): Promise<{ id: string; title: string }[]> {
-  const { data, error } = await db.rpc("my_done_cards", { target_workspace: workspaceId, target_day: day });
+export async function listDoneToday(
+  db: Db,
+  workspaceId: string,
+  day: string,
+  me: string,
+): Promise<{ id: string; title: string }[]> {
+  const { data: finished, error } = await db.rpc("my_done_cards", { target_workspace: workspaceId, target_day: day });
   if (error) throw error;
-  return data;
+  if (finished.length === 0) return [];
+
+  const { data: moves, error: movesError } = await db
+    .from("card_history")
+    .select("card_id, to:board_columns!card_history_to_column_id_fkey(type)")
+    .in("card_id", finished.map((card) => card.id))
+    .eq("actor_id", me)
+    .in("event", ["created", "moved", "move_undone"])
+    // From early enough for the day to have begun in every time zone.
+    .gte("happened_at", `${addDays(day, -1)}T00:00:00Z`)
+    .order("id");
+  if (movesError) throw movesError;
+  const lastTo = new Map(moves.map((move) => [move.card_id, move.to?.type]));
+  // A done column that has been removed since has no type, and what went there was finished.
+  return finished.filter((card) => (lastTo.get(card.id) ?? "done") === "done");
 }

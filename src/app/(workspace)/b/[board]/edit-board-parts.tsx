@@ -16,6 +16,7 @@ import type { ListChange } from "@/lib/boards/list-change";
 import { dateIn } from "@/lib/calendar/calendar";
 import { cardsText } from "@/lib/cards/card-moves";
 import { isEnter } from "@/lib/keys";
+import { TOAST_MS } from "@/lib/undo-last";
 import type { Label } from "@/server/boards";
 import type { ArchivedCard } from "@/server/cards";
 import { restoreCardAction } from "../../card-actions";
@@ -60,7 +61,7 @@ export function ReorderButton({
       aria-label={label}
       aria-disabled={disabled}
       onClick={() => !disabled && onClick()}
-      className="flex h-11 w-9 items-center justify-center rounded-md text-ink-muted hover:bg-ghost-hover hover:text-ink aria-disabled:cursor-default aria-disabled:opacity-35 aria-disabled:hover:bg-transparent md:pointer-fine:h-[18px] md:pointer-fine:w-7"
+      className="flex h-11 w-9 items-center justify-center rounded-md text-ink-muted hover:bg-ghost-hover hover:text-ink aria-disabled:cursor-default aria-disabled:opacity-35 aria-disabled:hover:bg-transparent md:pointer-fine:h-6 md:pointer-fine:w-7"
     >
       {children}
     </button>
@@ -235,6 +236,12 @@ export function PillEditor({
   const What = `${what.charAt(0).toUpperCase()}${what.slice(1)}`;
   const { fill, ink } = BOARD_COLOUR_CLASSES[pill.colour];
 
+  /** Opens with the name as it is, not one that was refused. */
+  function startOver() {
+    setName(pill.name);
+    sent.current = pill.name;
+  }
+
   function rename() {
     const clean = name.trim();
     if (!clean) setName(sent.current);
@@ -245,7 +252,7 @@ export function PillEditor({
   }
 
   return (
-    <Popover.Root onOpenChange={(open) => !open && rename()}>
+    <Popover.Root onOpenChange={(open) => (open ? startOver() : rename())}>
       <Popover.Trigger
         aria-label={`Edit ${what} ${pill.name}`}
         data-pill={pill.id}
@@ -278,7 +285,7 @@ export function PillEditor({
                         type="radio"
                         name={`colour-${pill.id}`}
                         checked={pill.colour === choice}
-                        onChange={() => onSave(sent.current, choice)}
+                        onChange={() => onSave(pill.name, choice)}
                         aria-label={swatch.label}
                         className="peer absolute inset-0 m-0 cursor-pointer appearance-none rounded-full"
                       />
@@ -353,7 +360,11 @@ export function ArchivedCards({
     if (!open) return;
     let stale = false;
     archivedCardsAction(boardId).then(
-      (found) => !stale && setCards(found),
+      (found) => {
+        if (stale) return;
+        setCards(found);
+        setFailed(false);
+      },
       () => !stale && setFailed(true),
     );
     return () => {
@@ -434,7 +445,7 @@ export function ArchiveBoard({ board }: { board: { id: string; name: string } })
       }
       router.push("/boards");
       toast(`Archived “${board.name}”`, {
-        duration: 10_000,
+        duration: TOAST_MS,
         action: {
           label: "Undo",
           onClick: () =>

@@ -6,7 +6,7 @@ import { trimmed, useDraft } from "./use-draft";
 
 vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
 
-const onSave = vi.fn<(text: string) => void>();
+const onSave = vi.fn<(text: string, startedFrom: string) => void | Promise<boolean>>();
 let root: Root;
 let field: ReturnType<typeof useDraft>;
 
@@ -37,14 +37,14 @@ describe("useDraft", () => {
     await type("New");
     await leave();
     await close();
-    expect(onSave.mock.calls).toEqual([["New"]]);
+    expect(onSave.mock.calls).toEqual([["New", "Old"]]);
   });
 
   it("saves what was being typed when the field is taken away", async () => {
     await show("");
     await type("Typed, then Esc");
     await close();
-    expect(onSave.mock.calls).toEqual([["Typed, then Esc"]]);
+    expect(onSave.mock.calls).toEqual([["Typed, then Esc", ""]]);
   });
 
   it("saves nothing when nothing changed", async () => {
@@ -62,7 +62,7 @@ describe("useDraft", () => {
     await show("one");
     expect(field.draft).toBe("one two");
     await close();
-    expect(onSave.mock.calls).toEqual([["one"], ["one two"]]);
+    expect(onSave.mock.calls).toEqual([["one", ""], ["one two", "one"]]);
   });
 
   it("follows a change made elsewhere when nothing is unsaved", async () => {
@@ -81,5 +81,27 @@ describe("useDraft", () => {
     await type(" ");
     await close();
     expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it("keeps what couldn't be saved, and sends it again", async () => {
+    const answer = Promise.withResolvers<boolean>();
+    onSave.mockReturnValueOnce(answer.promise);
+    await show("Old");
+    await type("New");
+    await leave();
+    await show("New"); // as it shows while it is being saved
+    await act(async () => answer.resolve(false));
+    await show("Old"); // it didn't go through
+    expect(field.draft).toBe("New");
+    await close();
+    expect(onSave.mock.calls).toEqual([["New", "Old"], ["New", "Old"]]);
+  });
+
+  it("says what the typing began from, not what someone else saved during it", async () => {
+    await show("Old");
+    await type("Mine");
+    await show("Theirs");
+    await leave();
+    expect(onSave.mock.calls).toEqual([["Mine", "Old"]]);
   });
 });

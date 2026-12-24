@@ -3,8 +3,8 @@ import { cleanName, personFromClaims } from "./person";
 
 describe("who the signed-in person is", () => {
   it("uses the name they gave, and its first letter for the avatar", () => {
-    const me = personFromClaims({ email: "khoa@example.com", user_metadata: { display_name: "khoa" } });
-    expect(me).toEqual({ email: "khoa@example.com", name: "khoa", initial: "K" });
+    const me = personFromClaims({ email: "mara@example.com", user_metadata: { display_name: "mara" } });
+    expect(me).toEqual({ email: "mara@example.com", name: "mara", initial: "M" });
   });
 
   it("has no name until they give one, and takes the initial from the email", () => {
@@ -19,7 +19,7 @@ describe("who the signed-in person is", () => {
 
 describe("a name someone types", () => {
   it("is trimmed and squeezed", () => {
-    expect(cleanName("  Khoa   Doan ")).toEqual({ name: "Khoa Doan" });
+    expect(cleanName("  Mara   Ilsley ")).toEqual({ name: "Mara Ilsley" });
   });
 
   it("is refused when blank or longer than 40 characters", () => {

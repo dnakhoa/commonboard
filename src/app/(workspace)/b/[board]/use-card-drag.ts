@@ -246,7 +246,7 @@ export function useCardDrag({
 
   const onPointerMove = useEffectEvent((event: PointerEvent) => {
     const pressed = press.current;
-    if (!pressed) return;
+    if (pressed?.pointerId !== event.pointerId) return;
     pressed.x = event.clientX;
     pressed.y = event.clientY;
     if (!drag.current) {
@@ -267,7 +267,8 @@ export function useCardDrag({
   });
 
   const onPointerUp = useEffectEvent((event: PointerEvent) => {
-    const dragging = press.current !== null && drag.current !== null;
+    if (press.current?.pointerId !== event.pointerId) return;
+    const dragging = drag.current !== null;
     endPress();
     if (!dragging) return;
     swallowClick();

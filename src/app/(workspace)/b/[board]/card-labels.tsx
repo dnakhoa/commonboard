@@ -2,7 +2,7 @@
 
 import { Popover } from "@base-ui/react/popover";
 import { Check, Plus, X } from "lucide-react";
-import { startTransition, useOptimistic, useRef, useState } from "react";
+import { startTransition, useId, useOptimistic, useRef, useState } from "react";
 import { toast } from "sonner";
 import { FIELD } from "@/components/drawer";
 import { answered } from "@/lib/answered";
@@ -16,6 +16,7 @@ import { addCardLabelAction, removeCardLabelAction } from "../../card-actions";
  * ticks the board's labels or, from what's typed, makes a new one in the next colour.
  */
 export function CardLabels({ cardId, labelIds, labels }: { cardId: string; labelIds: string[]; labels: Label[] }) {
+  const id = useId();
   const [worn, show] = useOptimistic(labelIds, (current: string[], change: { id: string; on: boolean }) =>
     change.on ? [...current, change.id] : current.filter((id) => id !== change.id),
   );
@@ -52,10 +53,10 @@ export function CardLabels({ cardId, labelIds, labels }: { cardId: string; label
 
   return (
     <div className="flex flex-col gap-2">
-      <span className={FIELD.label} id="card-labels">
+      <span className={FIELD.label} id={id}>
         Labels
       </span>
-      <div role="group" aria-labelledby="card-labels" className="flex flex-wrap items-center gap-2">
+      <div role="group" aria-labelledby={id} className="flex flex-wrap items-center gap-2">
         {labels
           .filter((label) => worn.includes(label.id))
           .map((label) => (
@@ -68,14 +69,14 @@ export function CardLabels({ cardId, labelIds, labels }: { cardId: string; label
                 type="button"
                 onClick={() => toggle(label)}
                 aria-label={`Take off ${label.name}`}
-                className="flex size-6 flex-none items-center justify-center rounded-full opacity-70 hover:bg-black/5 hover:opacity-100"
+                className="relative flex size-6 flex-none items-center justify-center rounded-full opacity-70 after:absolute after:-inset-[10px] after:content-[''] hover:bg-black/5 hover:opacity-100"
               >
                 <X size={12} strokeWidth={2.4} aria-hidden="true" />
               </button>
             </span>
           ))}
         <Popover.Root onOpenChange={(open) => !open && setTyped("")}>
-          <Popover.Trigger className="inline-flex h-9 items-center gap-[6px] rounded-full border border-dashed border-field-line px-3 text-[13px] font-medium text-ink-muted hover:bg-ghost-hover hover:text-ink">
+          <Popover.Trigger className="relative inline-flex h-9 items-center after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] gap-[6px] rounded-full border border-dashed border-field-line px-3 text-[13px] font-medium text-ink-muted hover:bg-ghost-hover hover:text-ink">
             <Plus size={14} strokeWidth={2.4} aria-hidden="true" />
             Add a label
           </Popover.Trigger>

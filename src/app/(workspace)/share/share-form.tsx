@@ -121,6 +121,8 @@ export function ShareForm({
           </label>
           <textarea
             id="share-title"
+            // Opened by itself, from the app's icon, this is where a new card's name goes.
+            autoFocus={!startTitle}
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             maxLength={MAX_TITLE}

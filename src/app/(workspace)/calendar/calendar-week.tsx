@@ -22,7 +22,7 @@ export function CalendarWeek({
         const isToday = day === today;
         return (
           <section key={day} aria-label={`${longDay(day)}${isToday ? ", today" : ""}`} className="flex min-w-0 flex-col gap-2">
-            <div className="flex h-8 items-center gap-2 px-1">
+            <h2 className="flex h-8 items-center gap-2 px-1">
               <span className={`text-[13px] font-medium ${isToday ? "text-accent" : "text-ink-muted"}`}>
                 {isToday ? "Today" : weekdayOf(day)}
               </span>
@@ -31,7 +31,7 @@ export function CalendarWeek({
               >
                 {dayNumber(day)}
               </span>
-            </div>
+            </h2>
             <div
               data-day={day}
               className={`cal-day flex min-h-[360px] flex-1 flex-col gap-[6px] rounded-[14px] p-[6px] ${isToday ? "bg-column-today" : "bg-column"}`}

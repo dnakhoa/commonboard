@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   chosenGrouping,
+  chosenOnly,
   chosenSorting,
   groupIdOf,
   groupsOf,
   groupChoices,
+  isOneOf,
+  noneText,
   sortCards,
   sortChoices,
   sortParam,
@@ -12,6 +15,7 @@ import {
   viewQuery,
   withGroupId,
 } from "./board-view";
+import type { ColumnType } from "./column-types";
 import type { BoardField, FieldValues } from "./fields";
 
 const field = (id: string, name: string, type: BoardField["type"], options: BoardField["options"] = []) => ({ id, name, type, options });
@@ -96,6 +100,52 @@ describe("sorting", () => {
   });
 });
 
+describe("showing only some cards", () => {
+  const thursday = { me: "mara", today: "2026-12-24" };
+  const shows = (link: string, type: ColumnType, at: { assigneeId?: string; dueOn?: string }, who = thursday) =>
+    isOneOf(chosenOnly(new URLSearchParams(link)), { assigneeId: null, dueOn: null, ...at }, type, who);
+
+  it("shows every card when the link asks for nothing it knows", () => {
+    expect(shows("", "todo", {})).toBe(true);
+    expect(shows("who=tom&due=someday", "todo", {})).toBe(true);
+  });
+
+  it("shows whoever is looking their own", () => {
+    expect(shows("who=me", "done", { assigneeId: "mara" })).toBe(true);
+    expect(shows("who=me", "todo", { assigneeId: "tom" })).toBe(false);
+    expect(shows("who=me", "todo", {})).toBe(false);
+  });
+
+  it("counts a card late from the day after, while it is open", () => {
+    expect(shows("due=late", "doing", { dueOn: "2026-12-23" })).toBe(true);
+    expect(shows("due=late", "doing", { dueOn: "2026-12-24" })).toBe(false);
+    expect(shows("due=late", "done", { dueOn: "2026-12-23" })).toBe(false);
+    expect(shows("due=late", "set_aside", { dueOn: "2026-12-23" })).toBe(false);
+    expect(shows("due=late", "todo", {})).toBe(false);
+  });
+
+  it("goes up to Sunday for this week, with what is already late", () => {
+    expect(shows("due=week", "todo", { dueOn: "2026-12-27" })).toBe(true);
+    expect(shows("due=week", "todo", { dueOn: "2026-12-28" })).toBe(false);
+    expect(shows("due=week", "todo", { dueOn: "2026-11-02" })).toBe(true);
+    expect(shows("due=week", "todo", { dueOn: "2026-12-27" }, { me: "mara", today: "2026-12-27" })).toBe(true);
+  });
+
+  it("says what there is none of", () => {
+    const says = (link: string, byLabel = false) => noneText(chosenOnly(new URLSearchParams(link)), byLabel);
+    expect(says("due=late")).toBe("Nothing on this board is late.");
+    expect(says("due=week")).toBe("Nothing on this board is late or due this week.");
+    expect(says("who=me")).toBe("None of these cards are yours.");
+    expect(says("who=me&due=late")).toBe("None of yours are late.");
+    expect(says("due=late", true)).toBe("No cards match this view.");
+  });
+
+  it("asks for both at once", () => {
+    expect(shows("who=me&due=late", "todo", { assigneeId: "mara", dueOn: "2026-12-01" })).toBe(true);
+    expect(shows("who=me&due=late", "todo", { assigneeId: "tom", dueOn: "2026-12-01" })).toBe(false);
+  });
+});
+
 describe("a saved view", () => {
   it("keeps only what makes the view, in one order", () => {
     expect(viewQuery(new URLSearchParams("sort=-cost&card=x&group=floor&from=2026-12-01"))).toBe("group=floor&sort=-cost");
@@ -103,6 +153,6 @@ describe("a saved view", () => {
   });
 
   it("clears what it doesn't say", () => {
-    expect(viewChanges("group=floor")).toEqual({ view: null, label: null, group: "floor", sort: null });
+    expect(viewChanges("group=floor")).toEqual({ view: null, label: null, who: null, due: null, group: "floor", sort: null });
   });
 });

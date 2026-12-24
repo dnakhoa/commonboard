@@ -2,13 +2,14 @@
 
 import { Select } from "@base-ui/react/select";
 import { Check, ChevronDown } from "lucide-react";
-import { startTransition, useOptimistic } from "react";
+import { startTransition, useId, useOptimistic } from "react";
 import { toast } from "sonner";
 import { FIELD } from "@/components/drawer";
 import { Face } from "@/components/face";
 import { MENU_POPUP } from "@/components/ui/styles";
 import { answered } from "@/lib/answered";
 import type { OnBoard } from "@/lib/people/on-board";
+import { TOAST_MS } from "@/lib/undo-last";
 import { setCardAssigneeAction } from "../../card-actions";
 
 const NOBODY = "nobody";
@@ -18,6 +19,7 @@ const NOBODY = "nobody";
  * back. Whoever is given a card gets a letter about it, which the database sends.
  */
 export function CardWho({ card, people }: { card: { id: string; title: string; assigneeId: string | null }; people: OnBoard[] }) {
+  const id = useId();
   const [assigneeId, show] = useOptimistic(card.assigneeId);
   const has = people.find((person) => person.id === assigneeId);
 
@@ -33,6 +35,7 @@ export function CardWho({ card, people }: { card: { id: string; title: string; a
       }
       const to = people.find((person) => person.id === personId);
       toast(to ? `${to.isMe ? "You have" : `${to.name} has`} “${card.title}”` : `Nobody has “${card.title}”`, {
+        duration: TOAST_MS,
         action: {
           label: "Undo",
           onClick: () =>
@@ -47,7 +50,7 @@ export function CardWho({ card, people }: { card: { id: string; title: string; a
 
   return (
     <div className="flex flex-col gap-2">
-      <span className={FIELD.label} id="card-who">
+      <span className={FIELD.label} id={id}>
         Who
       </span>
       <Select.Root
@@ -56,11 +59,12 @@ export function CardWho({ card, people }: { card: { id: string; title: string; a
         modal={false}
       >
         <Select.Trigger
-          aria-labelledby="card-who card-who-now"
+          data-print="keep"
+          aria-labelledby={`${id} ${id}-now`}
           className="flex h-12 w-full items-center gap-[10px] rounded-[14px] bg-panel-field px-[14px] text-left text-[16px] font-semibold text-ink outline-none focus-visible:shadow-[0_0_0_3px_var(--color-accent-ring)] lg:text-[15px]"
         >
           <WhoFace person={has} size={24} />
-          <span id="card-who-now" className={`min-w-0 flex-1 truncate ${assigneeId ? "" : "font-medium text-ink-muted"}`}>
+          <span id={`${id}-now`} className={`min-w-0 flex-1 truncate ${assigneeId ? "" : "font-medium text-ink-muted"}`}>
             {has ? fullName(has) : assigneeId ? "Someone who has left the board" : "Nobody"}
           </span>
           <ChevronDown size={16} strokeWidth={2.2} aria-hidden="true" className="flex-none text-ink-muted" />

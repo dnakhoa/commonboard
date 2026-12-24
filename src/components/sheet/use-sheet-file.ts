@@ -25,7 +25,7 @@ export function useSheetFile({
   const [reading, setReading] = useState(false);
 
   function show(rows: string[][], fileName: string | null) {
-    const sheet = readSheet(rows);
+    const sheet = readSheet(rows, Intl.DateTimeFormat().resolvedOptions().timeZone);
     if (sheet) onSheet(sheet, fileName);
     else onReason(NOTHING_THERE);
   }
@@ -51,7 +51,7 @@ export function useSheetFile({
     if (!/\t/.test(text) || !/[\r\n]\s*\S/.test(text)) return;
     event.preventDefault();
     try {
-      show(rowsOfText(text), null);
+      show(rowsOfText(text, "\t"), null);
     } catch {
       onReason("Those cells couldn't be read. Copy them again, headings included.");
     }

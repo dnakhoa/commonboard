@@ -5,6 +5,8 @@ import { isCalm } from "./card-glide";
 /** A finger or the mouse, down on a card. */
 export type Press = {
   id: string;
+  /** Which finger it is. Another one that comes down meanwhile doesn't move the card. */
+  pointerId: number;
   /** "mouse" drags at once; a finger or pen drags after a press-and-hold. */
   pointerType: string;
   startedAt: number;
@@ -26,6 +28,7 @@ export function pressOn(event: ReactPointerEvent<HTMLElement>, id: string): Pres
   const box = event.currentTarget.getBoundingClientRect();
   return {
     id,
+    pointerId: event.pointerId,
     pointerType: event.pointerType,
     startedAt: event.timeStamp,
     startX: event.clientX,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardsText, HOLD_TO_DRAG_MS, movedText, pressState, withCardMoved, withCardsMoved } from "./card-moves";
+import { cardsGoing, cardsText, HOLD_TO_DRAG_MS, movedText, movesOnShow, pressState, withCardMoved, withCardsMoved } from "./card-moves";
 
 const board = [
   { id: "a", columnId: "todo" },
@@ -49,6 +49,41 @@ describe("several cards moved at once", () => {
     expect(order(withCardsMoved(board, ["x", "a"], { columnId: "doing" })!, "doing")).toEqual(["x", "a"]);
     expect(withCardsMoved(board, ["x"], { columnId: "doing" })).toBeNull();
     expect(withCardsMoved(board, [], { columnId: "doing" })).toBeNull();
+  });
+});
+
+describe("cards sent to a column by its name or number", () => {
+  it("leave the ones already there where they are", () => {
+    expect(cardsGoing(board, ["a"], { columnId: "todo" })).toEqual([]);
+    expect(cardsGoing(board, ["a", "x"], { columnId: "todo" })).toEqual(["x"]);
+  });
+
+  it("all go when a place in the column is named, its foot included", () => {
+    expect(cardsGoing(board, ["a", "x"], { columnId: "todo", beforeCardId: null })).toEqual(["a", "x"]);
+  });
+});
+
+describe("a card dropped on a board that leaves some cards out", () => {
+  // Only a and c show; b is there between them, unseen.
+  const shown = new Set(["a", "c"]);
+  const moves = (id: string, columnId: string, beforeCardId: string | null) =>
+    movesOnShow(board, shown, [id], { columnId, beforeCardId });
+
+  it("hasn't moved when it is put back where it was", () => {
+    expect(moves("a", "todo", "c")).toBe(false);
+    expect(moves("c", "todo", null)).toBe(false);
+    expect(movesOnShow(board, new Set(["a"]), ["a"], { columnId: "todo", beforeCardId: null })).toBe(false);
+  });
+
+  it("has moved when it passes a card on show, or changes column", () => {
+    expect(moves("a", "todo", null)).toBe(true);
+    expect(moves("c", "todo", "a")).toBe(true);
+    expect(moves("x", "todo", "c")).toBe(true);
+    expect(movesOnShow(board, new Set(["x"]), ["a"], { columnId: "doing", beforeCardId: null })).toBe(true);
+  });
+
+  it("goes by the whole column when told to go above a card that isn't on show", () => {
+    expect(moves("c", "todo", "b")).toBe(true);
   });
 });
 

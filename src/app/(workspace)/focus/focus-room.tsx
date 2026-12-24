@@ -12,6 +12,7 @@ import { answered } from "@/lib/answered";
 import type { BoardColour } from "@/lib/boards/colours";
 import { isDialogOpen } from "@/lib/dialogs";
 import { clock, FOCUS_MINUTES, type FocusCard } from "@/lib/focus/timer";
+import { TOAST_MS } from "@/lib/undo-last";
 import { finishCardAction } from "../card-actions";
 import { Downpour } from "../garden-weather";
 import { LivingGarden } from "../living-garden";
@@ -79,6 +80,7 @@ export function FocusRoom({
         return;
       }
       toast(`Done: ${card.title}`, {
+        duration: TOAST_MS,
         action: {
           label: "Undo",
           onClick: () =>
