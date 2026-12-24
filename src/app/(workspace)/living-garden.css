@@ -84,6 +84,47 @@ html.dark .lg-matariki {
   75%, 100% { opacity: 1; }
 }
 
+/* New Year's fireworks (garden-fireworks.tsx), out only when it is dark. A shell climbs, opens, is
+   full, and its embers fall: four still drawings shown in turn, then a quiet sky until the next. */
+.lg-fireworks {
+  display: none;
+}
+[data-light="night"] .lg-fireworks,
+html.dark .lg-fireworks {
+  display: block;
+}
+.lg-fireworks path,
+.lg-full {
+  animation: 12s steps(1) var(--lg-wait) infinite backwards;
+}
+.lg-fireworks .lg-rising { animation-name: lg-rising; }
+.lg-fireworks .lg-opening { animation-name: lg-opening; }
+.lg-fireworks .lg-full { animation-name: lg-full; }
+.lg-fireworks .lg-full path { animation: none; }
+.lg-fireworks .lg-falling { animation-name: lg-falling; }
+@keyframes lg-rising {
+  0% { opacity: 0.6; translate: 0 var(--lg-climb); }
+  2% { opacity: 0.8; translate: 0 calc(var(--lg-climb) * 0.6); }
+  4% { opacity: 1; translate: 0 calc(var(--lg-climb) * 0.3); }
+  6%, 100% { opacity: 0; }
+}
+@keyframes lg-opening {
+  0%, 100% { opacity: 0; }
+  6% { opacity: 1; }
+  8% { opacity: 0; }
+}
+@keyframes lg-full {
+  0%, 100% { opacity: 0; }
+  8% { opacity: 1; }
+  15% { opacity: 0; }
+}
+@keyframes lg-falling {
+  0%, 100% { opacity: 0; }
+  15% { opacity: 0.6; }
+  19% { opacity: 0.3; }
+  23% { opacity: 0; }
+}
+
 /* The sand can be raked: a click leaves three rings round it, which spread, hold and fade
    (raked-sand.tsx). They are cut to the open sand, so they run behind the rocks and the lantern
    and stop at the pond. Everything else in the garden lets a click through. */
@@ -435,6 +476,8 @@ html.dark .lg-sheet {
   .lg-frames > .lg-a,
   .lg-frames > .lg-b,
   .lg-matariki,
+  .lg-fireworks path,
+  .lg-fireworks .lg-full,
   .lg-raked > svg,
   .lg-raked g {
     animation: none;
@@ -442,6 +485,9 @@ html.dark .lg-sheet {
   .lg-stopped {
     opacity: 1;
   }
+  .lg-rising,
+  .lg-opening,
+  .lg-falling,
   .lg-going,
   .lg-flying,
   .lg-walking,
