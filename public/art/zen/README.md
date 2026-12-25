@@ -72,6 +72,23 @@ whole number of pixels per art pixel: 2 inside the window, 3 on the sky.
 | `icons/feel-*.svg` | 16×16 | The five feelings: calm, good, tired, meh, stressed |
 | `icons/lantern-small.svg`, `-lit.svg` | 7×8 | My Day's lanterns, one per card picked |
 | `icons/raked-sand.svg` | 40×12 | Nothing in progress and nothing waiting |
+| `icons/search.svg` | 16×16 | A magnifying glass: Search |
+| `icons/calendar.svg` | 16×16 | A desk calendar: Calendar |
+| `icons/list.svg` | 16×16 | Three rows: List |
+| `icons/plus.svg` | 16×16 | Adding a card |
+| `icons/logo.svg` | 16×16 | A red torii: the CommonBoard mark, on its accent tile (`LogoMark`) |
+| `icons/frog.svg`, `icons/turtle.svg` | 16×16 | The pond's visitors |
+| `icons/cat.svg` | 16×16 | A napping cat |
+| `icons/wind-chime.svg` | 16×16 | A glass wind chime |
+| `icons/mushrooms.svg` | 16×16 | Two mushrooms |
+| `icons/snowflake.svg`, `icons/raindrop.svg` | 16×16 | Winter and rainy weather |
+| `icons/star.svg` | 16×16 | A four-point star, for the night sky |
+| `icons/checkbox.svg`, `icons/checkbox-checked.svg` | 16×16 | An empty and a ticked checkbox |
+| `icons/drag-handle.svg` | 16×16 | Six dots, for dragging a card |
+| `icons/paper-boat.svg` | 16×16 | A paper boat: copying a day as text |
+| `icons/plus-light.svg` | 16×16 | A cream plus, for the accent button |
+| `icons/boards.svg` | 16×16 | Four panes: Boards |
+| `icons/dots.svg` | 16×16 | Three dots: a menu |
 | `icons/bamboo-small.svg`, `pine-small.svg`, `cairn-small.svg` | 16×16 | Thursday, Saturday and Sunday on Look back's path |
 | `icons/spout-up/-mid/-down.svg` | 40×28 | The bamboo spout that tips on Close the day |
 

@@ -1,7 +1,6 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
-import { CalendarDays, Home, LayoutGrid, List, MoreHorizontal, Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
@@ -9,6 +8,7 @@ import { BoardMark } from "@/components/board-mark";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { FocusPill, FocusWidget } from "@/components/focus/focus-timer";
 import { LogoMark } from "@/components/logo-mark";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { MENU_ITEM, MENU_LABEL, MENU_POPUP } from "@/components/ui/styles";
 import { Face } from "@/components/face";
 import { BOARD_COLOUR_CLASSES, type BoardColour } from "@/lib/boards/colours";
@@ -70,22 +70,22 @@ export function WorkspaceNav({ boards, person, targets }: { boards: NavBoard[]; 
           onClick={() => setSearching(true)}
           className="flex h-11 items-center gap-2 rounded-[14px] border border-sky-field-line pointer-fine:h-10 bg-sky-field px-3 text-left text-[13px] text-on-sky-faint"
         >
-          <Search size={16} strokeWidth={2} aria-hidden="true" />
+          <PixelIcon name="search" scale={1} />
           <span className="flex-1">Search</span>
           <kbd className="rounded-md bg-sky-field px-[6px] font-sans text-[11px] leading-5 font-semibold">{searchKey}</kbd>
         </button>
 
         <div className="flex flex-col gap-[2px]">
           <Link href="/" aria-current={pathname === "/" ? "page" : undefined} className={ROW}>
-            <Home size={18} strokeWidth={1.8} aria-hidden="true" />
+            <PixelIcon name="house" scale={1} />
             Home
           </Link>
           <Link href="/calendar" aria-current={pathname === "/calendar" ? "page" : undefined} className={ROW}>
-            <CalendarDays size={18} strokeWidth={1.8} aria-hidden="true" />
+            <PixelIcon name="calendar" scale={1} />
             Calendar
           </Link>
           <Link href="/list" aria-current={pathname === "/list" ? "page" : undefined} className={ROW}>
-            <List size={18} strokeWidth={1.8} aria-hidden="true" />
+            <PixelIcon name="list" scale={1} />
             List
           </Link>
         </div>
@@ -123,7 +123,7 @@ export function WorkspaceNav({ boards, person, targets }: { boards: NavBoard[]; 
             aria-current={pathname === "/boards/new" ? "page" : undefined}
             className={`${ROW} font-normal`}
           >
-            <Plus size={18} aria-hidden="true" />
+            <PixelIcon name="plus" scale={1} />
             New board
           </Link>
         </div>
@@ -148,7 +148,7 @@ export function WorkspaceNav({ boards, person, targets }: { boards: NavBoard[]; 
           aria-label="Search"
           className="flex size-11 items-center justify-center rounded-[12px] text-on-sky-soft hover:bg-sky-row-hover"
         >
-          <Search size={20} aria-hidden="true" />
+          <PixelIcon name="search" scale={1} />
         </button>
         <Link
           href="/you"
@@ -166,17 +166,17 @@ export function WorkspaceNav({ boards, person, targets }: { boards: NavBoard[]; 
         className="steps-aside fixed inset-x-0 bottom-0 z-30 grid h-16 grid-cols-5 border-t border-line-soft bg-tab-bar pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
       >
         <TabLink href="/" label="Home" current={pathname === "/"}>
-          <Home size={22} strokeWidth={2} aria-hidden="true" />
+          <PixelIcon name="house" scale={1} />
         </TabLink>
         <TabLink href="/calendar" label="Calendar" current={pathname === "/calendar"}>
-          <CalendarDays size={22} strokeWidth={2} aria-hidden="true" />
+          <PixelIcon name="calendar" scale={1} />
         </TabLink>
         <QuickAddTab targets={targets} />
         <TabLink href="/list" label="List" current={pathname === "/list"}>
-          <List size={22} strokeWidth={2} aria-hidden="true" />
+          <PixelIcon name="list" scale={1} />
         </TabLink>
         <TabLink href="/boards" label="Boards" current={pathname === "/boards" || pathname.startsWith("/b/")}>
-          <LayoutGrid size={22} strokeWidth={2} aria-hidden="true" />
+          <PixelIcon name="boards" scale={1} />
         </TabLink>
       </nav>
     </>
@@ -215,7 +215,7 @@ function QuickAddTab({ targets }: { targets: AddTarget[] }) {
   const field = useRef<HTMLInputElement>(null);
   const plus = (
     <span className="flex size-[52px] items-center justify-center rounded-full bg-accent text-on-accent shadow-tab-plus">
-      <Plus size={24} strokeWidth={2.4} aria-hidden="true" />
+      <PixelIcon name="plus-light" scale={2} />
     </span>
   );
 
@@ -267,7 +267,7 @@ function AccountMenu({ person }: { person: Person }) {
         <span className="min-w-0 flex-1 truncate text-[13px] font-medium" title={person.email}>
           {person.name ?? person.email}
         </span>
-        <MoreHorizontal size={16} className="text-on-sky-faint" aria-hidden="true" />
+        <PixelIcon name="dots" scale={1} />
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner side="top" align="start" sideOffset={8} className="z-50 outline-none">

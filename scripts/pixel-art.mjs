@@ -16,7 +16,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const PALETTE = {
+export const PALETTE = {
   k: "#3A3F4A", // ink outline
   l: "#CBD2DA", // stone light
   m: "#9AA5B1", // stone mid
@@ -686,8 +686,13 @@ const ICONS = [
   { name: "spout-down", width: 40, height: 28, note: "The spout, emptied onto the stone." },
   { name: "bench", width: 16, height: 16, note: "A garden bench." },
   { name: "blossom", width: 16, height: 16, note: "A sprig of blossom: a done column with nothing in it." },
+  { name: "boards", width: 16, height: 16, note: "Four panes: Boards." },
   { name: "books", width: 16, height: 16, note: "Two books." },
   { name: "bridge", width: 16, height: 16, note: "A red footbridge." },
+  { name: "calendar", width: 16, height: 16, note: "A desk calendar: Calendar." },
+  { name: "cat", width: 16, height: 16, note: "A napping cat: a guest on the sidebar." },
+  { name: "checkbox", width: 16, height: 16, note: "An empty checkbox." },
+  { name: "checkbox-checked", width: 16, height: 16, note: "A ticked checkbox." },
   { name: "briefcase", width: 16, height: 16, note: "A briefcase." },
   { name: "bulb", width: 16, height: 16, note: "A light bulb." },
   { name: "coins", width: 16, height: 16, note: "A stack of coins." },
@@ -695,8 +700,11 @@ const ICONS = [
   { name: "crane-low", width: 16, height: 16, note: "The paper crane, wings down." },
   { name: "crane-mini", width: 11, height: 9, note: "The paper crane, small enough for a line of text." },
   { name: "crane", width: 16, height: 16, note: "A paper crane: an agent did this." },
+  { name: "dots", width: 16, height: 16, note: "Three dots: a menu." },
+  { name: "drag-handle", width: 16, height: 16, note: "Six dots: dragging a card." },
   { name: "enso-room", width: 64, height: 64, note: "One brush stroke, nearly a circle: the time, in the focus room." },
   { name: "folder", width: 16, height: 16, note: "A folder." },
+  { name: "frog", width: 16, height: 16, note: "A sitting frog: the pond's visitor." },
   { name: "gate", width: 16, height: 16, note: "A torii gate." },
   { name: "hammer", width: 16, height: 16, note: "A hammer." },
   { name: "house", width: 16, height: 16, note: "A house." },
@@ -705,20 +713,32 @@ const ICONS = [
   { name: "letter", width: 16, height: 16, note: "A sealed letter." },
   { name: "letterbox-new", width: 16, height: 16, note: "The letterbox with a letter in its slot." },
   { name: "letterbox", width: 16, height: 16, note: "A letterbox, empty." },
+  { name: "list", width: 16, height: 16, note: "Three rows: List." },
+  { name: "logo", width: 16, height: 16, note: "A red torii gate: the CommonBoard mark, on its accent tile." },
   { name: "mortarboard", width: 16, height: 16, note: "A graduate's cap." },
+  { name: "mushrooms", width: 16, height: 16, note: "Two mushrooms: a damp corner of the garden." },
   { name: "name-badge", width: 16, height: 16, note: "A name badge." },
+  { name: "paper-boat", width: 16, height: 16, note: "A paper boat: copying a day as text." },
   { name: "paper-plane", width: 16, height: 16, note: "A paper plane." },
   { name: "petal", width: 4, height: 4, note: "One petal, falling." },
+  { name: "plus", width: 16, height: 16, note: "A plus: adding a card." },
+  { name: "plus-light", width: 16, height: 16, note: "A plus in cream: on the accent button." },
   { name: "pot", width: 16, height: 16, note: "An empty pot: a to do column with nothing in it." },
+  { name: "raindrop", width: 16, height: 16, note: "A raindrop: rainy weather." },
+  { name: "search", width: 16, height: 16, note: "A magnifying glass: Search." },
   { name: "sheet", width: 16, height: 16, note: "A sheet of rows: a spreadsheet." },
+  { name: "snowflake", width: 16, height: 16, note: "A snowflake: winter weather." },
   { name: "sound-crickets", width: 16, height: 16, note: "A cricket in the grass: its song, in the focus room." },
   { name: "sound-rain", width: 16, height: 16, note: "A cloud raining: the sound of rain." },
   { name: "sound-stream", width: 16, height: 16, note: "Running water: the sound of a stream." },
   { name: "sound-wind", width: 16, height: 16, note: "Wind, and a leaf in it: the sound of wind." },
+  { name: "star", width: 16, height: 16, note: "A four-point star: the night sky." },
   { name: "stepping-stone", width: 10, height: 4, note: "One stepping stone." },
   { name: "target", width: 16, height: 16, note: "A target." },
   { name: "tick", width: 16, height: 16, note: "A tick." },
+  { name: "turtle", width: 16, height: 16, note: "A turtle from above: the pond's visitor." },
   { name: "watering-can", width: 16, height: 16, note: "A watering can: a doing column with nothing in it." },
+  { name: "wind-chime", width: 16, height: 16, note: "A glass wind chime: the garden's furin." },
   { name: "bamboo-small", width: 16, height: 16, note: "Three canes of bamboo: Thursday, on Look back's path." },
   { name: "cairn-small", width: 16, height: 16, note: "Balanced stones: Sunday, on the path." },
   { name: "pine-small", width: 16, height: 16, note: "The garden's pine: Saturday, on the path." },
@@ -765,6 +785,14 @@ function gardenGrid({ name, width, height }, dir) {
     }
   });
   return rows;
+}
+
+/** An icon's grid by name, for other scripts that draw the art (app-icons.mjs). */
+export function iconGrid(name) {
+  const icon = ICONS.find((one) => one.name === name);
+  if (!icon) throw new Error(`no icon named ${name}`);
+  const iconsIn = resolve(dirname(fileURLToPath(import.meta.url)), "pixel-art/icons");
+  return gardenGrid(icon, iconsIn);
 }
 
 /** One <path> per colour, each run of pixels a small rectangle in it: compact for wide scenes. */

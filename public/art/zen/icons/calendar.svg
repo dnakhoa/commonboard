@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges">
+<title>calendar</title>
+<path fill="#3A3F4A" d="M5 1h1v1h-1zM10 1h1v1h-1zM5 2h1v1h-1zM10 2h1v1h-1zM5 3h1v1h-1zM10 3h1v1h-1zM3 4h10v1h-10zM2 5h1v1h-1zM13 5h1v1h-1zM2 6h1v1h-1zM13 6h1v1h-1zM2 7h1v1h-1zM13 7h1v1h-1zM2 8h12v1h-12zM2 9h1v1h-1zM13 9h1v1h-1zM2 10h1v1h-1zM13 10h1v1h-1zM2 11h1v1h-1zM13 11h1v1h-1zM2 12h1v1h-1zM13 12h1v1h-1zM2 13h1v1h-1zM13 13h1v1h-1zM3 14h10v1h-10z"/>
+<path fill="#C75B4E" d="M3 5h10v1h-10zM3 6h10v1h-10zM3 7h10v1h-10z"/>
+<path fill="#F4F1E8" d="M3 9h10v1h-10zM3 10h2v1h-2zM6 10h2v1h-2zM9 10h2v1h-2zM12 10h1v1h-1zM3 11h10v1h-10zM3 12h2v1h-2zM6 12h2v1h-2zM9 12h2v1h-2zM12 12h1v1h-1zM3 13h10v1h-10z"/>
+<path fill="#9AA5B1" d="M5 10h1v1h-1zM8 10h1v1h-1zM11 10h1v1h-1zM5 12h1v1h-1zM8 12h1v1h-1zM11 12h1v1h-1z"/>
+</svg>
