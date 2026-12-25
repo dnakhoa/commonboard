@@ -12,7 +12,6 @@ import {
   type LucideIcon,
   Moon,
   Plus,
-  Search,
   Sun,
   Timer,
   UserRound,
@@ -21,6 +20,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { startTransition, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { BoardMark } from "@/components/board-mark";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { rememberPlace } from "@/components/focus/focus-place";
 import { useFocus } from "@/components/focus/focus-provider";
 import { useWorkspaceTimeZone } from "@/components/sky-shell";
@@ -214,7 +214,7 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
             onValueChange={(id) => setPicked({ id, text })}
           >
             <div className="flex items-center gap-[10px] border-b border-line-soft px-4">
-              <Search size={18} className="flex-none text-ink-faint" aria-hidden="true" />
+              <PixelIcon name="search" scale={1} />
               <Command.Input
                 autoFocus
                 value={text}

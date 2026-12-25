@@ -1,11 +1,27 @@
-/** The CommonBoard mark: three bars of falling height on the accent square. */
+import Image from "next/image";
+
+/**
+ * The CommonBoard mark: the garden's torii gate in pixels, on the accent square — a threshold,
+ * which is what a board is. Drawn by scripts/pixel-art.mjs (public/art/zen/icons/logo.svg) and
+ * shown at a whole number of screen pixels per art pixel, so its edges stay sharp. The sprite's
+ * ink outline sinks into the accent tile, as filled sprites do on a dark background.
+ */
 export function LogoMark({ size = 28 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 28 28" aria-hidden="true">
-      <rect width="28" height="28" rx="8" fill="#3C5163" />
-      <rect x="6.5" y="7" width="4" height="14" rx="1.6" fill="#FFFFFF" />
-      <rect x="12" y="7" width="4" height="9.5" rx="1.6" fill="#FFFFFF" fillOpacity="0.8" />
-      <rect x="17.5" y="7" width="4" height="5.5" rx="1.6" fill="#FFFFFF" fillOpacity="0.6" />
-    </svg>
+    <span
+      aria-hidden="true"
+      className="inline-flex flex-none items-center justify-center bg-accent"
+      style={{ width: size, height: size, borderRadius: Math.round(size * 0.286) }}
+    >
+      <Image
+        src="/art/zen/icons/logo.svg"
+        alt=""
+        width={16}
+        height={16}
+        unoptimized
+        draggable={false}
+        className="block [image-rendering:pixelated]"
+      />
+    </span>
   );
 }
