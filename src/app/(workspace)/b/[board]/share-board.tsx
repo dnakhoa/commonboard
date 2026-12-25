@@ -1,7 +1,6 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { ClipboardList, FileDown, FileUp, Printer, Users } from "lucide-react";
 import Link from "next/link";
 import { type FormEvent, useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -21,6 +20,7 @@ import {
   shareBoardAction,
   type ShareResult,
 } from "./share-actions";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 /** Who is on a board, and what the signed-in person may do there. */
 export type BoardSharing = {
@@ -87,7 +87,7 @@ export function ShareButton({
     "flex h-11 flex-none items-center gap-2 rounded-[13px] bg-surface/70 px-3 text-[13px] font-semibold text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-surface md:pointer-fine:h-10 aria-expanded:bg-surface aria-expanded:shadow-[inset_0_0_0_1px_var(--color-accent),0_0_0_3px_var(--color-accent-glow)]";
   const inside = (
     <>
-      {shared ? <Faces people={sharing.people} invites={sharing.invites} size={22} /> : <Users size={16} aria-hidden="true" />}
+      {shared ? <Faces people={sharing.people} invites={sharing.invites} size={22} /> : <PixelIcon name="people" scale={1} />}
       <span className={`md:@max-[760px]:sr-only ${shared ? "max-md:sr-only" : ""}`}>Share</span>
     </>
   );
@@ -241,21 +241,21 @@ function SharePanel({ sharing, path, asText }: { sharing: BoardSharing; path: st
         {/* A plain link: the browser saves the file, and anyone signed out by now is asked to sign in. */}
         <div className="flex flex-wrap gap-2">
           <a href={`${path}/spreadsheet`} aria-label="Download as a spreadsheet" className={SHEET_BUTTON}>
-            <FileDown size={16} aria-hidden="true" />
+            <PixelIcon name="file-down" scale={1} />
             Download
           </a>
           {canShare && (
             <Link href={`${path}/bring-in`} className={SHEET_BUTTON}>
-              <FileUp size={16} aria-hidden="true" />
+              <PixelIcon name="file-up" scale={1} />
               Bring cards in
             </Link>
           )}
           <button type="button" onClick={() => void copyText(asText(`${window.location.origin}${path}`))} className={SHEET_BUTTON}>
-            <ClipboardList size={16} aria-hidden="true" />
+            <PixelIcon name="clipboard" scale={1} />
             Copy as text
           </button>
           <button type="button" onClick={() => window.print()} className={SHEET_BUTTON}>
-            <Printer size={16} aria-hidden="true" />
+            <PixelIcon name="printer" scale={1} />
             Print
           </button>
         </div>

@@ -1,7 +1,6 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { Check, Plus, X } from "lucide-react";
 import { startTransition, useId, useOptimistic, useRef, useState } from "react";
 import { toast } from "sonner";
 import { FIELD } from "@/components/drawer";
@@ -10,6 +9,7 @@ import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
 import { isEnter } from "@/lib/keys";
 import type { Label } from "@/server/boards";
 import { addCardLabelAction, removeCardLabelAction } from "../../card-actions";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 /**
  * A card's labels in its panel: each as a chip with × to take it off, and "Add a label", which
@@ -71,13 +71,13 @@ export function CardLabels({ cardId, labelIds, labels }: { cardId: string; label
                 aria-label={`Take off ${label.name}`}
                 className="relative flex size-6 flex-none items-center justify-center rounded-full opacity-70 after:absolute after:-inset-[10px] after:content-[''] hover:bg-black/5 hover:opacity-100"
               >
-                <X size={12} strokeWidth={2.4} aria-hidden="true" />
+                <PixelIcon name="x" scale={1} />
               </button>
             </span>
           ))}
         <Popover.Root onOpenChange={(open) => !open && setTyped("")}>
           <Popover.Trigger className="relative inline-flex h-9 items-center after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] gap-[6px] rounded-full border border-dashed border-field-line px-3 text-[13px] font-medium text-ink-muted hover:bg-ghost-hover hover:text-ink">
-            <Plus size={14} strokeWidth={2.4} aria-hidden="true" />
+            <PixelIcon name="plus" scale={1} />
             Add a label
           </Popover.Trigger>
           <Popover.Portal>
@@ -117,7 +117,7 @@ export function CardLabels({ cardId, labelIds, labels }: { cardId: string; label
                             aria-hidden="true"
                             className={`flex size-4 flex-none items-center justify-center rounded-[5px] border ${on ? "border-accent bg-accent text-on-accent" : "border-field-line bg-surface"}`}
                           >
-                            {on && <Check size={12} strokeWidth={3} />}
+                            {on && <PixelIcon name="check" scale={1} />}
                           </span>
                           <span
                             className={`min-w-0 truncate rounded-full px-2 text-[13px] leading-6 font-medium ${BOARD_COLOUR_CLASSES[label.colour].fill} ${BOARD_COLOUR_CLASSES[label.colour].ink}`}
@@ -135,7 +135,7 @@ export function CardLabels({ cardId, labelIds, labels }: { cardId: string; label
                     onClick={make}
                     className="flex h-11 w-full items-center gap-2 rounded-lg px-[10px] text-left text-[13px] font-medium text-ink hover:bg-soft md:h-9"
                   >
-                    <Plus size={14} strokeWidth={2.4} aria-hidden="true" />
+                    <PixelIcon name="plus" scale={1} />
                     <span className="min-w-0 truncate">Make “{clean}”</span>
                   </button>
                 )}

@@ -1,7 +1,6 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { ArrowDown, ArrowUp, Bookmark, Check, ListFilter, Pencil, Plus, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { startTransition, useOptimistic, useState } from "react";
 import { toast } from "sonner";
@@ -27,6 +26,7 @@ import type { Label } from "@/server/boards";
 import type { Card } from "@/server/cards";
 import type { SavedView } from "@/server/saved-views";
 import { removeViewAction, saveViewAction, updateViewAction } from "./view-actions";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 const ROW =
   "flex h-11 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-left text-[14px] text-ink outline-none hover:bg-soft focus-visible:bg-soft md:pointer-fine:h-9";
@@ -157,7 +157,7 @@ export function ViewMenu({
         title={says ? sentence(says) : "Filter, group and sort"}
         className={`${className} ${count > 0 ? "bg-accent-soft text-accent-ink" : "bg-surface/70 text-ink hover:bg-surface"}`}
       >
-        <ListFilter size={16} aria-hidden="true" className="flex-none" />
+        <PixelIcon name="filter" scale={1} className="flex-none" />
         <span className={`max-w-[120px] truncate ${wordsClassName}`}>{current?.name ?? "View"}</span>
         {count > 0 && !current && (
           <span className="rounded-full bg-accent px-[6px] text-[11px] leading-4 text-on-accent tabular-nums">{count}</span>
@@ -218,7 +218,7 @@ export function ViewMenu({
                         }
                         className={`inline-flex h-11 max-w-full items-center gap-[6px] rounded-full px-3 text-[13px] font-medium md:pointer-fine:h-8 ${fill} ${ink} ${on ? "shadow-[0_0_0_2px_var(--color-surface),0_0_0_4px_var(--color-accent)]" : ""}`}
                       >
-                        {on && <Check size={13} strokeWidth={3} aria-hidden="true" className="flex-none" />}
+                        {on && <PixelIcon name="check" scale={1} className="flex-none" />}
                         <span className="truncate">{label.name}</span>
                         <span className="tabular-nums opacity-70">
                           {cards.filter((card) => card.labelIds.includes(label.id)).length}
@@ -244,7 +244,7 @@ export function ViewMenu({
                           className={`${CHIP} ${on ? CHIP_ON : ""}`}
                         >
                           <span className="truncate">{name}</span>
-                          {on && <X size={13} strokeWidth={2.6} aria-hidden="true" className="flex-none" />}
+                          {on && <PixelIcon name="x" scale={1} className="flex-none" />}
                         </button>
                       );
                     })}
@@ -298,7 +298,7 @@ function Part({ label, children }: { label: string; children: React.ReactNode })
 function OnlyChip({ name, count, on, onPick }: { name: string; count: number; on: boolean; onPick: (on: boolean) => void }) {
   return (
     <button type="button" aria-pressed={on} onClick={() => onPick(!on)} className={`${CHIP} ${on ? CHIP_ON : ""}`}>
-      {on && <Check size={13} strokeWidth={3} aria-hidden="true" className="flex-none" />}
+      {on && <PixelIcon name="check" scale={1} className="flex-none" />}
       <span className="truncate">{name}</span>
       <span className="tabular-nums opacity-70">{count}</span>
     </button>
@@ -320,7 +320,7 @@ function SortChip({
 }) {
   const on = down !== null;
   const [up, dn] = isDay ? ["soonest first", "latest first"] : ["lowest first", "highest first"];
-  const Arrow = down ? ArrowDown : ArrowUp;
+  const arrow = down ? "arrow-down" : "arrow-up";
   return (
     <button
       type="button"
@@ -331,7 +331,7 @@ function SortChip({
       <span className="truncate">{name}</span>
       {on && (
         <>
-          <Arrow size={13} strokeWidth={2.6} aria-hidden="true" className="flex-none" />
+          <PixelIcon name={arrow} scale={1} className="flex-none" />
           <span className="flex-none text-[12px] font-normal">{down ? dn : up}</span>
         </>
       )}
@@ -369,9 +369,9 @@ function ViewRow({
     <div className="flex items-center gap-1">
       <button type="button" aria-pressed={on} onClick={onShow} className={`${ROW} flex-1 ${on ? "font-semibold" : ""}`}>
         {on ? (
-          <Check size={15} strokeWidth={2.6} aria-hidden="true" className="flex-none text-accent" />
+          <PixelIcon name="check" scale={1} className="flex-none" />
         ) : (
-          <Bookmark size={15} aria-hidden="true" className="flex-none text-ink-muted" />
+          <PixelIcon name="bookmark" scale={1} className="flex-none" />
         )}
         <span className="truncate">{view.name}</span>
         {view.isShared && <span className="ml-auto flex-none text-[12px] font-normal text-ink-muted">Everyone</span>}
@@ -379,10 +379,10 @@ function ViewRow({
       {view.isMine && (
         <>
           <button type="button" aria-label={`Rename ${view.name}`} onClick={() => setRenaming(true)} className={SMALL}>
-            <Pencil size={14} aria-hidden="true" />
+            <PixelIcon name="pencil" scale={1} />
           </button>
           <button type="button" aria-label={`Remove ${view.name}`} onClick={onRemove} className={SMALL}>
-            <X size={15} aria-hidden="true" />
+            <PixelIcon name="x" scale={1} />
           </button>
         </>
       )}
@@ -403,7 +403,7 @@ function KeepView({ onKeep }: { onKeep: (name: string) => void }) {
     />
   ) : (
     <button type="button" onClick={() => setNaming(true)} className={`${ROW} arrive-soft font-medium text-accent`}>
-      <Plus size={15} strokeWidth={2.4} aria-hidden="true" className="flex-none" />
+      <PixelIcon name="plus" scale={1} className="flex-none" />
       Keep this view
     </button>
   );

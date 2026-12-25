@@ -1,11 +1,11 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { answered } from "@/lib/answered";
 import { NUDGE_CHOICES, type NudgeAt, nudgeSaid } from "@/lib/home/nudge";
 import { setNudgeTimeAction } from "./nudge-actions";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 const LOOKS = {
   // At the foot of Close the day, beside the tea button. The phone's foot has no room for it.
@@ -65,12 +65,8 @@ export function NudgePicker({ nudgeAt, look }: { nudgeAt: NudgeAt; look: keyof t
             </option>
           ))}
         </select>
-        <ChevronDown
-          size={14}
-          strokeWidth={2.2}
-          aria-hidden="true"
-          className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-ink-muted ${style.chevron}`}
-        />
+        <PixelIcon name="chevron-down" scale={1}
+          className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-ink-muted ${style.chevron}`} />
       </div>
       {look === "row" && (
         <p id={`${id}-note`} className="m-0 text-[13px] text-ink-muted">

@@ -2,7 +2,6 @@
 
 import "./card-panel.css";
 import { Dialog } from "@base-ui/react/dialog";
-import { Columns3, Repeat } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
 import { toast } from "sonner";
 import { BoardMark } from "@/components/board-mark";
@@ -40,6 +39,7 @@ import { CardNotes } from "./card-notes";
 import { CardWho } from "./card-who";
 import { DayField, SelectBox } from "./panel-controls";
 import { useCardDetails } from "./use-card-details";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 /** The Due field of a card's panel, for D to go to. The panel of a board left with a card open is still in the page. */
 export const dueFieldId = (cardId: string) => `card-due-${cardId}`;
@@ -222,7 +222,7 @@ function PanelBody({
             </label>
             <SelectBox
               id={`${id}-column`}
-              icon={<Columns3 size={18} strokeWidth={2.2} />}
+              icon={<PixelIcon name="boards" scale={1} />}
               value={card.columnId}
               onChange={(value) => onMove(value)}
             >
@@ -271,7 +271,7 @@ function PanelBody({
             </label>
             <SelectBox
               id={`${id}-repeat`}
-              icon={<Repeat size={18} strokeWidth={2.2} />}
+              icon={<PixelIcon name="repeat" scale={1} />}
               value={card.repeats ?? "never"}
               onChange={(value) => {
                 const repeats = value === "never" ? null : (value as RepeatRule);

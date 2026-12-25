@@ -1,4 +1,3 @@
-import { X } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -14,6 +13,7 @@ import { NudgePicker } from "../nudge-picker";
 import { readSignedIn } from "../signed-in";
 import { BambooSpout } from "./bamboo-spout";
 import { CloseTheDay } from "./close-the-day";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 export const metadata: Metadata = { title: "Close the day · CommonBoard" };
 
@@ -69,7 +69,7 @@ async function CloseTheDayView() {
             aria-label="Back to Home"
             className="ml-auto flex size-11 flex-none items-center justify-center self-center rounded-full text-on-sky outline-offset-2 hover:bg-sky-row-hover focus-visible:outline-2 focus-visible:outline-on-sky"
           >
-            <X size={22} strokeWidth={2.2} aria-hidden="true" />
+            <PixelIcon name="x" scale={1} sky />
           </Link>
         </header>
         <CloseTheDay day={day} done={done} open={open} nudge={<NudgePicker nudgeAt={nudgeAt} look="foot" />} />

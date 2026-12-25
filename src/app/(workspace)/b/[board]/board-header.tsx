@@ -1,6 +1,5 @@
 "use client";
 
-import { CalendarRange, LayoutGrid, Plus, Settings2 } from "lucide-react";
 import { BoardMark } from "@/components/board-mark";
 import { boardPath } from "@/lib/boards/board-link";
 import { boardText } from "@/lib/boards/board-text";
@@ -11,6 +10,7 @@ import type { Board } from "@/server/boards";
 import type { SavedView } from "@/server/saved-views";
 import { type BoardSharing, ShareButton } from "./share-board";
 import { type Look, lookText, sentence, ViewMenu } from "./view-menu";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 export type BoardMode = "board" | "timeline";
 
@@ -90,9 +90,9 @@ export function BoardHeader({
                 className={`flex h-11 items-center gap-[6px] rounded-[10px] px-3 text-[13px] font-semibold md:pointer-fine:h-[34px] ${NARROW_VIEW_BUTTON} ${mode === each ? "bg-surface text-ink shadow-segment-on" : "text-ink-muted hover:text-ink"}`}
               >
                 {each === "board" ? (
-                  <LayoutGrid size={15} strokeWidth={2} aria-hidden="true" />
+                  <PixelIcon name="boards" scale={1} />
                 ) : (
-                  <CalendarRange size={15} strokeWidth={2} aria-hidden="true" />
+                  <PixelIcon name="calendar" scale={1} />
                 )}
                 <span className={VIEW_WORDS}>{each === "board" ? "Board" : "Timeline"}</span>
               </button>
@@ -118,7 +118,7 @@ export function BoardHeader({
               title="Edit board"
               className="flex h-11 flex-none items-center gap-2 rounded-[13px] bg-surface/70 px-3 text-[13px] font-semibold text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-surface md:pointer-fine:h-10"
             >
-              <Settings2 size={16} aria-hidden="true" />
+              <PixelIcon name="settings" scale={1} />
               <span className={`max-md:sr-only ${WORDS_FIRST}`}>Edit board</span>
             </button>
           )}
@@ -128,7 +128,7 @@ export function BoardHeader({
               onClick={onNewCard}
               className="hidden h-11 flex-none items-center gap-[6px] rounded-[13px] bg-accent px-[14px] text-[14px] font-semibold text-on-accent hover:bg-accent-hover md:flex md:pointer-fine:h-10"
             >
-              <Plus size={16} strokeWidth={2.4} aria-hidden="true" />
+              <PixelIcon name="plus-light" scale={1} />
               <span className={WORDS_LAST}>New card</span>
             </button>
           )}

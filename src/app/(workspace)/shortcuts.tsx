@@ -1,13 +1,13 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
-import { X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { isDialogOpen } from "@/lib/dialogs";
 import { NEW_CARD_EVENT } from "@/lib/new-card-event";
 import { useSearchKey } from "@/lib/search/search-key";
 import { undoLast } from "@/lib/undo-last";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 const anywhere = (searchKey: string): [string, string[]][] => [
   ["New card", ["N"]],
@@ -98,7 +98,7 @@ export function Shortcuts({ onSearch }: { onSearch: () => void }) {
           <div className="flex h-16 items-center gap-2 border-b border-line-soft pr-4 pl-6">
             <Dialog.Title className="m-0 flex-1 text-[17px] font-semibold tracking-[-0.01em]">Keyboard shortcuts</Dialog.Title>
             <Dialog.Close aria-label="Close" className="flex size-9 items-center justify-center rounded-[10px] text-ink-muted hover:bg-ghost-hover hover:text-ink">
-              <X size={18} strokeWidth={2.2} aria-hidden="true" />
+              <PixelIcon name="x" scale={1} />
             </Dialog.Close>
           </div>
           <div className="grid gap-x-8 gap-y-1 px-6 pt-2 pb-6 md:grid-cols-2">

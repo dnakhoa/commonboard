@@ -1,6 +1,5 @@
 "use client";
 
-import { Archive, ChevronDown, Moon, Plus, Repeat, Sun } from "lucide-react";
 import { type ClipboardEvent, type RefObject, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { BoardMark } from "@/components/board-mark";
@@ -21,6 +20,7 @@ import { addList } from "./b/[board]/bring-in/add-list";
 import { captureCardAction } from "./capture-actions";
 import { undoSomedayColumnAction } from "./someday-actions";
 import { SomedayQuestion } from "./someday-question";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 /**
  * Home's capture: type a card, pick which board it lands on (each board's first to-do column),
@@ -205,12 +205,8 @@ export function HomeQuickAdd({
                   </option>
                 ))}
               </select>
-              <ChevronDown
-                size={14}
-                strokeWidth={2.2}
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink-muted"
-              />
+              <PixelIcon name="chevron-down" scale={1}
+                className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2" />
             </>
           )}
         </div>
@@ -218,7 +214,7 @@ export function HomeQuickAdd({
           type="submit"
           className="flex h-11 flex-none items-center justify-center gap-[6px] rounded-[10px] bg-accent px-[18px] text-[14px] font-semibold text-on-accent hover:bg-accent-hover max-md:w-11 max-md:px-0"
         >
-          <Plus size={16} strokeWidth={2.4} aria-hidden="true" className="max-md:size-5" />
+          <PixelIcon name="plus-light" scale={1} />
           <span className="max-md:sr-only">{pending ? "Adding…" : "Add"}</span>
         </button>
       </form>
@@ -263,25 +259,25 @@ function PlanChips({ capture }: { capture: Capture }) {
       {capture.due && <span className={`${chip} bg-accent-soft text-accent-hover`}>Due {shortDay(capture.due)}</span>}
       {capture.repeats && (
         <span className={`${chip} bg-soft text-ink-soft`}>
-          <Repeat size={12} strokeWidth={2.4} aria-hidden="true" />
+          <PixelIcon name="repeat" scale={1} />
           {repeatText(capture.repeats, null, capture.due)}
         </span>
       )}
       {capture.pickFor === "day" && (
         <span className={`${chip} bg-sun-soft text-sun-ink`}>
-          <Sun size={12} strokeWidth={2.4} aria-hidden="true" />
+          <PixelIcon name="sun" scale={1} />
           My Day
         </span>
       )}
       {capture.pickFor === "evening" && (
         <span className={`${chip} bg-evening-soft text-evening-ink`}>
-          <Moon size={12} strokeWidth={2.4} aria-hidden="true" />
+          <PixelIcon name="moon" scale={1} />
           Evening
         </span>
       )}
       {capture.someday && (
         <span className={`${chip} bg-someday-soft text-someday-ink`}>
-          <Archive size={12} strokeWidth={2.4} aria-hidden="true" />
+          <PixelIcon name="archive" scale={1} />
           Someday
         </span>
       )}

@@ -1,6 +1,5 @@
 "use client";
 
-import { X } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { FIELD } from "@/components/drawer";
 import { Face } from "@/components/face";
@@ -130,7 +129,7 @@ export function WhileAway({
           }}
           className={`${FIELD.iconButton} text-accent-ink`}
         >
-          <X size={16} aria-hidden="true" />
+          <PixelIcon name="x" scale={1} />
         </button>
       </div>
       {isOpen && (

@@ -1,6 +1,5 @@
 "use client";
 
-import { CircleDot, ExternalLink, UserRound } from "lucide-react";
 import { startTransition, useOptimistic } from "react";
 import { toast } from "sonner";
 import { FIELD } from "@/components/drawer";
@@ -21,6 +20,7 @@ import type { OnBoard } from "@/lib/people/on-board";
 import type { Card } from "@/server/cards";
 import { setCardFieldAction } from "../../card-actions";
 import { DayField, SelectBox } from "./panel-controls";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 /** A field's words can be long, so it gets the panel's whole width; the others go two to a row. */
 const WIDE: BoardField["type"][] = ["text", "link"];
@@ -118,7 +118,7 @@ function FieldControl({
             colour ? (
               <span className={`m-1 size-[10px] rounded-full ${BOARD_COLOUR_CLASSES[colour].mark}`} />
             ) : (
-              <CircleDot size={18} strokeWidth={2.2} />
+              <PixelIcon name="circle-dot" scale={1} />
             )
           }
           value={text}
@@ -135,7 +135,7 @@ function FieldControl({
     }
     case "person":
       return (
-        <SelectBox id={id} icon={<UserRound size={18} strokeWidth={2.2} />} value={text} onChange={(next) => onSet(next || null)}>
+        <SelectBox id={id} icon={<PixelIcon name="person" scale={1} />} value={text} onChange={(next) => onSet(next || null)}>
           <option value="">Nobody</option>
           {text && !people.some((person) => person.id === text) && <option value={text}>Someone who has left the board</option>}
           {people.map((person) => (
@@ -195,7 +195,7 @@ function FieldControl({
               aria-label={`Open ${field.name}`}
               className="flex size-12 flex-none items-center justify-center rounded-[14px] bg-panel-field text-ink-soft hover:bg-ghost-hover hover:text-ink"
             >
-              <ExternalLink size={16} aria-hidden="true" />
+              <PixelIcon name="external-link" scale={1} />
             </a>
           )}
         </div>

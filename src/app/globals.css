@@ -1457,3 +1457,16 @@ html.dark .zk {
   .group\/cloth:hover .weave { mask-position: 0 0; }
   .zen-lift:hover { transform: none; }
 }
+
+/*
+ * Solid-ink glyph icons (PixelIcon's SOLID_INK set) turn their ink light where the surface turns
+ * dark: the dark theme everywhere, and the dusk and night sky. Dark mode always shows night, so
+ * the two never fight. Filled sprites read on dark as they are; solid-ink glyphs invert instead.
+ */
+html.dark .glyph-ink {
+  filter: invert(1);
+}
+html:not(.dark) [data-sky="dusk"] .glyph-sky,
+html:not(.dark) [data-sky="night"] .glyph-sky {
+  filter: invert(1);
+}

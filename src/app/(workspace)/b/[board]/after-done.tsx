@@ -1,6 +1,5 @@
 "use client";
 
-import { Check, Minus, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { FIELD } from "@/components/drawer";
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
@@ -75,7 +74,7 @@ export function AfterDone({
               onClick={() => pick(shown - 1, true)}
               className={step}
             >
-              <Minus size={18} strokeWidth={2.4} aria-hidden="true" />
+              <PixelIcon name="minus" scale={1} />
             </button>
             <output aria-live="polite" className="min-w-10 text-center font-display text-[20px] font-semibold">
               {shown}
@@ -87,7 +86,7 @@ export function AfterDone({
               onClick={() => pick(shown + 1, true)}
               className={step}
             >
-              <Plus size={18} strokeWidth={2.4} aria-hidden="true" />
+              <PixelIcon name="plus" scale={1} />
             </button>
           </span>
           {shown === 1 ? "day" : "days"} after<span className="max-lg:hidden"> you tick it</span>
@@ -126,7 +125,7 @@ export function AfterDone({
             {lastDone.map((day) => (
               <li key={day} className="flex items-center gap-[10px] text-[14px] font-medium text-ink-soft">
                 <span className="flex size-[22px] flex-none items-center justify-center rounded-full bg-done-fill text-surface">
-                  <Check size={12} strokeWidth={3} aria-hidden="true" />
+                  <PixelIcon name="check" scale={1} />
                 </span>
                 {shortDay(day)}
               </li>

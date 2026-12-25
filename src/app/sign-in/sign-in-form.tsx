@@ -1,6 +1,5 @@
 "use client";
 
-import { Check, Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useActionState, useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -9,6 +8,7 @@ import { bird } from "@/components/pixel-art/sprites";
 import { NO_ANSWER } from "@/lib/answered";
 import { isSignInMessage, SIGN_IN_CHANNEL, type SignInMessage } from "@/lib/auth/sign-in-channel";
 import { isSignedInAction, requestSignInLink, type SignInState, signInWithCodeAction } from "./actions";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 const LINK_FAILED = "That sign-in link has expired or was already used. Send yourself a new one.";
 /** Seconds before another link can be sent, so a second email doesn't cross the first. */
@@ -164,7 +164,7 @@ function WaitForLink({
         <PixelSprite sprite={bird} className="block size-full" />
       </span>
       <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-2xl bg-accent-soft text-accent">
-        <Mail className="size-[26px]" strokeWidth={1.8} />
+        <PixelIcon name="letter" scale={1} />
       </span>
       <div role="status" className="flex flex-col gap-2">
         <h1 className={H1}>Check your email</h1>
@@ -300,7 +300,7 @@ function CodeField({ email, onSignedIn }: { email: string; onSignedIn: () => voi
         disabled={checking || signedIn}
         className="flex h-[46px] items-center justify-center gap-2 rounded-[10px] bg-accent px-4 text-[15px] font-medium text-on-accent hover:bg-accent-hover disabled:opacity-70"
       >
-        {signedIn && <Check className="size-[18px]" strokeWidth={2.4} aria-hidden="true" />}
+        {signedIn && <PixelIcon name="check-light" scale={1} />}
         {checking ? "Checking…" : signedIn ? "Signed in" : "Sign in"}
       </button>
       {error && (

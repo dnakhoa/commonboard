@@ -1,7 +1,6 @@
 "use client";
 
 import { Select } from "@base-ui/react/select";
-import { Check, ChevronDown } from "lucide-react";
 import { startTransition, useId, useOptimistic } from "react";
 import { toast } from "sonner";
 import { FIELD } from "@/components/drawer";
@@ -11,6 +10,7 @@ import { answered } from "@/lib/answered";
 import type { OnBoard } from "@/lib/people/on-board";
 import { TOAST_MS } from "@/lib/undo-last";
 import { setCardAssigneeAction } from "../../card-actions";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 const NOBODY = "nobody";
 
@@ -67,7 +67,7 @@ export function CardWho({ card, people }: { card: { id: string; title: string; a
           <span id={`${id}-now`} className={`min-w-0 flex-1 truncate ${assigneeId ? "" : "font-medium text-ink-muted"}`}>
             {has ? fullName(has) : assigneeId ? "Someone who has left the board" : "Nobody"}
           </span>
-          <ChevronDown size={16} strokeWidth={2.2} aria-hidden="true" className="flex-none text-ink-muted" />
+          <PixelIcon name="chevron-down" scale={1} className="flex-none" />
         </Select.Trigger>
         <Select.Portal>
           <Select.Positioner side="bottom" align="start" sideOffset={6} collisionPadding={12} alignItemWithTrigger={false} className="z-50 outline-none">
@@ -83,7 +83,7 @@ export function CardWho({ card, people }: { card: { id: string; title: string; a
                     <WhoFace person={person ?? undefined} size={22} />
                     <Select.ItemText className="min-w-0 flex-1 truncate">{person ? fullName(person) : "Nobody"}</Select.ItemText>
                     <Select.ItemIndicator>
-                      <Check size={16} strokeWidth={2.4} aria-hidden="true" />
+                      <PixelIcon name="check" scale={1} />
                     </Select.ItemIndicator>
                   </Select.Item>
                 ))}

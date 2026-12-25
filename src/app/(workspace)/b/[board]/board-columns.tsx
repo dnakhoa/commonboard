@@ -13,7 +13,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { Check } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { CardTile, type MoveChoice, type RepeatLine } from "@/components/card-tile";
@@ -795,7 +794,7 @@ export function BoardColumns({
         />
         {isSelected && (
           <span className="al-tick">
-            <Check size={12} strokeWidth={3} aria-hidden="true" />
+            <PixelIcon name="check" scale={1} />
             <span className="sr-only">Selected</span>
           </span>
         )}

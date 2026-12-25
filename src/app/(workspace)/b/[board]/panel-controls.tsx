@@ -2,8 +2,8 @@
 
 // The controls the card panel's fields are made of.
 
-import { ChevronDown, X } from "lucide-react";
 import { shortDay } from "@/lib/calendar/calendar";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 /** A native select dressed as the panel's field: an icon before the choice, a chevron after. */
 export function SelectBox({
@@ -32,12 +32,8 @@ export function SelectBox({
       >
         {children}
       </select>
-      <ChevronDown
-        size={16}
-        strokeWidth={2.2}
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 right-[14px] -translate-y-1/2 text-ink-muted"
-      />
+      <PixelIcon name="chevron-down" scale={1}
+        className="pointer-events-none absolute top-1/2 right-[14px] -translate-y-1/2" />
     </div>
   );
 }
@@ -74,7 +70,7 @@ export function DayField({
       />
       {day && (
         <button type="button" aria-label={clearLabel} onClick={() => onPick(null)} className="relative z-10 -ml-2 flex size-11 flex-none items-center justify-center rounded-[12px] text-ink-muted hover:text-ink sm:ml-0">
-          <X size={14} aria-hidden="true" />
+          <PixelIcon name="x" scale={1} />
         </button>
       )}
     </div>

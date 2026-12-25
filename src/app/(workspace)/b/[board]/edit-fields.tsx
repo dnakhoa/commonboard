@@ -2,20 +2,6 @@
 
 // Edit board's custom fields: what this board tracks on its cards beyond what every card has.
 
-import {
-  CalendarDays,
-  ChevronDown,
-  ChevronUp,
-  CircleDot,
-  Hash,
-  Link2,
-  type LucideIcon,
-  Plus,
-  SquareCheck,
-  Trash2,
-  Type,
-  UserRound,
-} from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { CardGlide } from "@/components/drag/card-glide";
@@ -45,15 +31,16 @@ import {
   updateFieldOptionAction,
 } from "./board-edit-actions";
 import { AddPill, PillEditor, ReorderButton, type Save } from "./edit-board-parts";
+import { PixelIcon, type PixelIconName } from "@/components/pixel-art/pixel-icon";
 
-const TYPE_ICONS: Record<FieldType, LucideIcon> = {
-  text: Type,
-  number: Hash,
-  date: CalendarDays,
-  choice: CircleDot,
-  person: UserRound,
-  link: Link2,
-  checkbox: SquareCheck,
+const TYPE_ICONS: Record<FieldType, PixelIconName> = {
+  text: "type",
+  number: "hash",
+  date: "calendar",
+  choice: "circle-dot",
+  person: "person",
+  link: "link",
+  checkbox: "checkbox-checked",
 };
 
 /**
@@ -143,7 +130,7 @@ export function BoardFields({
       {picking ? (
         <div role="group" aria-label="What kind of field" className="arrive-soft grid grid-cols-2 gap-[6px] rounded-xl bg-panel-field p-[10px] sm:grid-cols-3">
           {FIELD_TYPES.map((type, index) => {
-            const Icon = TYPE_ICONS[type];
+            const icon = TYPE_ICONS[type];
             return (
               <button
                 key={type}
@@ -152,7 +139,7 @@ export function BoardFields({
                 onClick={() => add(type)}
                 className="flex h-11 items-center gap-2 rounded-[10px] bg-surface px-3 text-[13px] font-medium text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-soft"
               >
-                <Icon size={15} aria-hidden="true" className="flex-none text-ink-muted" />
+                <PixelIcon name={icon} scale={1} className="flex-none" />
                 {FIELD_TYPE_LABELS[type]}
               </button>
             );
@@ -173,7 +160,7 @@ export function BoardFields({
           onClick={() => setPicking(true)}
           className="flex h-12 items-center justify-center gap-2 rounded-tile text-[14px] font-semibold text-ink-muted shadow-[inset_0_0_0_2px_var(--color-line)] hover:bg-panel-field hover:text-ink"
         >
-          <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
+          <PixelIcon name="plus" scale={1} />
           Add a field
         </button>
       )}
@@ -214,7 +201,7 @@ function FieldRow({
 }) {
   const rename = (name: string) => save(() => renameFieldAction(field.id, name), { show: () => show({ name }) });
   const { draft, setDraft, commit } = useDraft(field.name, rename, trimmed);
-  const Icon = TYPE_ICONS[field.type];
+  const icon = TYPE_ICONS[field.type];
   const pills = useRef<HTMLDivElement>(null);
 
   function moveOption({ id }: FieldOption, before: string | null) {
@@ -231,13 +218,13 @@ function FieldRow({
       <div className="flex items-center gap-[6px]">
         <div className="flex flex-col max-md:flex-row pointer-coarse:flex-row md:pointer-fine:-my-[6px]">
           <ReorderButton disabled={first} label={`Move ${field.name} up`} onClick={onUp}>
-            <ChevronUp size={14} strokeWidth={3} aria-hidden="true" />
+            <PixelIcon name="chevron-up" scale={1} />
           </ReorderButton>
           <ReorderButton disabled={last} label={`Move ${field.name} down`} onClick={onDown}>
-            <ChevronDown size={14} strokeWidth={3} aria-hidden="true" />
+            <PixelIcon name="chevron-down" scale={1} />
           </ReorderButton>
         </div>
-        <Icon size={16} aria-hidden="true" className="flex-none text-ink-muted" />
+        <PixelIcon name={icon} scale={1} className="flex-none" />
         <input
           aria-label="Field name"
           autoFocus={flash}
@@ -251,7 +238,7 @@ function FieldRow({
         />
         <span className={`flex-none ${FIELD.hint}`}>{FIELD_TYPE_LABELS[field.type]}</span>
         <button type="button" aria-label={`Remove ${field.name}`} onClick={onRemove} className={FIELD.iconButton}>
-          <Trash2 size={16} aria-hidden="true" />
+          <PixelIcon name="trash" scale={1} />
         </button>
       </div>
       {field.type === "choice" && (

@@ -1,6 +1,5 @@
 "use client";
 
-import { Plus } from "lucide-react";
 import { type ClipboardEvent, type ReactNode, useOptimistic, useRef, useState, useTransition } from "react";
 import { CardTile } from "@/components/card-tile";
 import { answered } from "@/lib/answered";
@@ -11,6 +10,7 @@ import type { CardTemplate } from "@/server/templates";
 import { quickAddCardAction } from "./actions";
 import { type BoardTemplates, TemplatePick } from "./template-pick";
 import { addFromTemplateAction } from "./travel-actions";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 /** A card still being added: its title, and "Adding…" where the meta line goes. */
 const ADDING_FACE: CardFace = { muted: false, meta: null };
@@ -203,7 +203,7 @@ export function ColumnCards({
           onClick={() => onOpenChange(true)}
           className="flex h-12 items-center gap-2 rounded-tile px-[14px] text-left text-[14px] font-semibold text-ink-muted shadow-[inset_0_0_0_2px_var(--color-line)] hover:bg-surface/60 hover:text-ink"
         >
-          <Plus size={16} aria-hidden="true" />
+          <PixelIcon name="plus" scale={1} />
           Add a card
         </button>
       )}

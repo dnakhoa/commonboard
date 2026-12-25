@@ -1,7 +1,6 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
-import { Archive, ArrowRight, CalendarDays, Check, Tag, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { MENU_ITEM, MENU_POPUP } from "@/components/ui/styles";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
@@ -9,6 +8,7 @@ import { COLUMN_TYPES } from "@/lib/boards/column-types";
 import { dueChoices, shortDay } from "@/lib/calendar/calendar";
 import type { Column, Label } from "@/server/boards";
 import type { Card } from "@/server/cards";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 const BUTTON =
   "flex h-10 items-center gap-2 rounded-[10px] px-3 text-[13px] font-semibold text-ink outline-none hover:bg-soft focus-visible:shadow-[0_0_0_3px_var(--color-accent-ring)] data-[popup-open]:bg-soft max-md:h-[52px] max-md:flex-1 max-md:flex-col max-md:justify-center max-md:gap-1 max-md:px-1 max-md:text-[11px]";
@@ -59,10 +59,10 @@ export function SelectionBar({
           aria-label="Stop selecting"
           className="flex size-10 flex-none items-center justify-center rounded-[10px] text-ink-muted hover:bg-soft hover:text-ink max-md:size-11 md:order-last"
         >
-          <X size={16} strokeWidth={2.2} aria-hidden="true" />
+          <PixelIcon name="x" scale={1} />
         </button>
         <span aria-hidden="true" className="h-0 basis-full md:hidden" />
-        <BarMenu icon={<ArrowRight size={16} aria-hidden="true" />} label="Move">
+        <BarMenu icon={<PixelIcon name="arrow-right" scale={1} />} label="Move">
           {columns.map((column) => (
             <Menu.Item key={column.id} className={ITEM} onClick={() => onMove(column.id)}>
               <span
@@ -75,7 +75,7 @@ export function SelectionBar({
           ))}
         </BarMenu>
         {labels.length > 0 && (
-          <BarMenu icon={<Tag size={16} aria-hidden="true" />} label="Label">
+          <BarMenu icon={<PixelIcon name="tag" scale={1} />} label="Label">
             {labels.map((label) => {
               const all = cards.every((card) => card.labelIds.includes(label.id));
               return (
@@ -89,14 +89,14 @@ export function SelectionBar({
                   <span aria-hidden="true" className={`size-2 flex-none rounded-full ${BOARD_COLOUR_CLASSES[label.colour].mark}`} />
                   <span className="min-w-0 flex-1 truncate">{label.name}</span>
                   <Menu.CheckboxItemIndicator>
-                    <Check size={14} strokeWidth={2.6} aria-hidden="true" />
+                    <PixelIcon name="check" scale={1} />
                   </Menu.CheckboxItemIndicator>
                 </Menu.CheckboxItem>
               );
             })}
           </BarMenu>
         )}
-        <BarMenu icon={<CalendarDays size={16} aria-hidden="true" />} label="Due">
+        <BarMenu icon={<PixelIcon name="calendar" scale={1} />} label="Due">
           {dueChoices(today).map(({ label, day }) => (
             <Menu.Item key={label} className={`${ITEM} justify-between`} onClick={() => onDue(day)}>
               <span>{label}</span>
@@ -105,7 +105,7 @@ export function SelectionBar({
           ))}
         </BarMenu>
         <button type="button" onClick={onArchive} className={BUTTON}>
-          <Archive size={16} aria-hidden="true" />
+          <PixelIcon name="archive" scale={1} />
           Archive
         </button>
       </div>

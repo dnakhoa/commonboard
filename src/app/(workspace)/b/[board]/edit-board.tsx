@@ -1,6 +1,5 @@
 "use client";
 
-import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
 import { startTransition, useOptimistic, useRef, useState } from "react";
 import { toast } from "sonner";
 import { BoardMark } from "@/components/board-mark";
@@ -31,6 +30,7 @@ import {
 import { ArchiveBoard, ArchivedCards, BoardLabels, LimitField, ReorderButton, type Save } from "./edit-board-parts";
 import { BoardFields } from "./edit-fields";
 import { CardTemplates, useTemplateForms } from "./edit-templates";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 /**
  * Edit board: its name, its icon, its colour, its labels, its fields, its columns (add, rename,
@@ -233,7 +233,7 @@ export function EditBoard({
           onClick={addColumn}
           className="flex h-12 items-center justify-center gap-2 rounded-tile text-[14px] font-semibold text-ink-muted shadow-[inset_0_0_0_2px_var(--color-line)] hover:bg-panel-field hover:text-ink"
         >
-          <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
+          <PixelIcon name="plus" scale={1} />
           Add a column
         </button>
       </div>
@@ -379,10 +379,10 @@ function ColumnRow({
       <div className="flex items-center gap-[6px] max-md:flex-wrap">
         <div className="flex flex-col max-md:flex-row pointer-coarse:flex-row md:pointer-fine:-my-[6px]">
           <ReorderButton disabled={first} label={`Move ${column.name} left`} onClick={onUp}>
-            <ChevronUp size={14} strokeWidth={3} aria-hidden="true" />
+            <PixelIcon name="chevron-up" scale={1} />
           </ReorderButton>
           <ReorderButton disabled={last} label={`Move ${column.name} right`} onClick={onDown}>
-            <ChevronDown size={14} strokeWidth={3} aria-hidden="true" />
+            <PixelIcon name="chevron-down" scale={1} />
           </ReorderButton>
         </div>
         <span aria-hidden="true" className="size-[10px] flex-none rounded-full" style={{ background: COLUMN_TYPES[column.type].accent }} />
@@ -425,7 +425,7 @@ function ColumnRow({
           </RowSelect>
         </div>
         <button type="button" aria-label={`Remove ${column.name}`} onClick={onRemove} className={FIELD.iconButton}>
-          <Trash2 size={16} aria-hidden="true" />
+          <PixelIcon name="trash" scale={1} />
         </button>
       </div>
       <span className={`${FIELD.hint} md:pointer-fine:pl-[59px]`}>{COLUMN_TYPE_HELP[column.type]}</span>

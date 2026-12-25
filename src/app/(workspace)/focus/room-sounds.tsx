@@ -1,6 +1,5 @@
 "use client";
 
-import { Volume2 } from "lucide-react";
 import { useSoundChoice } from "@/components/focus/use-garden-sounds";
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import type { SoundName } from "@/lib/focus/garden-sounds";
@@ -22,7 +21,7 @@ export function RoomSounds() {
     <div role="group" aria-label="Sounds" className="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
       {SOUNDS.some(([name]) => isHeard(name)) && (
         <label className="arrive-soft flex h-11 items-center gap-2 text-on-sky-soft">
-          <Volume2 size={18} aria-hidden="true" />
+          <PixelIcon name="volume" scale={1} />
           <span className="sr-only">Volume</span>
           <input
             type="range"

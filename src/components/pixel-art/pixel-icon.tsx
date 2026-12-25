@@ -77,9 +77,98 @@ export const PIXEL_ICONS = {
   "bamboo-small": [16, 16],
   "cairn-small": [16, 16],
   "pine-small": [16, 16],
+  x: [16, 16],
+  "x-light": [16, 16],
+  "check-light": [16, 16],
+  check: [16, 16],
+  minus: [16, 16],
+  "chevron-down": [16, 16],
+  "chevron-up": [16, 16],
+  "chevron-left": [16, 16],
+  "chevron-right": [16, 16],
+  "arrow-up": [16, 16],
+  "arrow-down": [16, 16],
+  "arrow-left": [16, 16],
+  "arrow-right": [16, 16],
+  play: [16, 16],
+  pause: [16, 16],
+  stop: [16, 16],
+  sun: [16, 16],
+  moon: [16, 16],
+  timer: [16, 16],
+  file: [16, 16],
+  "file-up": [16, 16],
+  "file-down": [16, 16],
+  copy: [16, 16],
+  upload: [16, 16],
+  printer: [16, 16],
+  trash: [16, 16],
+  archive: [16, 16],
+  "external-link": [16, 16],
+  link: [16, 16],
+  eye: [16, 16],
+  repeat: [16, 16],
+  settings: [16, 16],
+  filter: [16, 16],
+  "list-checks": [16, 16],
+  template: [16, 16],
+  "circle-dot": [16, 16],
+  hash: [16, 16],
+  type: [16, 16],
+  bold: [16, 16],
+  italic: [16, 16],
+  person: [16, 16],
+  people: [16, 16],
+  tag: [16, 16],
+  bookmark: [16, 16],
+  pencil: [16, 16],
+  "calendar-x": [16, 16],
+  maximize: [16, 16],
+  volume: [16, 16],
+  "volume-x": [16, 16],
+  enter: [16, 16],
+  clipboard: [16, 16],
 } as const satisfies Record<string, readonly [number, number]>;
 
 export type PixelIconName = keyof typeof PIXEL_ICONS;
+
+/** Solid-ink glyph icons turn their ink light where the surface turns dark: the dark theme
+ * everywhere, and the dusk and night sky (see .glyph-ink in globals.css). Filled sprites read
+ * on dark as they are; these invert instead. */
+const SOLID_INK = new Set<PixelIconName>([  "arrow-down",
+  "arrow-left",
+  "arrow-right",
+  "arrow-up",
+  "bold",
+  "check",
+  "checkbox-checked",
+  "checkbox",
+  "chevron-down",
+  "chevron-left",
+  "chevron-right",
+  "chevron-up",
+  "circle-dot",
+  "dots",
+  "drag-handle",
+  "enter",
+  "external-link",
+  "filter",
+  "hash",
+  "italic",
+  "link",
+  "maximize",
+  "minus",
+  "pause",
+  "play",
+  "plus",
+  "repeat",
+  "stop",
+  "type",
+  "upload",
+  "volume-x",
+  "volume",
+  "x",
+]);
 
 /**
  * A pixel icon at `scale` screen pixels per art pixel: a whole number, so no edge blurs. Inside
@@ -92,11 +181,14 @@ export function PixelIcon({
   scale,
   label = "",
   className,
+  sky = false,
 }: {
   name: PixelIconName;
   scale: 1 | 2 | 3 | 4;
   label?: string;
   className?: string;
+  /** On the sky, which turns dark at dusk and night: the ink turns light with it. */
+  sky?: boolean;
 }) {
   const [width, height] = PIXEL_ICONS[name];
   return (
@@ -107,7 +199,7 @@ export function PixelIcon({
       alt={label}
       unoptimized
       draggable={false}
-      className={`block flex-none [image-rendering:pixelated] ${className ?? ""}`}
+      className={`block flex-none [image-rendering:pixelated] ${SOLID_INK.has(name) ? "glyph-ink" : ""}${sky ? " glyph-sky" : ""} ${className ?? ""}`}
     />
   );
 }
