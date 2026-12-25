@@ -1,4 +1,3 @@
-import { Plus } from "lucide-react";
 import Link from "next/link";
 import { BoardCloth } from "@/components/board-cloth";
 import { BoardMark } from "@/components/board-mark";
@@ -8,6 +7,7 @@ import { type NextDue, railGroups } from "@/lib/home/rail";
 import type { BoardSummary } from "@/server/boards";
 import type { WorkCard } from "@/server/work";
 import { NextDueChip, ProgressBar, progressOf } from "../board-tiles";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 const settle = (n: number, from = 0) => `${(from + n * 0.05).toFixed(2)}s`;
 
@@ -29,7 +29,7 @@ export function BoardCloths({ boards, work, today }: { boards: BoardSummary[]; w
           href="/boards/new"
           className="flex h-full min-h-16 items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-field-line p-4 text-[14px] font-semibold text-ink-muted transition-colors duration-150 hover:border-accent hover:text-ink motion-reduce:transition-none md:min-h-[196px] md:flex-col"
         >
-          <Plus size={20} strokeWidth={2.2} aria-hidden="true" />
+          <PixelIcon name="plus" scale={1} />
           New board
         </Link>
       </li>

@@ -2,7 +2,6 @@
 
 import "./travel.css";
 import { Dialog } from "@base-ui/react/dialog";
-import { Eye } from "lucide-react";
 import Link from "next/link";
 import { type CSSProperties, useEffect, useState } from "react";
 import { BoardMark } from "@/components/board-mark";
@@ -191,7 +190,7 @@ function Preview({ board, preview }: { board: MoveTargetBoard; preview: MovePrev
         </p>
       </div>
       <p className="m-0 flex gap-[10px] rounded-[14px] bg-accent-soft px-3 py-[10px] text-accent-ink">
-        <Eye size={18} aria-hidden="true" className="mt-px flex-none" />
+        <PixelIcon name="eye" scale={1} className="mt-px flex-none" />
         <span>
           {gaining.length > 0
             ? `Everyone on ${board.name} can read its comments and history: you, ${andNames(gaining.map((one) => one.name))}.`

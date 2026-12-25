@@ -89,6 +89,23 @@ whole number of pixels per art pixel: 2 inside the window, 3 on the sky.
 | `icons/plus-light.svg` | 16×16 | A cream plus, for the accent button |
 | `icons/boards.svg` | 16×16 | Four panes: Boards |
 | `icons/dots.svg` | 16×16 | Three dots: a menu |
+| `icons/x.svg`, `icons/check.svg`, `icons/minus.svg` | 16×16 | Close, confirm, remove |
+| `icons/chevron-*.svg`, `icons/arrow-*.svg` | 16×16 | Section and direction arrows |
+| `icons/play.svg`, `icons/pause.svg`, `icons/stop.svg` | 16×16 | The focus timer |
+| `icons/sun.svg`, `icons/moon.svg`, `icons/timer.svg` | 16×16 | Morning, evening, a duration |
+| `icons/file*.svg`, `icons/copy.svg`, `icons/upload.svg`, `icons/printer.svg` | 16×16 | Files and attachments |
+| `icons/trash.svg`, `icons/archive.svg` | 16×16 | Deleting, archiving |
+| `icons/external-link.svg`, `icons/link.svg`, `icons/eye.svg` | 16×16 | Links and viewing |
+| `icons/repeat.svg`, `icons/settings.svg`, `icons/filter.svg` | 16×16 | Repeating, settings, filtering |
+| `icons/list-checks.svg`, `icons/template.svg` | 16×16 | Checklists, card templates |
+| `icons/circle-dot.svg`, `icons/hash.svg`, `icons/type.svg` | 16×16 | Choice, number and text fields |
+| `icons/bold.svg`, `icons/italic.svg` | 16×16 | Note formatting |
+| `icons/person.svg`, `icons/people.svg` | 16×16 | Assigning, sharing |
+| `icons/tag.svg`, `icons/bookmark.svg`, `icons/pencil.svg` | 16×16 | Labels, saved for later, editing |
+| `icons/calendar-x.svg`, `icons/maximize.svg` | 16×16 | Clearing a date, expanding the focus room |
+| `icons/volume.svg`, `icons/volume-x.svg` | 16×16 | Sound on and off |
+| `icons/enter.svg`, `icons/clipboard.svg` | 16×16 | The enter key, copying a list |
+| `icons/x-light.svg`, `icons/check-light.svg`, `icons/plus-light.svg` | 16×16 | Cream glyphs for statically dark surfaces (accent buttons, the night card) |
 | `icons/bamboo-small.svg`, `pine-small.svg`, `cairn-small.svg` | 16×16 | Thursday, Saturday and Sunday on Look back's path |
 | `icons/spout-up/-mid/-down.svg` | 40×28 | The bamboo spout that tips on Close the day |
 
@@ -109,6 +126,9 @@ drawn later will match.
 
 Filled sprites read on a dark background as they are: their ink outline sinks into it. The ensō
 is all ink, so it has a twin, `enso-dark.svg`, with light ink; a sprite opts in with `darkInk`.
+Solid-ink glyph icons (PixelIcon's `SOLID_INK` set) instead carry a `glyph-ink` class that
+inverts their ink where the surface turns dark: the dark theme everywhere, and the dusk and night
+sky via the `sky` prop (see `globals.css`).
 
 A sprite's `layers` put chosen pixels in a named `<g>` so CSS can move that part alone: the tea's
 steam is `g.steam`. Pixel art keeps its edges only when it moves in whole pixels: animate with

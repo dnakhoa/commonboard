@@ -1,8 +1,8 @@
 "use client";
 
-import { Check, X } from "lucide-react";
 import { useState, useTransition } from "react";
 import { Face } from "@/components/face";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { answered } from "@/lib/answered";
 import type { AskingApp } from "@/server/agents";
 import { answerAppAction, someoneElseAction } from "./actions";
@@ -97,14 +97,14 @@ export function ConsentForm({ app, person }: { app: AskingApp; person: { id: str
 }
 
 function List({ heading, lines, yes = false }: { heading: string; lines: string[]; yes?: boolean }) {
-  const Mark = yes ? Check : X;
+  const mark = yes ? "check" : "x";
   return (
     <div className="flex flex-col gap-2">
       <h2 className="m-0 text-[13px] font-medium text-ink-muted">{heading}</h2>
       <ul className="flex flex-col gap-[6px]">
         {lines.map((line) => (
           <li key={line} className="flex items-start gap-2 text-[14px] leading-5">
-            <Mark size={16} strokeWidth={2.4} aria-hidden="true" className={`mt-[2px] flex-none ${yes ? "text-done" : "text-ink-muted"}`} />
+            <PixelIcon name={mark} scale={1} className="mt-[2px] flex-none" sky />
             <span>{line}</span>
           </li>
         ))}

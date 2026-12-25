@@ -1,6 +1,5 @@
 "use client";
 
-import { Moon, Plus, X } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { createContext, startTransition, use, useOptimistic, useState, useSyncExternalStore } from "react";
@@ -235,11 +234,11 @@ function MyDayCard({
       <div className="absolute top-[10px] right-[10px] flex pointer-coarse:top-1 pointer-coarse:right-1">
         {!done && (
           <button type="button" onClick={onEvening} aria-label={`Move “${card.title}” to This evening`} className={corner}>
-            <Moon size={13} strokeWidth={2.4} aria-hidden="true" />
+            <PixelIcon name="moon" scale={1} />
           </button>
         )}
         <button type="button" onClick={onRemove} aria-label={`Take “${card.title}” off My Day`} className={corner}>
-          <X size={14} strokeWidth={2.4} aria-hidden="true" />
+          <PixelIcon name="x" scale={1} />
         </button>
       </div>
     </article>
@@ -260,7 +259,7 @@ function Slot({ wide = false, children }: { wide?: boolean; children: React.Reac
       className={`flex min-h-[150px] flex-col items-start justify-end gap-1 rounded-2xl border border-dashed border-field-line p-4 text-[13px] leading-[18px] text-ink-muted md:min-h-[172px] ${wide ? "relative flex-1 overflow-hidden md:col-span-3" : "max-md:hidden"}`}
     >
       <span aria-hidden="true" className="mb-auto flex size-[34px] items-center justify-center rounded-full bg-surface/80 text-ink-soft">
-        <Plus size={16} strokeWidth={2.4} />
+        <PixelIcon name="plus" scale={1} />
       </span>
       {children}
     </div>
@@ -366,14 +365,14 @@ export function EveningSection({
       )}
       {cards.length === 0 ? (
         <EveningSlot>
-          Nothing for tonight yet. Press <Moon size={13} strokeWidth={2.4} aria-hidden="true" className="inline" /> on a My Day card.
+          Nothing for tonight yet. Press <PixelIcon name="moon" scale={1} className="inline" /> on a My Day card.
         </EveningSlot>
       ) : (
         !full && <EveningSlot>Room for one small thing</EveningSlot>
       )}
       {big && full && (
         <p className="m-0 mt-[10px] flex items-center gap-2 text-[13px] font-medium text-night-card-note md:mt-[14px]">
-          <Moon size={14} strokeWidth={2.2} aria-hidden="true" className="flex-none" />
+          <PixelIcon name="moon" scale={1} className="flex-none" />
           {FULL.evening}
         </p>
       )}
@@ -443,7 +442,7 @@ function EveningItem({
           </button>
         )}
         <button type="button" onClick={onRemove} aria-label={`Take “${card.title}” off This evening`} className={corner}>
-          <X size={14} strokeWidth={2.4} aria-hidden="true" />
+          <PixelIcon name="x-light" scale={1} />
         </button>
       </div>
     </div>
@@ -508,7 +507,7 @@ export function FromTodaySection({ work }: { work: WorkCard[] }) {
                     aria-label={`Move “${card.title}” to This evening`}
                     className="flex size-11 flex-none items-center justify-center rounded-full text-ink-muted hover:bg-soft hover:text-ink md:pointer-fine:size-8"
                   >
-                    <Moon size={14} strokeWidth={2.2} aria-hidden="true" />
+                    <PixelIcon name="moon" scale={1} />
                   </button>
                 )}
               </li>

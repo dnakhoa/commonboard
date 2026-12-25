@@ -1,11 +1,11 @@
 "use client";
 
-import { Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { BoardMark } from "@/components/board-mark";
 import { longDay } from "@/lib/calendar/calendar";
 import type { AddTarget } from "@/server/work";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 const BUTTON = {
   week: "h-8 gap-[6px] rounded-lg px-2 text-[13px]",
@@ -54,7 +54,7 @@ export function AddOnDay({
         aria-label={place === "phone" ? undefined : `Add a card due ${longDay(day)}`}
         className={`flex items-center text-left font-normal text-ink-muted transition-opacity duration-150 hover:bg-ghost-hover hover:text-ink focus-visible:opacity-100 motion-reduce:transition-none ${BUTTON[place]}`}
       >
-        <Plus size={place === "phone" ? 16 : 14} aria-hidden="true" />
+        <PixelIcon name="plus" scale={1} />
         {label}
       </button>
     );

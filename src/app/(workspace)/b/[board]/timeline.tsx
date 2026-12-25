@@ -1,7 +1,6 @@
 "use client";
 
 import "./timeline.css";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { type PointerEvent as ReactPointerEvent, useId, useRef, useState } from "react";
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { COLUMN_TYPES } from "@/lib/boards/column-types";
@@ -74,13 +73,13 @@ export function Timeline({
           {shortDay(start).slice(4)} – {shortDay(last).slice(4)} {last.slice(0, 4)}
         </span>
         <button type="button" aria-label="Earlier" onClick={() => onFrom(addDays(start, -7))} className={NAV_BUTTON}>
-          <ChevronLeft size={16} strokeWidth={2.2} aria-hidden="true" />
+          <PixelIcon name="chevron-left" scale={1} />
         </button>
         <button type="button" onClick={() => onFrom(null)} className={`${NAV_BUTTON} w-auto px-3 md:w-auto`}>
           Today
         </button>
         <button type="button" aria-label="Later" onClick={() => onFrom(addDays(start, 7))} className={NAV_BUTTON}>
-          <ChevronRight size={16} strokeWidth={2.2} aria-hidden="true" />
+          <PixelIcon name="chevron-right" scale={1} />
         </button>
       </div>
 

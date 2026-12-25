@@ -2,7 +2,6 @@
 
 // Edit board's card templates: what a kind of card starts with on this board.
 
-import { Check, ChevronDown, LayoutTemplate, Plus, Trash2, X } from "lucide-react";
 import { type KeyboardEvent, type RefObject, useEffect, useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { FIELD } from "@/components/drawer";
@@ -18,6 +17,7 @@ import type { CardTemplate, NewCardTemplate } from "@/server/templates";
 import { FieldGrid } from "./card-fields";
 import type { Save } from "./edit-board-parts";
 import { removeTemplateAction, saveTemplateAction } from "./travel-actions";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 /** The most items a checklist takes (the database refuses more). */
 const MOST_ITEMS = 50;
@@ -154,12 +154,12 @@ export function CardTemplates({
             onClick={() => forms.open(template.id)}
             className="flex min-h-[52px] items-center gap-[10px] rounded-xl bg-panel-field px-3 py-2 text-left hover:bg-ghost-hover"
           >
-            <LayoutTemplate size={16} aria-hidden="true" className="flex-none text-ink-muted" />
+            <PixelIcon name="template" scale={1} className="flex-none" />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[14px] leading-5 font-semibold">{template.name}</span>
               <span className="block truncate text-[12px] leading-4 text-ink-muted">{templateLine(template, makeup)}</span>
             </span>
-            <ChevronDown size={15} strokeWidth={2.2} aria-hidden="true" className="flex-none text-ink-muted" />
+            <PixelIcon name="chevron-down" scale={1} className="flex-none" />
           </button>
         ),
       )}
@@ -174,7 +174,7 @@ export function CardTemplates({
           onClick={() => forms.open("new")}
           className="flex h-12 items-center justify-center gap-2 rounded-tile text-[14px] font-semibold text-ink-muted shadow-[inset_0_0_0_2px_var(--color-line)] hover:bg-surface/60 hover:text-ink"
         >
-          <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
+          <PixelIcon name="plus" scale={1} />
           Add a card template
         </button>
       )}
@@ -327,7 +327,7 @@ function TemplateForm({
                   onClick={() => setLabelIds(on ? labelIds.filter((other) => other !== label.id) : [...labelIds, label.id])}
                   className={`inline-flex h-11 max-w-full items-center gap-[6px] rounded-full px-3 text-[13px] font-medium md:h-9 ${on ? `${fill} ${ink}` : "text-ink-soft shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-ghost-hover"}`}
                 >
-                  {on && <Check size={13} strokeWidth={2.6} aria-hidden="true" />}
+                  {on && <PixelIcon name="check" scale={1} />}
                   <span className="truncate">{label.name}</span>
                 </button>
               );
@@ -368,7 +368,7 @@ function TemplateForm({
         </button>
         {onRemove && (
           <button type="button" disabled={pending} onClick={onRemove} className={`${FIELD.ghost} ml-auto md:h-11`}>
-            <Trash2 size={15} aria-hidden="true" />
+            <PixelIcon name="trash" scale={1} />
             Remove
           </button>
         )}
@@ -429,13 +429,13 @@ function Steps({ steps, onChange }: { steps: Step[]; onChange: (steps: Step[]) =
             className={`${FIELD.input} h-11 flex-1 lg:h-10`}
           />
           <button type="button" aria-label={`Remove item ${index + 1}`} onClick={() => drop(index)} className={FIELD.iconButton}>
-            <X size={14} strokeWidth={2.2} aria-hidden="true" />
+            <PixelIcon name="x" scale={1} />
           </button>
         </div>
       ))}
       {steps.length < MOST_ITEMS && (
         <button type="button" onClick={() => addAfter(steps.length - 1)} className={`${FIELD.ghost} -ml-[10px] self-start`}>
-          <Plus size={14} strokeWidth={2.2} aria-hidden="true" />
+          <PixelIcon name="plus" scale={1} />
           Add an item
         </button>
       )}

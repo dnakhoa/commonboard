@@ -1,4 +1,3 @@
-import { Plus } from "lucide-react";
 import Link from "next/link";
 import { BoardMark } from "@/components/board-mark";
 import { boardPath } from "@/lib/boards/board-link";
@@ -9,6 +8,7 @@ import { calendarHref, mondayOf } from "@/lib/calendar/calendar";
 import { type NextDue, nextDueLabel, quietNote, railGroups, showsGroupLabels, weekStrip } from "@/lib/home/rail";
 import type { BoardSummary } from "@/server/boards";
 import type { WorkCard } from "@/server/work";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 /** When the nth row of the rail settles in, and its bar grows, as the page first shows. */
 const rowDelay = (n: number) => `${(0.22 + n * 0.04).toFixed(2)}s`;
@@ -142,7 +142,7 @@ function NewBoard() {
       className="flex items-center gap-3 rounded-xl p-[10px] text-[14px] font-semibold text-ink-muted hover:bg-ghost-hover hover:text-ink"
     >
       <span aria-hidden="true" className="flex size-11 flex-none items-center justify-center rounded-[14px] border-2 border-dashed border-field-line">
-        <Plus size={18} strokeWidth={2.2} />
+        <PixelIcon name="plus" scale={1} />
       </span>
       New board
     </Link>

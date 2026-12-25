@@ -1,7 +1,6 @@
 "use client";
 
 import "./card-people.css";
-import { ChevronDown } from "lucide-react";
 import { startTransition, useEffect, useOptimistic, useState } from "react";
 import { toast } from "sonner";
 import { FIELD } from "@/components/drawer";
@@ -270,7 +269,7 @@ function ResolvedLine({
             {!isOpen && replies > 0 && ` · ${replies === 1 ? "1 reply" : `${replies} replies`}`}
           </span>
         </span>
-        <ChevronDown size={15} aria-hidden="true" className={`flex-none text-ink-muted transition-transform ${isOpen ? "rotate-180" : ""}`} />
+        <PixelIcon name="chevron-down" scale={1} className={`flex-none text-ink-muted transition-transform ${isOpen ? "rotate-180" : ""}`} />
       </button>
       {isOpen && onReopen && (
         <button type="button" onClick={onReopen} className={`${LINK} flex-none px-2`}>

@@ -1,7 +1,6 @@
 "use client";
 
 import "./card-panel.css";
-import { Plus, X } from "lucide-react";
 import { type ClipboardEvent, useState } from "react";
 import { toast } from "sonner";
 import { FIELD } from "@/components/drawer";
@@ -141,7 +140,7 @@ export function CardChecklist({
                   onClick={() => remove(item)}
                   className={`${FIELD.iconButton} opacity-0 group-hover/item:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100`}
                 >
-                  <X size={14} aria-hidden="true" />
+                  <PixelIcon name="x" scale={1} />
                 </button>
               </li>
             ))}
@@ -189,7 +188,7 @@ export function CardChecklist({
         />
       ) : (
         <button type="button" onClick={() => setAdding(true)} className={`${FIELD.ghost} self-start -ml-[10px] font-semibold`}>
-          <Plus size={16} aria-hidden="true" />
+          <PixelIcon name="plus" scale={1} />
           Add an item
         </button>
       )}

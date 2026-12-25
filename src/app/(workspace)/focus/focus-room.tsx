@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowLeft, Check, Pause, Play, Square } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { startTransition, useEffect, useEffectEvent } from "react";
@@ -21,6 +20,7 @@ import { RoomSounds } from "./room-sounds";
 import { RoomSpout } from "./room-spout";
 import { RoomSteps } from "./room-steps";
 import "./focus-room.css";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 export type Offered = Required<FocusCard> & { icon: string | null; colour: BoardColour };
 
@@ -110,7 +110,7 @@ export function FocusRoom({
           aria-label="Leave the focus room"
           className="flex size-11 flex-none items-center justify-center rounded-full text-on-sky hover:bg-sky-row-hover"
         >
-          <ArrowLeft size={22} strokeWidth={2} aria-hidden="true" />
+          <PixelIcon name="arrow-left" scale={1} sky />
         </button>
         <RoomSounds />
       </header>
@@ -169,18 +169,18 @@ export function FocusRoom({
                 </>
               ) : (
                 <button type="button" className={MAIN} onClick={isRunning ? pause : resume}>
-                  {isRunning ? <Pause size={18} fill="currentColor" aria-hidden="true" /> : <Play size={18} fill="currentColor" aria-hidden="true" />}
+                  {isRunning ? <PixelIcon name="pause" scale={1} sky /> : <PixelIcon name="play" scale={1} sky />}
                   {isRunning ? "Pause" : "Resume"}
                 </button>
               )}
               {timer.card && timer.kind === "focus" && (
                 <button type="button" className={PLAIN} onClick={() => finishCard(timer.card!)}>
-                  <Check size={18} strokeWidth={2.4} aria-hidden="true" />
+                  <PixelIcon name="check" scale={1} sky />
                   Card done
                 </button>
               )}
               <button type="button" className={PLAIN} onClick={stop}>
-                {!timer.finished && <Square size={15} fill="currentColor" aria-hidden="true" />}
+                {!timer.finished && <PixelIcon name="stop" scale={1} sky />}
                 {timer.finished ? "Something else" : "Stop"}
               </button>
             </div>
@@ -217,12 +217,8 @@ function Choosing({
               >
                 <BoardIcon icon={icon} colour={colour} />
                 <span className="line-clamp-2 min-w-0 flex-1">{card.title}</span>
-                <Play
-                  size={14}
-                  fill="currentColor"
-                  aria-hidden="true"
-                  className="flex-none opacity-0 transition-opacity group-hover/offer:opacity-100 group-focus-visible/offer:opacity-100"
-                />
+                <PixelIcon name="play" scale={1}
+                  className="flex-none opacity-0 transition-opacity group-hover/offer:opacity-100 group-focus-visible/offer:opacity-100" sky />
               </button>
             </li>
           ))}

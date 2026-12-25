@@ -4,7 +4,6 @@
 // label or a field's choice is edited in), its archived cards, and archiving the board itself.
 
 import { Popover } from "@base-ui/react/popover";
-import { Archive, ArrowLeft, ArrowRight, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { startTransition, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -29,6 +28,7 @@ import {
   restoreBoardAction,
   updateLabelAction,
 } from "./board-edit-actions";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 /**
  * Makes a change to the board. `show` puts it on the page before it is saved (it goes back if the
@@ -202,7 +202,7 @@ export function AddPill({ what, onAdd }: { what: string; onAdd: (name: string) =
       onClick={() => setAdding(true)}
       className="inline-flex h-11 items-center gap-[6px] rounded-full border border-dashed border-field-line px-3 text-[13px] font-medium text-ink-muted hover:bg-ghost-hover hover:text-ink md:h-9"
     >
-      <Plus size={14} strokeWidth={2.4} aria-hidden="true" />
+      <PixelIcon name="plus" scale={1} />
       Add a {what}
     </button>
   );
@@ -303,12 +303,12 @@ export function PillEditor({
             {move && (move.earlier || move.later) && (
               <div role="group" aria-label="Its place" className="grid grid-cols-2 gap-2">
                 <MoveButton onClick={move.earlier}>
-                  <ArrowLeft size={14} strokeWidth={2.4} aria-hidden="true" />
+                  <PixelIcon name="arrow-left" scale={1} />
                   Earlier
                 </MoveButton>
                 <MoveButton onClick={move.later}>
                   Later
-                  <ArrowRight size={14} strokeWidth={2.4} aria-hidden="true" />
+                  <PixelIcon name="arrow-right" scale={1} />
                 </MoveButton>
               </div>
             )}
@@ -465,7 +465,7 @@ export function ArchiveBoard({ board }: { board: { id: string; name: string } })
         onClick={archive}
         className="inline-flex h-11 flex-none items-center gap-2 rounded-[10px] border border-line px-3 text-[13px] font-medium whitespace-nowrap text-ink-soft hover:bg-ghost-hover hover:text-ink md:pointer-fine:h-9"
       >
-        <Archive size={15} aria-hidden="true" />
+        <PixelIcon name="archive" scale={1} />
         Archive this board
       </button>
       <span className={FIELD.hint}>It leaves the sidebar. Boards keeps it, to bring back.</span>

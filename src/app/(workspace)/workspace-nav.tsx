@@ -123,7 +123,7 @@ export function WorkspaceNav({ boards, person, targets }: { boards: NavBoard[]; 
             aria-current={pathname === "/boards/new" ? "page" : undefined}
             className={`${ROW} font-normal`}
           >
-            <PixelIcon name="plus" scale={1} />
+            <PixelIcon name="plus" scale={1} sky />
             New board
           </Link>
         </div>
@@ -267,7 +267,7 @@ function AccountMenu({ person }: { person: Person }) {
         <span className="min-w-0 flex-1 truncate text-[13px] font-medium" title={person.email}>
           {person.name ?? person.email}
         </span>
-        <PixelIcon name="dots" scale={1} />
+        <PixelIcon name="dots" scale={1} sky />
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner side="top" align="start" sideOffset={8} className="z-50 outline-none">

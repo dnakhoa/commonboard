@@ -1,6 +1,5 @@
 "use client";
 
-import { Archive, Check, Copy, LayoutTemplate, Send } from "lucide-react";
 import { useId, useState, useTransition } from "react";
 import { FIELD } from "@/components/drawer";
 import { answered } from "@/lib/answered";
@@ -9,6 +8,7 @@ import { isEnter } from "@/lib/keys";
 import type { Card } from "@/server/cards";
 import { MoveBoardDialog, type MoveFrom } from "./move-board-dialog";
 import { templateFromCardAction } from "./travel-actions";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 /** The end of the open card: what can be done with the whole of it. */
 export function CardFoot({
@@ -36,11 +36,11 @@ export function CardFoot({
     <div className="flex flex-col gap-3 border-t border-line pt-4 print:hidden">
       <div className="-mx-[10px] flex flex-wrap gap-x-1">
         <button type="button" onClick={onDuplicate} className={button}>
-          <Copy size={16} aria-hidden="true" />
+          <PixelIcon name="copy" scale={1} />
           Duplicate
         </button>
         <button type="button" onClick={() => setMoving(true)} className={button}>
-          <Send size={16} aria-hidden="true" />
+          <PixelIcon name="paper-plane" scale={1} />
           Move to another board
         </button>
         {canManage && (
@@ -53,12 +53,12 @@ export function CardFoot({
             }}
             className={button}
           >
-            <LayoutTemplate size={16} aria-hidden="true" />
+            <PixelIcon name="template" scale={1} />
             Save as a card template
           </button>
         )}
         <button type="button" onClick={onArchive} className={button}>
-          <Archive size={16} aria-hidden="true" />
+          <PixelIcon name="archive" scale={1} />
           Archive card
         </button>
       </div>
@@ -76,7 +76,7 @@ export function CardFoot({
       <p role="status" className={kept ? "arrive-soft m-0 flex items-start gap-2 text-[13px] leading-5 font-medium" : "sr-only"}>
         {kept && (
           <>
-            <Check size={15} strokeWidth={2.4} aria-hidden="true" className="mt-[2px] flex-none" />
+            <PixelIcon name="check" scale={1} className="mt-[2px] flex-none" />
             Saved as “{kept}”. Find it under From a template when you add a card.
           </>
         )}

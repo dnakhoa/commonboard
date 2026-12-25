@@ -1,11 +1,11 @@
 "use client";
 
-import { Maximize2, Pause, Play, Square, Volume2, VolumeX } from "lucide-react";
 import Link from "next/link";
 import { clock, FOCUS_MINUTES, type Timer } from "@/lib/focus/timer";
 import { rememberPlace } from "./focus-place";
 import { useFocus } from "./focus-provider";
 import { useSoundChoice } from "./use-garden-sounds";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 function Ring({ size, fraction, stroke, track }: { size: number; fraction: number; stroke: string; track: string }) {
   const length = 100.5;
@@ -50,7 +50,7 @@ function HushButton() {
       onClick={() => setChoice((now) => ({ ...now, hushed: !now.hushed }))}
       className={ICON_BUTTON}
     >
-      {choice.hushed ? <VolumeX size={16} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}
+      {choice.hushed ? <PixelIcon name="volume-x" scale={1} sky /> : <PixelIcon name="volume" scale={1} sky />}
     </button>
   );
 }
@@ -108,7 +108,7 @@ export function FocusWidget() {
         <div className="-mr-1 flex self-start">
           <HushButton />
           <Link href="/focus" onClick={rememberPlace} aria-label="Open the focus room" title="Open the focus room" className={ICON_BUTTON}>
-            <Maximize2 size={15} aria-hidden="true" />
+            <PixelIcon name="maximize" scale={1} sky />
           </Link>
         </div>
       </div>
@@ -171,10 +171,10 @@ export function FocusPill() {
         aria-label={timer.endsAt ? "Pause" : "Resume"}
         className="flex size-11 flex-none items-center justify-center rounded-[10px]"
       >
-        {timer.endsAt ? <Pause size={20} fill="currentColor" aria-hidden="true" /> : <Play size={20} fill="currentColor" aria-hidden="true" />}
+        {timer.endsAt ? <PixelIcon name="pause" scale={1} sky /> : <PixelIcon name="play" scale={1} sky />}
       </button>
       <button type="button" onClick={stop} aria-label="Stop" className="flex size-11 flex-none items-center justify-center rounded-[10px]">
-        <Square size={18} fill="currentColor" aria-hidden="true" />
+        <PixelIcon name="stop" scale={1} sky />
       </button>
     </div>
   );

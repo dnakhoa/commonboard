@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
 import { Activity, useRef, useState } from "react";
 import { DropOverlay, useDropZone } from "@/components/drawer";
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
@@ -78,11 +77,8 @@ export function NewBoard() {
                   before anything is made.
                 </span>
               </span>
-              <ArrowRight
-                size={18}
-                aria-hidden="true"
-                className="flex-none text-ink-muted transition-transform duration-150 group-hover:translate-x-[3px] motion-reduce:transition-none"
-              />
+              <PixelIcon name="arrow-right" scale={1}
+                className="flex-none transition-transform duration-150 group-hover:translate-x-[3px] motion-reduce:transition-none" />
             </button>
             {reason && (
               <p id="sheet-reason" role="alert" className="text-[13px] leading-[18px] font-medium text-danger">

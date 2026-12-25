@@ -1,12 +1,12 @@
 "use client";
 
 import "./calendar.css";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ComponentProps, type ReactNode, startTransition, useOptimistic, useRef, useState, ViewTransition } from "react";
 import { toast } from "sonner";
 import { CardGlide } from "@/components/drag/card-glide";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { CardHand } from "@/components/drag/card-hand";
 import { answered } from "@/lib/answered";
 import {
@@ -359,7 +359,7 @@ function Turning({ id, className, children }: { id: string; className?: string; 
 
 /** An arrow to the week or month before or after. A card held over it turns the calendar too. */
 function TurnLink({ way, href, unit, className }: { way: Turn; href: string; unit: "week" | "month"; className: string }) {
-  const Arrow = way === "earlier" ? ChevronLeft : ChevronRight;
+  const arrow = way === "earlier" ? "chevron-left" : "chevron-right";
   return (
     <Link
       href={href}
@@ -368,7 +368,7 @@ function TurnLink({ way, href, unit, className }: { way: Turn; href: string; uni
       aria-label={`${way === "earlier" ? "Previous" : "Next"} ${unit}`}
       className={className}
     >
-      <Arrow strokeWidth={2.2} aria-hidden="true" />
+      <PixelIcon name={arrow} scale={1} />
     </Link>
   );
 }

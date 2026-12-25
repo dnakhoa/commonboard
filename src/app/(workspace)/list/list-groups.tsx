@@ -1,4 +1,3 @@
-import { ListChecks, Repeat } from "lucide-react";
 import Link from "next/link";
 import { BoardMark } from "@/components/board-mark";
 import { cardPath } from "@/lib/boards/board-link";
@@ -14,6 +13,7 @@ import {
 } from "@/lib/list/list";
 import type { WorkCard } from "@/server/work";
 import { BoardIcon } from "../workspace-nav";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 /** The table's columns: the card, then its board, column and due day. Wider on wide screens. */
 const GRID =
@@ -100,10 +100,10 @@ function WideRow({ card, today }: { card: WorkCard; today: string }) {
       <span className="flex min-w-0 items-center gap-2 font-medium whitespace-nowrap">
         {card.column.type === "done" && <DoneMark />}
         <span className={`min-w-0 truncate ${muted ? "text-ink-muted" : "text-ink"}`}>{card.title}</span>
-        {card.repeats && <Repeat size={13} strokeWidth={2.2} aria-hidden="true" className="flex-none text-ink-faint" />}
+        {card.repeats && <PixelIcon name="repeat" scale={1} className="flex-none" />}
         {checklist && (
           <span className="ml-auto flex flex-none items-center gap-1 pl-2 text-[12px] font-medium text-ink-faint tabular-nums">
-            <ListChecks size={13} strokeWidth={2.2} aria-hidden="true" />
+            <PixelIcon name="list-checks" scale={1} />
             {checklist}
           </span>
         )}
@@ -136,7 +136,7 @@ function PhoneRow({ card, today }: { card: WorkCard; today: string }) {
       >
         {card.title}
         {card.repeats && (
-          <Repeat size={13} strokeWidth={2.2} aria-hidden="true" className="ml-[6px] inline-block align-[-1px] text-ink-faint" />
+          <PixelIcon name="repeat" scale={1} className="ml-[6px] inline-block align-[-1px]" />
         )}
       </span>
       <span className="flex flex-wrap items-center gap-x-2 gap-y-[2px] text-[13px] leading-[18px] font-normal text-ink-muted">
@@ -150,7 +150,7 @@ function PhoneRow({ card, today }: { card: WorkCard; today: string }) {
         {due && <span className={`tabular-nums ${due.late ? "text-danger" : ""}`}>{due.text}</span>}
         {checklist && (
           <span className="inline-flex items-center gap-1 tabular-nums">
-            <ListChecks size={13} strokeWidth={2.2} aria-hidden="true" />
+            <PixelIcon name="list-checks" scale={1} />
             {checklist}
           </span>
         )}

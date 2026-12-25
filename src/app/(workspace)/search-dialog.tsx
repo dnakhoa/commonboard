@@ -2,25 +2,11 @@
 
 import { Dialog } from "@base-ui/react/dialog";
 import { Command } from "cmdk";
-import {
-  CalendarDays,
-  CalendarX2,
-  CornerDownLeft,
-  Home,
-  LayoutGrid,
-  List,
-  type LucideIcon,
-  Moon,
-  Plus,
-  Sun,
-  Timer,
-  UserRound,
-} from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { startTransition, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { BoardMark } from "@/components/board-mark";
-import { PixelIcon } from "@/components/pixel-art/pixel-icon";
+import { PixelIcon, type PixelIconName } from "@/components/pixel-art/pixel-icon";
 import { rememberPlace } from "@/components/focus/focus-place";
 import { useFocus } from "@/components/focus/focus-provider";
 import { useWorkspaceTimeZone } from "@/components/sky-shell";
@@ -287,32 +273,29 @@ function Row({ answer, named, onRun }: { answer: Answer; named: boolean; onRun: 
         {after && <span className="max-w-[55%] flex-none truncate">{after}</span>}
       </span>
       <span className="max-w-[40%] flex-none truncate text-[12px] text-ink-faint">{answer.where}</span>
-      <CornerDownLeft
-        size={14}
-        aria-hidden="true"
-        className="-ml-1 hidden flex-none text-ink-faint md:block md:opacity-0 md:group-data-[selected=true]:opacity-100"
-      />
+      <PixelIcon name="enter" scale={1}
+        className="-ml-1 hidden flex-none md:block md:opacity-0 md:group-data-[selected=true]:opacity-100" />
     </Command.Item>
   );
 }
 
 const PICTURES = {
-  "page-home": Home,
-  "page-calendar": CalendarDays,
-  "page-list": List,
-  "page-new-board": Plus,
-  "page-focus": Timer,
-  "page-close": Moon,
-  "page-you": UserRound,
-  board: LayoutGrid,
-  due: CalendarDays,
-  "no-due": CalendarX2,
-  give: UserRound,
-  day: Sun,
-  evening: Moon,
-  focus: Timer,
-  add: Plus,
-} satisfies Record<string, LucideIcon>;
+  "page-home": "house",
+  "page-calendar": "calendar",
+  "page-list": "list",
+  "page-new-board": "plus",
+  "page-focus": "timer",
+  "page-close": "moon",
+  "page-you": "person",
+  board: "boards",
+  due: "calendar",
+  "no-due": "calendar-x",
+  give: "person",
+  day: "sun",
+  evening: "moon",
+  focus: "timer",
+  add: "plus",
+} satisfies Record<string, PixelIconName>;
 
 /** Which picture stands for an answer that has no column and no icon of its own. */
 function pictureOf({ act, id }: Answer): keyof typeof PICTURES {
@@ -339,6 +322,6 @@ function RowPicture({ answer }: { answer: Answer }) {
       </span>
     );
   }
-  const Picture = PICTURES[pictureOf(answer)];
-  return <Picture size={16} aria-hidden="true" className="flex-none text-ink-muted" />;
+  const picture = PICTURES[pictureOf(answer)];
+  return <PixelIcon name={picture} scale={1} className="flex-none" />;
 }

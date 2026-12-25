@@ -1,6 +1,5 @@
 "use client";
 
-import { File as FileIcon, Plus, X } from "lucide-react";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { FIELD } from "@/components/drawer";
@@ -24,6 +23,7 @@ import {
   startCardFileUploadAction,
 } from "../../card-actions";
 import type { SaveCard } from "./use-card-details";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 /** Takes files dropped on the open card; set by its Files section once the card has loaded. */
 export type FileDrop = RefObject<((files: File[]) => void) | null>;
@@ -240,7 +240,7 @@ export function CardFiles({
 
       <div className="flex flex-wrap items-center gap-[6px]">
         <button type="button" onClick={() => picker.current?.click()} className={`${FIELD.ghost} -ml-[10px]`}>
-          <Plus size={16} aria-hidden="true" />
+          <PixelIcon name="plus" scale={1} />
           Add a file
         </button>
         <span className={`${FIELD.hint} print:hidden`}>
@@ -288,7 +288,7 @@ function FileRow({
   return (
     <div className="relative flex items-center gap-[10px] overflow-hidden rounded-[10px] border border-line bg-surface py-2 pr-1 pl-[10px]">
       <span aria-hidden="true" className="flex size-7 flex-none items-center justify-center rounded-lg bg-soft text-[11px] font-semibold text-ink-muted uppercase">
-        {badge || <FileIcon size={14} />}
+        {badge || <PixelIcon name="file" scale={1} />}
       </span>
       {href ? (
         <a href={href} target="_blank" rel="noreferrer" className="min-w-0 flex-1 hover:underline">
@@ -299,7 +299,7 @@ function FileRow({
       )}
       {action ? (
         <button type="button" aria-label={action.label} onClick={action.run} className={FIELD.iconButton}>
-          <X size={14} aria-hidden="true" />
+          <PixelIcon name="x" scale={1} />
         </button>
       ) : (
         <span aria-hidden="true" className="size-11 flex-none md:size-9" />

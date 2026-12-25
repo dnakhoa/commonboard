@@ -1,6 +1,5 @@
 "use client";
 
-import { X } from "lucide-react";
 import { startTransition, useState } from "react";
 import { FIELD } from "@/components/drawer";
 import { NO_ANSWER } from "@/lib/answered";
@@ -8,6 +7,7 @@ import type { CardLink } from "@/server/cards";
 import { addCardLinkAction, removeCardLinkAction } from "../../card-actions";
 import { lookUpLink } from "../../link-actions";
 import type { SaveCard } from "./use-card-details";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 /** The web pages and papers a card points to, each with the title its page gave. */
 export function CardLinks({
@@ -72,7 +72,7 @@ export function CardLinks({
               }
               className={FIELD.iconButton}
             >
-              <X size={14} aria-hidden="true" />
+              <PixelIcon name="x" scale={1} />
             </button>
           </div>
         );

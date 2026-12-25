@@ -1,7 +1,6 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
-import { Archive, Copy, MoreHorizontal, Send, SquareCheck } from "lucide-react";
 import Link from "next/link";
 import { BoardMark } from "@/components/board-mark";
 import { DoneRipple } from "@/components/done-ripple";
@@ -324,14 +323,14 @@ export function CardTile({
             aria-label={`Actions for ${title}`}
             className="absolute top-[6px] right-[6px] z-10 flex size-7 items-center justify-center rounded-lg border border-line-soft bg-surface text-ink-muted opacity-0 shadow-[0_1px_2px_rgba(16,24,40,0.06)] transition-opacity duration-150 group-hover:opacity-100 hover:bg-soft focus-visible:opacity-100 focus-visible:shadow-[0_0_0_3px_var(--color-accent-ring)] data-[popup-open]:opacity-100 motion-reduce:transition-none pointer-coarse:top-1 pointer-coarse:right-1 pointer-coarse:size-11 pointer-coarse:opacity-100"
           >
-            <MoreHorizontal size={18} aria-hidden="true" />
+            <PixelIcon name="dots" scale={1} />
           </Menu.Trigger>
           <Menu.Portal>
             <Menu.Positioner side="bottom" align="end" sideOffset={6} collisionPadding={8} className="z-50 outline-none">
               <Menu.Popup className={`${MENU_POPUP} w-[224px]`}>
                 {onSelect && (
                   <Menu.Item className={`${MENU_ITEM} pointer-coarse:h-11`} onClick={onSelect}>
-                    <SquareCheck size={15} aria-hidden="true" />
+                    <PixelIcon name="checkbox-checked" scale={1} />
                     <span className="flex-1 truncate">Select</span>
                     <Key>X</Key>
                   </Menu.Item>
@@ -373,7 +372,7 @@ export function CardTile({
                     ))}
                     {onOtherBoard && (
                       <Menu.Item className={`${MENU_ITEM} pointer-coarse:h-11`} onClick={onOtherBoard}>
-                        <Send size={15} aria-hidden="true" className="-mx-[3.5px]" />
+                        <PixelIcon name="paper-plane" scale={1} className="-mx-[3.5px]" />
                         <span className="truncate">Another board…</span>
                       </Menu.Item>
                     )}
@@ -399,13 +398,13 @@ export function CardTile({
                 )}
                 {onDuplicate && (
                   <Menu.Item className={`${MENU_ITEM} pointer-coarse:h-11`} onClick={onDuplicate}>
-                    <Copy size={15} aria-hidden="true" />
+                    <PixelIcon name="copy" scale={1} />
                     <span className="flex-1 truncate">Duplicate</span>
                   </Menu.Item>
                 )}
                 {onArchive && (
                   <Menu.Item className={`${MENU_ITEM} pointer-coarse:h-11`} onClick={onArchive}>
-                    <Archive size={15} aria-hidden="true" />
+                    <PixelIcon name="archive" scale={1} />
                     <span className="flex-1 truncate">Archive</span>
                   </Menu.Item>
                 )}

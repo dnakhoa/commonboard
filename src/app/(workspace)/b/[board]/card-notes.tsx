@@ -1,7 +1,6 @@
 "use client";
 
 import "./card-panel.css";
-import { Bold, Italic, List, ListTodo, type LucideIcon, Pencil } from "lucide-react";
 import { type KeyboardEvent, type MouseEvent, type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
 import { FIELD } from "@/components/drawer";
 import { useDraft } from "@/components/use-draft";
@@ -17,15 +16,16 @@ import {
   wrapped,
 } from "@/lib/cards/note-format";
 import { isEnter } from "@/lib/keys";
+import { PixelIcon, type PixelIconName } from "@/components/pixel-art/pixel-icon";
 
 /** Notes longer than this many lines start folded. */
 const FOLD_AT = 24;
 
-const TOOLS: { label: string; icon: LucideIcon; edit: (text: string, from: number, to: number) => FieldEdit }[] = [
-  { label: "Bold", icon: Bold, edit: (text, from, to) => wrapped(text, from, to, "**") },
-  { label: "Italic", icon: Italic, edit: (text, from, to) => wrapped(text, from, to, "*") },
-  { label: "List", icon: List, edit: (text, from, to) => toggledLines(text, from, to, "- ") },
-  { label: "To-dos", icon: ListTodo, edit: (text, from, to) => toggledLines(text, from, to, "- [ ] ") },
+const TOOLS: { label: string; icon: PixelIconName; edit: (text: string, from: number, to: number) => FieldEdit }[] = [
+  { label: "Bold", icon: "bold", edit: (text, from, to) => wrapped(text, from, to, "**") },
+  { label: "Italic", icon: "italic", edit: (text, from, to) => wrapped(text, from, to, "*") },
+  { label: "List", icon: "list", edit: (text, from, to) => toggledLines(text, from, to, "- ") },
+  { label: "To-dos", icon: "list-checks", edit: (text, from, to) => toggledLines(text, from, to, "- [ ] ") },
 ];
 
 const BOX =
@@ -127,7 +127,7 @@ export function CardNotes({
         </label>
         {asText && writing && (
           <div role="toolbar" aria-label="Format the notes" className="-my-2 flex">
-            {TOOLS.map(({ label, icon: Icon, edit }) => (
+            {TOOLS.map(({ label, icon: name, edit }) => (
               <button
                 key={label}
                 type="button"
@@ -143,7 +143,7 @@ export function CardNotes({
                 }}
                 className={`${FIELD.iconButton} md:pointer-fine:size-8`}
               >
-                <Icon size={15} strokeWidth={2.2} aria-hidden="true" />
+                <PixelIcon name={name} scale={1} />
               </button>
             ))}
           </div>
@@ -156,7 +156,7 @@ export function CardNotes({
             onClick={() => write(draft.length)}
             className={`${FIELD.ghost} -my-2 -mr-[10px] md:h-8`}
           >
-            <Pencil size={13} strokeWidth={2.2} aria-hidden="true" />
+            <PixelIcon name="pencil" scale={1} />
             Edit
           </button>
         )}

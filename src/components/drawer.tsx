@@ -1,8 +1,8 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
-import { ChevronDown, Upload, X } from "lucide-react";
 import { type ComponentProps, type DragEvent, type ReactNode, useRef, useState } from "react";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 /** Files dragged onto a drawer: what it says while they are over it, and what takes them. */
 export type DrawerDrop = { label: string; hint: string; onFiles: (files: File[]) => void };
@@ -27,7 +27,7 @@ export function PanelClose() {
   return (
     <Dialog.Close aria-label="Close" className="group/close flex size-11 flex-none items-center justify-center rounded-[11px]">
       <span className="flex size-[34px] items-center justify-center rounded-[11px] bg-soft text-ink-soft group-hover/close:bg-ghost-hover group-hover/close:text-ink">
-        <X size={16} strokeWidth={2.2} aria-hidden="true" />
+        <PixelIcon name="x" scale={1} />
       </span>
     </Dialog.Close>
   );
@@ -84,7 +84,7 @@ export function DropOverlay({ drop }: { drop: DrawerDrop }) {
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] bg-accent-soft/90">
       <div className="absolute inset-3 rounded-[14px] border-2 border-dashed border-accent" />
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-accent-ink">
-        <Upload size={28} strokeWidth={2} />
+        <PixelIcon name="upload" scale={2} />
         <span className="text-[15px] leading-[22px] font-semibold">{drop.label}</span>
         <span className="text-[12px] leading-4 text-ink-soft">{drop.hint}</span>
       </div>
@@ -160,12 +160,8 @@ export function RowSelect({ className = "", children, ...select }: ComponentProp
       >
         {children}
       </select>
-      <ChevronDown
-        size={14}
-        strokeWidth={2.4}
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 right-[9px] -translate-y-1/2 text-ink-muted"
-      />
+      <PixelIcon name="chevron-down" scale={1}
+        className="pointer-events-none absolute top-1/2 right-[9px] -translate-y-1/2" />
     </span>
   );
 }

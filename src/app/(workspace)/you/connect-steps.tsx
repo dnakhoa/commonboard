@@ -1,8 +1,8 @@
 "use client";
 
-import { Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 /** How long the button says Copied. */
 const COPIED_MS = 1800;
@@ -88,7 +88,7 @@ export function ConnectSteps({ address }: { address: string }) {
           onClick={copy}
           className="flex h-11 w-[92px] flex-none items-center justify-center gap-[6px] rounded-[10px] border border-field-line bg-surface text-[14px] font-medium hover:bg-soft"
         >
-          {copied ? <Check size={15} aria-hidden="true" className="done-pop text-done" /> : <Copy size={15} aria-hidden="true" />}
+          {copied ? <PixelIcon name="check" scale={1} className="done-pop" /> : <PixelIcon name="copy" scale={1} />}
           <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
         </button>
       </div>
