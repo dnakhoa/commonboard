@@ -62,7 +62,7 @@ export function WorkspaceNav({ boards, person, targets }: { boards: NavBoard[]; 
       >
         <Link href="/" className="flex items-center gap-[10px] rounded-lg px-2 py-[2px]">
           <LogoMark />
-          <span className="font-display text-[16px] font-semibold tracking-[-0.02em] text-on-sky">CommonBoard</span>
+          <span className="font-glyph text-[16px] tracking-[-0.02em] text-on-sky">CommonBoard</span>
         </Link>
 
         <button

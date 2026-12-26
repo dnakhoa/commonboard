@@ -128,6 +128,9 @@ export const PIXEL_ICONS = {
   "volume-x": [16, 16],
   enter: [16, 16],
   clipboard: [16, 16],
+  "bloom-pink": [12, 12],
+  "bloom-cream": [12, 12],
+  "bloom-gold": [12, 12],
 } as const satisfies Record<string, readonly [number, number]>;
 
 export type PixelIconName = keyof typeof PIXEL_ICONS;

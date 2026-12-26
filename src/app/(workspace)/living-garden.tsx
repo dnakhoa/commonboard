@@ -13,6 +13,13 @@ import "./living-garden.css";
 
 const FALLING: Falling[] = ["rain", "snow"];
 
+/** Where the week's blooms stand in the bed, in art pixels on the stage. */
+const BLOOM_SPOTS: [x: number, y: number][] = [
+  [30, 58], [52, 64], [74, 58], [96, 64], [118, 59], [140, 65],
+  [162, 60], [184, 66], [286, 64], [308, 59], [328, 65], [350, 60],
+];
+const BLOOMS = ["bloom-pink", "bloom-cream", "bloom-gold"] as const;
+
 /** On a summer night more fireflies join the scene's own four: where each starts, and its delay. */
 const FIREFLIES: [x: number, y: number, delay: string][] = [
   [280, 54, "-3.1s"],
@@ -32,11 +39,14 @@ const FIREFLIES: [x: number, y: number, delay: string][] = [
 export function LivingGarden({
   served,
   timeZone,
+  blooms = 0,
   children,
 }: {
   /** When the server drew it, in milliseconds. */
   served: number;
   timeZone: string;
+  /** How many of the week's finished cards are blooming in the bed. */
+  blooms?: number;
   children?: React.ReactNode;
 }) {
   const [now, setNow] = useState(served);
@@ -90,6 +100,18 @@ export function LivingGarden({
         >
           {garden.firstDay && <Kotuku />}
           {garden.day && <span className="zs-group">{GARDEN_DAYS[garden.day]}</span>}
+          {/* The week's finished cards, blooming in the bed: one for each, up to its spots. */}
+          <span className="lg-blooms">
+            {BLOOM_SPOTS.slice(0, blooms).map(([x, y], i) => (
+              <span
+                key={x}
+                className="lg-bloom"
+                style={{ ...at(x, y, 12, 12), animationDelay: `${i * 80}ms` }}
+              >
+                <Art name={`icons/${BLOOMS[i % BLOOMS.length]}`} width={12} height={12} className="block size-full" />
+              </span>
+            ))}
+          </span>
           {/* The garden's own life between the visits: a frog in the rain, a turtle on a still
               day, mushrooms in autumn, the wind chime always, and the cat out after dark. */}
           <Passing here={garden.falling === "rain"}>

@@ -15,6 +15,8 @@
   --font-sans: var(--font-jakarta), "Helvetica Neue", Arial, sans-serif;
   /* Headings, the greeting and big numbers: `font-display`. The same family as the text. */
   --font-display: var(--font-jakarta), "Helvetica Neue", Arial, sans-serif;
+  /* The garden's own voice: a pixel face for the wordmark and the big greetings. */
+  --font-glyph: var(--font-pixel), "Helvetica Neue", Arial, sans-serif;
 
   --color-canvas: #f5f6f8;
   --color-surface: #ffffff;

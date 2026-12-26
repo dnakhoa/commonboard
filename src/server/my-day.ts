@@ -3,7 +3,7 @@
 // zone of the card's workspace; the next morning starts empty. Picks of a day left unclosed are
 // offered back on Home for a week (listLeftOpenPicks, settleLeftOpen).
 
-import { addDays } from "@/lib/calendar/calendar";
+import { addDays, mondayOf } from "@/lib/calendar/calendar";
 import { LEFT_OPEN_DAYS, type LeftOpenPick } from "@/lib/home/left-open";
 import type { Db } from "@/lib/supabase/db";
 import type { Database } from "@/lib/supabase/database.types";
@@ -122,4 +122,20 @@ export async function settleLeftOpen(
   const { data, error } = await db.rpc("settle_left_open", { choices });
   if (error) throw error;
   return { didNotFit: data.map((row) => row.did_not_fit) };
+}
+
+/**
+ * When each My Day card picked this week was finished (null while still open): the week's finishes,
+ * which grow the garden's bloom bed in Home's head.
+ */
+export async function listWeekFinishes(db: Db, today: string): Promise<(string | null)[]> {
+  const { data, error } = await db
+    .from("my_day_picks")
+    .select("cards!inner(finished_at)")
+    .eq("part", "day")
+    .gte("picked_on", mondayOf(today))
+    .lte("picked_on", today)
+    .is("cards.archived_at", null);
+  if (error) throw error;
+  return data.map((row) => row.cards.finished_at);
 }

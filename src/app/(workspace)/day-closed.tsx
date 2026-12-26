@@ -54,7 +54,7 @@ export async function DayClosed({ closing }: { closing: DayClosing }) {
       </div>
       <div className="relative z-[1] mx-auto flex w-full max-w-[620px] flex-col items-center text-center">
         <PixelSprite sprite={tea} className="block size-24 flex-none max-md:size-16" />
-        <h1 className="mt-[18px] mb-[10px] font-display text-[30px] leading-[34px] font-semibold tracking-[-0.02em] text-on-sky md:text-[40px] md:leading-[44px]">
+        <h1 className="mt-[18px] mb-[10px] font-glyph text-[30px] leading-[34px] font-normal tracking-[-0.02em] text-on-sky md:text-[40px] md:leading-[44px]">
           Day closed
         </h1>
         <p className="m-0 text-[15px] leading-[23px] text-on-sky-soft md:text-[17px] md:leading-[26px]">

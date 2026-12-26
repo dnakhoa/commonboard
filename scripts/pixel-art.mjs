@@ -793,6 +793,9 @@ const ICONS = [
   { name: "volume-x", width: 16, height: 16, note: "A speaker with a cross: the sound is off." },
   { name: "enter", width: 16, height: 16, note: "A return arrow: the enter key." },
   { name: "clipboard", width: 16, height: 16, note: "A clipboard: copying a list." },
+  { name: "bloom-pink", width: 12, height: 12, note: "A pink bloom: a My Day card finished this week." },
+  { name: "bloom-cream", width: 12, height: 12, note: "A cream bloom: a My Day card finished this week." },
+  { name: "bloom-gold", width: 12, height: 12, note: "A gold bloom: a My Day card finished this week." },
 ];
 const LIT_PALETTE = { ...PALETTE, I: PALETTE.S };
 

@@ -531,3 +531,15 @@ html.dark .lg-sheet {
   .lg-chime, .lg-frog, .lg-turtle { animation: none; }
   .lg-cat { transition: none; }
 }
+
+/* The week's blooms rise into the bed as cards are finished, revealed from the soil up. */
+.lg-bloom {
+  animation: lg-grow 0.5s steps(3) both;
+}
+@keyframes lg-grow {
+  from { clip-path: inset(100% 0 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lg-bloom { animation: none; }
+}
