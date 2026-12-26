@@ -90,6 +90,29 @@ export function LivingGarden({
         >
           {garden.firstDay && <Kotuku />}
           {garden.day && <span className="zs-group">{GARDEN_DAYS[garden.day]}</span>}
+          {/* The garden's own life between the visits: a frog in the rain, a turtle on a still
+              day, mushrooms in autumn, the wind chime always, and the cat out after dark. */}
+          <Passing here={garden.falling === "rain"}>
+            <span className="lg-frog" style={at(196, 60, 16, 16)}>
+              <Art name="icons/frog" width={16} height={16} className="block size-full" />
+            </span>
+          </Passing>
+          <Passing here={garden.air === "still" && garden.falling === null}>
+            <span className="lg-turtle" style={at(272, 66, 16, 16)}>
+              <Art name="icons/turtle" width={16} height={16} className="block size-full" />
+            </span>
+          </Passing>
+          <Passing here={garden.season === "autumn"}>
+            <span className="lg-mushrooms" style={at(120, 64, 16, 16)}>
+              <Art name="icons/mushrooms" width={16} height={16} className="block size-full" />
+            </span>
+          </Passing>
+          <span className="lg-chime" style={at(446, 4, 16, 16)}>
+            <Art name="icons/wind-chime" width={16} height={16} className="block size-full" />
+          </span>
+          <span className="lg-cat" style={at(352, 62, 16, 16)}>
+            <Art name="icons/cat" width={16} height={16} className="block size-full" />
+          </span>
           {VISITORS.map(({ name, brief, drawing }) => (
             <Passing key={name} here={garden.visitor === name} turn={brief ? garden.quarter : undefined}>
               {drawing}

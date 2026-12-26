@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { closedLine, closingStamp, feltLine, FEELINGS, lineCount, stillOpen } from "./close-day";
+import { FEELINGS, closedLine, closedStreak, closingStamp, feltLine, lineCount, stillOpen } from "./close-day";
 
 const card = (id: string, type: "todo" | "done" = "todo", dueOn: string | null = null) => ({
   id,
@@ -44,5 +44,27 @@ describe("Closing the day", () => {
       long: "Wednesday 9 December · 9:30 pm",
       short: "Wed 9 Dec · 9:30 pm",
     });
+  });
+});
+
+describe("closedStreak", () => {
+  it("counts back from a closed today", () => {
+    expect(closedStreak(["2026-12-24", "2026-12-23", "2026-12-22"], "2026-12-24")).toBe(3);
+  });
+
+  it("waits for today while it is still open", () => {
+    expect(closedStreak(["2026-12-23", "2026-12-22"], "2026-12-24")).toBe(2);
+  });
+
+  it("breaks at the first day without a closing", () => {
+    expect(closedStreak(["2026-12-23", "2026-12-21"], "2026-12-24")).toBe(1);
+  });
+
+  it("is zero with nothing closed", () => {
+    expect(closedStreak([], "2026-12-24")).toBe(0);
+  });
+
+  it("crosses a month", () => {
+    expect(closedStreak(["2026-12-01", "2026-11-30", "2026-11-29"], "2026-12-01")).toBe(3);
   });
 });
