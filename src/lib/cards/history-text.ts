@@ -1,6 +1,7 @@
 // What each line of a card's history says, in plain words.
 
 import { shortDay } from "@/lib/calendar/calendar";
+import { formatEstimate } from "@/lib/home/estimates";
 
 export type HistoryEntry = {
   event:
@@ -58,6 +59,8 @@ function fieldText({ field, fieldName, oldValue, newValue }: HistoryEntry): stri
       return newValue ? `Due ${shortDay(newValue)}` : "Due date taken off";
     case "start_on":
       return newValue ? `Starts ${shortDay(newValue)}` : "Start date taken off";
+    case "estimate":
+      return newValue ? `Estimate ${formatEstimate(Number(newValue))}` : "Estimate taken off";
     case "assignee":
       return newValue ? `Assigned to ${newValue}` : "Assigned to nobody";
     case "custom":
@@ -121,6 +124,8 @@ function changedText({ field, fieldName, oldValue, newValue }: HistoryEntry): st
       return newValue ? `set it due ${shortDay(newValue)}` : "took the due date off";
     case "start_on":
       return newValue ? `set it to start ${shortDay(newValue)}` : "took the start date off";
+    case "estimate":
+      return newValue ? `set the estimate to ${formatEstimate(Number(newValue))}` : "took the estimate off";
     case "assignee":
       return newValue ? `gave this to ${newValue}` : oldValue ? `took this off ${oldValue}` : "gave this to nobody";
     case "custom":

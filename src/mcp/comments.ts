@@ -31,6 +31,9 @@ const HAPPENED: Record<NotificationKind, string> = {
   mentioned: "mentioned you",
   replied: "replied to you",
   commented: "commented on your card",
+  due: "is due today",
+  overdue: "is overdue",
+  plan: "was left unfinished",
 };
 
 /** What others did that the person hasn't read yet, newest first. Reading it here leaves it unread. */
@@ -42,7 +45,7 @@ export async function unreadForMe(context: AgentContext) {
       card: cardRef(note.board.code, note.card.number),
       title: note.card.title,
       board: note.board.name,
-      what: `${note.actorName ?? "Someone who has left"} ${HAPPENED[note.kind]}`,
+      what: `${note.actorName ?? (note.kind === "due" || note.kind === "overdue" || note.kind === "plan" ? "Reminder" : "Someone who has left")} ${HAPPENED[note.kind]}`,
       said: note.comment?.body,
       when: historyWhen(note.at, timeZone),
     }));

@@ -40,6 +40,16 @@ export async function listNotifications(
   db: Db,
   { limit, before }: { limit?: number; before?: number } = {},
 ): Promise<Notification[]> {
+  // App tokens stay read-only through the database gate. A person's own session may generate
+  // reminders lazily; a reminder problem mustn't hide the notifications already there.
+  const { data: claimsData } = await db.auth.getClaims();
+  const claims = claimsData?.claims as Record<string, unknown> | undefined;
+  const isApp = typeof claims?.client_id === "string" && claims.client_id.length > 0;
+  const isSignedIn = typeof claims?.sub === "string" && claims.sub.length > 0;
+  if (isSignedIn && !isApp) {
+    const generated = await db.rpc("generate_reminders");
+    if (generated.error) console.error("Couldn't generate reminders", generated.error);
+  }
   const { data, error } = await db.rpc("my_notifications", { how_many: limit, before_id: before });
   if (error) throw error;
   return data.map((row) => ({

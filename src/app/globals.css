@@ -119,8 +119,8 @@
   --color-glass: rgb(255 255 255 / 0.86);
   --color-glass-line: rgb(255 255 255 / 0.85);
   --blur-glass: 28px;
-  --radius-window: 22px;
-  --shadow-window: 0 24px 60px rgb(23 35 56 / 0.12), 0 2px 6px rgb(23 35 56 / 0.05);
+  --radius-window: 18px;
+  --shadow-window: 0 12px 32px rgb(23 35 56 / 0.09), 0 2px 6px rgb(23 35 56 / 0.04);
 
   /* The phone's tab bar, and its round + button. */
   --color-tab-bar: rgb(255 255 255 / 0.92);
@@ -132,7 +132,7 @@
   --color-lane-line: transparent;
   --color-lane-set-aside: rgb(115 116 104 / 0.08);
   --shadow-tile: 0 1px 2px rgb(23 35 56 / 0.06), 0 0 0 1px rgb(23 35 56 / 0.05);
-  --shadow-tile-hover: 0 2px 4px rgb(23 35 56 / 0.07), 0 8px 18px rgb(23 35 56 / 0.07);
+  --shadow-tile-hover: 0 1px 3px rgb(23 35 56 / 0.06), 0 5px 12px rgb(23 35 56 / 0.06);
   --shadow-tile-picked: 0 0 0 2px var(--color-accent), 0 8px 20px rgb(60 81 99 / 0.16);
   --radius-tile: 12px;
   --radius-lane: 16px;
@@ -302,14 +302,14 @@ html.dark {
   /* Dark glass over the night sky. */
   --color-glass: rgb(26 33 43 / 0.78);
   --color-glass-line: rgb(255 255 255 / 0.08);
-  --shadow-window: 0 30px 80px rgb(0 0 0 / 0.35), 0 2px 6px rgb(0 0 0 / 0.2);
+  --shadow-window: 0 16px 40px rgb(0 0 0 / 0.28), 0 2px 6px rgb(0 0 0 / 0.16);
   --color-tab-bar: rgb(21 27 35 / 0.92);
   --shadow-tab-plus: 0 10px 24px rgb(0 0 0 / 0.45);
   --color-lane: rgb(255 255 255 / 0.04);
   --color-lane-line: rgb(255 255 255 / 0.06);
   --color-lane-set-aside: rgb(140 150 110 / 0.1);
   --shadow-tile: 0 1px 2px rgb(0 0 0 / 0.25), 0 6px 16px rgb(0 0 0 / 0.2);
-  --shadow-tile-hover: 0 2px 4px rgb(0 0 0 / 0.3), 0 10px 22px rgb(0 0 0 / 0.28);
+  --shadow-tile-hover: 0 1px 3px rgb(0 0 0 / 0.24), 0 6px 14px rgb(0 0 0 / 0.22);
   --shadow-tile-picked: 0 0 0 2px var(--color-accent), 0 10px 24px rgb(0 0 0 / 0.35);
   --color-panel: rgb(26 33 43 / 0.94);
   --color-panel-line: rgb(255 255 255 / 0.08);

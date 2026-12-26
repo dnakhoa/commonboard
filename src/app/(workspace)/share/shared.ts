@@ -29,7 +29,7 @@ export function readShared(query: Query): Shared {
 
   const doi = findDoi(url) ?? findDoi(text) ?? findDoi(title);
   const webLink = webLinkIn(url) ?? webLinkIn(text);
-  const textWithoutLink = oneLine(webLink ? text.replace(webLink, " ") : text);
+  const textWithoutLink = oneLine(webLink ? text.replace(webLink, " ").replace(/[,;:.\s]+$/u, "") : text);
 
   return {
     title: shorten(title || textWithoutLink || oneLine(url)),

@@ -24,6 +24,8 @@ export type Card = {
   finishedAt: string | null;
   /** The day the card is due ("2026-12-10"), or null when it has no due date. */
   dueOn: string | null;
+  /** Optional planning estimate in minutes; null when it hasn't been given. */
+  estimateMinutes: number | null;
   /** Who is doing the card, or null when nobody is. */
   assigneeId: string | null;
   /** The day work on the card starts, or null. With the due day it places the card on a timeline. */
@@ -53,7 +55,7 @@ export type CardRepeat = Database["public"]["Enums"]["card_repeat"];
 
 /** What to read for a card; its column's type gives its state. */
 export const CARD_FIELDS =
-  "id, number, column_id, title, finished_at, due_on, assignee_id, start_on, repeats, repeat_days, comes_back_on, created_at, board_columns!cards_column_id_board_id_fkey(type), card_checklist_items(done), card_labels(label_id), card_field_values(field_id, text_value, number_value, date_value, option_id, person_id)";
+  "id, number, column_id, title, finished_at, due_on, estimate_minutes, assignee_id, start_on, repeats, repeat_days, comes_back_on, created_at, board_columns!cards_column_id_board_id_fkey(type), card_checklist_items(done), card_labels(label_id), card_field_values(field_id, text_value, number_value, date_value, option_id, person_id)";
 
 type CardRow = {
   id: string;
@@ -62,6 +64,7 @@ type CardRow = {
   title: string;
   finished_at: string | null;
   due_on: string | null;
+  estimate_minutes: number | null;
   assignee_id: string | null;
   start_on: string | null;
   repeats: CardRepeat | null;
@@ -93,6 +96,7 @@ export function toCard(row: CardRow): Card {
     state: cardState(row.board_columns.type),
     finishedAt: row.finished_at,
     dueOn: row.due_on,
+    estimateMinutes: row.estimate_minutes,
     assigneeId: row.assignee_id,
     startOn: row.start_on,
     repeats: row.repeats,
@@ -236,6 +240,12 @@ export async function moveCard(
 export async function setCardDue(db: Db, cardId: string, due: string | null): Promise<void> {
   // The generated type has no null for an argument; the function takes one and clears the day.
   const { error } = await db.rpc("set_card_due", { target_card: cardId, due: due as string });
+  if (error) throw error;
+}
+
+/** Sets a card's optional estimate in minutes, or clears it with null. */
+export async function setCardEstimate(db: Db, cardId: string, minutes: number | null): Promise<void> {
+  const { error } = await db.rpc("set_card_estimate", { target_card: cardId, minutes: minutes as number });
   if (error) throw error;
 }
 

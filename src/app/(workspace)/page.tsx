@@ -12,7 +12,7 @@ import { personFromClaims } from "@/lib/people/person";
 import { createRequestDb } from "@/lib/supabase/server";
 import { listMyBoards } from "@/server/boards";
 import { readClosedStreak } from "@/server/day-closings";
-import { listLeftOpenPicks, listMyDayByPart } from "@/server/my-day";
+import { listLeftOpenPicks, listMyDayByPart, myDayEstimateTotal } from "@/server/my-day";
 import { listAddTargets, listMyWork, type WorkCard } from "@/server/work";
 import { ensureMyWorkspace } from "@/server/workspaces";
 import { RailBoards, ThisWeek } from "./board-tiles";
@@ -65,7 +65,7 @@ async function Today() {
     );
   }
 
-  const { me, boards, work, targets, timeZone, now, picks, leftOpenPicks, day, streak } = today;
+  const { me, boards, work, targets, timeZone, now, picks, leftOpenPicks, day, streak, estimateTotal } = today;
   const sections = todaySections(work, now, me);
   const more = sections.toDoCount - sections.upNext.length;
   const stillOpen = leftOpen(work, leftOpenPicks, [...picks.day, ...picks.evening]);
@@ -87,7 +87,7 @@ async function Today() {
   return (
     <MyDayProvider picked={picks}>
       <div className={`${PAGE} max-w-[1080px] gap-6`}>
-        <HomeQuickAdd targets={targets} />
+        <HomeQuickAdd targets={targets} allowInbox />
 
         {streak > 0 && (
           <p className="m-0 flex items-center gap-1.5 text-[13px] font-medium text-ink-muted">
@@ -105,7 +105,8 @@ async function Today() {
 
         <div className="flex flex-wrap items-start gap-8">
           <div className="flex min-w-0 flex-[999_1_460px] flex-col gap-7">
-            <TodayPlan work={work} timeZone={timeZone} now={now} day={day} stillOpen={stillOpenStrip} />
+            <TodayPlan work={work} timeZone={timeZone} now={now} day={day} stillOpen={stillOpenStrip} estimateTotal={estimateTotal} />
+            <h2 className="mt-2 text-[15px] font-semibold text-ink-muted">My work</h2>
             {quiet ? (
               <QuietWork delay={settle.doing} />
             ) : (
@@ -154,7 +155,12 @@ async function Today() {
 
           <aside style={{ animationDelay: "0.19s" }} className="zen-rise hidden min-w-0 flex-[1_1_260px] flex-col gap-[10px] md:flex">
             {planOrder(now, timeZone)[0] === "evening" && <SomedayShelf hint={false} />}
-            <OnThisDay day={day} timeZone={timeZone} />
+            <details className="flex flex-col gap-2">
+              <summary className="cursor-pointer rounded-lg px-2 py-1 text-[13px] font-semibold text-ink-muted hover:bg-ghost-hover hover:text-ink">
+                Garden &amp; memories
+              </summary>
+              <OnThisDay day={day} timeZone={timeZone} />
+            </details>
             <ThisWeek work={work} today={day} />
             <h2 className="text-[15px] font-semibold">Your boards</h2>
             <RailBoards boards={boards} work={work} today={day} />
@@ -178,12 +184,14 @@ function TodayPlan({
   now,
   day,
   stillOpen,
+  estimateTotal,
 }: {
   work: WorkCard[];
   timeZone: string;
   now: Date;
   day: string;
   stillOpen: React.ReactNode;
+  estimateTotal: number;
 }) {
   if (planOrder(now, timeZone)[0] === "evening") {
     return (
@@ -197,7 +205,7 @@ function TodayPlan({
   return (
     <div className="flex flex-col gap-[14px] md:gap-[22px]">
       {stillOpen}
-      <MyDaySection work={work} timeZone={timeZone} today={day} />
+      <MyDaySection work={work} timeZone={timeZone} today={day} estimateTotal={estimateTotal} />
       <div className="grid items-start gap-[14px] md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         <EveningSection work={work} timeZone={timeZone} today={day} />
         <SomedayShelf />
@@ -221,10 +229,11 @@ async function readToday() {
   // Read after the request's own data, so the page is rendered for this visit, not prerendered.
   const now = new Date();
   const day = todayIn(now, workspace.timeZone);
-  const [picks, leftOpenPicks, streak] = await Promise.all([
+  const [picks, leftOpenPicks, streak, estimateTotal] = await Promise.all([
     listMyDayByPart(db, day),
     listLeftOpenPicks(db, day),
     readClosedStreak(db, day),
+    myDayEstimateTotal(db, day),
   ]);
   return {
     me: data.claims.sub,
@@ -238,6 +247,7 @@ async function readToday() {
     picks,
     leftOpenPicks,
     streak,
+    estimateTotal,
   };
 }
 

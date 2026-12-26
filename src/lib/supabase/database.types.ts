@@ -806,6 +806,7 @@ export type Database = {
           created_by: string | null
           description: string
           due_on: string | null
+          estimate_minutes: number | null
           finished_at: string | null
           first_due_on: string | null
           id: string
@@ -830,6 +831,7 @@ export type Database = {
           created_by?: string | null
           description?: string
           due_on?: string | null
+          estimate_minutes?: number | null
           finished_at?: string | null
           first_due_on?: string | null
           id?: string
@@ -854,6 +856,7 @@ export type Database = {
           created_by?: string | null
           description?: string
           due_on?: string | null
+          estimate_minutes?: number | null
           finished_at?: string | null
           first_due_on?: string | null
           id?: string
@@ -914,6 +917,59 @@ export type Database = {
         }
         Relationships: []
       }
+      inbox_cards: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          due_on: string | null
+          id: string
+          link: string | null
+          link_title: string
+          note: string
+          pick_for: Database["public"]["Enums"]["my_day_part"] | null
+          repeats: Database["public"]["Enums"]["card_repeat"] | null
+          someday: boolean
+          title: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          due_on?: string | null
+          id?: string
+          link?: string | null
+          link_title?: string
+          note?: string
+          pick_for?: Database["public"]["Enums"]["my_day_part"] | null
+          repeats?: Database["public"]["Enums"]["card_repeat"] | null
+          someday?: boolean
+          title: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          due_on?: string | null
+          id?: string
+          link?: string | null
+          link_title?: string
+          note?: string
+          pick_for?: Database["public"]["Enums"]["my_day_part"] | null
+          repeats?: Database["public"]["Enums"]["card_repeat"] | null
+          someday?: boolean
+          title?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inbox_cards_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       my_day_picks: {
         Row: {
           card_id: string
@@ -953,6 +1009,7 @@ export type Database = {
           card_id: string
           comment_id: string | null
           created_at: string
+          dedupe_key: string | null
           id: number
           kind: Database["public"]["Enums"]["notification_kind"]
           person_id: string
@@ -964,6 +1021,7 @@ export type Database = {
           card_id: string
           comment_id?: string | null
           created_at?: string
+          dedupe_key?: string | null
           id?: never
           kind: Database["public"]["Enums"]["notification_kind"]
           person_id: string
@@ -975,6 +1033,7 @@ export type Database = {
           card_id?: string
           comment_id?: string | null
           created_at?: string
+          dedupe_key?: string | null
           id?: never
           kind?: Database["public"]["Enums"]["notification_kind"]
           person_id?: string
@@ -1000,16 +1059,22 @@ export type Database = {
       person_settings: {
         Row: {
           nudge_at: string | null
+          remind_due: boolean
+          remind_plan: boolean
           updated_at: string
           user_id: string
         }
         Insert: {
           nudge_at?: string | null
+          remind_due?: boolean
+          remind_plan?: boolean
           updated_at?: string
           user_id: string
         }
         Update: {
           nudge_at?: string | null
+          remind_due?: boolean
+          remind_plan?: boolean
           updated_at?: string
           user_id?: string
         }
@@ -1265,6 +1330,19 @@ export type Database = {
           resolved_by_name: string
         }[]
       }
+      capture_inbox_card: {
+        Args: {
+          card_link?: string
+          card_link_title?: string
+          card_note?: string
+          card_title: string
+          due?: string
+          park?: boolean
+          pick?: Database["public"]["Enums"]["my_day_part"]
+          rule?: Database["public"]["Enums"]["card_repeat"]
+        }
+        Returns: string
+      }
       create_board: {
         Args: {
           board_icon?: string
@@ -1287,6 +1365,7 @@ export type Database = {
         Returns: string
       }
       delete_comment: { Args: { target_comment: string }; Returns: undefined }
+      delete_inbox_card: { Args: { target_inbox: string }; Returns: undefined }
       dismiss_board_welcome: {
         Args: { target_board: string }
         Returns: undefined
@@ -1301,6 +1380,7 @@ export type Database = {
         Returns: undefined
       }
       ensure_my_workspace: { Args: never; Returns: string }
+      generate_reminders: { Args: never; Returns: undefined }
       import_cards: {
         Args: { new_cards: Json; target_board: string }
         Returns: string[]
@@ -1466,6 +1546,10 @@ export type Database = {
         Args: { due: string; target_card: string }
         Returns: undefined
       }
+      set_card_estimate: {
+        Args: { minutes: number; target_card: string }
+        Returns: undefined
+      }
       set_card_field: {
         Args: { new_value?: Json; target_card: string; target_field: string }
         Returns: undefined
@@ -1495,6 +1579,10 @@ export type Database = {
         Returns: undefined
       }
       set_nudge_time: { Args: { nudge: string }; Returns: undefined }
+      set_reminder_preferences: {
+        Args: { remind_due: boolean; remind_plan: boolean }
+        Returns: undefined
+      }
       set_thread_resolved: {
         Args: { is_resolved: boolean; target_comment: string }
         Returns: undefined
@@ -1504,6 +1592,10 @@ export type Database = {
         Returns: {
           did_not_fit: string
         }[]
+      }
+      triage_inbox_card: {
+        Args: { target_column: string; target_inbox: string }
+        Returns: string
       }
       share_board: {
         Args: {
@@ -1629,7 +1721,7 @@ export type Database = {
         | "link"
         | "checkbox"
       my_day_part: "day" | "evening"
-      notification_kind: "assigned" | "mentioned" | "replied" | "commented"
+      notification_kind: "assigned" | "mentioned" | "replied" | "commented" | "due" | "overdue" | "plan"
       workspace_role: "admin" | "member"
     }
     CompositeTypes: {
@@ -1784,7 +1876,7 @@ export const Constants = {
         "checkbox",
       ],
       my_day_part: ["day", "evening"],
-      notification_kind: ["assigned", "mentioned", "replied", "commented"],
+      notification_kind: ["assigned", "mentioned", "replied", "commented", "due", "overdue", "plan"],
       workspace_role: ["admin", "member"],
     },
   },

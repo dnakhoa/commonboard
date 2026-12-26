@@ -101,7 +101,7 @@ function Letters({
   if (letters.length === 0) {
     return (
       <p className="m-0 px-[10px] py-3 text-[14px] leading-5 text-ink-muted">
-        No letters. One comes when somebody gives you a card, mentions you or answers you.
+        No letters. One comes when somebody gives you a card, mentions you, answers you, or a reminder arrives.
       </p>
     );
   }

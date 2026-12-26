@@ -9,6 +9,9 @@ const DID: Record<NotificationKind, string> = {
   mentioned: "mentioned you",
   replied: "answered you",
   commented: "wrote on your card",
+  due: "is due today",
+  overdue: "is overdue",
+  plan: "was left unfinished",
 };
 
 export function letterText(kind: NotificationKind): string {

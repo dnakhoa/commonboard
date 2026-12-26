@@ -11,6 +11,8 @@ import type { SavedView } from "@/server/saved-views";
 import { type BoardSharing, ShareButton } from "./share-board";
 import { type Look, lookText, sentence, ViewMenu } from "./view-menu";
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
+import { Menu } from "@base-ui/react/menu";
+import { MENU_ITEM, MENU_POPUP } from "@/components/ui/styles";
 
 export type BoardMode = "board" | "timeline";
 
@@ -20,7 +22,6 @@ export type BoardMode = "board" | "timeline";
 // a row of their own, together.
 const WORDS_LAST = "@max-[700px]:sr-only";
 const WORDS_MIDDLE = "@max-[900px]:sr-only";
-const WORDS_FIRST = "@max-[1000px]:sr-only";
 // A phone always shows the names of its two views.
 const VIEW_WORDS = "md:@max-[820px]:sr-only";
 // A phone under 412 px has no room for these two buttons' icons beside their words.
@@ -112,15 +113,25 @@ export function BoardHeader({
           />
           <ShareButton sharing={sharing} boardName={name} path={boardPath(board)} asText={asText} />
           {onEdit && (
-            <button
-              type="button"
-              onClick={onEdit}
-              title="Edit board"
-              className="flex h-11 flex-none items-center gap-2 rounded-[13px] bg-surface/70 px-3 text-[13px] font-semibold text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-surface md:pointer-fine:h-10"
-            >
-              <PixelIcon name="settings" scale={1} />
-              <span className={`max-md:sr-only ${WORDS_FIRST}`}>Edit board</span>
-            </button>
+            <Menu.Root>
+              <Menu.Trigger
+                aria-label="More board actions"
+                title="More board actions"
+                className="flex h-11 w-11 flex-none items-center justify-center rounded-[13px] bg-surface/70 text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-surface md:pointer-fine:h-10"
+              >
+                <PixelIcon name="dots" scale={1} />
+              </Menu.Trigger>
+              <Menu.Portal>
+                <Menu.Positioner side="bottom" align="end" sideOffset={6} className="z-50 outline-none">
+                  <Menu.Popup className={`${MENU_POPUP} w-[200px]`}>
+                    <Menu.Item className={MENU_ITEM} onClick={onEdit}>
+                      <PixelIcon name="settings" scale={1} />
+                      Edit board
+                    </Menu.Item>
+                  </Menu.Popup>
+                </Menu.Positioner>
+              </Menu.Portal>
+            </Menu.Root>
           )}
           {onNewCard && (
             <button

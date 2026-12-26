@@ -85,20 +85,30 @@ async function listBoardsToAddTo(db: Db): Promise<ShareBoard[]> {
     columns.data.toSorted((a, b) => compare(a.position, b.position)),
     (column) => column.board_id,
   );
-  return boards.flatMap((board) => {
-    const its = byBoard.get(board.id) ?? [];
-    if (its.length === 0) return [];
-    const start = its.find((column) => column.type === "todo") ?? its[0];
-    return [
-      {
-        id: board.id,
-        name: board.name,
-        icon: board.icon,
-        columns: its.map(({ id, name }) => ({ id, name })),
-        startColumnId: start.id,
-      },
-    ];
-  });
+  const inbox: ShareBoard = {
+    id: "inbox",
+    name: "Inbox",
+    icon: null,
+    columns: [{ id: "inbox", name: "Inbox" }],
+    startColumnId: "inbox",
+  };
+  return [
+    inbox,
+    ...boards.flatMap((board) => {
+      const its = byBoard.get(board.id) ?? [];
+      if (its.length === 0) return [];
+      const start = its.find((column) => column.type === "todo") ?? its[0];
+      return [
+        {
+          id: board.id,
+          name: board.name,
+          icon: board.icon,
+          columns: its.map(({ id, name }) => ({ id, name })),
+          startColumnId: start.id,
+        },
+      ];
+    }),
+  ];
 }
 
 /** Byte-wise, the order the database's order keys are written to sort in. */
