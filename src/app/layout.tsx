@@ -18,6 +18,8 @@ const pixel = Pixelify_Sans({
 });
 
 export const metadata: Metadata = {
+  // Public site from the README; needed so the OpenGraph picture resolves to an absolute URL.
+  metadataBase: new URL("https://commonboard-pi.vercel.app"),
   title: "CommonBoard",
   description: "A board for your own work, and for small teams, with columns that are your own.",
   appleWebApp: { capable: true, title: "CommonBoard", statusBarStyle: "default" },

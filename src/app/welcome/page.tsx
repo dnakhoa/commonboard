@@ -24,15 +24,88 @@ export const metadata: Metadata = {
   title: "CommonBoard · A task board you can fork",
   description:
     "A simple task board: name your own columns, plan your day, and close it when you’re done. MIT licensed, so fork it.",
+  keywords: [
+    "task board",
+    "kanban board",
+    "custom columns",
+    "personal productivity",
+    "Next.js",
+    "Supabase",
+    "open source",
+    "MIT license",
+    "Khoa Doan",
+  ],
+  authors: [{ name: "Khoa Doan", url: "https://dnakhoa.github.io" }],
+  creator: "Khoa Doan",
+  // The page is served at `/` (proxy) and `/welcome`; the root is the canonical address.
+  alternates: { canonical: "/" },
+  robots: { index: true, follow: true },
+  openGraph: {
+    type: "website",
+    siteName: "CommonBoard",
+    url: "/",
+    title: "CommonBoard · A task board you can fork",
+    description:
+      "A simple task board: name your own columns, plan your day, and close it when you’re done. MIT licensed, so fork it.",
+    images: [
+      {
+        url: "/link-picture.png",
+        width: 1200,
+        height: 630,
+        alt: "CommonBoard. A task board anyone can pick up, over a pixel-art garden with a mountain, a pond and a red gate.",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "CommonBoard · A task board you can fork",
+    description:
+      "A simple task board: name your own columns, plan your day, and close it when you’re done. MIT licensed, so fork it.",
+    images: ["/link-picture.png"],
+  },
 };
 
+const SITE = "https://commonboard-pi.vercel.app";
 const REPO = "https://github.com/dnakhoa/commonboard";
 const GITHUB = "https://github.com/dnakhoa";
 const LINKEDIN = "https://www.linkedin.com/in/kay-doan";
 const WEBSITE = "https://dnakhoa.github.io";
 
+/**
+ * Structured data for search engines: what the app is, and the person behind it, so "who made
+ * this" is answerable from the page itself. Only facts the page already states are included.
+ */
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      name: "CommonBoard",
+      url: SITE,
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Any (web app)",
+      description:
+        "A simple task board: name your own columns, plan your day, and close it when you’re done. MIT licensed, so fork it.",
+      codeRepository: REPO,
+      license: "https://opensource.org/licenses/MIT",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      author: { "@id": "#khoa-doan" },
+    },
+    {
+      "@type": "Person",
+      "@id": "#khoa-doan",
+      name: "Khoa Doan",
+      url: WEBSITE,
+      jobTitle: "Senior AI/ML engineer",
+      alumniOf: { "@type": "CollegeOrUniversity", name: "Auckland University of Technology" },
+      address: { "@type": "PostalAddress", addressLocality: "Auckland", addressCountry: "NZ" },
+      sameAs: [LINKEDIN, GITHUB, WEBSITE],
+    },
+  ],
+};
+
 const SECTION = "mx-auto w-full max-w-[1160px] px-6";
-const H2 = "m-0 font-display text-[clamp(30px,3.6vw,44px)] leading-[1.08] font-semibold tracking-[-0.02em]";
+const H2 = "m-0 font-glyph text-[clamp(30px,3.6vw,44px)] leading-[1.08] font-semibold tracking-[-0.02em]";
 const KICKER = "text-[13px] font-semibold tracking-[0.06em] text-accent uppercase";
 
 const FOUR_WAYS = [
@@ -101,10 +174,11 @@ export default function WelcomePage() {
 
   return (
     <div className="zl-page min-h-screen overflow-hidden text-ink">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
       <main>
         <div className="zl-sky">
           <nav className={`${SECTION} flex items-center justify-between gap-4 py-[22px]`}>
-            <span className="flex items-center gap-[10px] text-[16px] font-semibold">
+            <span className="flex items-center gap-[10px] font-glyph text-[16px] font-semibold">
               <LogoMark size={30} />
               CommonBoard
             </span>
@@ -122,7 +196,7 @@ export default function WelcomePage() {
           </nav>
 
           <header className={`${SECTION} relative z-[1] flex flex-col items-center gap-[18px] pt-7 text-center sm:gap-[22px] sm:pt-16`}>
-            <h1 className="m-0 max-w-[350px] font-display text-[clamp(36px,6.2vw,76px)] leading-[1.04] font-semibold tracking-[-0.02em] text-balance sm:max-w-[900px]">
+            <h1 className="m-0 max-w-[350px] font-glyph text-[clamp(36px,6.2vw,76px)] leading-[1.04] font-semibold tracking-[-0.02em] text-balance sm:max-w-[900px]">
               A task board anyone can pick&nbsp;up.
             </h1>
             <p className="m-0 max-w-[620px] text-[clamp(16px,1.6vw,19px)] leading-[1.55] text-pretty text-ink-soft">
@@ -256,23 +330,26 @@ export default function WelcomePage() {
           <div className="glass-window flex flex-wrap items-center gap-7 rounded-window p-[clamp(24px,4vw,44px)]">
             <span
               aria-hidden="true"
-              className="flex size-24 flex-none items-center justify-center rounded-full bg-ink font-display text-[36px] font-semibold text-canvas"
+              className="flex size-24 flex-none items-center justify-center rounded-full bg-ink font-glyph text-[36px] font-semibold text-canvas"
             >
               K
             </span>
             <div className="flex min-w-60 flex-1 flex-col gap-[10px]">
               <span className={KICKER}>Made by</span>
-              <h2 className="m-0 font-display text-[30px] font-semibold tracking-[-0.02em]">Khoa Doan</h2>
+              <h2 className="m-0 font-glyph text-[30px] font-semibold tracking-[-0.02em]">Khoa Doan</h2>
               <p className="m-0 text-[14px] leading-[1.5] font-medium text-ink">
                 PhD student in AI at Auckland University of Technology · Senior AI/ML engineer · Auckland, New Zealand
               </p>
               <p className="m-0 max-w-[620px] text-[16px] leading-relaxed text-ink-soft">
-                I build AI products, mostly on my own. CommonBoard is the board I plan my days on. If you fork it or want
-                something from it, message me.
+                I build AI products, mostly on my own. CommonBoard is the board I plan my days on. I’m open to freelance
+                work and collaborations — if you fork it or want something from it, message me.
               </p>
-              <div className="flex flex-wrap gap-x-[22px] text-[15px]">
-                <a href={LINKEDIN} className={TEXT_LINK}>
-                  LinkedIn
+              <div className="flex flex-wrap items-center gap-x-[22px] gap-y-2 text-[15px]">
+                <a
+                  href={LINKEDIN}
+                  className="inline-flex h-11 items-center rounded-[14px] bg-accent px-[18px] font-semibold text-on-accent shadow-[0_8px_24px_var(--color-accent-ring)] hover:bg-accent-hover"
+                >
+                  Hire me — message me on LinkedIn
                 </a>
                 <a href={GITHUB} className={TEXT_LINK}>
                   GitHub
@@ -286,7 +363,7 @@ export default function WelcomePage() {
         </section>
 
         <section className="zl-night-end mt-[88px] flex flex-col items-center gap-[18px] pt-10 text-center md:mt-[120px] md:pt-20">
-          <h2 className="m-0 max-w-[720px] px-6 font-display text-[clamp(32px,4.2vw,52px)] leading-[1.05] font-semibold tracking-[-0.02em] text-[#f5f6f8]">
+          <h2 className="m-0 max-w-[720px] px-6 font-glyph text-[clamp(32px,4.2vw,52px)] leading-[1.05] font-semibold tracking-[-0.02em] text-[#f5f6f8]">
             Try it, or take the code.
           </h2>
           <p className="m-0 px-6 text-[16px] text-balance text-[#f5f6f8]/78">
