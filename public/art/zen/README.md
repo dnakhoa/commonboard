@@ -106,6 +106,7 @@ whole number of pixels per art pixel: 2 inside the window, 3 on the sky.
 | `icons/volume.svg`, `icons/volume-x.svg` | 16×16 | Sound on and off |
 | `icons/enter.svg`, `icons/clipboard.svg` | 16×16 | The enter key, copying a list |
 | `icons/x-light.svg`, `icons/check-light.svg`, `icons/plus-light.svg` | 16×16 | Cream glyphs for statically dark surfaces (accent buttons, the night card) |
+| `icons/bloom-*.svg` | 12×12 | The week's blooms in Home's garden bed, one for each My Day card finished |
 | `icons/bamboo-small.svg`, `pine-small.svg`, `cairn-small.svg` | 16×16 | Thursday, Saturday and Sunday on Look back's path |
 | `icons/spout-up/-mid/-down.svg` | 40×28 | The bamboo spout that tips on Close the day |
 

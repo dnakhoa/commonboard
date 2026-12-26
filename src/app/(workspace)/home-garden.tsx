@@ -10,7 +10,7 @@ import { readSignedIn } from "./signed-in";
  * its base stone, and one stone more for each of `stones`, the My Day cards done today. A new
  * stone drops into place as it comes.
  */
-export async function HomeGarden({ stones }: { stones: number }) {
+export async function HomeGarden({ stones, blooms = 0 }: { stones: number; blooms?: number }) {
   // Both are read once per request, and Home's head has already asked for them.
   const [{ now }, { workspace }] = await Promise.all([readMyClosing(), readSignedIn()]);
   const [base, ...more] = cairn.stones ?? [];
@@ -19,7 +19,7 @@ export async function HomeGarden({ stones }: { stones: number }) {
   });
 
   return (
-    <LivingGarden served={now.getTime()} timeZone={workspace.timeZone}>
+    <LivingGarden served={now.getTime()} timeZone={workspace.timeZone} blooms={blooms}>
       <span style={at(437, 41, 32, 32)}>
         {base && (
           <span className="absolute inset-0" style={stoneAt(base)}>
