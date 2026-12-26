@@ -5,6 +5,7 @@
 
 import { addDays, mondayOf } from "@/lib/calendar/calendar";
 import { LEFT_OPEN_DAYS, type LeftOpenPick } from "@/lib/home/left-open";
+import { sumEstimates } from "@/lib/home/estimates";
 import type { Db } from "@/lib/supabase/db";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -63,6 +64,17 @@ export async function listMyDayByPart(db: Db, day: string): Promise<Record<MyDay
     day: data.filter((row) => row.part === "day").map((row) => row.card_id),
     evening: data.filter((row) => row.part === "evening").map((row) => row.card_id),
   };
+}
+
+/** The total of the optional estimates on the signed-in person's My Day for `day`. */
+export async function myDayEstimateTotal(db: Db, day: string): Promise<number> {
+  const { data, error } = await db
+    .from("my_day_picks")
+    .select("cards!inner(estimate_minutes)")
+    .eq("picked_on", day)
+    .eq("part", "day");
+  if (error) throw error;
+  return sumEstimates(data.map((row) => ({ estimateMinutes: row.cards.estimate_minutes })));
 }
 
 /**

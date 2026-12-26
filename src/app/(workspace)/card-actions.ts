@@ -24,6 +24,7 @@ import {
   restoreCard,
   setCardAssignee,
   setCardDue,
+  setCardEstimate,
   saveCardNotes,
   setCardRepeat,
   setCardStart,
@@ -42,6 +43,7 @@ import {
 } from "@/server/comments";
 import { markNotificationsRead, markNotificationRead, readLettersAbout } from "@/server/notifications";
 import { isRefusal } from "@/lib/supabase/refusal";
+import { snoozeCard, undoSnooze, type SnoozeChoice, type SnoozePrevious } from "@/server/snooze";
 
 export type ActionResult = ChangeResult;
 
@@ -72,6 +74,25 @@ export async function setCardNotesAction(
 
 export async function setCardDueAction(cardId: string, due: string | null) {
   return run("change the due date", (db) => setCardDue(db, cardId, due));
+}
+
+export async function setCardEstimateAction(cardId: string, minutes: number | null) {
+  return run("change the estimate", (db) => setCardEstimate(db, cardId, minutes));
+}
+
+export async function snoozeCardAction(
+  cardId: string,
+  choice: SnoozeChoice,
+): Promise<ActionResult & { previous: SnoozePrevious | null }> {
+  let previous: SnoozePrevious | null = null;
+  const result = await run("snooze the card", async (db) => {
+    previous = await snoozeCard(db, cardId, choice);
+  });
+  return { ...result, previous };
+}
+
+export async function undoSnoozeAction(cardId: string, previous: SnoozePrevious) {
+  return run("undo the snooze", (db) => undoSnooze(db, cardId, previous));
 }
 
 export async function setCardStartAction(cardId: string, start: string | null) {

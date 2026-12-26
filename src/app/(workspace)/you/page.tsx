@@ -3,11 +3,12 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { personFromClaims } from "@/lib/people/person";
 import { createRequestDb } from "@/lib/supabase/server";
-import { readMySettings } from "@/server/settings";
+import { readMySettings, readReminderPreferences } from "@/server/settings";
 import { ensureMyWorkspace } from "@/server/workspaces";
 import { signOutAction, signOutEverywhereAction } from "../actions";
 import { NameForm } from "../name-form";
 import { NudgePicker } from "../nudge-picker";
+import { ReminderPreferencesForm } from "../reminder-preferences";
 import { Agents } from "./agents";
 import { ThemePicker } from "./theme-picker";
 
@@ -20,7 +21,11 @@ export default async function YouPage() {
   const { data } = await db.auth.getClaims();
   if (!data?.claims.email) redirect("/sign-in");
   const person = personFromClaims(data.claims);
-  const [{ nudgeAt }, workspace] = await Promise.all([readMySettings(db), ensureMyWorkspace(db)]);
+  const [{ nudgeAt }, { remindDue, remindPlan }, workspace] = await Promise.all([
+    readMySettings(db),
+    readReminderPreferences(db),
+    ensureMyWorkspace(db),
+  ]);
 
   return (
     <div className="flex w-full max-w-[520px] flex-col gap-6 px-4 pt-5 pb-10 md:px-12 md:pt-10">
@@ -36,6 +41,9 @@ export default async function YouPage() {
         </div>
         <div className="border-t border-line-soft pt-4">
           <NudgePicker nudgeAt={nudgeAt} look="row" />
+        </div>
+        <div className="border-t border-line-soft pt-4">
+          <ReminderPreferencesForm remindDue={remindDue} remindPlan={remindPlan} />
         </div>
       </section>
       <Suspense>

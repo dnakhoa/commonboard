@@ -8,6 +8,7 @@ import { CardTile, SunIcon } from "@/components/card-tile";
 import { DoneRipple } from "@/components/done-ripple";
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { answered } from "@/lib/answered";
+import { formatEstimate } from "@/lib/home/estimates";
 import { cardPath } from "@/lib/boards/board-link";
 import { BOARD_COLOUR_CLASSES } from "@/lib/boards/colours";
 import { cardFace } from "@/lib/cards/card-face";
@@ -111,7 +112,17 @@ function whereIs(card: WorkCard) {
  * the moon moves it to This evening. Side by side on wide screens, a row to swipe through on
  * phones. It clears each morning.
  */
-export function MyDaySection({ work, timeZone, today }: { work: WorkCard[]; timeZone: string; today: string }) {
+export function MyDaySection({
+  work,
+  timeZone,
+  today,
+  estimateTotal,
+}: {
+  work: WorkCard[];
+  timeZone: string;
+  today: string;
+  estimateTotal: number;
+}) {
   const { toggle, move } = useMyDay();
   const { burst, check } = useFinish();
   const cards = usePicked("day", work);
@@ -135,6 +146,11 @@ export function MyDaySection({ work, timeZone, today }: { work: WorkCard[]; time
         </span>
         <Lanterns lit={cards.length} />
       </div>
+      {estimateTotal > 0 && (
+        <p className="m-0 text-[13px] font-medium text-ink-muted">
+          About {formatEstimate(estimateTotal)} planned
+        </p>
+      )}
       <div className="relative flex snap-x gap-[10px] overflow-x-auto pb-1 md:grid md:grid-cols-3 md:gap-[14px] md:overflow-visible md:pb-0">
         {cards.map((card) => (
           <MyDayCard
@@ -152,7 +168,7 @@ export function MyDaySection({ work, timeZone, today }: { work: WorkCard[]; time
           <Slot wide>
             <b className="font-medium text-ink-soft">Nothing for today yet</b>
             <span>
-              Press <span className="inline-block align-[-2px]"><SunIcon size={12} /></span> on up to three cards below. It clears each morning.
+              Use the <span className="inline-block align-[-2px]"><SunIcon size={12} /></span> on any card to add it here. It clears each morning.
             </span>
             <Image
               src="/art/zen/garden/vignette.svg"
@@ -169,7 +185,7 @@ export function MyDaySection({ work, timeZone, today }: { work: WorkCard[]; time
             <Slot key={i}>
               <b className="font-medium text-ink-soft">Room for one more</b>
               <span>
-                Press <span className="inline-block align-[-2px]"><SunIcon size={12} /></span> on any card
+                Use the <span className="inline-block align-[-2px]"><SunIcon size={12} /></span> on any card
               </span>
             </Slot>
           ))

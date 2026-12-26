@@ -42,7 +42,7 @@ export async function HomeHead() {
   const letters = notifications.map(
     ({ id, kind, actorName, at, card, board, comment }): Letter => ({
       id,
-      who: actorName ?? "Someone",
+      who: actorName ?? (kind === "due" || kind === "overdue" || kind === "plan" ? "Reminder" : "Someone"),
       did: letterText(kind),
       text: comment?.body ?? null,
       card: card.title,
@@ -53,7 +53,7 @@ export async function HomeHead() {
 
   // The garden is drawn first and stands behind the rest, which sits above it (relative z-[1]).
   return (
-    <div data-print="hello" className="relative flex min-h-[196px] items-start gap-3 px-5 pt-[10px] max-xl:flex-wrap md:min-h-[222px] md:gap-4 md:pt-[26px] md:pr-[22px] md:pl-[28px]">
+    <div data-print="hello" className="relative flex min-h-[160px] items-start gap-3 px-5 pt-[10px] max-xl:flex-wrap md:min-h-[184px] md:gap-4 md:pt-[22px] md:pr-[22px] md:pl-[28px]">
       <HomeGarden stones={stones} blooms={blooms} />
       <Letterbox letters={letters} />
       <div className="relative z-[1] min-w-0">

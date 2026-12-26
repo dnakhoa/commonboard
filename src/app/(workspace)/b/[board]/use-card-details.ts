@@ -47,7 +47,7 @@ export function useCardDetails(
     return () => {
       stale = true;
     };
-  }, [card.id, card.columnId, card.dueOn, card.startOn, card.title, card.repeats, card.assigneeId]);
+  }, [card.id, card.columnId, card.dueOn, card.estimateMinutes, card.startOn, card.title, card.repeats, card.assigneeId]);
 
   async function readAgain() {
     const found = await cardDetailsAction(card.id).catch(() => undefined);

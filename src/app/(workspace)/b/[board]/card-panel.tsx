@@ -2,7 +2,7 @@
 
 import "./card-panel.css";
 import { Dialog } from "@base-ui/react/dialog";
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { BoardMark } from "@/components/board-mark";
 import { SunIcon, TimerIcon } from "@/components/card-tile";
@@ -19,9 +19,11 @@ import type { OnBoard } from "@/lib/people/on-board";
 import { rememberCard } from "@/lib/search/last-card";
 import type { Column, Label } from "@/server/boards";
 import type { Card } from "@/server/cards";
+import { SNOOZE_CHOICES, type SnoozeChoice } from "@/server/snooze";
 import {
   renameCardAction,
   setCardDueAction,
+  setCardEstimateAction,
   setCardNotesAction,
   setCardRepeatAction,
   setCardStartAction,
@@ -38,7 +40,7 @@ import { CardLinks } from "./card-links";
 import { CardNotes } from "./card-notes";
 import { CardWho } from "./card-who";
 import { DayField, SelectBox } from "./panel-controls";
-import { useCardDetails } from "./use-card-details";
+import { useCardDetails, type SaveCard } from "./use-card-details";
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 
 /** The Due field of a card's panel, for D to go to. The panel of a board left with a card open is still in the page. */
@@ -62,6 +64,7 @@ export function CardPanel({
   onMove,
   onFace,
   onFocus,
+  onSnooze,
   onDuplicate,
   onMoveBoard,
   onArchive,
@@ -82,6 +85,7 @@ export function CardPanel({
   /** Shows a change on the card's tile until the server has answered; called inside a transition. */
   onFace: (face: Partial<Card>) => void;
   onFocus: () => void;
+  onSnooze: (choice: SnoozeChoice) => void;
   onDuplicate: () => void;
   /** Sends the card to another board; the panel closes. */
   onMoveBoard: (card: Card, board: MoveTargetBoard) => void;
@@ -140,6 +144,7 @@ export function CardPanel({
                 onMove={onMove}
                 onFace={onFace}
                 onFocus={onFocus}
+                onSnooze={onSnooze}
                 boardId={board.id}
                 onDuplicate={onDuplicate}
                 onMoveBoard={onMoveBoard}
@@ -169,6 +174,7 @@ function PanelBody({
   onMove,
   onFace,
   onFocus,
+  onSnooze,
   onDuplicate,
   onMoveBoard,
   onArchive,
@@ -188,6 +194,7 @@ function PanelBody({
   onMove: (columnId: string) => void;
   onFace: (face: Partial<Card>) => void;
   onFocus: () => void;
+  onSnooze: (choice: SnoozeChoice) => void;
   onDuplicate: () => void;
   onMoveBoard: (card: Card, board: MoveTargetBoard) => void;
   onArchive: () => void;
@@ -214,94 +221,6 @@ function PanelBody({
         <Dialog.Title render={<div />} className="m-0">
           <Title title={card.title} onSave={(title) => void save(() => renameCardAction(card.id, title), { face: { title } })} />
         </Dialog.Title>
-
-        <div className="flex flex-col gap-[18px]">
-          <div className="flex flex-col gap-2">
-            <label className={FIELD.label} htmlFor={`${id}-column`}>
-              Column
-            </label>
-            <SelectBox
-              id={`${id}-column`}
-              icon={<PixelIcon name="boards" scale={1} />}
-              value={card.columnId}
-              onChange={(value) => onMove(value)}
-            >
-              {columns.map((each) => (
-                <option key={each.id} value={each.id}>
-                  {each.name}
-                </option>
-              ))}
-            </SelectBox>
-          </div>
-
-          <CardWho card={card} people={people} />
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="flex min-w-0 flex-col gap-2">
-              <label className={FIELD.label} htmlFor={dueFieldId(card.id)}>
-                Due
-              </label>
-              <DayField
-                id={dueFieldId(card.id)}
-                day={card.dueOn}
-                today={today}
-                empty="No due date"
-                clearLabel="Take off the due date"
-                onPick={(dueOn) => void save(() => setCardDueAction(card.id, dueOn), { face: { dueOn } })}
-              />
-            </div>
-            <div className="flex min-w-0 flex-col gap-2">
-              <label className={FIELD.label} htmlFor={`${id}-start`}>
-                Starts
-              </label>
-              <DayField
-                id={`${id}-start`}
-                day={card.startOn}
-                today={today}
-                empty="No start date"
-                clearLabel="Take off the start date"
-                onPick={(startOn) => void save(() => setCardStartAction(card.id, startOn), { face: { startOn } })}
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <label className={FIELD.label} htmlFor={`${id}-repeat`}>
-              Repeats
-            </label>
-            <SelectBox
-              id={`${id}-repeat`}
-              icon={<PixelIcon name="repeat" scale={1} />}
-              value={card.repeats ?? "never"}
-              onChange={(value) => {
-                const repeats = value === "never" ? null : (value as RepeatRule);
-                const repeatDays = repeats === "after" ? (card.repeatDays ?? AFTER_DAYS.first) : null;
-                void save(() => setCardRepeatAction(card.id, repeats, repeatDays ?? undefined), { face: { repeats, repeatDays } });
-              }}
-            >
-              <option value="never">Never</option>
-              {(Object.keys(REPEAT_LABELS) as RepeatRule[]).map((rule) => (
-                <option key={rule} value={rule}>
-                  {REPEAT_LABELS[rule]}
-                </option>
-              ))}
-            </SelectBox>
-            {card.repeats === "after" && (
-              <AfterDone
-                // Shows the saved days afresh once a change has gone through.
-                key={card.repeatDays}
-                days={card.repeatDays ?? AFTER_DAYS.first}
-                comesBackOn={card.state === "done" ? card.comesBackOn : null}
-                lastDone={card.doneDays}
-                today={today}
-                onDays={(repeatDays) => void save(() => setCardRepeatAction(card.id, "after", repeatDays), { face: { repeatDays } })}
-              />
-            )}
-          </div>
-
-          <CardLabels cardId={card.id} labelIds={card.labelIds} labels={labels} />
-          <CardFields card={card} fields={fields} people={people} onSaved={() => void readAgain()} />
-        </div>
 
         <div className="flex flex-wrap gap-2">
           <button
@@ -385,6 +304,117 @@ function PanelBody({
         hasLetter={hasLetter}
         timeZone={timeZone}
       />
+      <fieldset disabled={readOnly} className="m-0 flex min-w-0 flex-col gap-[22px] border-0 p-0">
+        <h3 className="m-0 text-[13px] font-semibold text-ink-muted">Card details</h3>
+        <div className="flex flex-col gap-[18px]">
+          <div className="flex flex-col gap-2">
+            <label className={FIELD.label} htmlFor={`${id}-column`}>
+              Column
+            </label>
+            <SelectBox
+              id={`${id}-column`}
+              icon={<PixelIcon name="boards" scale={1} />}
+              value={card.columnId}
+              onChange={(value) => onMove(value)}
+            >
+              {columns.map((each) => (
+                <option key={each.id} value={each.id}>
+                  {each.name}
+                </option>
+              ))}
+            </SelectBox>
+          </div>
+
+          <CardWho card={card} people={people} />
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="flex min-w-0 flex-col gap-2">
+              <label className={FIELD.label} htmlFor={dueFieldId(card.id)}>
+                Due
+              </label>
+              <DayField
+                id={dueFieldId(card.id)}
+                day={card.dueOn}
+                today={today}
+                empty="No due date"
+                clearLabel="Take off the due date"
+                onPick={(dueOn) => void save(() => setCardDueAction(card.id, dueOn), { face: { dueOn } })}
+              />
+            </div>
+            <div className="flex min-w-0 flex-col gap-2">
+              <label className={FIELD.label} htmlFor={`${id}-start`}>
+                Starts
+              </label>
+              <DayField
+                id={`${id}-start`}
+                day={card.startOn}
+                today={today}
+                empty="No start date"
+                clearLabel="Take off the start date"
+                onPick={(startOn) => void save(() => setCardStartAction(card.id, startOn), { face: { startOn } })}
+              />
+            </div>
+          </div>
+
+          <EstimateField key={card.estimateMinutes ?? "none"} card={card} save={save} />
+
+          <div className="flex flex-col gap-2">
+            <label className={FIELD.label} htmlFor={`${id}-snooze`}>
+              Snooze
+            </label>
+            <SelectBox
+              id={`${id}-snooze`}
+              icon={<PixelIcon name="moon" scale={1} />}
+              value=""
+              onChange={(choice) => choice && onSnooze(choice as SnoozeChoice)}
+            >
+              <option value="">Choose a time…</option>
+              {SNOOZE_CHOICES.map((choice) => (
+                <option key={choice.id} value={choice.id}>
+                  {choice.label}
+                </option>
+              ))}
+            </SelectBox>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label className={FIELD.label} htmlFor={`${id}-repeat`}>
+              Repeats
+            </label>
+            <SelectBox
+              id={`${id}-repeat`}
+              icon={<PixelIcon name="repeat" scale={1} />}
+              value={card.repeats ?? "never"}
+              onChange={(value) => {
+                const repeats = value === "never" ? null : (value as RepeatRule);
+                const repeatDays = repeats === "after" ? (card.repeatDays ?? AFTER_DAYS.first) : null;
+                void save(() => setCardRepeatAction(card.id, repeats, repeatDays ?? undefined), { face: { repeats, repeatDays } });
+              }}
+            >
+              <option value="never">Never</option>
+              {(Object.keys(REPEAT_LABELS) as RepeatRule[]).map((rule) => (
+                <option key={rule} value={rule}>
+                  {REPEAT_LABELS[rule]}
+                </option>
+              ))}
+            </SelectBox>
+            {card.repeats === "after" && (
+              <AfterDone
+                // Shows the saved days afresh once a change has gone through.
+                key={card.repeatDays}
+                days={card.repeatDays ?? AFTER_DAYS.first}
+                comesBackOn={card.state === "done" ? card.comesBackOn : null}
+                lastDone={card.doneDays}
+                today={today}
+                onDays={(repeatDays) => void save(() => setCardRepeatAction(card.id, "after", repeatDays), { face: { repeatDays } })}
+              />
+            )}
+          </div>
+
+          <CardLabels cardId={card.id} labelIds={card.labelIds} labels={labels} />
+          <CardFields card={card} fields={fields} people={people} onSaved={() => void readAgain()} />
+        </div>
+      </fieldset>
       {details && <CardHistory history={details.history} people={people} timeZone={timeZone} />}
       {!readOnly && (
         <CardFoot
@@ -397,6 +427,50 @@ function PanelBody({
         />
       )}
     </>
+  );
+}
+
+function EstimateField({ card, save }: { card: Card; save: SaveCard }) {
+  const id = useId();
+  const [value, setValue] = useState(card.estimateMinutes?.toString() ?? "");
+
+  async function commit() {
+    const typed = value.trim();
+    const minutes = typed === "" ? null : Number(typed);
+    if (minutes !== null && (!Number.isInteger(minutes) || minutes < 1 || minutes > 480)) {
+      toast.error("Pick an estimate from 1 to 480 minutes, or no estimate.");
+      setValue(card.estimateMinutes?.toString() ?? "");
+      return;
+    }
+    const went = await save(() => setCardEstimateAction(card.id, minutes), { face: { estimateMinutes: minutes } });
+    if (went) setValue(minutes === null ? "" : String(minutes));
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      <label className={FIELD.label} htmlFor={id}>
+        Estimate (minutes)
+      </label>
+      <input
+        id={id}
+        type="number"
+        min={1}
+        max={480}
+        step={1}
+        inputMode="numeric"
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+        onBlur={() => void commit()}
+        onKeyDown={(event) => {
+          if (isEnter(event)) {
+            event.preventDefault();
+            event.currentTarget.blur();
+          }
+        }}
+        placeholder="No estimate"
+        className="h-11 rounded-[10px] border border-field-line bg-surface px-3 text-[16px] text-ink placeholder:text-ink-faint md:text-[15px]"
+      />
+    </div>
   );
 }
 

@@ -47,7 +47,7 @@ export function WorkspaceNav({ boards, person, targets }: { boards: NavBoard[]; 
   const [searching, setSearching] = useState(false);
   const searchKey = useSearchKey();
   const current = boards.find((board) => board.href === pathname);
-  const phoneTitle = current ? current.name : pathname === "/" ? "Today" : pathname === "/boards" ? "Boards" : pathname === "/calendar" ? "Calendar" : pathname === "/list" ? "List" : pathname === "/you" ? "You" : pathname === "/share" ? "Add to CommonBoard" : "CommonBoard";
+  const phoneTitle = current ? current.name : pathname === "/" ? "Today" : pathname === "/boards" ? "Boards" : pathname === "/calendar" ? "Calendar" : pathname === "/list" ? "List" : pathname === "/you" ? "You" : pathname === "/inbox" ? "Inbox" : pathname === "/share" ? "Add to CommonBoard" : "CommonBoard";
 
   return (
     <>
@@ -87,6 +87,10 @@ export function WorkspaceNav({ boards, person, targets }: { boards: NavBoard[]; 
           <Link href="/list" aria-current={pathname === "/list" ? "page" : undefined} className={ROW}>
             <PixelIcon name="list" scale={1} />
             List
+          </Link>
+          <Link href="/inbox" aria-current={pathname === "/inbox" ? "page" : undefined} className={ROW}>
+            <PixelIcon name="archive" scale={1} />
+            Inbox
           </Link>
         </div>
 
@@ -232,7 +236,7 @@ function QuickAddTab({ targets }: { targets: AddTarget[] }) {
         {plus}
       </button>
       <BottomSheet open={open} onOpenChange={setOpen} title="Add a card" initialFocus={field}>
-        <HomeQuickAdd targets={targets} id="sheet-add" shortcut={false} field={field} onAdded={() => setOpen(false)} />
+        <HomeQuickAdd targets={targets} id="sheet-add" shortcut={false} field={field} onAdded={() => setOpen(false)} allowInbox />
       </BottomSheet>
     </>
   );

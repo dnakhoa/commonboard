@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { type ClipboardEvent, type RefObject, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { BoardMark } from "@/components/board-mark";
@@ -18,6 +19,7 @@ import type { AddTarget } from "@/server/work";
 import { archiveCardsAction } from "./b/[board]/actions";
 import { addList } from "./b/[board]/bring-in/add-list";
 import { captureCardAction } from "./capture-actions";
+import { captureInboxCardAction, deleteInboxCardAction } from "./inbox/actions";
 import { undoSomedayColumnAction } from "./someday-actions";
 import { SomedayQuestion } from "./someday-question";
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
@@ -35,8 +37,11 @@ export function HomeQuickAdd({
   shortcut = true,
   field: givenField,
   onAdded,
+  allowInbox = false,
 }: {
   targets: AddTarget[];
+  /** Offers Inbox as a capture destination without changing the board targets used elsewhere. */
+  allowInbox?: boolean;
   /** The field's id; the board picker and the error take theirs from it. */
   id?: string;
   /** Whether the N shortcut focuses this field. */
@@ -48,6 +53,7 @@ export function HomeQuickAdd({
   const [columnId, setColumnId] = useState(targets[0]?.columnId ?? "");
   const [text, setText] = useState("");
   const [reason, setReason] = useState<string | null>(null);
+  const [inboxAdded, setInboxAdded] = useState(false);
   /** A someday card whose board has no set-aside column, waiting on the Someday question. */
   const [asking, setAsking] = useState<{ ask: SomedayPicture; typed: string; columnId: string; capture: Capture } | null>(null);
   const timeZone = useWorkspaceTimeZone();
@@ -71,12 +77,37 @@ export function HomeQuickAdd({
     targets.find((each) => each.board.id === capture.boardId) ??
     targets.find((each) => each.columnId === columnId) ??
     targets[0];
+  const inbox = allowInbox && columnId === "inbox" && !capture.boardId;
 
   if (!target) return null;
 
   /** Adds the card, which was typed as `typed`: back in the field if it is refused, unless the next one is there. */
   function send(typed: string, into: string, plan: Capture, addSomedayColumn = false) {
     startTransition(async () => {
+      if (inbox) {
+        const { reason, inboxId } = await answered(captureInboxCardAction(plan), { inboxId: null });
+        setReason(reason);
+        if (reason || !inboxId) {
+          setText((next) => next || typed);
+          return;
+        }
+        setInboxAdded(true);
+        field.current?.focus();
+        onAdded?.();
+        toast(`Added to Inbox.`, {
+          duration: TOAST_MS,
+          action: {
+            label: "Undo",
+            onClick: () =>
+              startTransition(async () => {
+                const undone = await answered(deleteInboxCardAction(inboxId));
+                if (undone.reason) toast.error(undone.reason);
+                else setInboxAdded(false);
+              }),
+          },
+        });
+        return;
+      }
       const { reason, captured } = await answered(captureCardAction(into, plan, addSomedayColumn), { captured: null });
       setReason(reason);
       if (!captured) {
@@ -123,6 +154,22 @@ export function HomeQuickAdd({
     const titles = listLines(event.clipboardData.getData("text"));
     if (titles.length < 2 || text.trim()) return;
     event.preventDefault();
+    if (inbox) {
+      startTransition(async () => {
+        for (const title of titles) {
+          const planned = parseCapture(title, todayIn(new Date(), timeZone), targets.map((each) => each.board));
+          const { reason, inboxId } = await answered(captureInboxCardAction(planned), { inboxId: null });
+          if (reason || !inboxId) {
+            setReason(reason ?? "Couldn't add the cards to Inbox. Try again.");
+            return;
+          }
+        }
+        setInboxAdded(true);
+        onAdded?.();
+        toast(`Added ${titles.length} cards to Inbox.`);
+      });
+      return;
+    }
     startTransition(async () => {
       const { cardIds, reason } = await addList(target.board.id, target.columnId, titles);
       setReason(reason);
@@ -142,6 +189,7 @@ export function HomeQuickAdd({
   }
 
   const label = (each: AddTarget) => `${each.board.name} · ${each.columnName}`;
+  const destinationLabel = inbox ? "Inbox" : label(target);
   const colours = BOARD_COLOUR_CLASSES[target.board.colour];
   const typed = text.trim() !== "";
 
@@ -162,6 +210,7 @@ export function HomeQuickAdd({
           onChange={(event) => {
             setText(event.target.value);
             setReason(null);
+            setInboxAdded(false);
           }}
           onPaste={onPaste}
           placeholder="Add something…"
@@ -178,25 +227,28 @@ export function HomeQuickAdd({
             aria-hidden="true"
             className={`pointer-events-none absolute top-1/2 left-2 flex size-7 -translate-y-1/2 items-center justify-center rounded-[9px] ${target.board.icon ? colours.fill : colours.mark}`}
           >
-            {target.board.icon && <BoardMark icon={target.board.icon} />}
+            {inbox ? <PixelIcon name="archive" scale={1} /> : target.board.icon && <BoardMark icon={target.board.icon} />}
           </span>
           <span
-            aria-hidden={targets.length > 1 || undefined}
+            aria-hidden={targets.length > 1 || allowInbox ? true : undefined}
             className={`flex h-11 max-w-[128px] items-center rounded-[13px] bg-panel-field pl-11 text-[13px] font-semibold text-ink-soft md:max-w-[220px] ${targets.length > 1 ? "pr-8 group-has-[select:hover]:bg-ghost-hover" : "pr-3"}`}
           >
-            <span className="truncate md:hidden">{target.columnName}</span>
-            <span className="truncate max-md:hidden">{label(target)}</span>
+            <span className="truncate md:hidden">{inbox ? "Inbox" : target.columnName}</span>
+            <span className="truncate max-md:hidden">{destinationLabel}</span>
             {targets.length === 1 && <span className="sr-only md:hidden"> on {target.board.name}</span>}
           </span>
-          {targets.length > 1 && (
+          {targets.length > 1 || allowInbox ? (
             <>
               <label htmlFor={`${id}-to`} className="sr-only">
                 Add to
               </label>
               <select
                 id={`${id}-to`}
-                value={target.columnId}
-                onChange={(event) => setColumnId(event.target.value)}
+                value={columnId}
+                onChange={(event) => {
+                  setColumnId(event.target.value);
+                  setInboxAdded(false);
+                }}
                 className="absolute inset-0 size-full cursor-pointer appearance-none text-[16px] opacity-0"
               >
                 {targets.map((each) => (
@@ -204,11 +256,12 @@ export function HomeQuickAdd({
                     {label(each)}
                   </option>
                 ))}
+                {allowInbox && <option value="inbox">Inbox</option>}
               </select>
               <PixelIcon name="chevron-down" scale={1}
                 className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2" />
             </>
-          )}
+          ) : null}
         </div>
         <button
           type="submit"
@@ -222,7 +275,7 @@ export function HomeQuickAdd({
         {typed && (
           <>
             <span>
-              Lands in {capture.someday ? target.board.name : label(target)}
+              Lands in {inbox ? "Inbox" : capture.someday ? target.board.name : label(target)}
             </span>
             {capture.title && (
               <span className="inline-flex h-[26px] max-w-full items-center truncate rounded-full bg-surface px-[10px] text-[12px] font-semibold text-ink">
@@ -236,6 +289,11 @@ export function HomeQuickAdd({
           {typed && <PlanChips capture={capture} />}
         </span>
       </div>
+      {inboxAdded && (
+        <Link href="/inbox" className="pl-[18px] text-[13px] font-semibold text-accent-ink hover:underline">
+          Open Inbox
+        </Link>
+      )}
       {reason && (
         <p id={`${id}-error`} role="alert" className="px-1 text-[13px] font-medium text-danger">
           {reason}

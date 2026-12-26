@@ -16,6 +16,8 @@ export type WorkCard = {
   finishedAt: string | null;
   /** The day the card is due ("2026-12-10"), or null when it has no due date. */
   dueOn: string | null;
+  /** Optional planning estimate in minutes. */
+  estimateMinutes: number | null;
   /** The day work on the card starts, or null. */
   startOn: string | null;
   /** Who is doing the card, or null when nobody is. */
@@ -44,7 +46,7 @@ export async function listMyWork(db: Db, workspaceId: string): Promise<WorkCard[
     db
       .from("cards")
       .select(
-        "id, title, finished_at, due_on, start_on, assignee_id, repeats, repeat_days, comes_back_on, position, card_checklist_items(done), board_columns!cards_column_id_board_id_fkey!inner(id, name, type, position), boards!inner(id, code, name, icon, colour, created_at)",
+        "id, title, finished_at, due_on, estimate_minutes, start_on, assignee_id, repeats, repeat_days, comes_back_on, position, card_checklist_items(done), board_columns!cards_column_id_board_id_fkey!inner(id, name, type, position), boards!inner(id, code, name, icon, colour, created_at)",
       )
       .is("boards.archived_at", null)
       .is("archived_at", null)
@@ -66,6 +68,7 @@ export async function listMyWork(db: Db, workspaceId: string): Promise<WorkCard[
       title: row.title,
       finishedAt: row.finished_at,
       dueOn: row.due_on,
+      estimateMinutes: row.estimate_minutes,
       startOn: row.start_on,
       assigneeId: row.assignee_id,
       repeats: row.repeats,

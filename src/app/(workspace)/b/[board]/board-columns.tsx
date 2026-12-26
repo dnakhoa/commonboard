@@ -54,7 +54,8 @@ import type { Board, Column, Label } from "@/server/boards";
 import type { Card } from "@/server/cards";
 import type { SavedView } from "@/server/saved-views";
 import type { CardTemplate } from "@/server/templates";
-import { pickForMyDayAction, setCardDaysAction, unpickFromMyDayAction } from "../../card-actions";
+import { pickForMyDayAction, setCardDaysAction, snoozeCardAction, undoSnoozeAction, unpickFromMyDayAction } from "../../card-actions";
+import { SNOOZE_CHOICES, type SnoozeChoice } from "@/server/snooze";
 import {
   archiveCardsAction,
   dueCardsAction,
@@ -272,6 +273,28 @@ export function BoardColumns({
             ? `Added to My Day: ${card.title}`
             : `Taken off My Day: ${card.title}`,
         );
+    });
+  }
+
+  function snooze(card: Card, choice: SnoozeChoice) {
+    startTransition(async () => {
+      const { reason, previous } = await answered(snoozeCardAction(card.id, choice), { previous: null });
+      if (reason || !previous) {
+        toast.error(reason ?? "Couldn't snooze the card. Try again.");
+        return;
+      }
+      const label = SNOOZE_CHOICES.find((each) => each.id === choice)?.label ?? choice;
+      toast(`Snoozed “${card.title}” to ${label}`, {
+        duration: TOAST_MS,
+        action: {
+          label: "Undo",
+          onClick: () =>
+            startTransition(async () => {
+              const undone = await answered(undoSnoozeAction(card.id, previous));
+              if (undone.reason) toast.error(undone.reason);
+            }),
+        },
+      });
     });
   }
 
@@ -766,6 +789,7 @@ export function BoardColumns({
               ? { choices: elsewhere, onMove: (columnId) => move([card.id], { columnId }) }
               : undefined
           }
+          snoozeTo={canEdit ? { choices: SNOOZE_CHOICES, onPick: (choice) => snooze(card, choice) } : undefined}
           myDay={
             canEdit
               ? { picked: picks.includes(card.id), onToggle: () => toggleMyDay(card) }
@@ -986,6 +1010,7 @@ export function BoardColumns({
         onMove={(columnId) => openCard && move([openCard.id], { columnId })}
         onFace={(face) => openCard && show({ kind: "edit", ids: [openCard.id], edit: (card) => ({ ...card, ...face }) })}
         onFocus={() => openCard && startFocus(openCard)}
+        onSnooze={(choice) => openCard && snooze(openCard, choice)}
         onDuplicate={() => openCard && duplicate(openCard)}
         onMoveBoard={moveToBoard}
         onArchive={() => openCard && archive([openCard])}

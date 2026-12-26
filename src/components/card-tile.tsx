@@ -13,6 +13,7 @@ import type { FieldFact } from "@/lib/boards/fields";
 import type { CardFace } from "@/lib/cards/card-face";
 import type { RepeatDot } from "@/lib/cards/repeats";
 import type { OnBoard } from "@/lib/people/on-board";
+import type { SnoozeChoice } from "@/server/snooze";
 
 export type MoveChoice = { columnId: string; name: string; type: ColumnType };
 
@@ -50,6 +51,7 @@ export function CardTile({
   href,
   moveTo,
   dueTo,
+  snoozeTo,
   myDay,
   onFocus,
   onOtherBoard,
@@ -96,6 +98,10 @@ export function CardTile({
   href?: string;
   moveTo?: { choices: MoveChoice[]; onMove: (columnId: string) => void };
   dueTo?: { choices: DueChoice[]; onPick: (day: string | null) => void };
+  snoozeTo?: {
+    choices: readonly { id: SnoozeChoice; label: string }[];
+    onPick: (choice: SnoozeChoice) => void;
+  };
   myDay?: { picked: boolean; onToggle: () => void };
   onFocus?: () => void;
   /** Given, Move to ends with "Another board…". */
@@ -127,7 +133,7 @@ export function CardTile({
   const metaLine = pending ? "Adding…" : face.meta && !done ? face.meta.label : null;
   const moves = moveTo && moveTo.choices.length > 0 ? moveTo : null;
   const dues = dueTo && dueTo.choices.length > 0 ? dueTo : null;
-  const hasMenu = Boolean(moves || dues || myDay || onFocus || onOtherBoard || onDuplicate || onArchive || onSelect);
+  const hasMenu = Boolean(moves || dues || snoozeTo || myDay || onFocus || onOtherBoard || onDuplicate || onArchive || onSelect);
   const hasCorner = hasMenu || Boolean(sun);
   const showDoneMark = done && !onCheck;
   const showDoneLabel = done && !(repeat && onCheck);
@@ -311,7 +317,7 @@ export function CardTile({
           aria-disabled={sun.full && !sun.picked}
           aria-label={sun.picked ? `Take “${title}” off My Day` : sun.full ? "My Day holds three" : `Add “${title}” to My Day`}
           title={sun.picked ? "On My Day" : sun.full ? "My Day holds three" : "Add to My Day"}
-          className={`absolute top-[6px] right-[6px] z-10 flex size-7 items-center justify-center rounded-lg border border-line-soft bg-surface transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none pointer-coarse:top-1 pointer-coarse:right-1 pointer-coarse:size-11 pointer-coarse:opacity-100 ${sun.picked ? "text-sun opacity-100" : sun.full ? "cursor-not-allowed text-ink-faint opacity-0" : "text-ink-muted opacity-0 hover:bg-soft"}`}
+          className={`absolute top-[6px] right-[6px] z-10 flex size-7 items-center justify-center rounded-lg border border-line-soft bg-surface opacity-70 transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none pointer-coarse:top-1 pointer-coarse:right-1 pointer-coarse:size-11 pointer-coarse:opacity-100 ${sun.picked ? "text-sun opacity-100" : sun.full ? "cursor-not-allowed text-ink-faint opacity-40" : "text-ink-muted opacity-70 hover:bg-soft"}`}
         >
           <SunIcon />
         </button>
@@ -321,7 +327,7 @@ export function CardTile({
         <Menu.Root>
           <Menu.Trigger
             aria-label={`Actions for ${title}`}
-            className="absolute top-[6px] right-[6px] z-10 flex size-7 items-center justify-center rounded-lg border border-line-soft bg-surface text-ink-muted opacity-0 shadow-[0_1px_2px_rgba(16,24,40,0.06)] transition-opacity duration-150 group-hover:opacity-100 hover:bg-soft focus-visible:opacity-100 focus-visible:shadow-[0_0_0_3px_var(--color-accent-ring)] data-[popup-open]:opacity-100 motion-reduce:transition-none pointer-coarse:top-1 pointer-coarse:right-1 pointer-coarse:size-11 pointer-coarse:opacity-100"
+            className="absolute top-[6px] right-[6px] z-10 flex size-7 items-center justify-center rounded-lg border border-line-soft bg-surface text-ink-muted opacity-70 shadow-[0_1px_2px_rgba(16,24,40,0.06)] transition-opacity duration-150 group-hover:opacity-100 hover:bg-soft focus-visible:opacity-100 focus-visible:shadow-[0_0_0_3px_var(--color-accent-ring)] data-[popup-open]:opacity-100 motion-reduce:transition-none pointer-coarse:top-1 pointer-coarse:right-1 pointer-coarse:size-11 pointer-coarse:opacity-100"
           >
             <PixelIcon name="dots" scale={1} />
           </Menu.Trigger>
@@ -393,7 +399,21 @@ export function CardTile({
                     ))}
                   </Menu.Group>
                 )}
-                {(onDuplicate || onArchive) && (myDay || onFocus || moves || onOtherBoard || dues) && (
+                {snoozeTo && (
+                  <Menu.Group>
+                    <Menu.GroupLabel className={MENU_LABEL}>Snooze</Menu.GroupLabel>
+                    {snoozeTo.choices.map((choice) => (
+                      <Menu.Item
+                        key={choice.id}
+                        className={`${MENU_ITEM} pointer-coarse:h-11`}
+                        onClick={() => snoozeTo.onPick(choice.id)}
+                      >
+                        <span className="truncate">{choice.label}</span>
+                      </Menu.Item>
+                    ))}
+                  </Menu.Group>
+                )}
+                {(onDuplicate || onArchive) && (myDay || onFocus || moves || onOtherBoard || dues || snoozeTo) && (
                   <Menu.Separator className="mx-[6px] my-[6px] h-px bg-line" />
                 )}
                 {onDuplicate && (

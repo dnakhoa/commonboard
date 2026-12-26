@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { cardPath } from "@/lib/boards/board-link";
 import { createRequestDb } from "@/lib/supabase/server";
 import { addCardLink, createCard, setCardNotes } from "@/server/cards";
+import { captureInboxCard } from "@/server/inbox";
 import { isRefusal } from "@/lib/supabase/refusal";
 
 export type SharedCard = {
@@ -34,6 +35,21 @@ export async function addSharedCardAction(shared: SharedCard): Promise<ShareResu
   if (!title) return { reason: "Give the card a title.", cardHref: null };
 
   const db = await createRequestDb();
+  if (shared.columnId === "inbox") {
+    try {
+      await captureInboxCard(
+        db,
+        { title, pickFor: null, due: null, repeats: null, someday: false, boardId: null },
+        { note: shared.note, link: shared.link, linkTitle: shared.linkTitle },
+      );
+    } catch (error) {
+      if (isRefusal(error)) return { reason: error.message, cardHref: null };
+      console.error("Adding a shared card to Inbox failed", error);
+      return { reason: "Couldn't add the card to Inbox. Try again.", cardHref: null };
+    }
+    refresh();
+    redirect("/inbox");
+  }
   const { data: column, error: columnError } = await db
     .from("board_columns")
     .select("boards!inner(code, name)")
