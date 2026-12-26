@@ -11,6 +11,7 @@ import { isLookBackDay, weekLookBack } from "@/lib/home/week";
 import { personFromClaims } from "@/lib/people/person";
 import { createRequestDb } from "@/lib/supabase/server";
 import { listMyBoards } from "@/server/boards";
+import { readClosedStreak } from "@/server/day-closings";
 import { listLeftOpenPicks, listMyDayByPart } from "@/server/my-day";
 import { listAddTargets, listMyWork, type WorkCard } from "@/server/work";
 import { ensureMyWorkspace } from "@/server/workspaces";
@@ -64,7 +65,7 @@ async function Today() {
     );
   }
 
-  const { me, boards, work, targets, timeZone, now, picks, leftOpenPicks, day } = today;
+  const { me, boards, work, targets, timeZone, now, picks, leftOpenPicks, day, streak } = today;
   const sections = todaySections(work, now, me);
   const more = sections.toDoCount - sections.upNext.length;
   const stillOpen = leftOpen(work, leftOpenPicks, [...picks.day, ...picks.evening]);
@@ -87,6 +88,13 @@ async function Today() {
     <MyDayProvider picked={picks}>
       <div className={`${PAGE} max-w-[1080px] gap-6`}>
         <HomeQuickAdd targets={targets} />
+
+        {streak > 0 && (
+          <p className="m-0 flex items-center gap-1.5 text-[13px] font-medium text-ink-muted">
+            <PixelIcon name="star" scale={1} />
+            {streak === 1 ? "1 day closed in a row" : `${streak} days closed in a row`}
+          </p>
+        )}
 
         {isLookBackDay(day) && (
           <WeekLookBack
@@ -213,7 +221,11 @@ async function readToday() {
   // Read after the request's own data, so the page is rendered for this visit, not prerendered.
   const now = new Date();
   const day = todayIn(now, workspace.timeZone);
-  const [picks, leftOpenPicks] = await Promise.all([listMyDayByPart(db, day), listLeftOpenPicks(db, day)]);
+  const [picks, leftOpenPicks, streak] = await Promise.all([
+    listMyDayByPart(db, day),
+    listLeftOpenPicks(db, day),
+    readClosedStreak(db, day),
+  ]);
   return {
     me: data.claims.sub,
     person,
@@ -225,6 +237,7 @@ async function readToday() {
     day,
     picks,
     leftOpenPicks,
+    streak,
   };
 }
 

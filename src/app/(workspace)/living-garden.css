@@ -500,3 +500,34 @@ html.dark .lg-sheet {
     display: none;
   }
 }
+
+/* The garden's own life between the visits: the chime sways, the frog and turtle bob, and the
+   cat comes out after dark. All of it moves in whole art pixels and rests with reduced motion. */
+.lg-chime {
+  animation: lg-chime 5s steps(2) infinite alternate;
+}
+@keyframes lg-chime {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(var(--u) * 1)); }
+}
+.lg-frog {
+  animation: lg-bob 3s steps(3) infinite;
+}
+.lg-turtle {
+  animation: lg-bob 6s steps(3) infinite;
+}
+@keyframes lg-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(calc(var(--u) * -1)); }
+}
+.lg-cat {
+  opacity: 0;
+  transition: opacity 1.2s linear;
+}
+[data-light="night"] .lg-cat {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lg-chime, .lg-frog, .lg-turtle { animation: none; }
+  .lg-cat { transition: none; }
+}

@@ -3,7 +3,7 @@
 
 import type { BoardColour } from "@/lib/boards/colours";
 import type { ColumnType } from "@/lib/boards/column-types";
-import { shortDay } from "@/lib/calendar/calendar";
+import { addDays, shortDay } from "@/lib/calendar/calendar";
 import { Constants, type Database } from "@/lib/supabase/database.types";
 
 /** How the day felt, as the database keeps it. */
@@ -92,4 +92,20 @@ export function clockTime(now: Date, timeZone: string): string {
   return new Intl.DateTimeFormat("en-AU", { hour: "numeric", minute: "2-digit", hour12: true, timeZone })
     .format(now)
     .replace(/\s*([ap])\.?m\.?$/i, (_, ap: string) => ` ${ap.toLowerCase()}m`);
+}
+
+/**
+ * How many days in a row have a closing, counting back from today — or from yesterday while
+ * today is still open, so the streak waits for you instead of breaking at noon. Home shows it
+ * and Day closed celebrates it.
+ */
+export function closedStreak(closedOn: readonly string[], today: string): number {
+  const days = new Set(closedOn);
+  let cursor = days.has(today) ? today : addDays(today, -1);
+  let count = 0;
+  while (days.has(cursor)) {
+    count += 1;
+    cursor = addDays(cursor, -1);
+  }
+  return count;
 }

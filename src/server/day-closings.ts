@@ -4,7 +4,7 @@
 
 import { addDays } from "@/lib/calendar/calendar";
 import type { Db } from "@/lib/supabase/db";
-import type { Feeling } from "@/lib/home/close-day";
+import { closedStreak, type Feeling } from "@/lib/home/close-day";
 
 /** How the day felt, as stored. */
 export type { Feeling };
@@ -92,4 +92,18 @@ export async function listDoneToday(
   const lastTo = new Map(moves.map((move) => [move.card_id, move.to?.type]));
   // A done column that has been removed since has no type, and what went there was finished.
   return finished.filter((card) => (lastTo.get(card.id) ?? "done") === "done");
+}
+
+/**
+ * How many days in a row have a closing, up to `today`: the streak Home shows and Day closed
+ * celebrates. Row-level security keeps it to the signed-in person's own closings.
+ */
+export async function readClosedStreak(db: Db, today: string): Promise<number> {
+  const { data, error } = await db
+    .from("day_closings")
+    .select("closed_on")
+    .order("closed_on", { ascending: false })
+    .limit(400);
+  if (error) throw error;
+  return closedStreak(data.map((row) => row.closed_on), today);
 }

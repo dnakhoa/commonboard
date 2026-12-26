@@ -1,15 +1,26 @@
+import { Art } from "@/components/pixel-art/garden-scene";
 import { PixelIcon } from "@/components/pixel-art/pixel-icon";
 import { PixelSprite } from "@/components/pixel-art/pixel-sprite";
 import { tea } from "@/components/pixel-art/sprites";
 import { addDays } from "@/lib/calendar/calendar";
 import { closedLine, FEELINGS, feltLine } from "@/lib/home/close-day";
 import { dayText } from "@/lib/home/day-text";
-import { type DayClosing, listDoneToday } from "@/server/day-closings";
+import { type DayClosing, listDoneToday, readClosedStreak } from "@/server/day-closings";
 import { listMyDayByPart } from "@/server/my-day";
 import { listMyWork } from "@/server/work";
 import { CopyTheDay } from "./copy-the-day";
 import { OpenTheDayAgain } from "./open-the-day-again";
 import { readSignedIn } from "./signed-in";
+
+/** Pixel stars and fireflies for the closed day's night sky. */
+const STARS: [left: string, top: string, animationDelay: string][] = [
+  ["12%", "14%", "0s"], ["22%", "8%", "-1.2s"], ["34%", "20%", "-2.1s"], ["47%", "10%", "-0.6s"],
+  ["58%", "18%", "-1.7s"], ["66%", "7%", "-2.6s"], ["78%", "16%", "-0.9s"], ["88%", "9%", "-1.4s"],
+  ["16%", "28%", "-2.9s"], ["74%", "26%", "-0.3s"],
+];
+const FLIES: [left: string, top: string, animationDelay: string][] = [
+  ["18%", "70%", "0s"], ["46%", "78%", "-2.5s"], ["72%", "66%", "-4.2s"], ["86%", "80%", "-1.3s"],
+];
 
 /**
  * Day closed: what Home (and Close the day's own link) shows once the day has a closing, until the
@@ -19,10 +30,11 @@ import { readSignedIn } from "./signed-in";
  */
 export async function DayClosed({ closing }: { closing: DayClosing }) {
   const { db, me, workspace } = await readSignedIn();
-  const [work, tomorrow, done] = await Promise.all([
+  const [work, tomorrow, done, streak] = await Promise.all([
     listMyWork(db, workspace.id),
     listMyDayByPart(db, addDays(closing.day, 1)),
     listDoneToday(db, workspace.id, closing.day, me),
+    readClosedStreak(db, closing.day),
   ]);
   const byId = new Map(work.map((card) => [card.id, card]));
   const kept = [...tomorrow.day, ...tomorrow.evening].flatMap((id) => byId.get(id) ?? []);
@@ -30,8 +42,17 @@ export async function DayClosed({ closing }: { closing: DayClosing }) {
   const face = FEELINGS.find((f) => f.value === closing.feeling);
 
   return (
-    <div data-on-sky className="flex w-full flex-col px-5 pt-1 pb-10 md:px-9 md:pt-10">
-      <div className="mx-auto flex w-full max-w-[620px] flex-col items-center text-center">
+    <div data-on-sky data-sky="night" className="dc-night relative flex w-full flex-col px-5 pt-1 pb-10 md:px-9 md:pt-10">
+      <div aria-hidden="true" className="dc-decor">
+        <Art name="garden/moon-full" width={32} height={32} className="dc-moon" />
+        {STARS.map(([left, top, animationDelay]) => (
+          <span key={`${left}-${top}`} className="dc-star" style={{ left, top, animationDelay }} />
+        ))}
+        {FLIES.map(([left, top, animationDelay]) => (
+          <span key={`${left}-${top}`} className="dc-fly" style={{ left, top, animationDelay }} />
+        ))}
+      </div>
+      <div className="relative z-[1] mx-auto flex w-full max-w-[620px] flex-col items-center text-center">
         <PixelSprite sprite={tea} className="block size-24 flex-none max-md:size-16" />
         <h1 className="mt-[18px] mb-[10px] font-display text-[30px] leading-[34px] font-semibold tracking-[-0.02em] text-on-sky md:text-[40px] md:leading-[44px]">
           Day closed
@@ -39,6 +60,12 @@ export async function DayClosed({ closing }: { closing: DayClosing }) {
         <p className="m-0 text-[15px] leading-[23px] text-on-sky-soft md:text-[17px] md:leading-[26px]">
           {closedLine(kept.length)}
         </p>
+        {streak > 0 && (
+          <p className="m-0 mt-2 flex items-center gap-1.5 text-[13px] font-medium text-on-sky-soft">
+            <PixelIcon name="star" scale={1} />
+            {streak === 1 ? "1 day closed in a row" : `${streak} days closed in a row`}
+          </p>
+        )}
 
         {kept.length > 0 && (
           <section
