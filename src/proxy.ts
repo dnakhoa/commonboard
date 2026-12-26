@@ -71,5 +71,5 @@ function redirectKeepingCookies(to: URL, from: NextResponse) {
 export const config = {
   // Agents bring a token of their own, not a session cookie: their server and the documents that
   // describe it answer for themselves (src/app/api/mcp, src/app/.well-known).
-  matcher: ["/((?!_next/static|_next/image|api/mcp|\\.well-known/|favicon.ico|robots.txt|manifest.webmanifest|apple-icon|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|api/mcp|\\.well-known/|favicon.ico|robots.txt|sitemap.xml|manifest.webmanifest|apple-icon|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
 };

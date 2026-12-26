@@ -4,3 +4,5 @@ Disallow: /api/
 Disallow: /auth/
 Disallow: /files/
 Disallow: /oauth/
+
+Sitemap: https://commonboard-pi.vercel.app/sitemap.xml
